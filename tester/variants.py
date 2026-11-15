@@ -2,6 +2,7 @@
 Add or edit variants here; nothing else needs to change. Times are bar-CLOSE minutes in ET
 (600 = 10:00 ET = 07:00 PT)."""
 import numpy as np
+import pandas as pd
 
 from .core import FIRE_WINDOW, MIN_TIGHT_BARS
 
@@ -38,6 +39,12 @@ def black_fire(df):        # fired recently after only black (weak) compression
 
 def _all(df):
     return np.ones(len(df), bool)
+
+
+def hi_atr(df):            # the stock's daily ATR (% of price) is in the top third of all stocks on that day
+    s = df.groupby(["date", "ticker"])["atr"].first()
+    r = s.groupby(level=0).rank(pct=True)
+    return r.reindex(pd.MultiIndex.from_arrays([df["date"], df["ticker"]])).values >= 2 / 3
 
 
 def _rib_dir(df):
@@ -86,3 +93,10 @@ add("screener_top5", "screener rule", _all, window=(600, 600), select="dashboard
 
 # Control: random picks in the direction of the 1H ribbon only. Everything should beat this.
 add("control_random", "control", _all, dirfn=_rib_dir, rand=True)
+
+# 7) The one candidate from the 2026-11-14 option-exit study (Cell 22): a hot squeeze fire in a high-volatility stock
+#    (daily ATR in the top third of all stocks that day). It looked better than random there, but it was one of 12
+#    subgroup tests, so it only counts if it holds in FORWARD data. Compared with its own control: random picks in the
+#    same high-ATR stocks (control_random_hiatr). Forward from Monday 2026-11-16.
+add("hot_fire_hiatr", "volatility candidate", lambda d: hot_fire(d) & hi_atr(d), since="2026-11-16")
+add("control_random_hiatr", "control", hi_atr, dirfn=_rib_dir, rand=True, since="2026-11-16")
