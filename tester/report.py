@@ -58,7 +58,8 @@ def summarize(df):
                          p_luck=flip_p(daily)))
     s = pd.DataFrame(rows)
     ctrl = s[s.variant == "control_random"].set_index("kind").avg_atr
-    s["vs_control"] = s.apply(lambda r: r.avg_atr - ctrl.get(r.kind, np.nan), axis=1)
+    ctrl_hi = s[s.variant == "control_random_hiatr"].set_index("kind").avg_atr      # control for the *_hiatr testers
+    s["vs_control"] = s.apply(lambda r: r.avg_atr - (ctrl_hi if r.variant.endswith("_hiatr") else ctrl).get(r.kind, np.nan), axis=1)
     return s
 
 
@@ -76,7 +77,7 @@ def md(df, floatfmt=2):
 
 
 def verdict(r):
-    if r.variant == "control_random":
+    if r.variant in ("control_random", "control_random_hiatr"):
         return "control"
     if r.n < THIN or r.days < 8:
         return "too thin"
@@ -104,6 +105,7 @@ def write_reports(trades_dir, data_dir, reports_dir, quality=None):
         return
     s = summarize(df)
     s["verdict"] = s.apply(verdict, axis=1)
+    n_tested = s.variant[~s.variant.str.startswith("control_")].nunique()
     s.round(4).to_csv(Path(data_dir) / "summary.csv", index=False)
     kinds = ["forward", "replay"]
     lines = ["# Strategy tester summary", "",
@@ -112,7 +114,7 @@ def write_reports(trades_dir, data_dir, reports_dir, quality=None):
              "`avg_atr` is the average move in your direction, measured in daily-ATR units (the stock's move, not option P&L). "
              "`vs_control` subtracts the random 1H-ribbon control. `p_luck` is the chance noise alone matches the result, "
              "counted over days. Win-rate range = 95% interval.", "",
-             f"With {s.variant.nunique() - 1} variants compared, a few will look good by chance. "
+             f"With {n_tested} variants compared, a few will look good by chance. "
              "Trust a variant only if it also holds in `forward` data (real-time, never tuned on).", ""]
     cols = ["variant", "n", "days", "win_pct", "win_lo", "win_hi", "avg_atr", "vs_control", "payoff",
             "bars_held", "p_luck", "verdict"]

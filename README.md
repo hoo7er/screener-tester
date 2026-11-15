@@ -19,6 +19,7 @@ It measures **the stock's move in your direction, in daily-ATR units**. Option P
 | opp score | opp >= 70, 85, 92, and setup + 70 |
 | exit rule | 1h, 2h, close, trailing stop, take-profit/stop-loss, momentum turn, ribbon flip (same entries) |
 | control | random picks in the 1H ribbon direction. Everything must beat this. |
+| volatility candidate | `hot_fire_hiatr`: a hot squeeze fire in a stock whose daily ATR is in the top third that day. Compared with `control_random_hiatr` (random picks in the same high-ATR stocks). Forward from 2026-11-16. One candidate out of 12 subgroup tests, so only Forward counts. |
 
 Each variant makes up to 5 hypothetical entries a day (one per ticker) between 10:00 and 13:00 ET (07:00-10:00 PT) unless its window says otherwise.
 Entry = next 15m bar's open after the signal bar closes. Exits are checked on 15m closes and filled at the next open.
