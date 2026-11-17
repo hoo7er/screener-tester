@@ -68,6 +68,14 @@ Other files: `data/trades/DATE.csv` (every hypothetical trade, incl. the move at
 live, with `lag_min` = how old the bar was when logged), `data/live/runs.csv` (heartbeat: proves each run happened),
 `data/quality.csv` (live log vs recomputed after the close), `data/bars/` (one file per finished day, so history keeps growing past Yahoo's 60-day limit).
 
+## Real option quotes (`tester/quotes.py`)
+
+The scoring model assumes a 5% bid/ask spread (2.5 points each way). To check that with data, every live run also logs real Yahoo option quotes
+(no keys needed) for the names it flags: the at-the-money contract for both profiles at **entry**, the same contract about an hour later (**plus1h**) and at the first run after
+10:30 ET the next day (**nextday**) -> `data/quotes/DATE.csv`. After each close `reports/spreads.csv` shows the real spread (median, 90th percentile, share without a bid)
+and a real round trip "buy at the ask, sell at the later bid". Run `python -m tester.quotes summary` any time. Limits: Yahoo option quotes are delayed about 15 minutes and
+can be stale (`last_trade_age_min`), three snapshots per signal only, at most 12 new signals per run (best opp score first). A failed Yahoo call is skipped; it cannot stop the live job.
+
 ## Limits worth knowing
 
 - GitHub scheduled runs can start a few minutes late or be skipped when GitHub is busy. Missed bars are recomputed after the close (see `data/quality.csv`).
