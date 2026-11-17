@@ -24,6 +24,12 @@ TARGET_PCT, STOP_PCT = 13.0, 25.0     # take profit at +13% on the option (resti
 EXIT_SPREAD_PCT = 2.5                 # half a typical ~5% bid/ask spread, paid when you sell at the market (stop and time stop)
 PLAN = {"A": dict(label="7 DTE, 2-day max", days=2, lev=16.0, theta=6.5),
         "B": dict(label="21 DTE, 7-day max", days=7, lev=10.0, theta=2.3)}
+# Momentum-fade exit (added 2026-11-17): besides +13% / -25% / time stop, sell when the 15m squeeze momentum histogram moves against
+# you FADE_BARS bars in a row (calls: 2 falling bars, puts: 2 rising bars). Scored as extra rows named "<variant>+fade" on the same
+# entries as these variants (plus the random control, so there is a fair baseline). Earlier days are labelled replay.
+FADE_BARS = 2
+FADE_VARIANTS = ("score_setup_70", "screener_top5", "control_random")
+FADE_SINCE = "2026-11-18"
 TIME_STOP_BAR_ET = 15 * 60 + 45       # time stop = the open of the 15:45 ET bar (12:45 PT) on the last day
 NO_ENTRY_WEEKDAYS = (4,)              # no new entries on Fridays (0 = Monday); scans still run on Fridays
 

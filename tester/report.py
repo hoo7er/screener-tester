@@ -120,7 +120,7 @@ def summarize_plan(P):
     daily = done_all.groupby(["kind", "variant", "profile", "date"]).ret_pct.mean()
     vs, pl = [], []
     for r in s.itertuples():
-        ctrl = "control_random_hiatr" if str(r.variant).endswith("_hiatr") else "control_random"
+        ctrl = "control_random_hiatr" if str(r.variant).endswith("_hiatr") else "control_random+fade" if str(r.variant).endswith("+fade") else "control_random"
         if r.n == 0:
             vs.append(np.nan); pl.append(np.nan); continue
         try:
@@ -132,7 +132,7 @@ def summarize_plan(P):
         diff = (mine.loc[both] - ref.loc[both]).values
         vs.append(float(done_all[(done_all.kind == r.kind) & (done_all.variant == r.variant) & (done_all.profile == r.profile)].ret_pct.mean()
                         - done_all[(done_all.kind == r.kind) & (done_all.variant == ctrl) & (done_all.profile == r.profile)].ret_pct.mean()))
-        pl.append(flip_p(diff) if r.variant not in ("control_random", "control_random_hiatr") else np.nan)
+        pl.append(flip_p(diff) if r.variant not in ("control_random", "control_random_hiatr", "control_random+fade") else np.nan)
     s["vs_control"], s["p_luck"] = vs, pl
     return s
 
