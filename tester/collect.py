@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from . import core, engine, report
+from . import core, engine, plan, report
 from .variants import VARIANTS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -236,7 +236,8 @@ def settle(bars=None, save=True):
     q_file = DATA / "quality.csv"
     if quality:
         pd.DataFrame(quality).to_csv(q_file, mode="a", header=not q_file.exists(), index=False)
-    report.write_reports(TRADES, DATA, REPORTS, pd.read_csv(q_file) if q_file.exists() else None)
+    scored = plan.compute(TRADES, BARS)          # your exits: +13% target / -25% stop / time stop on every entry
+    report.write_reports(TRADES, DATA, REPORTS, pd.read_csv(q_file) if q_file.exists() else None, plan=scored)
     print("reports updated")
 
 

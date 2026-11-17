@@ -97,7 +97,59 @@ def hold_curve(df, variant="score_setup_70"):
     return pd.DataFrame(rows)
 
 
-def write_reports(trades_dir, data_dir, reports_dir, quality=None):
+def summarize_plan(P):
+    rows = []
+    for (kind, variant, prof), g in P.groupby(["kind", "variant", "profile"]):
+        done = g[g.reason != "pending"]
+        n = len(done)
+        if n == 0:
+            rows.append(dict(kind=kind, variant=variant, group=g["group"].iloc[0], profile=prof, n=0, pending=len(g)))
+            continue
+        w = done[done.ret_pct > 0]
+        lo, hi = wilson(len(w), n)
+        rows.append(dict(kind=kind, variant=variant, group=g["group"].iloc[0], profile=prof, n=n, pending=len(g) - n,
+                         days=done.date.nunique(), win_pct=100 * len(w) / n, win_lo=100 * lo, win_hi=100 * hi,
+                         avg_ret=done.ret_pct.mean(), be_win=(100 * abs(done[done.ret_pct <= 0].ret_pct.mean()) /
+                                                              (w.ret_pct.mean() + abs(done[done.ret_pct <= 0].ret_pct.mean()))
+                                                              if len(w) and (done.ret_pct <= 0).any() else np.nan), target_pct=100 * (done.reason == "target").mean(),
+                         stop_pct=100 * (done.reason == "stop").mean(), time_pct=100 * (done.reason == "time").mean(),
+                         avg_days=done.days_held.mean()))
+    s = pd.DataFrame(rows)
+    # compare with the random control on the same days (paired by day), same profile and period
+    done_all = P[P.reason != "pending"]
+    daily = done_all.groupby(["kind", "variant", "profile", "date"]).ret_pct.mean()
+    vs, pl = [], []
+    for r in s.itertuples():
+        ctrl = "control_random_hiatr" if str(r.variant).endswith("_hiatr") else "control_random"
+        if r.n == 0:
+            vs.append(np.nan); pl.append(np.nan); continue
+        try:
+            mine = daily.loc[(r.kind, r.variant, r.profile)]
+            ref = daily.loc[(r.kind, ctrl, r.profile)]
+        except KeyError:
+            vs.append(np.nan); pl.append(np.nan); continue
+        both = mine.index.intersection(ref.index)
+        diff = (mine.loc[both] - ref.loc[both]).values
+        vs.append(float(done_all[(done_all.kind == r.kind) & (done_all.variant == r.variant) & (done_all.profile == r.profile)].ret_pct.mean()
+                        - done_all[(done_all.kind == r.kind) & (done_all.variant == ctrl) & (done_all.profile == r.profile)].ret_pct.mean()))
+        pl.append(flip_p(diff) if r.variant not in ("control_random", "control_random_hiatr") else np.nan)
+    s["vs_control"], s["p_luck"] = vs, pl
+    return s
+
+
+def plan_verdict(r):
+    if r.variant in ("control_random", "control_random_hiatr"):
+        return "control"
+    if r.n < THIN or r.days < 8:
+        return "too thin"
+    if r.vs_control > 0 and r.avg_ret > 0 and r.p_luck < 0.10:
+        return "edge? (beats control, p<0.10)"
+    if r.vs_control > 0 and r.avg_ret > 0:
+        return "beats control, could be luck"
+    return "no edge"
+
+
+def write_reports(trades_dir, data_dir, reports_dir, quality=None, plan=None):
     df = load_trades(trades_dir)
     Path(reports_dir).mkdir(parents=True, exist_ok=True)
     if df.empty:
@@ -106,7 +158,10 @@ def write_reports(trades_dir, data_dir, reports_dir, quality=None):
     s = summarize(df)
     s["verdict"] = s.apply(verdict, axis=1)
     n_tested = s.variant[~s.variant.str.startswith("control_")].nunique()
-    s.round(4).to_csv(Path(data_dir) / "summary.csv", index=False)
+    s.round(4).to_csv(Path(data_dir) / ("summary_legacy.csv" if plan is not None and len(plan) else "summary.csv"), index=False)
+    if plan is not None and len(plan):
+        write_plan_report(plan, df, reports_dir, data_dir, quality)
+        return
     kinds = ["forward", "replay"]
     lines = ["# Strategy tester summary", "",
              f"Updated through **{df.date.max()}** | {df.date.nunique()} trading days | {len(df):,} hypothetical trades "
@@ -132,6 +187,43 @@ def write_reports(trades_dir, data_dir, reports_dir, quality=None):
         lines += ["## Where does the move peak? (entries with opp >= 70 and a setup)", "",
                   "Average move in ATR units at +N bars after entry (15m bars) and the percent of trades that are up.", "",
                   md(hc, 2), ""]
+    if quality is not None and len(quality):
+        lines += ["## Live vs recomputed (data quality)", "", md(quality.tail(10), 0), ""]
+    Path(reports_dir, "summary.md").write_text("\n".join(lines))
+
+
+def write_plan_report(P, df, reports_dir, data_dir, quality=None):
+    from .variants import EXIT_SPREAD_PCT, PLAN, STOP_PCT, TARGET_PCT
+    s = summarize_plan(P)
+    s["verdict"] = s.apply(plan_verdict, axis=1)
+    n_tested = s.variant[~s.variant.str.startswith("control_")].nunique()
+    P.assign(exit_time=P.exit_time.astype(str)).round(4).to_csv(Path(data_dir) / "plan.csv.gz", index=False)     # every trade, both profiles
+    s.round(4).to_csv(Path(data_dir) / "summary.csv", index=False)
+    cols = ["variant", "n", "pending", "days", "win_pct", "win_lo", "win_hi", "be_win", "avg_ret", "vs_control", "target_pct", "stop_pct",
+            "time_pct", "avg_days", "p_luck", "verdict"]
+    lines = ["# Strategy tester summary - scored with YOUR exit plan", "",
+             f"Updated through **{df.date.max()}** | {P.date.nunique()} entry days (Mon-Thu only) | {P.variant.nunique()} variants", "",
+             f"Every hypothetical entry is followed with your plan: take profit at **+{TARGET_PCT:g}%** on the option (resting limit), stop at "
+             f"**-{STOP_PCT:g}%** (alert, sold at the next open, less {EXIT_SPREAD_PCT:g}% half-spread), otherwise a time stop at the open of the "
+             "12:45 PT bar on the last day. No fixed 2-hour hold.", "",
+             "Option return is MODELLED from the stock move: `option % = leverage x stock % - theta % per calendar day x days held` "
+             "(constants in `tester/variants.py`, taken from your own option quotes). It ignores gamma and implied-volatility changes, so treat "
+             "it as an estimate, not real option P&L. `avg_ret` = average option % per trade. `win_pct` = share of trades with a positive "
+             "return. `be_win` = the win rate this variant needs to break even given its own average win and loss. `target_pct / stop_pct / time_pct` = how trades ended. `pending` = still open (not counted). `vs_control` = `avg_ret` minus the "
+             "random 1H-ribbon control with the same exits. `p_luck` = chance noise alone matches the difference (paired by day).", "",
+             f"With {n_tested} variants compared, a few will look good by chance. Trust a variant only if it also holds in `forward` data.", "",
+             "Reality check: with a +13% target and losses of -25% or worse, the break-even win rate (`be_win`) is far above 50%, "
+             "so `avg_ret` above zero is the bar, not a win rate above 50%.", ""]
+    for prof, cfg in PLAN.items():
+        k_p = s[s.profile == prof]
+        lines += [f"## Profile {prof}: {cfg['label']} (leverage {cfg['lev']:g}x, theta {cfg['theta']:g}%/day)", ""]
+        for kind, title in [("forward", "Forward test (real time)"), ("replay", "Replay (history re-run through the same rules)")]:
+            k = k_p[k_p.kind == kind]
+            if k.empty:
+                continue
+            lines += [f"### {title}", ""]
+            for grp, gg in k.groupby("group", sort=False):
+                lines += [f"#### {grp}", "", md(gg.sort_values("avg_ret", ascending=False, na_position="last")[cols]), ""]
     if quality is not None and len(quality):
         lines += ["## Live vs recomputed (data quality)", "", md(quality.tail(10), 0), ""]
     Path(reports_dir, "summary.md").write_text("\n".join(lines))

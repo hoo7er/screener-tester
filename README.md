@@ -7,7 +7,7 @@ Runs your screener's strategy on real Yahoo Finance data for testing, automatica
 - **seed** (once): downloads ~58 days of 15m bars and replays them through every tester so you have a baseline on day one
 
 The indicators are the same ports you use in the Colab screener (REDACTED INFO CUZ).
-It measures **the stock's move in your direction, in daily-ATR units**. Option P&L comes later.
+Every hypothetical entry is scored with **your own exit plan** (no fixed 2-hour hold): take profit at +13% on the option, stop at -25%, time stop at 2 trading days (7 DTE) or 7 trading days (21 DTE). Option returns are modelled from the stock move (see "How trades are scored").
 
 ## The testers (edit `tester/variants.py`)
 
@@ -17,12 +17,28 @@ It measures **the stock's move in your direction, in daily-ATR units**. Option P
 | squeeze dot | fire after orange/red vs after black; entering while compressing (orange/red vs black) |
 | momentum bars | enter on the 1st, 2nd, or 3rd+ consecutive aqua (call) / red (put) bar |
 | opp score | opp >= 70, 85, 92, and setup + 70 |
-| exit rule | 1h, 2h, close, trailing stop, take-profit/stop-loss, momentum turn, ribbon flip (same entries) |
+| exit rule | legacy: fixed 1h/2h/close/trail/tp-sl/momentum/ribbon exits on the same entries. Still recorded in `data/trades` and `data/summary_legacy.csv`, but not part of the scoreboard |
 | control | random picks in the 1H ribbon direction. Everything must beat this. |
 | volatility candidate | `hot_fire_hiatr`: a hot squeeze fire in a stock whose daily ATR is in the top third that day. Compared with `control_random_hiatr` (random picks in the same high-ATR stocks). Forward from 2026-11-16. One candidate out of 12 subgroup tests, so only Forward counts. |
 
 Each variant makes up to 5 hypothetical entries a day (one per ticker) between 10:00 and 13:00 ET (07:00-10:00 PT) unless its window says otherwise.
-Entry = next 15m bar's open after the signal bar closes. Exits are checked on 15m closes and filled at the next open.
+Entry = next 15m bar's open after the signal bar closes. No entries on Fridays (scans still run on Fridays).
+
+## How trades are scored (`tester/plan.py`)
+
+For each entry and each profile (**A** = 7 DTE, 2-day max; **B** = 21 DTE, 7-day max) the 15m bars after entry are walked:
+
+`option % = leverage x stock move % (in your direction) - theta % per calendar day x days held`
+
+- **Target:** a resting sell limit at +13%. It fills once the bid gets there, so the option's mid must get half a spread above +13% inside a bar. Sold at exactly +13%.
+- **Stop:** the option is at or below -25% at a bar's close (your alert) -> sold at the next open, less half a spread.
+- **Time stop:** neither happened by the last day -> sold at the open of the 12:45 PT bar, less half a spread.
+- A trade stays `pending` (not counted) until one of those happens.
+
+Settings live in `tester/variants.py` (`TARGET_PCT`, `STOP_PCT`, `PLAN`, `EXIT_SPREAD_PCT`). Leverage and theta come from your Cell 23 option quotes
+(`delta x stock price / option mid`, `theta / mid`) and are only as good as those quotes. This is a **model**: it ignores gamma, implied-volatility
+changes and fills that are not at the mid, and it assumes you buy at the mid with a limit order. It is a fair way to compare entries against the random
+control with the same exits, but it is not real option P&L. Per-trade detail for both profiles is in `data/plan.csv.gz`.
 
 ## One-time setup
 
@@ -44,8 +60,8 @@ Entry = next 15m bar's open after the signal bar closes. Exits are checked on 15
 - **Forward** - real-time days after the repo was set up. This is the honest scoreboard.
 - **Replay** - the seeded history re-run through the rules. Useful for a first look, but variants were chosen with this history in mind.
 
-Columns: `avg_atr` average move in your direction (daily-ATR units) | `vs_control` minus the random control |
-`p_luck` chance noise alone matches it (counted over days) | `win_lo/win_hi` 95% range of the win rate.
+Columns: `avg_ret` average option return per trade (%, modelled) | `be_win` win rate needed to break even | `vs_control` minus the random control with the same exits |
+`p_luck` chance noise alone matches the difference (paired by day) | `win_lo/win_hi` 95% range of the win rate | `target_pct/stop_pct/time_pct` how trades ended.
 "too thin" means fewer than 30 trades or 8 days. With ~22 variants some will look good by luck; trust one only if it shows up in Forward too.
 
 Other files: `data/trades/DATE.csv` (every hypothetical trade, incl. the move at +1...+16 bars), `data/live/DATE.csv` (what was flagged
