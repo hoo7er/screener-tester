@@ -16,6 +16,17 @@ TRAIL_ATR = 0.5            # trail: exit when price falls this far from its best
 TP_ATR, SL_ATR = 0.5, 0.3  # tpsl: take profit / stop loss
 HOLD_BARS = {"x4": 4, "x8": 8}   # fixed holds: 4 bars = 1 hour, 8 bars = 2 hours
 
+# YOUR plan's exits, scored on every entry (this replaced the fixed 2-hour hold as the headline test).
+# Option return is modelled from the stock move:  option % = leverage x stock %  -  theta % per calendar day x days held.
+# leverage and theta come from your own Cell 23 quotes (14 runs on 2026-11-16, 75 contracts per profile; ATM; scaled to 7 and 21 days
+# to expiry). Edit them here when you have better numbers. They are the weak point of a stock-based model: see README.
+TARGET_PCT, STOP_PCT = 13.0, 25.0     # take profit at +13% on the option (resting limit), stop at -25% (alert, sold at the next open)
+EXIT_SPREAD_PCT = 2.5                 # half a typical ~5% bid/ask spread, paid when you sell at the market (stop and time stop)
+PLAN = {"A": dict(label="7 DTE, 2-day max", days=2, lev=16.0, theta=6.5),
+        "B": dict(label="21 DTE, 7-day max", days=7, lev=10.0, theta=2.3)}
+TIME_STOP_BAR_ET = 15 * 60 + 45       # time stop = the open of the 15:45 ET bar (12:45 PT) on the last day
+NO_ENTRY_WEEKDAYS = (4,)              # no new entries on Fridays (0 = Monday); scans still run on Fridays
+
 
 def _aligned(df):          # 1H ribbon agrees with the trade direction
     return ((df["dir"] == 1) & (df.rib_1h == "lime")) | ((df["dir"] == -1) & (df.rib_1h == "red"))
