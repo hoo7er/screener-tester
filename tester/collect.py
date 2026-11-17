@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from . import core, engine, plan, report
+from . import core, engine, plan, quotes, report
 from .variants import VARIANTS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -178,6 +178,7 @@ def live():
     print(f"{now:%H:%M} ET | bars through {last_end} | {flagged} new flagged rows")
     if flagged:
         print(new.sort_values("opp", ascending=False).head(10)[["ticker", "end", "dir", "opp", "variants"]].to_string(index=False))
+    quotes.run(now, new if flagged else None)      # real option bid/ask for the new signals and re-quotes of earlier ones (never raises)
 
 
 # ---------------- settle ----------------
@@ -239,6 +240,10 @@ def settle(bars=None, save=True):
     scored = plan.compute(TRADES, BARS)          # your exits: +13% target / -25% stop / time stop on every entry
     report.write_reports(TRADES, DATA, REPORTS, pd.read_csv(q_file) if q_file.exists() else None, plan=scored)
     print("reports updated")
+    try:
+        quotes.summary(write=True)                  # reports/spreads.csv: real spreads and real round trips
+    except Exception as e:
+        print("quotes summary skipped:", type(e).__name__, str(e)[:100])
 
 
 def seed():
