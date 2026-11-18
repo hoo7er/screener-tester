@@ -457,3 +457,21 @@ alone with every exit and paired with old atoms on PLAN, TRAIL15/10 and the FIT-
 Files: `research/results/2026-11-18_1222.csv.gz` (tables: top_rows, exit_alone_with_side_control, sector_atoms_on_plan_trail, forward_tally); scripts `run9_build.py`
 (sector features + VT exits; `python -I run9_build.py <scratch> data/sectors.csv`), `run9_eval.py` (`python -I run9_eval.py <dl> <out> 2147622 <work> <big>`),
 `fwd_tally.py` (`python -I fwd_tally.py <main data dir> <dl> <out.csv>`).
+
+---
+
+## Pre-registration 2026-11-18 12:55 PT -- "Top-5 direction truth test" (written BEFORE any result was computed)
+
+Question (from the user): does the stock move in the direction the top 5 says (CALL = up, PUT = down) by 1.5 % within 2-4 hours or 2 % within a day,
+more often than chance? Stock prices only, no option costs.
+- **Signals:** `screener_top5` (history: `multi_entries_v2.csv`, 900 signals, 180 days, 2024-03..2026-11; forward: `data/trades` kind=forward, variant screener_top5).
+- **Reference price P0:** close of the 15-min signal bar (the bar ending at decision_end). Bars: `multi_stock_bars` parts (history), `data/bars` on main (forward).
+- **Windows:** W4 = the next 16 bars (4 hours) after the signal bar, same session only (cut at the close). WD = the next bar through the close of the NEXT trading day.
+- **Thresholds:** fixed 1.5 % (W4) and 2 % (WD) -- primary; volatility-scaled 0.4 x ATR% (W4) and 0.5 x ATR% (WD) -- secondary.
+- **Outcome per signal:** right-first (the favourable level touched first, by bar high/low), wrong-first (the adverse level of the same size touched first),
+  same-bar (both in one bar: counted as NOT right), neither. Also plain hit % (favourable level touched at all).
+- **Edge** = right-first % - wrong-first %. **Baseline:** `control_random` entries of the same side on the same day (removes market drift); verdict metric =
+  top5 edge - control edge, day-clustered (cells weighted by top-5 count).
+- **Pass rule (primary, 2 tests = fixed thresholds x W4/WD):** positive in fit (< 2025-12-30) and CHECK (>= 2025-12-30), CHECK n >= 100 and >= 30 days,
+  one-sided day-clustered sign-flip p, BH over the 4 tests (primary + secondary) < 0.10. Wilson 95 % CIs and per-year results reported. Nothing is tuned;
+  thresholds and windows are fixed above. Forward days are reported separately and never used to change the rules.
