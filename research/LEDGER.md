@@ -547,3 +547,39 @@ Same 900 top-5 picks (chosen at 07:00 PT), entered at the close of the 07:00, 08
 Waiting does not help: the 4-hour hit rate falls (less session left), right-first stays about equal to wrong-first, and the next-day tilt is largest at 07:00.
 "Not yet moved" subset (<= +0.5 % since the open at the entry time; H7's rule) at 07:00: P2 +10.8 pt vs random (p 0.04; CHECK +19.7, 2024 / 2025 / 2026 +6.7 / +5.2 / +20.7; n=380),
 P1 +5.2 pt (p 0.15, CHECK -0.5). At 08:00 / 09:00 the subset is weaker and flips sign by year. Post-hoc, 36 cells looked at; H7 stays a forward-only test.
+
+---
+
+## Run 2026-11-18 14:27 PT (daily forward run; scripts `top5_fwd.py` (new, forward-only, frozen rules) and `fwd_tally.py`)
+
+**Top-5 direction, forward (frozen P1 / P2=H6 / H7 rules; same 07:00 PT picks entered at 07:00 / 08:00 / 09:00 PT; random control delayed the same way).**
+Qualifying signals (dated after 2026-11-18): **0 signals, 0 days at every entry time -- too early, no conclusion.**
+Pre-start forward days (Nov 16-18, 15 top-5 signals, 3 days; reported only, not counted, P2 for Nov 18 pending):
+| entry | open -> entry (top 5 / random) | P1 hit | P1 right / wrong first | random right / wrong | P2 right / wrong first (n=10) | random right / wrong |
+|---|---|---|---|---|---|---|
+| 07:00 | +0.3 / +0.1 % | 33 % | 33 / 40 % [right CI 15-58] | 53 / 27 % | 50 / 50 % | 50 / 40 % |
+| 08:00 | -0.2 / +0.7 % | 27 % | 20 / 40 % | 27 / 47 % | 70 / 30 % | 30 / 60 % |
+| 09:00 | -0.6 / +0.7 % | 47 % | 47 / 13 % | 33 / 40 % | 70 / 20 % | 30 / 50 % |
+H7 subset (not moved > +0.5 % by the 07:00 bar): 8 of 15 signals; P1 right/wrong 12.5/50 % (07:00), 12.5/50 % (08:00), 50/12.5 % (09:00); P2 n=4. Far too small to read.
+In these 3 days the top-5 stocks had moved only +0.3 % their way by 07:00 (history +1.0 %), i.e. less lateness than usual; nothing to conclude.
+
+**Forward tally** (`fwd_tally.py`): 4 forward days (Nov 13-18), 483 rows, 26 variants (n 12-20). Stock-move units: `control_random` n=20, win 60 %, +0.12 ATR;
+every screener variant is below it (-0.06 to -0.26 ATR vs control; screener_top5 -0.01 ATR, win 47 %, n=15). Too early.
+- Live vs replay: still only Nov 13 overlaps; 7 matched rows identical (entry price and ret_atr diff 0); the rest are different variant sets. No mismatch seen.
+- Drift vs history unchanged in kind: atr_pct median 6.6 vs 3.9 %, opp 84 vs 76, fired 24 vs 4 bars, tight 7 vs 10, puts 56 %, setup=True 80 %, green dot 35 vs 59 %; tod median 07:15 PT.
+- **Real spreads, first join of forward entries to logged quotes (Nov 18, 16 per profile): median A 10.0 %, B 12.5 %.** All Nov 18 entry quotes: A 10.3 %, B 9.5 % (17 % <= 5 %).
+  Drive `tradability_log` (3 days): A 6.7 %, B 6.4 %; `tradability_delta_log`: A 13.4 %, B 11.9 %. Spreads stay ~2x the 5 % assumption.
+- H1 / H2 / H4 / H5: 0 trades after 2026-11-18 -- not yet testable.
+
+**New data check (Drive `screener_results`).** No file modified after the last ledger entry (14:15 PT). Files added 12:34-13:38 PT today that no ledger entry had looked at:
+`multi_chart_state_rows.csv.gz` (1.12M rows, 49 tickers, 748 days 2023-11..2026-11: 2H / 1H / 15m state vs the side on 15-min bars from 07:15 to 11:00 PT, outcome columns
+win2/touch2/awin2/win4 undocumented, no prices), plus the user's own Colab test files `multi_chart_state_tests`, `multi_late_entry_features/_tests`,
+`multi_opp_calibration_entries/_tests`, `multi_move_duration_test`. The user's own tests flag 0 CONFIRMED for chart states and 0 WORKS for late entry; opp calibration flags
+"score 90+ vs 70-89 on win2", but 2-hour / 2-day moves and option returns show no difference. **No new test run:** the late-entry / opp files are the same 180-day entries
+(existing tables, not re-mined), and the chart-state rows start 45 minutes after the open with undefined outcomes, so they cannot answer the priority question
+(information known at or before the open). Still missing for that: pre-market / opening-gap data, prior-day / daily squeeze state, SPY/QQQ bars.
+
+**Next:** keep the daily forward tally; first qualifying top-5 signals arrive Nov 19. A pre-open test needs daily-bar squeeze state or pre-market gap/volume exported
+(ideally with the 748-day span of the chart-state file and its outcome definitions).
+
+Files: `research/results/2026-11-18_1427_forward.csv.gz` (tables top5_direction_forward, forward_tally, new_drive_files); `python -I top5_fwd.py <main data dir> <out.csv>`.
