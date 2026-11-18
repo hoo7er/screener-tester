@@ -224,3 +224,49 @@ run-1/run-3 cheap-option family (low stock price -> cheap premium).
 
 Files: `research/results/2026-11-18_0322.csv.gz` (top rows per family, all vol/split/MTF singles and MTF pairs, 200 lowest-p eligible rows),
 script `research/scripts/run5.py` (`python -I run5.py <dl> <out> 651828`).
+
+---
+
+## Run 2026-11-18 06:17 PT (run 5)
+
+**Data used** (Drive `screener_results`, read-only; **no new option-result files since run 4**): `multi_entries_v2.csv`, `multi_real_results.csv`
+(same 180 days, fit < 2025-12-30 <= CHECK, 60 CHECK days, 11,688 entry x profile rows). Checked and set aside: `top5_history.csv` (live top-5 scans,
+2 days, no outcomes) and `bt_cell16_option_trades.csv` (TOP5 straddle/leg test, 2025-12 on, different design). Still blocked: `cell37_scenario_trades.csv`
+(18 MB, re-tried, same 10 MB connector error) and both pickles. No forward trades exist yet for the pre-registered hypotheses H1/H2 (they start after 2026-11-18).
+
+**What was tested (107,669 new variations; cumulative 925,759; BH uses the cumulative count)** -- new families only, 4 stored strict-fill exits x 2 profiles:
+- (a) **Calendar**: monthly-opex week (<= 4 calendar days to the 3rd Friday), days-to-opex quintiles, day-of-month quintiles, first/last 3 days of month,
+  quarter, contract expiry weekday, entry Thu/Fri (hold likely crosses a weekend).
+- (b) **Decision-bar breadth** (known at bar close): signals in the same 15-min bar, same-side signals in the bar, side share in the bar, bar ATR dispersion,
+  lone signal / all-same-side bar; **prior signal-day breadth** (count, call share) and side with / against the prior day's majority (causal).
+- (c) Pairs of (a)/(b) atoms (23,956) and each x every run-1 atom (83,048).
+- (d) **Pre-registered stability selection**: any single atom (old or new) or pair that beats control in EACH of 3 fit sub-blocks and has fit avg > 0
+  (17 rules qualified, all on profile B, mostly call-heavy-day / CALL filters).
+
+**Survivors: none.** min BH q = 1.0 (cumulative, this-run-only, and within the 17 stability-selected rules alone).
+58,764 variations met the CHECK size rule; 27 were positive in both FIT and CHECK (0.05 %), 23 beat control; best sign-flip p = 0.0007 -- expected by chance at this scale.
+- Calendar / bar-breadth singles: **0 of 428 eligible positive in CHECK.**
+- Stability selection failed hard: all 17 fit-stable rules were **negative in CHECK** (-3.3 % to -11.7 %), e.g. B TRAIL15/10 `side=CALL` FIT +0.4 % -> CHECK -3.3 %,
+  `call_share>0.6 & side=CALL` FIT +3.0 % -> CHECK -8.9 %. Being consistent across 2024-2025 sub-periods did not carry into 2026: the call/put and breadth edges are regime-dependent.
+- Consistent-direction but still negative (exploratory): opex week loses less than other weeks in FIT and CHECK on both profiles
+  (TRAIL15/10 A: opex -1.4 / -3.0 % vs other weeks -4.1 / -6.0 %; B -1.0 / -2.5 % vs -4.3 / -5.0 %). Last 3 days of month worst (A CHECK -12.9 %).
+  Against-prior-day-majority vs with: sign of the difference flips between FIT and CHECK -> no information.
+
+**Exploratory only (not findings).** Best FIT+CHECK-positive rows are again the cheap/OTM / low-stock-price family already flagged in runs 1, 3, 4:
+A TRAIL15/10 `bar_side_share>0.75 & stock_px<=89.8` CHECK +3.8 % (s2.5 +5.1 %), win 41.6 % [34.0-49.6], be_win 37 %, worst-10 % -62 %, n=149, 45 days, p=0.14,
+2025 -4.9 %; A TRAIL15/10 `not_wkend_soon & mny<=-0.49` (OTM) CHECK +1.9 %, n=162, p=0.048, 2025 -4.3 %. Both have a negative year; q = 1.0.
+
+**Dead ends added (don't repeat):** opex week / days-to-opex / day-of-month / month start-end / quarter / expiry weekday / weekend-crossing entries;
+same-bar signal count, same-side count, bar side share, bar ATR dispersion, lone-signal bars; prior-day signal count / call share / with-vs-against prior majority;
+their pairs and pairs with run-1 atoms; sub-period stability selection over single atoms and pairs.
+
+**Next ideas** (unchanged in substance -- the existing tables look exhausted at ~926k variations with no survivor):
+1. Main blocker: `cell37_scenario_trades.csv` and the bar pickles must be re-saved as < 10 MB parts (e.g. per profile/year `.csv.gz`) to test path-dependent exits
+   (partial take-profit then trail, ATR-scaled stops, time-of-day exits, scaled entries) and SPY/QQQ alignment.
+2. Full-history MTF export (bt_cell29-style features for 2024-03..2026-11).
+3. Forward-only evaluation of H1/H2 (runs 3/4) once >= 100 trades / 30 days after 2026-11-18 exist, with real logged spreads. Possibly H3: opex-week-only
+   entries (direction consistent so far, but still negative -- only worth tracking alongside a better exit).
+4. Until new data arrives, further runs on these same tables mostly add to the multiple-testing burden; future runs should check Drive first and keep mining light.
+
+Files: `research/results/2026-11-18_0620.csv.gz` (top rows per family, all stability-selected rows, 200 lowest-p eligible rows),
+script `research/scripts/run6.py` (`python -I run6.py <dl> <out> 818090`).
