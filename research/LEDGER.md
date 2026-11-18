@@ -583,3 +583,19 @@ win2/touch2/awin2/win4 undocumented, no prices), plus the user's own Colab test 
 (ideally with the 748-day span of the chart-state file and its outcome definitions).
 
 Files: `research/results/2026-11-18_1427_forward.csv.gz` (tables top5_direction_forward, forward_tally, new_drive_files); `python -I top5_fwd.py <main data dir> <out.csv>`.
+
+---
+
+## Pre-registration 2026-11-18 14:35 PT -- "Earlier squeezes" test (written BEFORE any result was computed; script `squeeze_mtf.py`)
+Squeeze math = `tester/core.squeeze_calc` (the screener's own Squeeze Pro port) applied to 1-hour and daily bars built from the 15-min regular-session bars
+(Drive parts, 49 tickers, 2023-11..2026-11). 1H bars: session-aligned hours (6:30, 7:30 ... PT), the hour in progress at decision time is included up to that bar's
+close (as a live chart shows it). Daily bars: regular session; only days up to the PRIOR close are used (known before the open). Momentum = squeeze momentum (linreg).
+Scoring is the frozen P1 (+/-1.5 % within 16 bars / 4 h, same session) and P2 (+/-2 % through the next day's close), right-first minus wrong-first.
+Fit < 2025-12-30 <= CHECK. Pass rule: same sign in fit and CHECK, CHECK n >= 100 and >= 30 days, one-sided day-clustered sign-flip p, BH over the 8 primary tests < 0.10.
+- **A. 1H state on screener signals** (3,036 unique historical screener entries + 900 top-5; baseline = `control_random` same side same day):
+  A1 = signals whose 1H squeeze is still coiled (orange or red) [P1, P2]; A2 = signals whose 1H squeeze is green (already fired) [P1, P2] (expected worse).
+- **B. Pre-open daily watchlist** (all 49 tickers x every trading day 2024-03-06..2026-11-17; baseline = ALL 49 tickers taken in the same direction the same day with
+  the same entry rule): candidate CALL if at the prior close the daily squeeze is orange or red AND daily momentum rose on each of the last 2 days; PUT if it fell on each.
+  B1 = enter at the 6:30 PT open price [P1, P2]; B2 = enter at the close of the first 15-min bar (6:45 PT) only if that bar closed in the candidate direction
+  (baseline = all tickers whose first bar closed in that direction) [P1, P2].
+Reported (not primary): per year, per side, 1H black, daily black/green, Wilson CIs, and forward days.
