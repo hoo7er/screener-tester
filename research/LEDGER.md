@@ -171,3 +171,56 @@ max-open-position caps and skip-if-already-held; triples of the best-FIT run-1 a
 
 Files: `research/results/2026-11-18_0024.csv.gz` (real-spread baselines, all liq-tier / bar-rank / portfolio rows, top rows per family, 40 lowest-p FIT+CHECK-positive rows),
 script `research/scripts/run4.py` (`python -I run4.py <dl> <out> 437622`).
+
+---
+
+## Run 2026-11-18 03:18 PT (run 4)
+
+**Data used** (Drive `screener_results`, read-only; no new option-result files since run 3): `multi_entries_v2.csv`, `multi_real_results.csv`
+(same 180 days, fit < 2025-12-30 <= CHECK, 60 CHECK days, 11,688 entry x profile rows), and for the first time `bt_cell29_bars.csv.gz`
+(stock-bar features per 15-min bar and direction: 2H/1H/15m chart agreement, 15m and 1H squeeze state, fresh/stretched, opening gap; 49 tickers,
+2025-12-16 .. 2026-11-12). `multi_real_trades.csv` checked: same rows as `multi_real_results.csv` (status ok), nothing new.
+Still blocked: `cell37_scenario_trades.csv` (18 MB, re-tried) and both pickles (> 10 MB connector limit). No SPY/QQQ bars in any file < 10 MB.
+
+**What was tested (166,262 new variations; cumulative 818,090; BH uses the cumulative count)** -- new families only:
+- (a) **Volatility pricing / vol regime** (full history, standard split): `ivrv` = premium per sqrt-year / daily ATR% (implied-vs-realised proxy),
+  `be_atr` = premium% / (ATR% x sqrt(DTE)) (breakeven in expected-move units), `atr_rel` = ATR% / the ticker's mean ATR% on earlier signal dates
+  (vol expansion/contraction, causal), `mkt_atr5` = mean signal ATR% over the 5 previous signal dates (market-vol regime, causal), `atr_vs_mkt`,
+  `ivrv_rank_day` (causal rank within the day so far). Quintile singles (384), pairs among them (8,336), each x every run-1 atom (50,200), x 4 exits x 2 profiles.
+- (b) **Split-position exits** (scale-out proxy, 50 % of the position on each of two stored exits, 6 combos): alone (12), x every run-1 atom (1,578),
+  x every new vol atom (576), x vol atom & run-1 atom (75,300).
+- (c) **Multi-timeframe alignment** (bt_cell29 features joined on ticker + side + 15-min bar end; 3,638 matched rows, 62 days, all in 2025-12..2026-11):
+  27 atoms (2H/1H/15m agree/mixed/against, all-3-agree, any-against, q15m coil/fire/black/none, q1H green/coil/black, fresh/stretched, gap quintiles),
+  singles, pairs and x every run-1 atom (29,868). Own split (first 2/3 of the 62 days fit, last ~20 days check), so **exploratory by construction** (< 30 check days).
+
+**Survivors: none.** min BH q = 1.0 (cumulative, this-run-only, and within the MTF family alone).
+103,186 non-MTF variations met the CHECK size rule; 47 were positive in both FIT and CHECK (0.05 %), 41 of those beat control.
+- Vol-pricing singles: **0 of 352 eligible positive in CHECK.** Cheap-vs-ATR options (`ivrv`/`be_atr` low) are not better: B TRAIL15/10 `ivrv<=3.67` CHECK -2.4 %.
+  Best single: A TRAIL15/10 `atr_rel<=0.92` (ATR below the ticker's own past average) CHECK -1.4 %, +7.3 pt vs control, p = 0.08 (2024 -1.6, 2025 -5.1, 2026 -0.7).
+- Split exits: every 50/50 combo sits between its two parents (e.g. A MOM1+TRAIL CHECK -5.9 %, B T13/S25+TRAIL -7.9 %); with filters 6 of 1,578 positive in CHECK, none in FIT too.
+  Scale-out of this kind cannot create an edge the parent exits don't have.
+- MTF (exploratory, ~20 check days): overall A -3.6 % / B -5.6 % on TRAIL15/10 in the overlap. 1,179 of 18,764 (n_chk >= 60) positive in CHECK, 15 positive in both,
+  best p = 0.007, q = 1.0. If anything, "against"/mixed higher-timeframe states looked better than full alignment (B TRAIL `f15m=against` +7.3 %, n=83, 19 days;
+  `all3_agree` A TRAIL +1.0 %, n=111) but liquid-contract subsets are negative (-7.4 %, -2.2 %). No usable alignment filter on this sample.
+
+**Exploratory only (not a finding; noted so it is not re-mined).** A TRAIL15/10 `atr_rel<=0.92 & stock_px<=89.8`: CHECK +12.6 % (s2.5 +13.9 %), win 49.6 %
+[Wilson 40.6-58.6], be_win 33 %, worst-10 % -42 %, n=115, 38 days, sign-flip p = 0.003, BH q = 1.0; contracts mostly liquid (median bars_with_trades 84 %,
+liquid subset +13.4 %, n=108). But FIT only +0.3 % (n=552), 2024 +0.7 %, 2025 -0.5 %: the CHECK gain is a 2026 effect, one of 166k tried, and overlaps the
+run-1/run-3 cheap-option family (low stock price -> cheap premium).
+
+**Dead ends added (don't repeat):** ivrv / be_atr / atr_rel / mkt_atr5 / atr_vs_mkt / ivrv_rank_day quintiles, their pairs and their pairs with run-1 atoms;
+50/50 split between any two of the 4 stored exits, alone or filtered; MTF chart agreement / 15m-1H squeeze state / stretched / gap on the 62-day overlap
+(re-test only when a full-history MTF export exists).
+
+**Next ideas**
+1. Unchanged main blocker: split `cell37_scenario_trades.csv` and the option/stock bar pickles into < 10 MB `.csv.gz` parts (per profile/year) so true
+   path-dependent exits (partial take-profit then trail, ATR-scaled stops, time-of-day exits, scaled entries) and SPY/QQQ alignment can be tested.
+2. Export bt_cell29-style MTF features for the whole 2024-03..2026-11 history so alignment can get a proper fit/CHECK test (currently only 62 days).
+3. Pre-registered forward hypotheses (evaluate only on trades after 2026-11-18, >= 100 trades / 30 days, real logged spreads, no further tuning):
+   H1 (run 3) A TRAIL15/10, causal ticker liq >= 40, premium <= $2.33, fire age > 8;
+   H2 (this run) A TRAIL15/10, `atr_rel <= 0.92` (ATR below the ticker's own past signal-day average) and stock price <= ~$90.
+4. With exits limited to the four stored ones and entry features largely exhausted (~818k variations, none surviving), the remaining value is in
+   new data (paths, full MTF, SPY/QQQ, real quotes), not more mining of the same tables.
+
+Files: `research/results/2026-11-18_0322.csv.gz` (top rows per family, all vol/split/MTF singles and MTF pairs, 200 lowest-p eligible rows),
+script `research/scripts/run5.py` (`python -I run5.py <dl> <out> 651828`).
