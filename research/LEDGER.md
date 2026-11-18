@@ -328,3 +328,9 @@ then trail; exit at a fixed time of day on day 0..7; stock-ATR stop/target exits
 
 Files: `research/results/2026-11-18_0716.csv.gz` (all 872 exit-alone rows, call/put x exit rows, top rows, 300 lowest-p eligible rows); scripts
 `run7_build.py` (paths + stock features), `run7_sim.py` (replay), `run7_exits.py` (exit grid), `run7_eval.py` (`python -I run7_eval.py <dl> <out> 925759 <work> <big>`).
+
+**Data note (2026-11-18 08:40 PT): the large files are now reachable by scheduled runs.** Drive folder `screener_results/parts/` holds
+`cell37_scenario_trades.csv.gz` (1.5 MB), `cell37_option_bars_part0/1.pkl.xz` (5.0 / 5.8 MB, dict symbol -> 15-min OHLCV DataFrame, split by sorted key),
+`multi_stock_bars_part0/1.pkl.xz` (4.7 / 4.8 MB, the `adj` dict ticker -> 15-min OHLCV only). Verified: download works via the connector, and the content
+is plain pandas/numpy data (pickletools check). Load with `run7_build.py`-style restricted unpickler under `python -I` after `xz -d`; merge the two parts
+of each. Pipeline for the next runs: run7_build.py -> run7_exits.py -> run7_eval.py (adjust paths to the merged parts).
