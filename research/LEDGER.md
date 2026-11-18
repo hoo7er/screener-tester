@@ -76,3 +76,50 @@ signal count today; repeat ticker entries; membership in any existing entry set 
 
 Files: `research/results/2026-11-17_1824.csv.gz` (baselines, liquidity table, top/pre-registered rows, 200 lowest-p eligible rows per run),
 scripts `research/scripts/run1.py` (run 1) and `run2.py` (run 2: `python -I run2.py <dl> <out> 40 196920`).
+
+---
+
+## Run 2026-11-17 21:17 PT (run 2)
+
+**Data used** (Drive `screener_results`, read-only; no new files since run 1): `multi_entries_v2.csv`, `multi_real_results.csv` (same 180 days,
+fit < 2025-12-30 <= CHECK, 60 CHECK days), plus for the first time `real_exit_trades.csv` / `real_exit_trades_round2.csv` (recent replay,
+2026-09-23 .. 2026-11-16, 30-31 days, 28 + 16 exit rules) joined to `real_plan_cache.csv` for bars_with_trades_pct.
+Still blocked: `cell37_scenario_trades.csv` (18 MB) and both pickles are over the connector's 10 MB limit (re-tried, same error).
+
+**What was tested (70,690 new variations; cumulative 437,622; BH uses the cumulative count)** -- all new idea families, nothing from run 1 repeated:
+- (a) Causal history atoms (only past trades whose exit is before the entry date): ticker's past mean return / win rate / same-side mean
+  for the same exit, ticker has/has-no history, global regime = mean of the last 50 closed trades, days since the ticker's previous
+  signal, number of signals on the ticker in the past 90 days, same side vs flipped side vs previous signal, first-ever signal.
+  Singles (464), pairs among them (10,590), and each paired with every run-1 atom (59,498), x 4 exits x 2 profiles.
+- (b) 128 pre-registered ML selectors: Ridge and HistGradientBoosting (return target), Logistic and HGB classifier (win target), trained on
+  FIT only, thresholds from time-blocked 5-fold out-of-fold FIT predictions, keep top 10/20/30/50 %. bars_with_trades_pct NOT a feature.
+- (c) 10 meta-exit rules: per trade pick the exit (T13/S25, MOM1, MOM2, TRAIL15/10) with the highest HGB-predicted return, keep top x %.
+
+**Survivors: none.** min BH q = 1.0 (cumulative, this-run-only, and within the 138 pre-registered ML/meta rules alone).
+49,235 variations met the CHECK size rule (n >= 100, >= 30 days); only 30 were positive in both FIT and CHECK (0.06 %), 25 of those beat control,
+best sign-flip p = 0.01 (A TRAIL15/10 `n_sig_90d>8 & in_control_random`, CHECK +1.1 %, n=145, liquid-only -1.5 %) -- consistent with chance at this scale.
+- ML selectors: **0 of 128 positive in CHECK** (best A T13/S25 hgbc:win top10 %: CHECK -4.5 %, win 67.9 %). Most top-decile picks were worse in CHECK than FIT.
+- Meta-exit: all negative in CHECK (A -5.7..-8.2 %, B -3.0..-6.5 %); picking the "best" exit per trade does not generalise.
+- History atoms: ticker past performance, regime, and signal recency/frequency carry no stable information. The few positive CHECK pairs
+  all ride a run-1 dead end (cheap / OTM options: entry_px <= 2.33, mny <= -0.49 on A TRAIL15/10) and have 2025 negative.
+
+**Liquidity artifact confirmed on the recent 30-day exit grid (exploratory: < 30 days, no fit/CHECK split)** -- answers run-1 idea 4 for recent data:
+on contracts with bars_with_trades_pct >= 40 **every one of 44 exit rules is negative** after 5 % spread (A: -8.0 % TRAIL15/10 best, MOM1 -8.3 %,
+T13/S15 -8.8 %; B: -10.3 % T13/S15 best, TRAIL15/10 -10.8 %); on illiquid contracts the same rules show +5..+35 % (hold-to-time T-/S- A +35 %).
+So "no target / wide trail loses least" is mostly an illiquid-print effect. The overall B T-/S- +4.5 % is entirely illiquid (liquid -21.3 %).
+Tighter stop helps a little on liquid contracts (A T13/S15 -8.8 vs T13/S25 -10.9) -- noted, not a finding.
+
+**Dead ends added (don't repeat):** ticker past-result filters, global regime (last-50 trades) filter, days-since-last-signal / 90-day signal
+count / side flip vs previous signal, their pairs with run-1 atoms; Ridge/Logit/HGB top-k selectors on the run-1 feature set + history;
+model-picked per-trade exit among the 4 stored exits.
+
+**Next ideas**
+1. Same blocker as run 1: exit-path data (`cell37_scenario_trades.csv`, option and stock bars) must be split into < 10 MB parts
+   (e.g. per profile and year, `.csv.gz`) before scale-out, new trails, scaled entries or stock-bar features (gap, RVOL, SPY/QQQ alignment) can be tested.
+2. Evaluate everything on liquid contracts only, using a liquidity measure known AT ENTRY (e.g. trade count / volume of the contract in the
+   prior session), not bars_with_trades_pct over the hold. Needs pre-entry option bars (in the pickle).
+3. Use the logged real bid/ask quotes (add-option-quote-logger) once enough forward days exist, to replace the flat 5 % spread with real spreads.
+4. If more entry features are exported (rib_1h, mcol, run_dir), test ribbon/1H alignment and momentum run length.
+
+Files: `research/results/2026-11-17_2122.csv.gz` (run-3 top / ML / lowest-p rows, the 30 FIT+CHECK-positive rows, recent exit grid by liquidity),
+script `research/scripts/run3.py` (`python -I run3.py <dl> <out> 366932`).
