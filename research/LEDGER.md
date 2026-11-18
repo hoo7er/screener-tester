@@ -521,3 +521,18 @@ Asked after seeing the result above, so all of this is POST-HOC and EXPLORATORY 
   Short-horizon moves in this universe mean-revert slightly after a morning push. 67 % of screener entries come after a > +0.5 % move in the signal direction
   (the indicators are built from that move), which is why they tend to arrive after the push.
 - Candidate for pre-registration if the user wants it (H7): top-5 signals only when the stock has NOT already moved > +0.5 % in the signal direction since the open.
+
+### How late are the signals? (2026-11-18 13:50 PT; `top5_lateness.py`, descriptive)
+Signed stock move in the signal direction, BEFORE vs AFTER the signal bar's close (history, 180 days):
+| group | open -> signal | last 1 bar before | 4 bars before | 8 bars before | next 1 bar | next 4 bars | next 8 bars |
+|---|---|---|---|---|---|---|---|
+| top 5 (07:00 PT bar) | +1.02 % (79 % with side) | +0.27 % (64 %) | n/a (2nd bar of day) | n/a | +0.02 % (51 %) | -0.02 % (48 %) | -0.02 % (48 %) |
+| all screener entries | +1.36 % (82 %) | +0.16 % (60 %) | +0.68 % (75 %) | +1.78 % (98 %) | 0.00 % (50 %) | -0.02 % (49 %) | -0.02 % (50 %) |
+| random same day | -0.01 % (49 %) | -0.02 % (48 %) | -- | -- | -0.02 % (48 %) | -0.04 % (48 %) | -0.01 % (49 %) |
+**The move happens before the signal, not after it.** By the time the top 5 is printed (30 min after the open) the stock has already moved ~1 % its way in 79 % of cases;
+afterwards the edge is ~0. Being "early on the drift" means predicting the move at or before the open, which needs information known before the move
+(prior-day state, pre-market gap / volume, daily squeeze), not faster confirmation of the intraday move.
+
+**H7 (pre-registered 2026-11-18 13:50 PT, forward only, frozen):** top-5 signals after 2026-11-18 where the stock has NOT moved more than +0.5 % in the signal
+direction from today's open to the signal bar's close. Score with the frozen P1 (+/-1.5 % within 4 h, right-first vs wrong-first) and P2/H6 (+/-2 % by next-day close)
+rules, vs random same-side same-day entries. Evaluate at >= 100 qualifying signals and >= 30 days; until then 'too early'. (Expect only ~1 of 5 top-5 signals per day to qualify.)
