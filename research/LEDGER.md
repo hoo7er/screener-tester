@@ -536,3 +536,14 @@ afterwards the edge is ~0. Being "early on the drift" means predicting the move 
 **H7 (pre-registered 2026-11-18 13:50 PT, forward only, frozen):** top-5 signals after 2026-11-18 where the stock has NOT moved more than +0.5 % in the signal
 direction from today's open to the signal bar's close. Score with the frozen P1 (+/-1.5 % within 4 h, right-first vs wrong-first) and P2/H6 (+/-2 % by next-day close)
 rules, vs random same-side same-day entries. Evaluate at >= 100 qualifying signals and >= 30 days; until then 'too early'. (Expect only ~1 of 5 top-5 signals per day to qualify.)
+
+### Entry time 07:00 vs 08:00 vs 09:00 PT for the same top-5 picks (2026-11-18 14:15 PT; `top5_entry_times.py`, exploratory)
+Same 900 top-5 picks (chosen at 07:00 PT), entered at the close of the 07:00, 08:00 or 09:00 PT bar; frozen P1/P2 scoring; random control delayed the same way.
+| entry | P1 1.5 %/4 h hit | right / wrong first | vs random (pt) | P2 2 %/next day right / wrong first | vs random (pt) |
+|---|---|---|---|---|---|
+| 07:00 | 31.4 % | 28.0 / 27.9 | +2.0 (p 0.29) | 40.7 / 37.2 | +7.1 (p 0.04) |
+| 08:00 | 23.6 % | 21.7 / 21.7 | -0.4 (p 0.54) | 38.3 / 35.8 | +1.8 (p 0.32) |
+| 09:00 | 22.3 % | 20.8 / 19.2 | +5.0 (p 0.04) | 37.8 / 36.0 | +3.4 (p 0.19) |
+Waiting does not help: the 4-hour hit rate falls (less session left), right-first stays about equal to wrong-first, and the next-day tilt is largest at 07:00.
+"Not yet moved" subset (<= +0.5 % since the open at the entry time; H7's rule) at 07:00: P2 +10.8 pt vs random (p 0.04; CHECK +19.7, 2024 / 2025 / 2026 +6.7 / +5.2 / +20.7; n=380),
+P1 +5.2 pt (p 0.15, CHECK -0.5). At 08:00 / 09:00 the subset is weaker and flips sign by year. Post-hoc, 36 cells looked at; H7 stays a forward-only test.
