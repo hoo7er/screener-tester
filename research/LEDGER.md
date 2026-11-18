@@ -599,3 +599,24 @@ Fit < 2025-12-30 <= CHECK. Pass rule: same sign in fit and CHECK, CHECK n >= 100
   B1 = enter at the 6:30 PT open price [P1, P2]; B2 = enter at the close of the first 15-min bar (6:45 PT) only if that bar closed in the candidate direction
   (baseline = all tickers whose first bar closed in that direction) [P1, P2].
 Reported (not primary): per year, per side, 1H black, daily black/green, Wilson CIs, and forward days.
+
+### Result -- "Earlier squeezes" test (run 2026-11-18 14:50 PT; `squeeze_mtf.py`)
+Data: A = 3,036 historical screener signals (+ 900 random), 180 days; B = 49 tickers x 677 trading days (2024-03-06..2026-11-16), 10,710 watchlist candidates
+(fit 6,914 / CHECK 3,796 ticker-day-sides, 221 CHECK days). 1H state of screener signals: green 37 %, black 28 %, red 28 %, orange 6 % (random entries about the same).
+| primary test | score | CHECK n / days | right / wrong first | baseline right / wrong | vs baseline fit / CHECK (pt) | p | BH q (8) |
+|---|---|---|---|---|---|---|---|
+| A1 screener, 1H still coiled (orange/red) | P1 1.5 %/4 h | 391 / 58 | 31.5 / 27.9 | 30.0 / 32.3 | -2.9 / +4.1 | 0.33 | 0.73 |
+| A1 | P2 2 %/next day | 391 / 58 | 40.9 / 41.2 | 43.0 / 40.0 | +1.8 / +2.1 | 0.40 | 0.73 |
+| A2 screener, 1H green (fired) | P1 | 480 / 60 | 29.4 / 33.1 | 30.0 / 32.3 | +1.4 / -9.4 | 0.90 | 0.94 |
+| A2 | P2 | 480 / 60 | 44.4 / 44.6 | 43.0 / 40.0 | +2.7 / -0.9 | 0.55 | 0.73 |
+| B1 daily coil + 2-day momentum, enter at 6:30 PT open | P1 | 3,796 / 221 | 38.6 / 35.6 | 37.8 / 37.8 | +0.1 / +2.4 | 0.06 | 0.34 |
+| B1 | P2 | 3,796 / 221 | 44.6 / 42.0 | 43.8 / 43.8 | -0.5 / +2.2 | 0.09 | 0.34 |
+| B2 B1 + first 15-min bar closes with the side, enter 6:45 PT | P1 | 1,994 / 221 | 31.0 / 34.1 | 33.5 / 33.6 | +0.2 / -3.1 | 0.94 | 0.94 |
+| B2 | P2 | 1,994 / 221 | 42.5 / 41.7 | 42.7 / 43.0 | +1.0 / +0.2 | 0.47 | 0.73 |
+**Verdict: 0 of 8 pass.** A 1H coil on the screener signal is not reliably better than a 1H green one (sign flips between fit and CHECK); the pre-open daily
+watchlist is ~0 in fit and only slightly positive in CHECK; waiting for the first 15-min bar to confirm removes even that. First-bar direction alone: 0.
+**Exploratory (not primary, post-hoc subsets):**
+- Top-5 signals with 1H still coiled, P2: fit +7.3 / CHECK +22.3 pt (p 0.02, n=118, 52 days), 2024 / 2025 / 2026 +8.5 / +6.4 / +22.3. Same family as H7 ("not yet moved"). Small n.
+- Daily watchlist PUT side, open entry: CHECK +6.4 (P1) / +7.6 (P2) pt, p < 0.01, but fit +0.2 / +1.5 and 2024-2025 ~0 -> a 2026 effect.
+**H8 (pre-registered 2026-11-18 14:50 PT, forward only, frozen):** top-5 signals after 2026-11-18 whose 1H squeeze (screener's squeeze_calc on session-aligned hours,
+hour in progress included) is orange or red at the signal bar; frozen P1 / P2 scoring vs random same-side same-day; >= 100 signals and >= 30 days before any conclusion.
