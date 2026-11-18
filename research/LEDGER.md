@@ -334,3 +334,60 @@ Files: `research/results/2026-11-18_0716.csv.gz` (all 872 exit-alone rows, call/
 `multi_stock_bars_part0/1.pkl.xz` (4.7 / 4.8 MB, the `adj` dict ticker -> 15-min OHLCV only). Verified: download works via the connector, and the content
 is plain pandas/numpy data (pickletools check). Load with `run7_build.py`-style restricted unpickler under `python -I` after `xz -d`; merge the two parts
 of each. Pipeline for the next runs: run7_build.py -> run7_exits.py -> run7_eval.py (adjust paths to the merged parts).
+
+---
+
+## Run 2026-11-18 09:18 PT (run 7 of the schedule; script set run8_*)
+
+**Data used** (Drive `screener_results`, read-only). Large files now pulled by the scheduled run from `parts/` (xz/gz, restricted unpickler
+`research/scripts/safeload.py` under `python -I`; allows only pandas/numpy/tz objects; pytz tz objects mapped to zoneinfo): `cell37_scenario_trades.csv.gz`,
+`cell37_option_bars_part0/1`, `multi_stock_bars_part0/1`; the run-6 replay pipeline (run7_build -> run7_exits) re-ran and reproduced the 466-exit grid.
+**New files since run 6, used for the first time:** `multi_iv_features.csv` (Black-Scholes IV of the entry contract, 20-day realised vol, IV/RV, all 11,688 rows),
+`multi_early_features.csv` (squeeze phase FIRED / COMPRESSING / other, compression bars, stretch in ATR, extension %, recomputed squeeze colour),
+`multi_volume_features.csv` (average daily $ volume, RVOL on the fire bar, volume-confirmed flag). Same split: 180 days, fit < 2025-12-30 <= CHECK (60 days).
+The user's own `multi_iv_tests.csv` / `multi_volume_tests.csv` / `multi_early_tests.csv` (half-split tests, none WORKS) were read for context only.
+
+**What was tested (707,647 new variations; cumulative 2,147,622; BH uses the cumulative count)**
+- **187 new exits** (`run8_exits.py`, same fill conventions as run 6): no-progress time stop (at bar 2/4/8/13/26 sell if below -10/0/+5 %, else base exit
+  time / S40 / trail 15-15 / T13S25 / trail 30-25 S40; 75); breakeven stop after +5..+30 % with 6 bases (30); stock cross-back stop at 0 / 0.25 ATR with
+  ATR target 1/2 and 3 bases (18); **scaled entries** (half at signal, add the other half at bar 1/2/4/8 only on a -10 / -20 % dip, a +10 % rise or any rise;
+  4 exit bases; 64).
+- **104 new entry atoms per profile** (fit quintiles + categories): iv, rv20, IV/RV, IV-RV, causal ticker IV rank, IV vs same-day mean, phase, compression bars,
+  stretch, |stretch|, extension %, sq_calc, log $ADV, RVOL on fire, volume-confirmed, IV above/below RV.
+- New exits alone; new exits x every old+stock atom (250); **every exit (466 old + 187 new) x every new atom**; pre-registered by FIT only (PLAN, Colab TRAIL15/10,
+  top-3 FIT old exits, top-3 FIT new exits) x every new-atom x (old or new) atom pair.
+
+**Survivors: none.** min BH q = 1.0 (cumulative and this-run); new-exits-alone family (374 rows) min q = 0.996.
+580,260 variations met the CHECK size rule; 148,329 positive in FIT and CHECK, almost all on hold-to-time-style exits (see below); best sign-flip p = 5e-5
+(resolution floor), best normal p ~ 2e-4 -- BH at 2.1M tests would need ~5e-8.
+- **New exits alone: none usable.** Breakeven, no-progress and stock-cross-back exits: 0 of 246 positive in CHECK on either profile (liquid-contract medians
+  A -5..-7 %, B -7..-16 %). Scaled entries: 17 of 128 positive in FIT and CHECK (best A `SCL k8 dip10, hold to time` FIT +7.3 / CHECK +4.4 %), but **every one
+  is worse than the random control with the same exit** (A -2.6..-7.7 pt, B -11..-17 pt) and negative on liquid contracts (A -0.5..-4.4 %, B -10..-26 %).
+  Averaging down into a hold-to-time position just adds more of the same lottery-like payoff.
+- **Real IV / IV-RV / IV rank do not rescue the plan or the Colab trail:** best CHECK on PLAN T13/S25 is -7.3 % (A, rv20 low quintile), on TRAIL15/10 +1.2 % (B, low ticker
+  IV rank; FIT -1.6 %, liquid -8.2 %). Consistent with the user's own half-split tests (B ivrv TRAIL looked good in fit, p_chk 0.40).
+- Phase / compression bars / stretch / extension / $ADV / RVOL-on-fire / volume-confirmed: no single atom positive in FIT and CHECK on PLAN or TRAIL15/10.
+
+**Exploratory only (not a finding).** The strongest-looking rows are A ~7 DTE, scaled-entry or delayed-entry **hold-to-time** exits on call-heavy days with IV <= RV,
+e.g. `SCL k8 dip20, hold to time` & `ivrv_bs<=1.14 & call_share>0.47`: FIT +13.0 % (n=1,430) / CHECK +21.3 % (n=518, 43 days, s2.5 +22.6 %), win 46 %,
+every year positive (2024 +12, 2025 +13, 2026 +23), liquid subset +14 %, p_flip 5e-4, q = 1.0. Why it is not trusted:
+median trade -6 %, worst-10 % -89 %, the top 10 % of trades make 114 % of the total; dropping the 10 best tickers cuts CHECK to +6.5 %; in CHECK the
+filter's puts (+34 %) carry it while its FIT puts were -2.6 %. Most importantly, **random-control CALLS with the same exit do as well or better** (A SCL k8 dip20 time:
+screener calls FIT +12.9 / CHECK +10.6 %, random calls +15.2 / +12.4 %; DLY s2_up_time: screener calls +9.8 / +9.4 %, random calls +11.5 / +11.7 %).
+So this is long-call beta in a rising, survivor-biased 49-name universe, not screener skill -- confirms run 6's note.
+
+**Dead ends added (don't repeat):** no-progress time stops (k 2-26 bars, th -10..+5 %); breakeven stops after +5..+30 %; stock cross-back stops (0 / 0.25 ATR);
+scaled entries (add on -10/-20 % dip or on strength at bar 1-8) with time / trail / T13S25 / S40 bases; real BS IV, RV20, IV/RV, IV-RV, causal ticker IV rank,
+IV vs day; early-phase squeeze geometry (phase, compression bars, stretch, extension, sq_calc); $ADV, RVOL on fire, volume-confirmed; all with every exit and in pairs.
+
+**Next ideas**
+1. The decisive missing check is survivor bias / market beta: add SPY and QQQ (stock + options) and a point-in-time universe so that "hold calls to time"
+   can be compared with simply holding SPY/QQQ calls over the same windows. Until then any call-side hold result is beta.
+2. Entry-side information looks exhausted on these tables (~2.15M variations, no survivor; random entries match or beat screener entries on the best exits).
+   The next useful step is forward data: evaluate H1/H2/H4 only on trades after 2026-11-18 with logged real spreads (`tradability_log`, `tradability_delta_log`).
+3. Future runs should first check Drive for genuinely new data (SPY/QQQ bars, point-in-time universe, longer forward logs) and keep mining light otherwise,
+   since each extra batch only raises the multiple-testing bar.
+
+Files: `research/results/2026-11-18_0918.csv.gz` (top rows, all 374 new-exit-alone rows, 300 lowest-p rows that are positive in FIT and CHECK and on liquid
+contracts and beat control in both, all new-atom rows on PLAN / TRAIL15/10); scripts `run8_merge_parts.py` + `safeload.py` (load Drive parts),
+`run8_sim.py`, `run8_exits.py`, `run8_eval.py` (`python -I run8_eval.py <dl> <out> 1439975 <work> <big>`; needs `exits.pkl` from run7_exits.py).
