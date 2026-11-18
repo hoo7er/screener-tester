@@ -653,3 +653,21 @@ P2 (+/-2 % through the next day's close), right-first minus wrong-first; cells =
 Pass: same sign fit (< 2025-12-30) and CHECK, CHECK n >= 100 and >= 30 days, q < 0.10. Reported, not primary: per year, per side, and the **lead time** vs the
 screener: on the 180 days with screener entries, share of triggers followed later the same day by a screener signal on the same ticker and side, median bars of lead,
 and the price advantage (signed % between the trigger entry and the later screener entry).
+
+### Result -- "Catch the drift early" trigger scan (run 2026-11-18 15:30 PT; `early_triggers.py`)
+580,866 ticker-bar-sides scanned (06:45-10:00 PT closes, 677 days). Triggers: E1 4,768, E2 4,635, E3 16,475, E4 5,459. Points = right-first minus wrong-first vs the plain
+direction rule at the same day / side / hour.
+| primary test | P1 1.5 %/4 h fit / CHECK (p) | P2 2 %/next day fit / CHECK (p) | BH q |
+|---|---|---|---|
+| E1 15m fire inside a 1H coil | -2.5 / +0.1 (0.48) | -1.4 / -0.7 (0.60) | 0.85 |
+| E2 15m fire, 1H already green | +1.4 / -1.2 (0.73) | -3.4 / -1.9 (0.77) | 0.85 |
+| E3 momentum turn while 15m still coiled | +0.2 / +0.6 (0.29) | -0.3 / -1.0 (0.80) | 0.85 |
+| E4 E3 + 1H also coiled | +0.3 / -2.2 (0.85) | -0.5 / -1.8 (0.76) | 0.85 |
+**Verdict: 0 of 8 pass; every trigger is within ~2 points of the plain momentum-direction baseline.** Squeeze timing (15m fire, 1H coil, pre-fire momentum turn)
+adds no direction information beyond the momentum sign itself. (E3 PUT-only CHECK +3.8 / +3.2, p 0.01 / 0.05, but fit +1.0 / +0.2 -> not consistent.)
+**Lead time vs the screener (180 entry days):** E1 / E2 fire about when the screener does (26 % / 24 % followed by a screener signal, median lead 1 bar, price advantage ~0.0-0.1 %).
+E3 / E4 are genuinely early: when a screener signal follows, it is a median **5 bars (75 min) later and ~0.7-0.9 % further along** -- but only **6 %** of E3/E4 triggers
+are followed by a screener signal; the other 94 % never become one, and overall E3 is a coin flip (right 24.6 / wrong 23.7 %).
+Read: earlier squeeze-based triggers do fire before the move, but they fire before many non-moves too. The screener looks right in hindsight because it waits for the move
+to show; any earlier version of the same indicators gives up that selection. Catching the drift early needs information that separates the 6 % from the 94 % at trigger time
+(not in the price-based squeeze/momentum set tested here: candidates are market/sector context at the open, news/earnings, pre-market volume, options flow).
