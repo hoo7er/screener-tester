@@ -391,3 +391,69 @@ IV vs day; early-phase squeeze geometry (phase, compression bars, stretch, exten
 Files: `research/results/2026-11-18_0918.csv.gz` (top rows, all 374 new-exit-alone rows, 300 lowest-p rows that are positive in FIT and CHECK and on liquid
 contracts and beat control in both, all new-atom rows on PLAN / TRAIL15/10); scripts `run8_merge_parts.py` + `safeload.py` (load Drive parts),
 `run8_sim.py`, `run8_exits.py`, `run8_eval.py` (`python -I run8_eval.py <dl> <out> 1439975 <work> <big>`; needs `exits.pkl` from run7_exits.py).
+
+---
+
+## Run 2026-11-18 12:17 PT (run 8 of the schedule; script set run9_*)
+
+**Data used** (Drive `screener_results`, read-only). **No new result/feature files since run 7** (only the live logs `tradability_log.csv`,
+`tradability_delta_log.csv`, `top5_history.csv` grew). Rebuilt the replay pipeline from `parts/` (run8_merge_parts -> run7_build -> run7_exits -> run8_exits;
+653 stored exits reproduced). New inputs this run: the sector map `data/sectors.csv` (main) and forward data from `origin/main`. Same split: 180 days,
+fit < 2025-12-30 <= CHECK (60 days).
+
+**Method change: side-matched control.** Besides the usual same-day `control_random` mean, every row now also reports `vs_side` = selected trades minus
+random-control trades **of the same side on the same day** (day x side cells). This removes most of the long-call beta that made runs 6-7's hold-to-time
+results look good. A finding must beat both controls.
+
+**What was tested (460,685 new variations; cumulative 2,608,307; BH uses the cumulative count)** -- new families only:
+- (a) **Sector atoms** (91 per profile, causal at the decision bar, `run9_build.py`): sector-peer intraday / prior-day / 5-day move with vs against the side,
+  ticker relative strength vs its sector (intraday and 5-day), sector breadth with the side, sector vs 49-name market, same-sector same-side / opposite-side
+  signal counts so far today, sector membership, combos (sector against & RS positive, sector with & RS negative, lone-in-sector, sector cluster >= 3, sector conflict).
+  x every one of the 698 exits (121,564 rows).
+- (b) **VT exits** (45): volatility-scaled option trail, unit u = daily ATR% x 0.5 x stock/option price (option % for a 1-ATR move; median ~55 %),
+  trail k = 0.25-1.5 u, activation 0 / 0.5 / 1 u, initial stop none / 1 / 2 u. Alone (90) and x every old+stock atom (22,455).
+- (c) All 653 stored exits alone re-scored against the side-matched control (1,246).
+- (d) Pre-registered by FIT only: PLAN, Colab TRAIL15/10, top-2 FIT old exits, top-2 FIT VT exits x (sector atom & old atom | sector atom pair) (315,330).
+
+**Survivors: none.** min BH q = 1.0 (cumulative and this-run); VT-alone family min q = 0.997. 415,114 rows met the CHECK size rule; 85,902 positive in FIT and CHECK,
+5,001 of those beat both controls in FIT and CHECK (best one-sided p vs side control 6e-4, best sign-flip p 7e-4 -- far from the ~4e-8 BH needs at 2.6M tests).
+- **VT exits alone: 0 of 90 positive in CHECK, 0 positive on liquid contracts.** Best A k1.5 a1.0 no stop: CHECK -1.2 % (win 36.9 %), liquid -5.7 %; B k0.25 a1.0: -0.1 %, liquid -15.8 %.
+  Scaling the trail to the stock's ATR does not beat fixed-% trails.
+- **Side-matched control, all exits alone: screener entries do NOT beat random same-side same-day entries.** Median CHECK `vs_side` across 653 exits: A -1.2 pt,
+  B -5.8 pt; only 7 of 1,246 exit x profile rows beat the side control in both FIT and CHECK. PLAN T13/S25 vs side: A -0.9, B +1.0; TRAIL15/10: A -0.4, B -3.7.
+  So the screener's timing/selection adds nothing over picking a random name of the same direction on the same day (and on B it subtracts).
+- Sector atoms on PLAN / TRAIL15/10: 5 of 360 positive in CHECK, **0 positive in both FIT and CHECK**.
+
+**Exploratory only (not a finding).** One coherent pattern on A (~7 DTE): **ticker stronger than its sector while the sector moves against the trade side**
+(`sec_against_rs_pos`) helps on wide-trail / hold exits, and its mirror (`sec_with_rs_neg`, sector with the side but ticker lagging) hurts on nearly all exits.
+A `VT k1.0 a0 no stop` & `sec_against_rs_pos`: FIT +1.6 % (n=1,188) / CHECK +9.6 % (n=587, 57 days), win 41 %, vs side control +1.4 / +7.3 pt (p=0.15), liquid +3.9 %;
+but 2025 -3.6 %, calls +9.6 % vs puts -1.2 %, median trade -18 %, the top 10 % of trades make ~5x the total. On PLAN it is -8.6 % (CHECK). The strongest rows
+(SCL hold-to-time & sector/market-against filters, CHECK +20..+30 %, beating both controls) are the same lottery-like exits as runs 6-7 (worst-10 % -83..-95 %), q = 1.0.
+
+**Forward tally** (read-only; not used for any selection; not in the BH count). forward_start 2026-11-13; **3 forward days** (Nov 13, 16, 17 -- the 18th not yet in trades), 361 rows, 26 variants
+(n = 10-15 each). Stock-move units: `control_random` n=15, win 73 %, +0.18 ATR; every screener variant is below it (-0.06 to -0.32 ATR vs control; best `dot_compressing_black`
++0.12 ATR, win 80 %, n=15). **Too early, no conclusion.**
+- Live vs replay: only Nov 13 has both; replay rows that day cover only the 3 later-added variants (screener_top5, hot_fire_hiatr, control_random_hiatr). On ticker+side+decision_end:
+  7 matched (identical entry price and ret_atr, diff 0), 40 forward-only / 5 replay-only -- explained by the different variant sets, no timing or look-ahead mismatch seen.
+- Feature drift vs history: forward entries are higher-vol (atr_pct median 6.1 vs 3.9 %), higher opp (82 vs 76), later in the fire (fired median 18 vs 4 bars), fewer tight bars (7 vs 10),
+  put-heavy (66 % vs 49 %), more setup=True (79 % vs 61 %), fewer green dots (42 vs 59 %); time of day unchanged (median 07:15 PT); all tickers in the historical universe.
+  A 3-day, falling-market sample, so drift is expected; recheck weekly.
+- **Real spreads are about twice the 5 % assumption.** Forward entries can't be joined to quotes yet (the repo quote log starts Nov 18, trades end Nov 17). The Nov 18 entry quotes
+  (58 per profile): median spread A 10.3 %, B 9.5 %, only 17 % <= 5 %. Drive `tradability_log` (3 days, top names): median A 6.7 %, B 6.4 %; `tradability_delta_log` (delta-band strikes):
+  A 13.4 %, B 11.9 %. The run-3 spread model (~5 %) looks optimistic; if this holds, every replay result above is ~2-3 pt too high.
+- Pre-registered H1 / H2 / H4 (and H5 below): **0 qualifying trades after 2026-11-18 -- not yet testable.**
+
+**Dead ends added (don't repeat):** sector peer move / breadth / relative strength vs sector / sector vs market / same-sector signal clustering / sector membership,
+alone with every exit and paired with old atoms on PLAN, TRAIL15/10 and the FIT-best exits; ATR-scaled option trails (VT k 0.25-1.5, act 0-1, stop none-2).
+
+**Next ideas**
+1. Pre-register **H5** (forward only, no tuning): A ~7 DTE, `sec_against_rs_pos` (sector peers' intraday move against the side, ticker's intraday move minus sector's in the side's favour),
+   exit VT k1.0 (trail = one daily-ATR-equivalent option move, active from entry, no stop). Evaluate after 2026-11-18 with real logged spreads once >= 100 trades / 30 days.
+2. Use the side-matched control as the default from now on: on all historical tables the screener does not beat random same-side entries, so the remaining question is
+   direction (market regime), not screener selection. A simple regime test (e.g. side = direction of SPY's 20-day trend) needs SPY/QQQ bars, still missing.
+3. Replace the flat 5 % spread with the logged real spreads per ticker once the quote log has >= 2 weeks; first look says ~10 % at entry.
+4. Mining of the existing tables is effectively exhausted (2.6M variations, no survivor). Future runs: check Drive for new data first; otherwise keep the run to the forward tally plus small, new families.
+
+Files: `research/results/2026-11-18_1222.csv.gz` (tables: top_rows, exit_alone_with_side_control, sector_atoms_on_plan_trail, forward_tally); scripts `run9_build.py`
+(sector features + VT exits; `python -I run9_build.py <scratch> data/sectors.csv`), `run9_eval.py` (`python -I run9_eval.py <dl> <out> 2147622 <work> <big>`),
+`fwd_tally.py` (`python -I fwd_tally.py <main data dir> <dl> <out.csv>`).
