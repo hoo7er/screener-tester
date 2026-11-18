@@ -123,3 +123,51 @@ model-picked per-trade exit among the 4 stored exits.
 
 Files: `research/results/2026-11-17_2122.csv.gz` (run-3 top / ML / lowest-p rows, the 30 FIT+CHECK-positive rows, recent exit grid by liquidity),
 script `research/scripts/run3.py` (`python -I run3.py <dl> <out> 366932`).
+
+---
+
+## Run 2026-11-18 00:17 PT (run 3)
+
+**Data used** (Drive `screener_results`, read-only; no new result files since run 2): `multi_entries_v2.csv`, `multi_real_results.csv`
+(same 180 days, fit < 2025-12-30 <= CHECK, 60 CHECK days, 11,688 entry x profile rows), and for the first time `tradability_log.csv`
+(240 real bid/ask quotes, 15 tickers, logged 2026-11-16/17) and `cell37_scenarios_by_year.csv`.
+Still blocked: `cell37_scenario_trades.csv` (18 MB, re-tried) and both pickles (> 10 MB connector limit).
+Repo replay trades carry rib_1h / mcol / run_dir, but they overlap the option results on only 11 days (452 rows) -- too few to test; skipped.
+
+**What was tested (214,206 new variations; cumulative 651,828; BH uses the cumulative count)** -- new families only:
+- (a) **Causal ticker liquidity known at entry** = mean bars_with_trades_pct of the ticker's earlier trades whose exit is before the entry date
+  (corr. with the trade's own in-hold liquidity: 0.74 on A, 0.67 on B, so it is a usable pre-entry proxy). 96 single tiers (>= / < 20..60, history >= 3/10),
+  then inside tiers `cliq>=40`, `cliq>=30`, `c_hist>=3`: every run-1 atom (3,148) and every pair of run-1 atoms (194,503 three-way conditions).
+- (b) Within-bar ranking: keep top 1/2/3 signals of the same decision bar by opp / atr_pct / tight / fired / premium%, high or low (240).
+- (c) Portfolio rules: skip if the ticker is already held; max 3/5/10/20 open positions, with/without that rule (72).
+- (d) Pre-registered triples: 25 run-1 atoms with the best FIT average per profile x exit -> all triples (16,147).
+- (e) Cost realism: spread model fitted on the real logged quotes, log(spread%) = 1.31 + 0.28 log(mid) - 0.04 log(DTE) (resid sd 0.72),
+  applied per trade. Estimated median spread on the historical contracts: A 4.7-5.3 %, B 5.1-5.8 % -> real-quote cost is about the flat 5 % assumption
+  (baselines move by only 0.0-0.5 pt, e.g. A TRAIL15/10 CHECK -5.2 % flat vs -5.4 % modelled; B T13/S25 -11.4 vs -11.9). Caveat: 15 tickers, 2 days, liquid names only.
+
+**Survivors: none.** min BH q = 1.0 (cumulative and this-run-only); within the 408 small pre-specified rules (liq tiers, bar rank, portfolio) min q = 1.0.
+143,515 variations met the CHECK size rule; 207 were positive in both FIT and CHECK (0.14 %), 174 of those beat control; best sign-flip p = 0.011
+(B MOM1 `call_share>0.47 & entry_px<=3.68 & tight>8`, CHECK +1.0 %, n=100) -- expected by chance at this scale.
+- Causal-liquidity tiers alone: **0 of 92 positive in CHECK** (best B TRAIL15/10 `cliq>=50` -0.6 %, n=472). Liquid tickers are not better; the
+  illiquid-print effect is not something a pre-entry liquidity filter can harvest (and it would not be fillable anyway).
+- Bar ranking: 0 of 240 positive in CHECK (best A TRAIL15/10 top-1 by fire age -2.1 %). Portfolio caps / no-duplicate: 0 of 72 positive (best -3.9 %).
+- 70 Cell-37 exit scenarios by year: **0 of 70 positive in ANY single year (2024, 2025, 2026)** -- the exit grid has no year where it works.
+
+**Exploratory only (not findings; noted so they are not re-mined).** The only conditions positive in FIT, CHECK and every year are again cheap options:
+A TRAIL15/10 `[cliq>=40] fired>8 & entry_px<=2.33` (CHECK +5.2 %, win 50 % [Wilson ~40-60], n=108, 49 days, raw p=0.076; liquid-in-hold subset +2.8 %, n=99);
+B TRAIL15/10 `side=CALL & entry_px<=3.68 & tight>4` (CHECK +8.3 %, n=118, but liquid-in-hold subset -3.7 %). Same cheap/OTM family as run-1's dead end;
+on B it depends on illiquid contracts. Worst-10 % average loss in these sets is about -47..-64 %.
+
+**Dead ends added (don't repeat):** causal ticker-liquidity tiers and their 1- and 2-atom refinements; within-bar top-k ranking by opp/atr/tight/fired/premium;
+max-open-position caps and skip-if-already-held; triples of the best-FIT run-1 atoms. Flat 5 % spread vs quote-based spread model: not the reason results are negative.
+
+**Next ideas**
+1. Still the main blocker: split `cell37_scenario_trades.csv` and the option/stock bar pickles into < 10 MB parts (per profile/year, `.csv.gz`) so
+   new exit paths (scale-out, ATR-based trails, time-of-day exits, scaled entries) and stock-bar features (gap, RVOL, SPY/QQQ alignment) can be tested.
+2. Pre-register ONE hypothesis for forward data only (no more mining): A ~7 DTE, TRAIL15/10, ticker causally liquid (past bars_with_trades_pct >= 40),
+   option premium <= ~$2.33, fire age > 8. Evaluate only on trades after 2026-11-18 once >= 100 trades / 30 days exist, with real logged spreads.
+3. Re-export entries with rib_1h / mcol / run_dir for the full 2024-2026 history so ribbon/1H alignment and momentum-run length can be tested on option returns.
+4. Grow the real-quote log (tradability_log) across more tickers/days to replace the flat spread with a per-ticker estimate.
+
+Files: `research/results/2026-11-18_0024.csv.gz` (real-spread baselines, all liq-tier / bar-rank / portfolio rows, top rows per family, 40 lowest-p FIT+CHECK-positive rows),
+script `research/scripts/run4.py` (`python -I run4.py <dl> <out> 437622`).
