@@ -40,6 +40,23 @@ Settings live in `tester/variants.py` (`TARGET_PCT`, `STOP_PCT`, `PLAN`, `EXIT_S
 changes and fills that are not at the mid, and it assumes you buy at the mid with a limit order. It is a fair way to compare entries against the random
 control with the same exits, but it is not real option P&L. Per-trade detail for both profiles is in `data/plan.csv.gz`.
 
+## Research labels (`tester/labels.py`)
+
+Every hypothetical entry now also records eight ex-ante **labels** (computed from data available at the signal bar; they are **not** used in any score or filter). They come from the multi-year replay in the research notebook (Cells 38-40), where nothing passed its significance test but several leaned the same way, so the point here is to check them on entries nobody tuned on.
+
+| label | meaning |
+|---|---|
+| `rvol_bar` / `rvol_cum` / `rvol_fire` | volume of the signal bar / the day so far / the bar where the squeeze fired, relative to the same time of day over the previous 20 days |
+| `confirmed` | 1 = the signal bar closed in the trade direction on >= 1.5x normal volume |
+| `adv_usd` | 20-day average daily dollar volume (liquidity) |
+| `phase` | `COMPRESSING` (15m squeeze orange/red), `FIRED` (fresh fire after >= 4 orange/red bars) or `other` |
+| `comp_bars` | bars in a row the 15m squeeze has been orange/red (26 = one session) |
+| `stretch_atr` | distance from the 20-day average in the trade direction, in daily ATRs (negative = trading against the recent move) |
+| `rv20` | realized volatility of the previous 20 days (compare with the implied vol in `data/quotes`) |
+
+Day files settled before this existed are filled in automatically on the next `settle` (the labels use only data from before each signal, so they are the same as if recorded then).
+`reports/labels.md` / `data/labels.csv` compare the group the replay leaned towards with the other (eight fixed comparisons per profile) on **forward** entries only. A verdict needs >= 30 trades in each group on >= 8 days, and `q` corrects for the number of comparisons. Until then every row says "too thin".
+
 ## One-time setup
 
 1. Put these files in a GitHub repo (keep the folder layout, including the hidden `.github/workflows` folder).

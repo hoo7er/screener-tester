@@ -5,10 +5,17 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
+from .core import LABEL_COLS
 from .variants import (GAP_SKIP_ATR, HOLD_BARS, MAX_PER_DAY, MAX_PER_SECTOR, SL_ATR, TOP_N, TP_ATR, TRAIL_ATR,
                        VARIANTS)
 
 PATH_BARS = 16      # records the move at +1 ... +16 bars after entry (shows where the edge peaks)
+
+
+def _lab(r, c):
+    """A research label for the trade row (rounded; blank when the panel could not compute it)."""
+    x = r.get(c, np.nan) if hasattr(r, "get") else getattr(r, c, np.nan)
+    return round(float(x), 4) if isinstance(x, (int, float, np.floating, np.integer)) and not isinstance(x, bool) else x
 
 
 def _mask(df, v):
@@ -136,5 +143,5 @@ def run_day(day_df, day, kind, only=None):
                              side="CALL" if side == 1 else "PUT", decision_end=r.end,
                              entry=g.open_[pos + 1], atr_pct=r.atr, opp=round(r.opp, 1), setup=bool(r.setup),
                              sq=r.sq, fired=r.fired, tight=r.tight, run_dir=r.run_dir, rib_1h=r.rib_1h,
-                             mcol=r.mcol, **res, **{f"p{k + 1}": round(x, 3) for k, x in enumerate(path)}))
+                             mcol=r.mcol, **{c: _lab(r, c) for c in LABEL_COLS}, **res, **{f"p{k + 1}": round(x, 3) for k, x in enumerate(path)}))
     return pd.DataFrame(rows)

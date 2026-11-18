@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from . import core, engine, plan, quotes, report
+from . import core, engine, labels, plan, quotes, report
 from .variants import VARIANTS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -182,6 +182,21 @@ def live():
 
 
 # ---------------- settle ----------------
+def backfill_labels(f, old, sub):
+    """Adds the research labels (core.LABEL_COLS) to a day file written before they existed. Labels use only data from before each signal, so they are the same as if recorded then."""
+    lab = sub[["ticker", "end"] + [c for c in core.LABEL_COLS if c in sub.columns]].copy()
+    lab["decision_end"] = lab.pop("end").astype(str)
+    lab = lab.drop_duplicates(["ticker", "decision_end"])
+    out = old.merge(lab, on=["ticker", "decision_end"], how="left")
+    cols = list(old.columns)
+    at = cols.index("mcol") + 1 if "mcol" in cols else len(cols)
+    new_cols = [c for c in core.LABEL_COLS if c in out.columns]
+    out = out[cols[:at] + new_cols + cols[at:]]
+    out.to_csv(f, index=False)
+    print(f"{f.stem} labels added to {len(out)} trades ({int(out['phase'].notna().sum())} with a squeeze phase)")
+    return out
+
+
 def settle(bars=None, save=True):
     now = core.now_et()
     if bars is None:
@@ -211,6 +226,8 @@ def settle(bars=None, save=True):
         if f.exists():
             # testers added after this day was settled are filled in afterwards and labelled "replay"
             old = pd.read_csv(f) if f.stat().st_size > 0 else pd.DataFrame(columns=["variant"])
+            if len(old) and "phase" not in old.columns:
+                old = backfill_labels(f, old, sub)          # days settled before the research labels existed get them from the stored bars
             missing = [v["name"] for v in VARIANTS if v["name"] not in set(old["variant"])]
             if missing:
                 add = engine.run_day(sub, d.date(), "replay", only=missing)
@@ -240,6 +257,10 @@ def settle(bars=None, save=True):
     scored = plan.compute(TRADES, BARS)          # your exits: +13% target / -25% stop / time stop on every entry
     report.write_reports(TRADES, DATA, REPORTS, pd.read_csv(q_file) if q_file.exists() else None, plan=scored)
     print("reports updated")
+    try:
+        labels.write_label_report(scored, report.load_trades(TRADES), REPORTS, DATA)      # reports/labels.md: do the research hints hold on forward entries?
+    except Exception as e:
+        print("label report skipped:", type(e).__name__, str(e)[:100])
     try:
         quotes.summary(write=True)                  # reports/spreads.csv: real spreads and real round trips
     except Exception as e:
