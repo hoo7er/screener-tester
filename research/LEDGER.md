@@ -505,3 +505,19 @@ options and not proven. This matches the option results (the screener doesn't be
 Evaluate at >= 100 signals and >= 30 days (~20 trading days at 5 per day).
 
 Files: `research/results/2026-11-18_1305_top5_direction.csv.gz` (primary, grid, forward tables).
+
+### Exploratory follow-up -- 1-hour windows, where direction works, why trends aren't caught (2026-11-18 13:35 PT; `top5_momentum.py`)
+Asked after seeing the result above, so all of this is POST-HOC and EXPLORATORY (no finding possible). Data: 900 top-5 + 3,036 unique screener entries
+(all non-control sets in multi_entries_v2, 180 days) and 1,396 repo replay/forward screener entries (40 days, data/bars, have mcol / rib_1h / run_dir); random = control_random, same side same day.
+- **1-hour windows (3-6 bars), 1.5 %:** top-5 hits 16-22 % (random same-side 13-20 %); right-first vs wrong-first 15.1/14.0 % (3 bars), 18.1/16.4 % (4 bars), 20.4/20.0 % (6 bars);
+  vs random +1.7..+2.8 pt, p 0.15-0.25. A 1.5 % move in an hour is rare and the top 5 gets it right-first about as often as wrong-first.
+  Smaller moves (0.5-0.75 % in 45-90 min): top-5 +6..+9 pt vs random (p 0.01-0.05, ~20 post-hoc tests, uncorrected).
+- **Follow-through:** top-5 signed stock return after 15-60 min is +0.02 % absolute, +0.05..+0.10 % vs random (p 0.01-0.07), then fades to ~0 by 2-6 h;
+  right-way share 48-51 % at every horizon. All screener entries: 0 to -0.15 % vs random. The only directional information is a ~0.1 % nudge in the first hour.
+- **Indicator buckets (376 tests, min BH q 0.38 -> nothing reliable).** Leans: signals already extended with the move (> +2 % since open) -6.8 pt / -0.19 %/1 h;
+  ATR > 7 % -8.4 pt; opp >= 92 -6.9 pt; fired 11-25 bars +8.5 pt / +0.17 %; signals where the stock moved AGAINST the side since open (pullback) better;
+  repo: 1H ribbon against the side +21 pt (n=64), mcol yellow -8 pt (n=27). Small samples.
+- **Market behaviour (random entries, no indicators):** entering WITH the move since open (> +0.5 %) is right-way only 45 % over the next hour (-0.14 %), vs 49-51 % flat/against.
+  Short-horizon moves in this universe mean-revert slightly after a morning push. 67 % of screener entries come after a > +0.5 % move in the signal direction
+  (the indicators are built from that move), which is why they tend to arrive after the push.
+- Candidate for pre-registration if the user wants it (H7): top-5 signals only when the stock has NOT already moved > +0.5 % in the signal direction since the open.
