@@ -270,3 +270,61 @@ their pairs and pairs with run-1 atoms; sub-period stability selection over sing
 
 Files: `research/results/2026-11-18_0620.csv.gz` (top rows per family, all stability-selected rows, 200 lowest-p eligible rows),
 script `research/scripts/run6.py` (`python -I run6.py <dl> <out> 818090`).
+
+---
+
+## Run 2026-11-18 07:16 PT (run 6 -- first run with the real option-bar paths)
+
+**Data used.** The user uploaded the three large files directly to this session (still > 10 MB for the Drive connector):
+`cell37_scenario_trades.csv` (11,688 entry x profile rows, 35 Colab exit scenarios), `cell37_option_bars.pkl` (10,018 contracts of real 15-min
+Alpaca option bars), `multi_stock_bars.pkl` (15-min stock bars, 49 tickers, 2023-11 .. 2026-11; **no SPY / QQQ**). The pickles were checked with
+`pickletools` (only pandas / numpy / pytz / tz objects) and loaded with a restricted unpickler under `python -I`. Plus `multi_entries_v2.csv`,
+`multi_real_results.csv`. Same split: 180 days, fit < 2025-12-30 <= CHECK (60 days).
+
+**Replay engine calibrated** (`research/scripts/run7_sim.py`): entry = open of the first option bar at/after the decision bar; resting-limit target fills
+only if the bar high clears target + 2.5 %; stops / trails trigger on a bar close and fill at the next 15-min slot's open (else that close) - 2.5 %;
+time stop = 12:45 PT bar of trading day 2 (A) / 7 (B). Our T13/S25 replay matches the Colab `PLAN T13/S25` strict column on **99.7 % of trades**
+(mean -7.53 vs -7.55). Entry cost -2.5 (5 % spread) / -1.25 (2.5 %) applied on top, as before.
+
+**What was tested (514,216 new variations; cumulative 1,439,975; BH uses the cumulative count)**
+- **466 exits** replayed per trade (`run7_exits.py`): the 35 Colab scenarios; trailing grid (activation 0/10/15/20/30/50 % x trail 10-40 % x initial stop
+  none/25/40/60, 144); **partial take-profit then trail** (sell 1/3, 1/2, 2/3 at +10/13/20/30 %, trail the rest 10-30 %, stop 25/40/none, 144);
+  **time-of-day / fixed-hold exits** (day 0..7 at 07:00, 09:00, 12:00, 12:45 PT, stop none/25/40, 96); **stock-ATR exits** (stop 0.5-1.5 ATR,
+  target 0.5-3 ATR, 29); **delayed entry with confirmation** (enter 1/2/4 bars later only if the option rose / fell, 18).
+- **New entry atoms from stock bars** (118, causal at the decision bar): gap, move since open, prior-day / 5-day / 20-day return, position in 20-day range,
+  day range, relative volume (bar and cumulative), equal-weight 49-ticker market move and breadth, relative strength vs that market, gap/market with or
+  against the side, and **pre-entry option liquidity** (option bars and volume over the prior 4 days, known at entry).
+- Every exit alone and x every atom (run-1 + stock-bar, 250 per profile); pre-registered: the 5 exits per profile with the best FIT all-entry average x every atom pair.
+
+**Survivors: none.** min BH q = 1.0 cumulative and this-run; within the 872 exit-alone rows min q = 0.997. Using the normal-approximation p
+instead of the sign-flip, min q over the FIT+CHECK-positive rows would still be ~22. (Note: with 20,000 sign flips the smallest possible p is 5e-5,
+so at 1.44M cumulative tests BH can't pass on resolution alone; the normal p shows nothing would pass anyway.)
+- **Exits alone (no filter): 0 of 406 (A) and 7 of 466 (B) positive in CHECK, and every B positive one is negative on liquid contracts**
+  (traded_pct >= 40: -2.6 % to -19 %). Only one exit is positive on liquid A contracts (A `DLY|s1_dn_time`, +3.1 % but FIT -1.3 %, 2025 -6.5 %).
+  Representative CHECK, 5 % spread: PLAN T13/S25 A -9.6 / B -11.4; Colab TRAIL15/10 A -5.2 / B -4.4; trail act15/tr15 no stop A -2.4 / B -1.1;
+  1/2 at +13 then trail 15, stop 25 A -6.6 / B -7.5; exit same day 12:45 PT stop 25 A -4.6 / B -3.7; stock 1-ATR stop / 2-ATR target A -2.5 / B -1.9.
+- **Partial take-profit, stock-ATR stops, time-of-day exits and confirmation entries do not create an edge**; they move results between the plan (-10 %) and
+  hold-to-time (~-1..-3 %), and the closer to "hold with no stop" an exit gets, the more it depends on illiquid prints (B liquid subsets -12..-30 %).
+- 71,731 FIT+CHECK-positive rows, nearly all from the 5 FIT-selected hold-to-time exits x pairs; best sign-flip p = 0.0002; worst-10 % average loss
+  in those sets -70..-94 % (they are lottery-like holds).
+
+**Exploratory only (not a finding).** On A (~7 DTE), **calls held to the time stop with no target and no stop** are positive in FIT and CHECK:
+`TOD d2 12:45 PT, no stop` & side=CALL FIT +9.0 % / CHECK +6.0 % (n=940, 57 days, liquid +1.0 %); with a 2-bar confirmation entry (`DLY|s2_up_time`)
+FIT +9.8 % / CHECK +9.4 % (n=435, liquid +5.7 %, p=0.066 vs control, q=1.0); puts are strongly negative (-7 to -12 %). Win rate ~40 %, worst-10 % ~ -90 %.
+This is most likely **long-call beta in a rising market plus survivor bias**: the 49-ticker universe was chosen in 2026 and is full of names that went
+up a lot (PLTR, HOOD, RKLB, MSTR, NBIS, CRWV ...). On B the same idea is negative in CHECK. Do not treat it as an edge of the screener.
+
+**Dead ends added (don't repeat):** trailing stops with activation 0-50 % / trail 10-40 % / stop none-60 %; partial take-profit (1/3-2/3 at +10..+30 %)
+then trail; exit at a fixed time of day on day 0..7; stock-ATR stop/target exits; 1/2/4-bar confirmation entries; the 118 stock-bar atoms (gap, intraday,
+1/5/20-day return, range position, day range, RVOL, 49-ticker market move/breadth, relative strength, pre-entry option liquidity), alone and with run-1 atoms.
+
+**Next ideas**
+1. A survivor-bias check is now the most useful step: rebuild the universe from a point-in-time list (e.g. the top-N most active optionable names as of
+   each month) or at least add SPY/QQQ options, before any call-side result can be trusted.
+2. SPY/QQQ stock bars for proper market alignment (the 49-ticker average is itself survivor-biased).
+3. Scaled entries (add on dip / add on strength) were not implemented this run (needs per-trade second-leg timing); next run.
+4. Keep the pre-registered forward hypotheses H1/H2 (runs 3/4); add H4: A, CALL only, 2-bar confirmation, hold to the 12:45 PT time stop with no stop
+   -- evaluate only on forward trades after 2026-11-18 with real logged spreads.
+
+Files: `research/results/2026-11-18_0716.csv.gz` (all 872 exit-alone rows, call/put x exit rows, top rows, 300 lowest-p eligible rows); scripts
+`run7_build.py` (paths + stock features), `run7_sim.py` (replay), `run7_exits.py` (exit grid), `run7_eval.py` (`python -I run7_eval.py <dl> <out> 925759 <work> <big>`).
