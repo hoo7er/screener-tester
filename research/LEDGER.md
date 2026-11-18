@@ -636,3 +636,20 @@ Orange minus red, direct (days with both): screener P1 -3.0, P2 -5.6; top 5 P1 +
 Read: a 1H ORANGE (tightest) coil is the worst state for the 4-hour test on screener signals (fewer moves, more wrong-first); RED is neutral-to-better.
 For the top 5, the next-day lean is present in red, green and orange alike, so it is mainly a top-5 effect, not a squeeze-colour effect; red is the most
 consistent by year. Orange vs red is not statistically different. Small samples (orange: 76 signals in CHECK). H8 (orange or red) stays as registered; no new hypothesis added.
+
+---
+
+## Pre-registration 2026-11-18 15:20 PT -- "Catch the drift early" trigger scan (written BEFORE any result; script `early_triggers.py`)
+Universe scan: 49 tickers x every 15-min bar whose close is 06:45-10:00 PT, 2024-03-06..2026-11-16 (Drive stock-bar parts). Squeeze = `tester/core.squeeze_calc`
+on the continuous 15-min series and on session-aligned 1H bars (LAST COMPLETED hour only, causal). Entry = close of the trigger bar.
+Triggers (direction rule in brackets):
+- **E1 15m fire inside a 1H coil:** 15m dot turns green on this bar after >= 4 orange/red dots in the coil just before (screener's MIN_TIGHT_BARS), and the last completed 1H dot is orange or red [CALL if 15m momentum > 0, PUT if < 0].
+- **E2 15m fire with 1H already green:** same, 1H dot green (contrast; expected worse).
+- **E3 momentum turn while still coiled (pre-fire):** 15m dot orange or red, and 15m momentum rose (fell) on each of the last 2 bars; only the FIRST such bar of a coil per direction [CALL if rising, PUT if falling].
+- **E4 = E3 and the last completed 1H dot is also orange or red.**
+Baseline (isolates the timing value of the squeeze): all ticker-bars of the same day, same side, same clock hour, chosen by the same direction rule alone
+(E1/E2: momentum sign; E3/E4: 2-bar momentum slope) without the squeeze condition. Scoring = frozen P1 (+/-1.5 % within 16 bars, same session) and
+P2 (+/-2 % through the next day's close), right-first minus wrong-first; cells = (day, side, hour), day-clustered sign-flip p (one-sided), BH over the 8 primary tests.
+Pass: same sign fit (< 2025-12-30) and CHECK, CHECK n >= 100 and >= 30 days, q < 0.10. Reported, not primary: per year, per side, and the **lead time** vs the
+screener: on the 180 days with screener entries, share of triggers followed later the same day by a screener signal on the same ticker and side, median bars of lead,
+and the price advantage (signed % between the trigger entry and the later screener entry).
