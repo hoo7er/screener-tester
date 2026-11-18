@@ -620,3 +620,19 @@ watchlist is ~0 in fit and only slightly positive in CHECK; waiting for the firs
 - Daily watchlist PUT side, open entry: CHECK +6.4 (P1) / +7.6 (P2) pt, p < 0.01, but fit +0.2 / +1.5 and 2024-2025 ~0 -> a 2026 effect.
 **H8 (pre-registered 2026-11-18 14:50 PT, forward only, frozen):** top-5 signals after 2026-11-18 whose 1H squeeze (screener's squeeze_calc on session-aligned hours,
 hour in progress included) is orange or red at the signal bar; frozen P1 / P2 scoring vs random same-side same-day; >= 100 signals and >= 30 days before any conclusion.
+
+### 1H orange vs 1H red (2026-11-18 15:05 PT; `squeeze_orange_red.py`, EXPLORATORY: split of a group already seen)
+Right-first minus wrong-first vs random same-side same-day, points (all dates; fit / CHECK; 2024 / 2025 / 2026):
+| group | 1H state | n | P1 1.5 %/4 h | P2 2 %/next day |
+|---|---|---|---|---|
+| all screener | orange | 225 | **-10.3** (-7.2 / -17.2; -1.5 / -13.3 / -17.7) | +2.2 (+2.3 / +2.2) |
+| all screener | red | 983 | +1.9 (-1.0 / +7.9) | +2.4 (+2.6 / +2.0) |
+| all screener | black | 1,000 | +1.5 | +2.2 |
+| all screener | green | 1,308 | -2.2 (+1.4 / -9.4) | +1.5 |
+| top 5 | orange | 96 | -1.2 | +9.1 (+6.8 / +12.4; +19.1 / -11.2 / +12.1) |
+| top 5 | red | 256 | +3.1 | **+12.8** (+8.9 / +20.9; +7.2 / +10.5 / +20.9; p 0.02) |
+| top 5 | green | 316 | +3.6 | +11.6 (+13.0 / +8.9; p 0.03) |
+Orange minus red, direct (days with both): screener P1 -3.0, P2 -5.6; top 5 P1 +1.0, P2 -12.7; all p > 0.3.
+Read: a 1H ORANGE (tightest) coil is the worst state for the 4-hour test on screener signals (fewer moves, more wrong-first); RED is neutral-to-better.
+For the top 5, the next-day lean is present in red, green and orange alike, so it is mainly a top-5 effect, not a squeeze-colour effect; red is the most
+consistent by year. Orange vs red is not statistically different. Small samples (orange: 76 signals in CHECK). H8 (orange or red) stays as registered; no new hypothesis added.

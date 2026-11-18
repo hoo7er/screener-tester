@@ -122,6 +122,7 @@ report('A  screener, all', A, isS, isR, False)
 report('A  top5, 1H coiled', A, isS & A.top5 & A.h1_sq.isin(['orange', 'red']), isR, False)
 report('A  top5, 1H green', A, isS & A.top5 & (A.h1_sq == 'green'), isR, False)
 report('A  screener, 1H coiled & 1H momentum turning with side', A, isS & A.h1_sq.isin(['orange', 'red']) & (A.h1_mom_with == 1), isR, False)
+A.to_csv(f'{OUT}/A_signals.csv', index=False)  # per-signal 1H state + outcomes (for follow-up splits)
 
 # ---------------- B: pre-open daily watchlist ----------------
 recs = []
