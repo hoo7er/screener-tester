@@ -180,8 +180,56 @@ def build_tf(d, minutes, now):
                         "pxv": np.where(cl > hi, "above", np.where(cl < lo, "below", "inside")),
                         "fired": fired, "tight": pd.Series(tl).ffill().values,
                         "pre_black": pd.Series(pb).ffill().values,
-                        "run_aqua": _runlen(mcol == "aqua"), "run_red": _runlen(mcol == "red")})
+                        "run_aqua": _runlen(mcol == "aqua"), "run_red": _runlen(mcol == "red"),
+                        "comp_bars": _runlen(np.isin(st, ["orange", "red"]))})      # bars in a row the 15m squeeze has been orange/red
     return out.iloc[WARMUP_BARS:].reset_index(drop=True)
+
+
+LABEL_COLS = ["rvol_bar", "rvol_cum", "rvol_fire", "adv_usd", "confirmed", "phase", "comp_bars", "stretch_atr", "rv20"]
+RVOL_HIGH = 1.5          # relative volume at or above this counts as "high" (the pre-registered threshold from Cell 38)
+
+
+def volume_labels(d, m):
+    """Ex-ante volume features for each 15m signal bar in `m` (columns end, fired, tight). Same definitions as Cell 38 of the research notebook.
+    rvol_bar  volume of the signal bar / average volume of the SAME time-of-day bar over the previous 20 trading days
+    rvol_cum  volume so far today / average volume traded by the same time over the previous 20 days
+    rvol_fire volume of the bar where the squeeze FIRED / its same-time 20-day average (only when fired <= FIRE_WINDOW after >= MIN_TIGHT_BARS orange/red)
+    adv_usd   average daily dollar volume over the previous 20 days
+    Only bars before the signal are used for the averages; today's cumulative volume stops at the signal bar."""
+    idx = d.index
+    tod = ((idx.hour * 60 + idx.minute) - 570) // 15
+    day = idx.normalize()
+    v = d["Volume"].astype(float).values
+    pv = pd.DataFrame({"v": v, "day": day, "tod": tod}).pivot_table(index="day", columns="tod", values="v", aggfunc="sum")
+    avg_bar = pv.rolling(20, min_periods=10).mean().shift(1)
+    cum = pv.fillna(0).cumsum(axis=1)
+    avg_cum = cum.rolling(20, min_periods=10).mean().shift(1)
+    rv = pv / avg_bar.where(avg_bar > 0)
+    rc = cum / avg_cum.where(avg_cum > 0)
+    dv = (d["Close"] * d["Volume"]).groupby(day).sum()
+    adv = dv.rolling(20, min_periods=10).mean().shift(1)
+    start = m["end"] - pd.Timedelta(minutes=15)
+    sday = pd.DatetimeIndex(start).normalize()
+    stod = (((pd.DatetimeIndex(start).hour * 60 + pd.DatetimeIndex(start).minute) - 570) // 15).values
+    ri = rv.index.get_indexer(sday)
+
+    def pick(mat, cols):
+        ci = mat.columns.get_indexer(cols)
+        ok = (ri >= 0) & (ci >= 0)
+        out = np.full(len(m), np.nan)
+        out[ok] = mat.values[ri[ok], ci[ok]]
+        return out
+
+    m["rvol_bar"] = pick(rv, stod)
+    m["rvol_cum"] = pick(rc, stod)
+    fired = m["fired"].values
+    isfire = (~np.isnan(fired)) & (fired <= FIRE_WINDOW) & (m["tight"].values >= MIN_TIGHT_BARS)
+    kcol = np.where(isfire, stod - np.where(np.isnan(fired), 0, fired), -1).astype(int)
+    kcol = np.where(kcol >= 0, kcol, -1)
+    rf = pick(rv, kcol)
+    m["rvol_fire"] = np.where(isfire & (kcol >= 0), rf, np.nan)
+    m["adv_usd"] = pd.Series(sday).map(adv).values
+    return m
 
 
 def build_panel(bars, now=None):
@@ -207,6 +255,11 @@ def build_panel(bars, now=None):
         m["atr"] = m["date"].map(atr_s)
         m["sma20"] = m["date"].map(sma_s)
         m["gap_atr"] = ((g["open"].transform("first") / m["prev_close"] - 1) * 100).abs() / m["atr"]
+        m = volume_labels(d, m)
+        sma19 = day["Close"].rolling(19).mean().shift(1)                  # previous 19 daily closes; the signal-bar price is the 20th (as in Cell 40)
+        m["sma19"] = m["date"].map(sma19)
+        rv20 = np.log(day["Close"]).diff().rolling(20, min_periods=15).std() * np.sqrt(252)
+        m["rv20"] = m["date"].map(rv20.shift(1))                          # realized vol over the 20 days BEFORE the signal day
         m["mins"] = m["end"].dt.hour * 60 + m["end"].dt.minute
         frames.append(m)
         ctx[t] = float(atr_s.dropna().iloc[-1]) if atr_s.notna().any() else np.nan
@@ -244,4 +297,11 @@ def score_panel(df, atr_rank):
                           df.ticker.map(atr_rank).fillna(0.5).values])
     df["opp"] = xs @ CUR_W
     df["run_dir"] = np.where(df["dir"] == 1, df.run_aqua, df.run_red)
+    # ---- research labels (recorded on every entry, NOT used in the score): see README "Labels" ----
+    bar_dir = np.sign(df.close - df.open)
+    confirmed = ((bar_dir * df["dir"]) > 0) & (df.rvol_bar >= RVOL_HIGH)
+    df["confirmed"] = np.where(df.rvol_bar.isna(), np.nan, confirmed.astype(float))       # signal bar closed in the trade direction on >= 1.5x normal volume
+    df["phase"] = np.where(df.sq.isin(["orange", "red"]), "COMPRESSING", np.where((df.sq == "green") & (df.fired <= fw) & (df.tight >= mt), "FIRED", "other"))
+    sma20_live = (df.sma19 * 19 + df.close) / 20
+    df["stretch_atr"] = df["dir"] * (df.close / sma20_live - 1) * 100 / df.atr           # negative = trading AGAINST the 20-day move, in ATRs
     return df
