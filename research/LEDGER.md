@@ -475,3 +475,33 @@ more often than chance? Stock prices only, no option costs.
 - **Pass rule (primary, 2 tests = fixed thresholds x W4/WD):** positive in fit (< 2025-12-30) and CHECK (>= 2025-12-30), CHECK n >= 100 and >= 30 days,
   one-sided day-clustered sign-flip p, BH over the 4 tests (primary + secondary) < 0.10. Wilson 95 % CIs and per-year results reported. Nothing is tuned;
   thresholds and windows are fixed above. Forward days are reported separately and never used to change the rules.
+
+### Result -- Top-5 direction truth test (run 2026-11-18 13:05 PT; script `top5_direction.py`)
+
+Data: 900 historical `screener_top5` signals (180 days, all at the 07:00 PT bar) and 900 `control_random` signals on the same days; stock bars from the Drive parts.
+Fit = 600 signals before 2025-12-30, CHECK = 300 signals / 60 days. Verdict metric = top-5 (right-first - wrong-first) minus random entries of the same side on the same day.
+
+| test (pre-registered) | CHECK hit % [Wilson 95 %] | random same-side hit % | right-first / wrong-first % | vs random, fit / CHECK (pt) | p (sign-flip) | BH q (4) | 2024 / 2025 / 2026 |
+|---|---|---|---|---|---|---|---|
+| P1 +1.5 % within 4 h | 36.0 [30.8-41.6] | 35.7 | 31.7 / 31.7 | +3.7 / -1.5 | 0.58 | 0.58 | +0.5 / +7.1 / -2.1 |
+| P2 +2 % by next-day close | 51.0 [45.4-56.6] | 53.3 | 43.7 / 40.3 | +5.1 / +11.2 | 0.07 | 0.28 | +4.6 / +5.8 / +11.0 |
+| S1 0.4 ATR within 4 h | 27.7 [22.9-33.0] | 30.3 | 27.0 / 29.0 | +4.9 / +1.3 | 0.42 | 0.56 | +1.6 / +8.3 / +0.7 |
+| S2 0.5 ATR by next-day close | 48.0 [42.4-53.6] | 51.0 | 42.7 / 44.0 | -0.6 / +8.8 | 0.14 | 0.28 | -3.2 / +2.7 / +8.0 |
+
+**Verdict: direction NOT confirmed. 0 of 4 pass.**
+- 1.5 % in 4 hours (the user's main rule): the top-5 stock reached +1.5 % the right way 36 % of the time, but it hit -1.5 % first just as often (31.7 % vs 31.7 %),
+  and random stocks of the same direction on the same day hit 35.7 %. Over 4 hours the top 5 is a coin flip.
+- 2 % by the next day's close: the best result, positive in fit, CHECK and every year (+4.6 / +5.8 / +11.0 pt vs random), but p = 0.07 alone and q = 0.28 after correcting for the 4 tests.
+  A weak, consistent tilt, not proof.
+- Robustness grid (672 variations: 14 thresholds (0.5-3 %, 0.2-1 ATR) x 8 windows (1 h-3 days) x 6 subsets (all, calls, puts, 3 ATR buckets); BH within the grid, never used for the verdict):
+  0 with q < 0.10 (min q 0.48). 55 % of cells beat random in both fit and CHECK (cells overlap heavily, so this is one weak signal seen many times, not 370 confirmations).
+  The tilt is in the 1-3 day windows and moves >= 2 %; the 1-4 hour windows are ~0. Median vs random: calls +0.4 fit / +2.8 CHECK pt, puts +8.0 / +3.3.
+- Forward (Nov 16-17, 10 top-5 signals; reported only): 1.5 %/4 h hit 3 of 10 (random 9 of 15). Too early.
+
+Interpretation: the top 5 does not reliably call the next few hours. There may be a small multi-day direction tilt (H6 below), too small to beat option costs on ~7 DTE
+options and not proven. This matches the option results (the screener doesn't beat random same-side entries).
+
+**H6 (pre-registered, forward only, rules frozen as P2 above):** top-5 signals after 2026-11-18, +2 % touched before -2 % by next-day close, vs random same-side same-day.
+Evaluate at >= 100 signals and >= 30 days (~20 trading days at 5 per day).
+
+Files: `research/results/2026-11-18_1305_top5_direction.csv.gz` (primary, grid, forward tables).
