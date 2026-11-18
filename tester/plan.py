@@ -16,7 +16,8 @@ import numpy as np
 import pandas as pd
 
 from . import core
-from .variants import EXIT_SPREAD_PCT, NO_ENTRY_WEEKDAYS, PLAN, STOP_PCT, TARGET_PCT, TIME_STOP_BAR_ET
+from .variants import (EXIT_SPREAD_PCT, FADE_BARS, FADE_SINCE, FADE_VARIANTS, NO_ENTRY_WEEKDAYS, PLAN, STOP_PCT, TARGET_PCT,
+                       TIME_STOP_BAR_ET)
 
 BAR = pd.Timedelta(minutes=15)
 DAY = pd.Timedelta(days=1)
@@ -32,18 +33,21 @@ def load_bars(bars_dir):
     out = {}
     for t, g in df.sort_values("start").groupby("ticker"):
         g = g.drop_duplicates("start").reset_index(drop=True)
+        mom = core.squeeze_calc(g)[1].values.astype(float)                              # 15m squeeze momentum histogram (same as the screener)
         et = g["start"].dt.tz_convert(core.NY)
         dcode = pd.factorize(et.dt.date)[0]
         mins = (et.dt.hour * 60 + et.dt.minute).values
         last_of_day = pd.Series(np.arange(len(g))).groupby(dcode).max().values
         out[t] = dict(start=g["start"].values, open=g["Open"].values.astype(float), high=g["High"].values.astype(float),
                       low=g["Low"].values.astype(float), close=g["Close"].values.astype(float), dcode=dcode, mins=mins,
-                      last=last_of_day, index={ts: i for i, ts in enumerate(g["start"])})
+                      last=last_of_day, mom=mom, index={ts: i for i, ts in enumerate(g["start"])})
     return out
 
 
-def simulate(b, entry_i, side, cfg):
-    """b = one ticker's arrays, entry_i = index of the entry bar (we buy at its open). Returns dict(reason, ret_pct, days, exit_time)."""
+def simulate(b, entry_i, side, cfg, fade=False):
+    """b = one ticker's arrays, entry_i = index of the entry bar (we buy at its open). Returns dict(reason, ret_pct, days, exit_time).
+    fade=True adds one more exit: FADE_BARS bars in a row where the 15m squeeze momentum moves against you (calls: falling, puts: rising),
+    checked at the bar close, sold at the next bar's open less half a spread (same fill as the stop)."""
     lev, theta, cap = cfg["lev"], cfg["theta"], cfg["days"]
     n = len(b["close"])
     entry = b["open"][entry_i]
@@ -65,6 +69,12 @@ def simulate(b, entry_i, side, cfg):
             if j + 1 >= n:
                 return dict(reason="pending", ret_pct=np.nan, days=np.nan, exit_time=pd.NaT)
             return dict(reason="stop", ret_pct=opt(b["open"][j + 1], day(j + 1)) - EXIT_SPREAD_PCT, days=day(j + 1), exit_time=b["start"][j + 1])
+        if fade and j - FADE_BARS >= entry_i - 1:                                   # momentum faded: FADE_BARS bars in a row against the trade
+            m = b["mom"][j - FADE_BARS:j + 1]
+            if not np.isnan(m).any() and (np.diff(m) * side < 0).all():
+                if j + 1 >= n:
+                    return dict(reason="pending", ret_pct=np.nan, days=np.nan, exit_time=pd.NaT)
+                return dict(reason="fade", ret_pct=opt(b["open"][j + 1], day(j + 1)) - EXIT_SPREAD_PCT, days=day(j + 1), exit_time=b["start"][j + 1])
     return dict(reason="pending", ret_pct=np.nan, days=np.nan, exit_time=pd.NaT)
 
 
@@ -93,4 +103,9 @@ def compute(trades_dir, bars_dir):
             rows.append(dict(date=r.date, kind=r.kind, variant=r.variant, group=r.group, ticker=r.ticker, side=r.side, profile=prof,
                              decision_end=r.decision_end, entry=b["open"][i], reason=res["reason"], ret_pct=res["ret_pct"],
                              days_held=res["days"], exit_time=res["exit_time"]))
+            if r.variant in FADE_VARIANTS:                      # same entry, plus the momentum-fade exit; counts as forward only from FADE_SINCE
+                res = simulate(b, i, side, cfg, fade=True)
+                rows.append(dict(date=r.date, kind=r.kind if str(r.date) >= FADE_SINCE else "replay", variant=r.variant + "+fade",
+                                 group="momentum-fade exit", ticker=r.ticker, side=r.side, profile=prof, decision_end=r.decision_end,
+                                 entry=b["open"][i], reason=res["reason"], ret_pct=res["ret_pct"], days_held=res["days"], exit_time=res["exit_time"]))
     return pd.DataFrame(rows)
