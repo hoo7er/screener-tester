@@ -42,9 +42,10 @@ def load_bars(bars_dir):
     return out
 
 
-def simulate(b, entry_i, side, cfg):
+def simulate(b, entry_i, side, cfg, bar_min=15):
     """b = one ticker's arrays, entry_i = index of the entry bar (we buy at its open). Returns dict(reason, ret_pct, days, exit_time)."""
     lev, theta, cap = cfg["lev"], cfg["theta"], cfg["days"]
+    bar = pd.Timedelta(minutes=bar_min)
     n = len(b["close"])
     entry = b["open"][entry_i]
     t0 = b["start"][entry_i]
@@ -57,10 +58,10 @@ def simulate(b, entry_i, side, cfg):
         # time stop: the 12:45 PT bar of the final day, sold at its open
         if b["dcode"][j] == final and b["mins"][j] >= TIME_STOP_BAR_ET:
             return dict(reason="time", ret_pct=opt(b["open"][j], day(j)) - EXIT_SPREAD_PCT, days=day(j), exit_time=b["start"][j])
-        t_end = day(j) + 15 / 1440
+        t_end = day(j) + bar_min / 1440
         fav = b["high"][j] if side == 1 else b["low"][j]
         if opt(fav, t_end) >= TARGET_PCT + EXIT_SPREAD_PCT:                         # resting sell limit at +13%: fills once the BID gets there, so the mid must be half a spread higher
-            return dict(reason="target", ret_pct=TARGET_PCT, days=t_end, exit_time=b["start"][j] + BAR)
+            return dict(reason="target", ret_pct=TARGET_PCT, days=t_end, exit_time=b["start"][j] + bar)
         if opt(b["close"][j], t_end) <= -STOP_PCT:                                  # alert: sell at the next bar's open
             if j + 1 >= n:
                 return dict(reason="pending", ret_pct=np.nan, days=np.nan, exit_time=pd.NaT)
@@ -68,7 +69,7 @@ def simulate(b, entry_i, side, cfg):
     return dict(reason="pending", ret_pct=np.nan, days=np.nan, exit_time=pd.NaT)
 
 
-def compute(trades_dir, bars_dir):
+def compute(trades_dir, bars_dir, bar_min=15):
     """One row per (trade, profile) for every entry in data/trades (Fridays excluded, exit-rule duplicates excluded)."""
     files = [f for f in sorted(glob.glob(str(Path(trades_dir) / "*.csv"))) if Path(f).stat().st_size > 20]
     frames = [pd.read_csv(f) for f in files]
@@ -89,7 +90,7 @@ def compute(trades_dir, bars_dir):
             continue
         side = 1 if r.side == "CALL" else -1
         for prof, cfg in PLAN.items():
-            res = simulate(b, i, side, cfg)
+            res = simulate(b, i, side, cfg, bar_min)
             rows.append(dict(date=r.date, kind=r.kind, variant=r.variant, group=r.group, ticker=r.ticker, side=r.side, profile=prof,
                              decision_end=r.decision_end, entry=b["open"][i], reason=res["reason"], ret_pct=res["ret_pct"],
                              days_held=res["days"], exit_time=res["exit_time"]))
