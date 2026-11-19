@@ -671,3 +671,19 @@ are followed by a screener signal; the other 94 % never become one, and overall 
 Read: earlier squeeze-based triggers do fire before the move, but they fire before many non-moves too. The screener looks right in hindsight because it waits for the move
 to show; any earlier version of the same indicators gives up that selection. Catching the drift early needs information that separates the 6 % from the 94 % at trigger time
 (not in the price-based squeeze/momentum set tested here: candidates are market/sector context at the open, news/earnings, pre-market volume, options flow).
+
+### +20 % target, 18-40 % stops on today's groups (run 2026-11-19; `target20.py`, real option bars, run8_sim fills, exploratory)
+Profile A (~7 DTE), entry at the signal, all dates; avg after costs at 5 % / 10 % spread; vs random same-side same-day (pt):
+| exit | group | n | win % [95 %] | avg win / avg loss | break-even win % | avg 5 % / 10 % spread | vs random |
+|---|---|---|---|---|---|---|---|
+| T13/S25 (plan) | top 5 | 830 | 60.8 [57.5-64.1] | +10.5 / -36.7 | 77.7 | -7.9 / -12.9 | +1.0 |
+| T20/S18 | top 5 | 830 | 48.7 [45.3-52.1] | +17.4 / -30.2 | 63.5 | -7.1 / -12.1 | +1.0 |
+| T20/S25 | top 5 | 830 | 53.7 [50.3-57.1] | +17.4 / -36.9 | 67.9 | -7.7 / -12.7 | +1.0 |
+| T20/S18 | top 5, H7 | 348 | 45.4 | +17.3 / -30.9 | 64.1 | -9.0 / -14.0 | -0.4 |
+| T20/S18 | top 5, H8 | 324 | 49.7 | +17.4 / -31.0 | 64.0 | -6.9 / -11.9 | +1.0 |
+| T20/S18 | all screener | 3,220 | 47.6 | +17.4 / -30.5 | 63.7 | -7.7 / -12.7 | +0.4 |
+| T20/S18 | random | 818 | 45.8 | +17.5 / -30.6 | 63.6 | -8.6 / -13.6 | -- |
+Profile B: T20/S18 top 5 -9.9 % (plan -11.1 %). Entries at ~08:00 / ~09:00 PT: no better (A T20/S25 top 5 -8.7 / -8.3 %).
+Every combination (T13/T20/T30 x S15-S40/none x 5 groups x 3 entry times x 2 profiles) is negative at 5 % spread and about -12..-21 % at 10 %.
+A +20 % / -18 % exit loses slightly less than the plan (~0.8 pt) but wins drop to ~49 % against a 64 % break-even. Realised losses are ~-30 % for an 18 % stop
+(close-triggered stop, next-bar fill, spread, overnight gaps). No exit fixes a coin-flip entry.
