@@ -1113,3 +1113,13 @@ Not opened or tested this run: incomplete, purpose undocumented. `context/` file
 
 **Next:** keep the daily tally; Nov 20 adds the first P2 scores and the first H9-H11 day. Look at `delta_5min/` once the export is complete (pre-register before any result).
 Files: `research/results/2026-11-19_1430_forward.csv.gz`.
+## Result 2026-11-20 00:50 PT -- MTF drift grid (stages 1-3): 0 of 89,500 pass
+Script `mtf_drift_grid.py`; results `research/results/mtf_drift_grid_all.csv.gz`, `mtf_ablation.csv`. Universe after IV < HV: 3,464 real option trades (2,899 screener, 690 control). Cost 5 % spread.
+Stage-2 selection added n_fit >= 100 to the pre-registered "best FIT average" (to avoid 1-trade rules); CHECK was not used for selection.
+- User rule as specified (no filters, T15/S20, hold while the 5-min trend fires, floor +16): win 50.6 %, avg win +18.9 %, avg loss -30.5 %, avg -5.5 % per trade (fit -4.8, CHECK -7.1).
+  The -30 % average loss on a -20 % stop is option prices gapping through the stop between 5-min bars.
+- Hold rules help vs a plain target (averaged over all exits on the unfiltered set): plain -7.1 / -7.6 (fit / CHECK), hold while 5-min mom sign -3.9 / -4.0, trail 10 from peak after the target -2.5 / -3.8.
+  Wider stops help slightly (S40 best); no T/S ratio is positive in both periods on the unfiltered set.
+- Ablation: no factor level is better than "none" in both periods by a meaningful margin; fit-vs-CHECK correlation across sizable variants 0.22; 0.6 % of sizable variants positive in both periods.
+- Best leads (not passes, q = 1.0): 5-min squeeze fire trigger + 15-min volume >= avg, trail 10 exit: fit +0.1 / CHECK +7.9 (n 101, 35 days), vs control +17, p 0.08; 2H price above ribbon +
+  5-min squeeze fire: CHECK +7.6 but control did better (-38 vs control). Forward-test candidates only.
