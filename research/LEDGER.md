@@ -1058,3 +1058,20 @@ Alpaca news only from 2026-04-29 (Alpaca returned 0 rows for 2024-25; news tags 
 - Lead (NOT primary, NOT a pass): no target / stop 25 + IV<HV + trade AGAINST SPY's move since the open: +2.5 % fit / +7.7 % CHECK per trade after a 10 % spread (n 1,100; CHECK 327 / 55 days),
   but control trades with the same tag did as well (vs control -1.8), p 0.21 -> the edge is the tag, not the screener. Candidate forward hypothesis only.
 - Options flow / dealer gamma: not testable historically; IV-jump proxy reported only (high IV jump = worse, -14.3 vs -13.2).
+
+## Pre-registration 2026-11-19 23:55 PT -- MULTI-TIMEFRAME drift grid (user spec; BEFORE any result; script `mtf_drift_grid.py`)
+User spec: 2H = direction bias, 1H = move, 15-min = price range (buy at the low end of the range for calls / high end for puts), 5-min = entry trigger; exits decided ONLY by the
+option price and the 5-min / 15-min charts; IV < HV mandatory; target +15 %, stop -20 %; spread < 5 % (cost = 5 % round trip, raw - 2.5; 10 % also reported).
+Hold rule: at +15 % sell, UNLESS the 5-min trend is still firing -> hold, and sell at the next 5-min bar when it weakens or when the gain falls back to +16 % (resting floor).
+Universe: the 11,688 real ATM option trades (screener + control contracts) with IV < HV at the screener decision; entry may be delayed up to 24 five-min bars (2 h, same session) on the SAME
+contract (strike / expiry chosen at the decision), filled at the open of the first option bar starting at/after the confirming 5-min bar's close. Indicators from tester/core (HMA-Kahlman ribbon,
+TTM squeeze + momentum) on 5-min, 15-min, 1H and 2H bars built from the 5-min SIP bars (closed bars only), plus session VWAP and volume.
+Stage 1 (entry grid, user exit T15/S20 + hold rule): 2H bias {none, ribbon, price vs ribbon, mom sign, mom rising, squeeze fired x mom} x 1H move {same 6} x 15-min range {none,
+close in the low third of the last 4 bars' range, low half of the last 8} x 5-min trigger {at decision, mom turns aqua/red, squeeze fire, VWAP cross, mom sign + above 5-min ribbon,
+volume spike >= 1.5x 20-bar avg} x VWAP filter {none, right side, within 0.5 % of VWAP} x volume filter {none, 15-min volume >= 20-bar avg} = 3,888 rules.
+Ablation: each factor level's average effect over all other factors, fit vs CHECK (descriptive).
+Stage 2 (exit grid): the 25 stage-1 rules with the best FIT average (CHECK not looked at) + the no-filter rule x T {8,10,12,15,20,25,30} x S {10,15,20,25,30,40} x hold {plain target,
+hold while 5-min mom strong (aqua/red) floor T+1, hold while 5-min mom sign floor T+1, hold while 15-min mom strong floor T+1, trail 10 from peak after T} x early exit on a 5-min
+momentum flip against the trade {no, yes} = 420 exits per rule.
+Metrics: win %, avg win, avg loss, avg per trade after 5 % and 10 % cost, vs control trades (same rule, same day and side). Pass: avg5 fit > 0 and CHECK > 0, CHECK n >= 100 and >= 30 days,
+vs control CHECK > 0, BH (all stage-1 + stage-2 variants) on max(p profit, p vs control) < 0.10. Known limits: no historical bid/ask, so "< 5 % spread" is a cost assumption, not a filter.
