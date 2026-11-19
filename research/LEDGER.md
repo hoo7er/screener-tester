@@ -1025,3 +1025,23 @@ no target/S25 -6.8 / -4.4 / -8.6; same-day/S15 -9.3 / -9.3 / -9.4. B: IV<HV no t
 **0 of 14 pass.** IV < HV is about 1-2 pt better than IV >= HV on most exits (cheaper options), but every IV<HV combination is negative in CHECK (-7.7 to -16.0 %), and the
 random-control trades with IV < HV do as well or better (vs control CHECK -0.6 to -15 pt): the small gain comes from buying cheaper volatility, not from the screener.
 Kept as a mandatory filter for the pending delta 0.20-0.35 test, as the user asked.
+
+---
+
+## Pre-registration 2026-11-19 22:30 PT -- CONTEXT test: earnings, macro days, news, market regime (BEFORE any result; script `context_test.py`, run when the data lands)
+Data: `research/data/macro_dates.csv` (FOMC decision days 2024-2026 from federalreserve.gov; CPI / jobs release dates from Dec 2025 on from BLS + usinflationcalculator,
+earlier ones to come from the user's Colab `screener_results/context/bls_dates.csv`), `context/earnings.csv` (Yahoo earnings dates + EPS surprise), `context/vix_daily.csv`,
+`context/news_*.csv.gz` (Alpaca/Benzinga headlines), SPY 5-min bars (bars_5min). All tags are known at the signal time (earnings timing BMO/AMC respected; prior-close VIX).
+Context tags per trade / signal:
+- Earnings: reaction day (first session after the report), 1-3 sessions before a report, post-earnings drift days +1..+5 after the reaction day split by trade direction WITH vs
+  AGAINST the EPS surprise sign; none within +/-5 sessions.
+- Macro: FOMC day, CPI day, jobs day, the session before any of them, quiet day (none).
+- News: ticker has >= 1 headline between the prior close and the 06:30 PT open; headline count today >= 2x its own 20-day average; no news.
+- Regime: VIX prior close terciles (fit-period cut points); VIX change prior day (up > 5 % / down > 5 %); SPY above a rising 20-day average vs below a falling one; SPY trend day
+  vs chop at the signal (efficiency ratio of SPY's 5-min closes since the open >= 0.5 vs < 0.3); trade direction WITH vs AGAINST SPY's move since the open.
+Metrics per tag: (1) stock direction of the screener's 15-min signals (all non-control entries) and of the 5-min setup signals -- frozen P1 / P2 vs all tickers same direction same day
+same hour; (2) real ATM option returns of the 11,688 trades (5-min, entry E0, resting stops) for T15/S18, trail a10/t15/S15, no target/S25, same-day/S15, after 10 % spread, all
+trades and with the user's mandatory IV < HV rule, vs control trades with the same tag.
+Primary family: every tag x {P1 on 15-min screener signals, avg after 10 % spread for T15/S18 + IV<HV} ; same pass rule (fit and CHECK > 0, CHECK n >= 100 / 30 days, sign-flip p,
+BH over the whole family < 0.10). Options flow / dealer gamma: NOT testable historically (no free historical open interest or flow); proxy = entry IV vs the ticker's own
+recent IV (IV jump) reported only; real flow / gamma can only be logged forward (Schwab chains include OI and gamma).
