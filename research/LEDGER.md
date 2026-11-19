@@ -839,3 +839,17 @@ Exits (4): PLAN T13/S25; T20/S18; same-day exit at 12:45 PT, no stop; trail acti
 Pass: average after the 10 % spread > 0 in fit (< 2025-12-30) AND CHECK; CHECK n >= 100 and >= 30 days; one-sided day-clustered sign-flip p (mean > 0) BH over 8 < 0.10.
 Reported: 5 % spread, win % (Wilson), avg win / loss, break-even win %, per year, calls vs puts, liquid subset (>= 40 % of hold bars with trades), and the same exits on all
 historical screener entries for comparison.
+
+### Result -- V2 on REAL option prices (run 2026-11-19 18:15 PT; `v2_options.py`)
+Export: 2,365 contract rows; A 979 ok (967 with bars, median 80 % of hold bars traded), B 1,150 ok (1,104 with bars, median 26 % -> B mostly illiquid); 233 no contract, 3 errors.
+| exit | A ~7 DTE: win % / avg 5 % / avg 10 % (fit; CHECK at 10 %) | B ~21 DTE: win % / avg 5 % / avg 10 % (fit; CHECK) | screener entries, same exit, A / B at 5 % |
+|---|---|---|---|
+| PLAN T13/S25 | 57.8 / -9.0 / -14.0 (-13.0; -16.0) | 50.7 / -11.7 / -16.7 (-15.5; -19.6) | -8.2 / -10.2 |
+| T20/S18 | 45.6 / -8.2 / -13.2 (-12.3; -15.0) | 40.3 / -10.9 / -15.9 (-14.7; -18.7) | -7.7 / -9.6 |
+| same-day 12:45 PT, no stop | 37.8 / -2.2 / -7.2 (-7.1; -7.3) | 32.5 / -4.5 / -9.5 (-7.0; -14.9) | -4.1 / -1.7 |
+| trail +15 / 15 | 39.2 / -3.0 / -8.0 (-6.4; -11.5) | 39.7 / -3.9 / -8.9 (-6.9; -13.3) | -1.7 / -0.5 |
+**Verdict: 0 of 8 pass; every exit, profile, side, year and the liquid subset is negative** (best: A same-day exit -2.2 % at 5 %, -7.2 % at 10 %). V2 entries are no better on
+options than ordinary screener entries. The stock-level lean (~+0.15 % per trade) is far smaller than the option round-trip cost (5-10 % of premium) plus decay;
+V2 also fires later (07:15-10:00 PT), leaving less of the session. Calls lose less than puts again (market drift).
+Implication: with this size of edge, ATM options cannot be the vehicle. If V2 holds forward (H10), the instrument would have to be the stock itself (spread ~0.02-0.1 %),
+which is a different strategy; option buying needs an edge roughly 10x larger.
