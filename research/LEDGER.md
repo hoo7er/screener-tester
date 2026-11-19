@@ -1008,3 +1008,12 @@ Primary: buckets 1-3 .. 26+ (6) x P1 / P2 = 12 tests; fit (< 2025-12-30) and CHE
 | 26+ | 11,024 | 16.5 / 15.6 | -2.1 (-2.2 / -1.8) | -2.0 / -3.7 | -0.05 % | 48.7 % |
 **0 of 12 pass.** No coil length gives a drift: after any number of red/orange dots, a 5-min fire in the momentum direction does slightly WORSE (1-2 pt) than any bar taken in the
 momentum direction at the same hour, and the stock goes the right way 48-50 % of the time at 60 min. Orange-only counts and total run length (incl. black): same picture.
+
+---
+
+## Pre-registration 2026-11-19 21:55 PT -- user rule "IV < HV for every option entry" (BEFORE any result; script `ivhv_5min.py`)
+IV = Black-Scholes implied volatility of the entry contract at entry; HV = 20-day realised volatility of the stock (both from the user's `multi_iv_features.csv`).
+Rule applied to the 11,688 historical trades (ATM, 5-min bars, entry E0, resting stops as grid_5min): exits T15/S18, T13/S25, T20/S18, T10/S10, trail a10/t15/S15, no target/S25,
+same-day/S15. Compare IV < HV vs IV >= HV vs all; control trades filtered the same way. Primary (7 exits x 2 profiles = 14): IV<HV subset average after the 10 % spread > 0 in fit and
+CHECK, CHECK n >= 100 / 30 days, beats control (same side, same day) with sign-flip p, BH over 14 < 0.10. The rule is also applied to the pending delta 0.20-0.35 test.
+(Note: run 8 already tested IV/RV as one of many filters on 15-min exits -- no edge; this is the user's mandatory version on 5-min exits.)
