@@ -745,3 +745,17 @@ Baseline = all 49 tickers taken in the same direction on the same day with the s
 - **G2 fade a quiet gap:** |gap| >= 0.5 ATR and pre-market volume ratio < 1 -> trade against the gap.
 - **M1 gap with the market:** |gap| >= 0.5 ATR in the same direction as a SPY gap of >= 0.25 % -> trade in the gap direction.
 Reported, not primary: by side and year; the mirrors of G1/G2/M1; pre-market volume ratio buckets for the earlier E3 early triggers (share that run).
+
+### Result -- Pre-market test (run 2026-11-19 08:45 PT; `premarket_test.py`)
+64,368 ticker-day-sides, 678 days; pre-market volume known for 97 %. Points vs all 49 tickers same direction same day, entry at the 06:30 PT open (fit / CHECK):
+| primary | P1 1.5 %/4 h | P2 2 %/next day | BH q (6) |
+|---|---|---|---|
+| G1 gap-and-go, pre-market volume >= 2x (CHECK n 704) | -1.9 / +2.0 (p 0.32) | -1.9 / 0.0 (p 0.50) | 0.49 / 0.50 |
+| G2 fade a quiet gap (pre-market volume < 1x) (n 1,011) | +1.1 / +0.4 (p 0.47) | +2.9 / +4.3 (p 0.17) | 0.50 / 0.34 |
+| M1 stock gap >= 0.5 ATR with a SPY gap >= 0.25 %, go with it (n 1,518, 128 days) | **+2.3 / +7.1 (p 0.02)** | -0.7 / +4.2 (p 0.12) | **0.09** / 0.34 |
+**M1 / P1 formally passes the pre-registered rule** (2024 / 2025 / 2026: +0.0 / +4.1 / +7.1). **But it is a relative result, not a tradeable edge:** in absolute terms M1 is
+right-first 34.0 % vs wrong-first 37.6 % (fit) and 41.3 % vs 41.8 % (CHECK) -- a coin flip or worse. It beats the baseline because, on SPY-gap days, the average stock traded in the
+SPY-gap direction does worse (CHECK 37.3 / 39.5; going AGAINST the SPY gap 39.5 / 37.3, fit 32.5 / 30.8): the market's opening gap tends to fade a little, and stocks with their own
+big gap in the same direction fade less. Not a buy signal by itself; no PR. Other: pre-market volume buckets do not separate the E3 early triggers that run (edge -1..+2 pt).
+**Candidate (post-hoc, forward-only) H9:** on days SPY gaps >= 0.25 % at the open, trade AGAINST the SPY gap (SPY itself, scored +/-0.5 % within 4 h right-first vs wrong-first);
+evaluate only on days after 2026-11-19 once >= 60 such days exist. Not yet registered -- pending the user's go-ahead.
