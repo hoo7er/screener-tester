@@ -797,3 +797,13 @@ ABSOLUTE terms (right-first beats wrong-first by ~9-11 pt). Small n (814 fit / 3
 Fit: 45 / 46 / 45 % right way; CHECK (2026): 47 / 50 / 49 %. Gap filled the same day 28 % (vs 71 % for small gaps). No sub-group is clearly above 50 %
 (SPY gap 0.25-0.5 / 0.5-1 / >= 1 %: close 46 / 48 / 44 %; stock gap >= 2 ATR: 4 h 53 %, n 191; pre-market volume >= 2x: 4 h 51 %; calls 49 % / puts 46 % at 4 h).
 Conclusion: in absolute terms going WITH a big gap that matches SPY loses slightly (it slightly fades); it only beat the baseline because ordinary stocks fade SPY gaps more. Not tradeable.
+
+---
+
+## Pre-registration 2026-11-19 10:05 PT -- "Strong gapper, enter on the VWAP retest" (BEFORE any result; scripts `vwap_fib.py` (+VT tag, saves rows) and `gap_vwap.py`)
+Combines the M1 set (stock gap >= 0.5 ATR in the same direction as a SPY opening gap >= 0.25 %) with a VWAP retest entry in the gap direction, bar close 07:15-10:00 PT:
+- **GV-A:** M1 stock-day AND a V2 trigger in the gap direction (stock >= 0.5 ATR beyond session VWAP earlier today, then a bar touches VWAP and closes back on the gap side).
+- **GV-B:** M1 stock-day AND the first bar that touches VWAP (low <= VWAP x 1.001 for an up gap; high >= VWAP x 0.999 for a down gap) and closes back on the gap side (no extension requirement).
+Scoring: frozen P1 / P2 vs all 49 tickers same direction same day same hour, plus absolute right-first vs wrong-first. Because both parts were chosen after seeing their separate
+results, the HISTORICAL run is labelled exploratory (a lead), BH over these 4 tests reported for information only. **H11 (forward only, frozen as GV-A and GV-B):** days after
+2026-11-19; evaluate at >= 60 triggers and >= 30 days.
