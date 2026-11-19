@@ -718,3 +718,16 @@ pass = same sign fit (< 2025-12-30) and CHECK, CHECK n >= 100 and >= 30 days, q 
 - **T1 Daily trend:** at the 07:00 PT close, CALL if the prior close is above its 20-day average and the 20-day average is higher than 5 days earlier; PUT if below and falling.
 Reported, not primary: F1 mirror (continuation), F1 by side and year, thresholds 0.3 / 1.0 ATR.
 Pending (needs the 2026 pre-market + SPY/QQQ files): pre-market gap / pre-market volume / SPY-QQQ direction tests, to be pre-registered separately.
+
+### Result -- fade / opening-range / daily-trend scan (run 2026-11-19 07:45 PT; `new_avenues.py`)
+113,232 ticker-day-sides. Points vs all 49 tickers same direction same day (fit / CHECK):
+| primary | P1 1.5 %/4 h | P2 2 %/next day | right-way after 1 h (CHECK) | BH q |
+|---|---|---|---|---|
+| F1 fade the morning move (>= 0.5 ATR), n CHECK 2,436 | -2.2 / -2.1 (p 0.85) | -0.1 / -2.2 (p 0.84) | 49.2 % | 0.98 |
+| O1 opening-range breakout, n CHECK 7,933 | -0.8 / -1.7 (p 0.98) | -0.8 / -1.5 (p 0.92) | 49.2 % | 0.98 |
+| T1 daily 20-day trend, n CHECK 8,047 | -1.0 / -1.3 (p 0.87) | -1.2 / -1.2 (p 0.81) | 49.0 % | 0.98 |
+**Verdict: 0 of 6 pass.** Fading does not work (its mirror, continuation >= 0.5 ATR, is +2 pt, p 0.15 -- small and not significant). Opening-range breaks and the
+daily trend carry no direction information at these horizons. Right-way share after 1 hour is 48-51 % in every group.
+Cumulative picture: squeeze states (15m / 1H / daily), momentum, ribbon, opp, fire age, sector, market breadth, fade, continuation, ORB, daily trend, entry time --
+all ~coin flip on these 49 names at 1 h - 2 day horizons. Untested and plausibly informative: pre-market gap / volume and SPY/QQQ (files arriving), earnings / news
+catalysts, options flow (unusual option volume / IV change), and changing the bet so a coin flip can pay (premium selling / defined-risk spreads).
