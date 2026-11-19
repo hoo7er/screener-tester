@@ -1079,3 +1079,37 @@ vs control CHECK > 0, BH (all stage-1 + stage-2 variants) on max(p profit, p vs 
 ## Pre-registration 2026-11-20 00:20 PT -- MTF drift grid stage 3 (elimination; BEFORE its result)
 Stages 1-2 are done (result logged below after stage 3). Stage 3: every entry rule using AT MOST 2 of the 6 factors (single filters and pairs, incl. the no-filter rule) x the same 420 exits.
 Same metrics and pass rule; BH over stages 1 + 2 + 3 together.
+
+---
+
+## Run 2026-11-19 14:30 PT (daily forward run; scripts `top5_fwd_h8.py` (= `top5_fwd.py` + frozen H8 subset), `fwd_tally.py`, `schwab_spreads.py` (new, descriptive))
+Clock note: this entry uses the real PT clock (commit ~22:30 UTC). Several earlier 2026-11-19 entry headers (e.g. "23:40 PT", "2026-11-20 00:20 PT") are ahead of their commit times; their order in this file is still correct.
+
+**Top-5 direction, forward (frozen rules; qualifying = after 2026-11-18): 1 day (Nov 19), 5 signals -- too early, no conclusion.** P2 all pending (needs Nov 20 close).
+| entry | subset | n | open -> entry (top5 / random) | P1 hit | P1 right / wrong first [Wilson 95 % of right] | random right / wrong |
+|---|---|---|---|---|---|---|
+| 07:00 PT | all | 5 | +1.0 / -0.6 % | 40 % | 40 / 60 % [12-77] | 20 / 80 % |
+| 08:00 PT | all | 5 | +0.5 / -1.1 % | 20 % | 20 / 80 % [4-62] | 40 / 60 % |
+| 09:00 PT | all | 5 | -0.6 / -1.5 % | 80 % | 40 / 60 % [12-77] | 0 / 80 % |
+| 07-09 PT | H7 (not moved > +0.5 % by 07:00) | 2 | | | 0 / 100 % at all three times | |
+| 07-09 PT | H8 1H orange/red (KLAC CALL orange, INTC CALL red) | 2 | | | 0 / 100 % at all three times | |
+Nov 19 was a down day after the open (random same-side entries also mostly wrong-first); 3 of 5 picks were calls. One day says nothing.
+
+**H9 / H10 / H11:** registered for days AFTER 2026-11-19 -> 0 qualifying days so far (first possible day Nov 20). H9 will also need a SPY export covering Nov 20+ (newest `index_bars_2026.csv.gz` was written 07:17 PT today).
+**H1 / H2 / H4 / H5:** 127 forward rows after 2026-11-18 (1 day), no forward option prices -> not testable.
+
+**Forward tally** (`fwd_tally.py`): 5 forward days (Nov 13-19), 610 rows. `control_random` +0.07 ATR (win 52 %, n 25); every screener variant below it (-0.03 to -0.23 ATR vs control; screener_top5 -0.06 ATR, win 45 %, n 20). Live vs replay: Nov 13 only, 7 matched rows identical.
+
+**Real spreads (cumulative).**
+- Schwab Cell-48 logger (`schwab_quotes/`, 1 file): **1 day, 280 quotes, 6 tickers (TXN, MS, BA, NBIS, ORCL, NFLX), logged 09:43-12:xx PT only.** Median / p75 / p90 spread %:
+  A ATM 9.6 / 13.4 / 25.1; A ~0.26 delta 11.3 / 24.5 / 35.0; B ATM 6.1 / 10.2 / 13.1; B ~0.26 delta 12.7 / 21.1 / 24.6. Zero-bid 0 %. By slot (all kinds): 09:00-11:00 10.2 % (n 220), 11:00-13:00 7.5 % (n 40);
+  no 06:30-09:00 quotes yet. Widest: TXN 16.5 % (OI ~9, volume ~1), MS 15.7 %, BA 12.1 %. quote_age_s is ~0 or slightly negative (clock offset), so quotes look fresh.
+- data/quotes (screener entries, Nov 18-19, 47 tickers): entry A 10.4 % / B 10.5 % median (p90 34 / 27 %), +1 h A 9.9 / B 8.1, next day A 8.6 / B 7.6; 06:30-07:30 PT slot widest (A 10.6, B 12.6 %, p90 45 / 29 %).
+  Joined to forward entries (n 32 per profile): A 8.2 %, B 8.9 %. Drive tradability logs (4 days): ATM ~6.8 %, delta ~12-13 %.
+- Implication: real median spreads sit at ~6-13 %, i.e. at or above the 10 % stress cost, and roughly 2x the 5 % base assumption; ~0.26-delta contracts and the first hour are worst. Still only 1-4 days.
+
+**New data check.** Files modified after the last ledger commit (14:08 PT): `screener_results/delta_5min/` (`delta_targets.csv` 13:13 PT, `delta_contracts.csv`, `optd_YYYY-MM.csv.gz`) -- an export still being written (2024-03..2025-06 so far at 14:25 PT).
+Not opened or tested this run: incomplete, purpose undocumented. `context/` files were already used by the context test. The Schwab credential file is still in `screener_results` (never opened).
+
+**Next:** keep the daily tally; Nov 20 adds the first P2 scores and the first H9-H11 day. Look at `delta_5min/` once the export is complete (pre-register before any result).
+Files: `research/results/2026-11-19_1430_forward.csv.gz`.
