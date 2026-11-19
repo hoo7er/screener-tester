@@ -1135,3 +1135,14 @@ same expiry as ATM, strike nearest the Black-Scholes target). IV < HV mandatory.
 Metrics: win %, avg win, avg LOSS, avg per trade, vs control. Pass (for a recommendation): avg per trade fit > 0 and CHECK > 0 at 5 % spread, CHECK n >= 100 / 30 days,
 vs control > 0, BH q < 0.10 over the whole grid. Secondary (reported, the user's goal): change in avg loss AND in avg per trade vs the S20 baseline, fit and CHECK --
 a rule that cuts the avg loss but lowers the avg per trade is reported as NOT an improvement.
+
+## Result 2026-11-20 01:50 PT -- LOSS-FOCUS test: avg loss can be halved, but 0 of 168 make money
+Script `loss_focus.py` (+ `loss_focus_robust.py`); results `research/results/loss_grid.csv`, `loss_anatomy.csv`, `loss_gaps.csv`. IV < HV, 2,899 screener trades per contract type, cost 5 % spread.
+Anatomy (ATM, T15/S20): 47 % of trades hit the stop and those carry 99.8 % of all losses; the average stop fill is -31.7 % (vs -25 % expected incl. cost) = ~7 pts slippage.
+29 % of stop-outs happen on the first bar of a new session (overnight gap), averaging -39.8 % vs -28.4 % intraday. OTM contracts are worse: avg stop fill -32.9 / -34.0 / -35.1 % (delta 0.35 / 0.27 / 0.20),
+overnight -42 / -44 / -47 %.
+Loss rules (ATM, plain T15; baseline avg loss -31.5, avg -8.3): VWAP stop -14.9 / -5.9; momentum flip -14.5 / -6.6; stock stop 0.5 % -19.0 / -7.0; flat 12:45 PT day 0 -22.2 / -5.7;
+S10 -20.5 / -7.6. 50 variants cut the avg loss AND raise the avg per trade in both periods, but every one stays negative; win rate falls with the loss (VWAP stop: 33.5 % win).
+With the trail-10 exit, cutting losses LOWERS the average (it cuts the runners).
+Apparent lead, rejected: delta 0.27 / 0.20 + trail 10 + no stop: +5.2 fit / +12.3 CHECK, but p 0.08-0.16 (q 1.0), median trade +4 %, and the mean is negative (-2.1 %) once the top 1 % of trades
+are removed (one trade +10,695 %). Lottery tail, not an edge. 0 pass.
