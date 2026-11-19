@@ -1123,3 +1123,15 @@ Stage-2 selection added n_fit >= 100 to the pre-registered "best FIT average" (t
 - Ablation: no factor level is better than "none" in both periods by a meaningful margin; fit-vs-CHECK correlation across sizable variants 0.22; 0.6 % of sizable variants positive in both periods.
 - Best leads (not passes, q = 1.0): 5-min squeeze fire trigger + 15-min volume >= avg, trail 10 exit: fit +0.1 / CHECK +7.9 (n 101, 35 days), vs control +17, p 0.08; 2H price above ribbon +
   5-min squeeze fire: CHECK +7.6 but control did better (-38 vs control). Forward-test candidates only.
+
+## Pre-registration 2026-11-20 01:20 PT -- LOSS-FOCUS test: shrinking the average loss (BEFORE any result; script `loss_focus.py`)
+User focus: bring average losses down. Data: real 5-min option bars for ATM contracts (bars_5min opt5) and the new delta 0.35 / 0.27 / 0.20 contracts (`screener_results/delta_5min`,
+same expiry as ATM, strike nearest the Black-Scholes target). IV < HV mandatory. Screener and control_random entries, entry E0 (first option bar at/after the signal), cost 5 % spread (10 % reported).
+1) Loss anatomy (descriptive): share of losing trades and of total loss by exit reason; stop fills beyond the stop level; losses taken at the first bar of a new session (overnight gaps) vs intraday.
+2) Loss-control grid, target +15 % (plain, and trail 10 after +15 %) x contract {ATM, d35, d27, d20} x loss rule:
+   option stop {10, 15, 20, 25, 30, 40, none}; stock stop (5-min close against entry by 0.5 / 0.75 / 1.0 / 1.5 %, exit next bar open, with a 40 % option catastrophe stop);
+   VWAP stop (5-min close on the wrong side of session VWAP); momentum stop (5-min momentum sign flips against); failure-to-move (option not >= +5 % after 6 / 12 / 24 bars -> exit);
+   no losing overnight (a trade below entry at 12:45 PT on day 0 is closed); flat at 12:45 PT day 0; break-even stop after +8 %; and S20 + failure-to-move 12; stock 1.0 % + failure-to-move 12.
+Metrics: win %, avg win, avg LOSS, avg per trade, vs control. Pass (for a recommendation): avg per trade fit > 0 and CHECK > 0 at 5 % spread, CHECK n >= 100 / 30 days,
+vs control > 0, BH q < 0.10 over the whole grid. Secondary (reported, the user's goal): change in avg loss AND in avg per trade vs the S20 baseline, fit and CHECK --
+a rule that cuts the avg loss but lowers the avg per trade is reported as NOT an improvement.
