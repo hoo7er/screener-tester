@@ -930,3 +930,21 @@ S25 at ~-32 %: the option jumps past the stop within a single 5-min bar) and cut
 | opp >= 85 | 15m | 07:30 | +1.32 % (68 %) | 26.6 / 26.5 | -0.2 / -3.0 | +0.2 / -2.4 |
 **0 of 6 pass.** 5-min indicators catch the move only slightly earlier (~0.1-0.2 % less already moved; same clock time) and pick direction no better (all ~coin flip, -1 to -2 pt vs base).
 Conclusion: bar size is not the bottleneck -- neither exits nor the indicators improve on 5-min bars.
+
+---
+
+## Pre-registration 2026-11-19 20:00 PT -- 5-min entries / resting stops / +15 % target, variation grid (BEFORE any result; script `grid_5min.py`)
+User request: sell before the price runs past the stop, target +15 %, use 5-min bars for entry and exit, run thousands of variations with our indicators.
+Trades: the 11,688 historical screener / control entry x profile rows (option prices only exist for these contracts, from the 15-min signal onward).
+**Entries (3, on 5-min bars):** E0 = open of the first 5-min option bar at/after the 15-min signal; E1 = wait up to 30 min for a 5-min stock bar with momentum colour in the trade
+direction (aqua CALL / red PUT) AND close beyond the HMA-Kahlman ribbon in that direction, enter at the next 5-min option bar open (skip if none); E2 = wait up to 30 min for the
+5-min checklist (score_panel logic) to reach >= 5 of 6 in the trade direction, enter next bar (skip if none).
+**Exits (~60) with RESTING stops on 5-min bars:** the stop fills when a bar's LOW touches it, at min(bar open, stop level) - 2.5 (a gap through the stop fills at the gap);
+same-bar stop and target -> stop first. Targets fill at the target if the high clears target + 2.5. Grid: target {10, 13, 15, 20, 25, none} x stop {10, 15, 18, 20, 25, 30};
+trailing (activate +10/15/20 %, trail 10/15/20 % of the peak high, resting) x initial stop {15, 25}; same-day 12:45 PT exit with stop {none, 15, 20} and with T15; time stop as before.
+Costs: 5 % spread = raw - 2.5; 10 % = raw - 7.5. Robustness: extra 5-pt slippage on stop fills reported for survivors.
+**Filters (5-min indicators at the signal bar, with-side versions):** squeeze dot, momentum colour, ribbon, price vs ribbon, 1H ribbon / price vs 1H ribbon / 1H momentum, fire age,
+tight bars, checklist score, opp quintiles, momentum run length, move from open quintiles, plus side, time of day, ATR quintiles, top-5 membership. Singles x every exit x entry;
+pairs x the 6 entry/exit combos with the best FIT average per profile (+ E0 T15/S18 as the user's rule).
+**Finding rule (as in runs 1-9):** same sign fit (< 2025-12-30) / CHECK; CHECK n >= 100 and >= 30 days; CHECK average after the 10 % spread > 0 and > 0 at 5 %; beats the random
+control (same entry + exit, same day AND same side) with day-clustered sign-flip p, BH over ALL variations in this batch < 0.10 (cumulative BH with the earlier 2.6M also reported).
