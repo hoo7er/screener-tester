@@ -706,3 +706,15 @@ B day 0 -3.4 / -4.1 / -6.0 %, day 1 -4.4 / -5.7 / -6.0 %, day 2 -5.1 / -8.6 / -7
 (top 5 A day 1: fit -2.1 / CHECK -4.9 %). Calls ~0 to +2.5 % vs puts -6 to -18 % (market up-drift). At 10 % spread add ~-5 pt. Medians -6 to -47 %.
 Read: shorter, same-day exits lose least; holding past day 2 on B gets much worse (the stock itself drifts against the signal after ~day 2). Lower theta does not make it profitable.
 Pre-market export (user's Colab, Alpaca SIP): 2024 and 2025 files written; 2026 failed on 'subscription does not permit querying recent SIP data' (end date in the last 15 min).
+
+---
+
+## Pre-registration 2026-11-19 07:30 PT -- "Beat the coin flip": fade / opening-range / daily-trend scan (BEFORE any result; script `new_avenues.py`)
+Universe scan, 49 tickers, 2024-03-06..2026-11-16 (regular-session 15-min bars). Entry = close of the decision bar. Frozen P1 / P2 scoring (right-first minus wrong-first).
+Baseline = all 49 tickers taken in the same direction on the same day at the same entry bar (O1: same clock hour). Day-clustered one-sided sign-flip p, BH over the 6 primary tests,
+pass = same sign fit (< 2025-12-30) and CHECK, CHECK n >= 100 and >= 30 days, q < 0.10.
+- **F1 Fade the morning move (mean reversion):** at the 07:00 PT close, if the stock moved >= +0.5 x its 14-day average daily range (ATR%) since the 06:30 open -> PUT; <= -0.5 x ATR -> CALL.
+- **O1 Opening-range breakout:** range = high/low of 06:30-07:00 PT; the first 15-min close above the range high (CALL) or below the low (PUT) between 07:15 and 10:00 PT; one per ticker-day.
+- **T1 Daily trend:** at the 07:00 PT close, CALL if the prior close is above its 20-day average and the 20-day average is higher than 5 days earlier; PUT if below and falling.
+Reported, not primary: F1 mirror (continuation), F1 by side and year, thresholds 0.3 / 1.0 ATR.
+Pending (needs the 2026 pre-market + SPY/QQQ files): pre-market gap / pre-market volume / SPY-QQQ direction tests, to be pre-registered separately.
