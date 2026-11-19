@@ -759,3 +759,21 @@ SPY-gap direction does worse (CHECK 37.3 / 39.5; going AGAINST the SPY gap 39.5 
 big gap in the same direction fade less. Not a buy signal by itself; no PR. Other: pre-market volume buckets do not separate the E3 early triggers that run (edge -1..+2 pt).
 **Candidate (post-hoc, forward-only) H9:** on days SPY gaps >= 0.25 % at the open, trade AGAINST the SPY gap (SPY itself, scored +/-0.5 % within 4 h right-first vs wrong-first);
 evaluate only on days after 2026-11-19 once >= 60 such days exist. Not yet registered -- pending the user's go-ahead.
+
+---
+
+## Pre-registration 2026-11-19 09:10 PT -- VWAP and Fibonacci retest scan (BEFORE any result; script `vwap_fib.py`) + forward H9
+Universe: 49 tickers, 2024-03-06..2026-11-16, regular-session 15-min bars (with volume). Session VWAP = cumulative (H+L+C)/3 x volume from 06:30 PT. Decision bars close 07:15-10:00 PT,
+one trigger per ticker-day per rule, entry = trigger bar close. Frozen P1 / P2 scoring vs all 49 tickers same direction same day same clock hour; BH over the 7 primary tests below.
+- **V1 VWAP reclaim:** first close above VWAP after a close below it (CALL); first close below after above (PUT).
+- **V2 VWAP pullback-retest:** the stock was >= 0.5 ATR above VWAP earlier today, then a bar's low touches VWAP (<= VWAP x 1.001) and the bar closes above VWAP (CALL); mirror for PUT.
+- **FR Fibonacci retest after an opening-range breakout ("let it cool, enter on the retest"):** opening range = 06:30-07:00 PT; break = first close above the range high (CALL) / below
+  the low (PUT); impulse = from the day's extreme before the break (SL) to the running extreme after it (SH). Trigger = first later bar whose low (high for PUT) enters the 38.2-61.8 %
+  retracement zone without crossing the 78.6 % level, and that closes in the trade direction (close > open for CALL, < for PUT).
+- **FR-E Fibonacci trade expectancy (stock terms, no baseline):** for FR triggers, target = 127.2 % extension of the impulse, stop = 78.6 % retracement; R = +reward/risk if the target
+  is touched first, -1 if the stop is touched first, else the 13:00 PT close in R units. Test: mean R > 0 (day-clustered sign-flip), same sign fit and CHECK.
+Reported (not primary): the 'fast' entry = the breakout bar itself (O1) with the same R scoring; by side and year.
+
+**H9 (pre-registered 2026-11-19 09:10 PT, forward only):** on days after 2026-11-19 when SPY opens with a gap >= 0.25 % vs the prior close, trade SPY AGAINST the gap at the 06:30 PT open.
+Score: +/-0.5 % within 16 bars (same session), right-first vs wrong-first; also SPY's 13:00 PT close vs the open (signed). Evaluate at >= 60 qualifying days; until then 'too early'.
+Data: SPY bars from the user's index export / any later SPY export. (Origin: post-hoc observation in the pre-market test that SPY-gap direction trades fade.)
