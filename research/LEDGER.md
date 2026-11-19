@@ -777,3 +777,23 @@ Reported (not primary): the 'fast' entry = the breakout bar itself (O1) with the
 **H9 (pre-registered 2026-11-19 09:10 PT, forward only):** on days after 2026-11-19 when SPY opens with a gap >= 0.25 % vs the prior close, trade SPY AGAINST the gap at the 06:30 PT open.
 Score: +/-0.5 % within 16 bars (same session), right-first vs wrong-first; also SPY's 13:00 PT close vs the open (signed). Evaluate at >= 60 qualifying days; until then 'too early'.
 Data: SPY bars from the user's index export / any later SPY export. (Origin: post-hoc observation in the pre-market test that SPY-gap direction trades fade.)
+
+### Result -- VWAP and Fibonacci retest scan (run 2026-11-19 09:25 PT; `vwap_fib.py`)
+Points vs all 49 tickers same direction, same day, same hour (fit / CHECK); right-first / wrong-first is absolute (CHECK):
+| primary | P1 1.5 %/4 h | P2 2 %/next day | CHECK right / wrong (P1; P2) | BH q (7) |
+|---|---|---|---|---|
+| V1 VWAP reclaim (n CHECK 13,541) | -1.2 / -1.2 (p 0.97) | -1.3 / -1.4 (p 0.98) | 24.7 / 23.8; 40.6 / 40.6 | 0.98 |
+| **V2 VWAP pullback-retest** (n CHECK 369, 130 days) | **+5.0 / +9.5 (p 0.034)** | **+9.2 / +11.6 (p 0.030)** | **34.7 / 25.5; 49.6 / 38.8** | **0.12 / 0.12** |
+| FR Fibonacci retest after a breakout (n 2,649) | +1.1 / -1.8 (p 0.90) | -0.2 / -1.8 (p 0.84) | 21.1 / 23.4; 40.1 / 41.0 | 0.98 |
+| FR-E Fibonacci trade (127.2 % target, 78.6 % stop), mean R | 0.00 / -0.04 R (p 0.93), median -0.10 R | | | 0.98 |
+Reference: the 'fast' breakout-bar entry (O1) -1.2 / -2.3 pt and 0.0 R. **0 of 7 pass the formal rule**, but **V2 just misses (q 0.12)** and is the strongest result so far:
+positive in fit, CHECK and every year (P1 2024 / 2025 / 2026 +7.4 / +3.0 / +9.5; P2 +13.4 / +5.5 / +11.6), both sides positive, and -- unlike every earlier lead -- positive in
+ABSOLUTE terms (right-first beats wrong-first by ~9-11 pt). Small n (814 fit / 369 CHECK). Fibonacci retests and extensions: no edge (expectancy ~0 R).
+**H10 (pre-registered 2026-11-19 09:40 PT, forward only, frozen as V2):** universe-wide V2 triggers on days after 2026-11-19 (stock >= 0.5 ATR beyond session VWAP earlier today, then a
+15-min bar touches VWAP and closes back on the trend side, bar close 07:15-10:00 PT); P1 / P2 vs all tickers same direction same day same hour; >= 100 triggers and >= 30 days.
+
+### Deep look at M1 "stock gaps big with SPY, go with it" (2026-11-19 09:40 PT; `m1_dive.py`, exploratory)
+4,260 cases, 363 days. Signed move in the gap direction from the 06:30 PT open: +1 h -0.13 % (right way 46 %), +4 h -0.16 % (47.5 %), 13:00 PT close -0.26 % (46 %), next close -0.04 % (49.5 %).
+Fit: 45 / 46 / 45 % right way; CHECK (2026): 47 / 50 / 49 %. Gap filled the same day 28 % (vs 71 % for small gaps). No sub-group is clearly above 50 %
+(SPY gap 0.25-0.5 / 0.5-1 / >= 1 %: close 46 / 48 / 44 %; stock gap >= 2 ATR: 4 h 53 %, n 191; pre-market volume >= 2x: 4 h 51 %; calls 49 % / puts 46 % at 4 h).
+Conclusion: in absolute terms going WITH a big gap that matches SPY loses slightly (it slightly fades); it only beat the baseline because ordinary stocks fade SPY gaps more. Not tradeable.
