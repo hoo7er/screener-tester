@@ -906,3 +906,27 @@ resampled from the same 5-min data, with the 1H layer from to_1h, scored by core
 bar close 06:45-10:00 PT; variants: (S) all setups, (F) setups with a fresh fire (fired <= 4 bars after >= 4 tight bars), (H) setups with opp >= 85.
 For each variant x timeframe: lateness (signed move from the 06:30 PT open to the signal), signal time, frozen P1 / P2 right-first vs wrong-first vs all tickers same direction same
 day same hour. Primary (6 = 3 variants x P1/P2, 5-min only): same pass rule as before (fit and CHECK > 0 vs baseline, n, BH over 6). 5-min vs 15-min differences reported.
+
+### Result -- 5-minute bar tests (run 2026-11-19 19:40 PT)
+**Test 1 (`exits_5min.py`) -- same 11,688 trades, exits checked every 5 min (all paths built; 5-min vs 15-min, screener entries, after 5 % spread):**
+| exit | A ~7 DTE avg 15-min -> 5-min | avg loss 15 -> 5 | stop trigger close 15 -> 5 | B ~21 DTE avg 15 -> 5 |
+|---|---|---|---|---|
+| PLAN T13/S25 | -8.2 -> -8.1 | -37.4 -> -35.7 | -33.1 -> -32.0 | -10.2 -> -10.4 |
+| T20/S18 | -7.7 -> -7.6 | -30.5 -> -29.1 | -25.6 -> -24.6 | -9.6 -> -9.7 |
+| T20/S25 | -8.2 -> -8.0 | -37.6 -> -35.8 | -33.3 -> -32.2 | -9.9 -> -10.0 |
+| same-day 12:45 PT | -4.1 -> -4.0 | -27.8 -> -27.4 | -- | -1.7 -> -1.6 |
+| trail +15/15 | -1.7 -> -2.0 | -40.0 -> -36.3 (avg win 47.7 -> 40.2) | -- | -0.5 -> -0.6 |
+| trail +10/10 | -2.1 -> -2.7 | -35.4 -> -31.5 (avg win 38.4 -> 31.5) | -- | -2.1 -> -2.6 |
+**0 of 12 profitable** (all -7 to -16 % after 10 % spread, fit and CHECK, every year). 5-min checking trims the stop overshoot by only ~1 pt (S18 still triggers at ~-25 %,
+S25 at ~-32 %: the option jumps past the stop within a single 5-min bar) and cuts losses ~1-4 pt, but tighter checking also cuts winners on trails; net change ~0 (-0.6..+0.2 pt).
+**Test 2 (`signals_5min.py`) -- the screener's own indicators on 5-min vs 15-min charts** (first setup per ticker-day-direction, 06:45-10:00 PT, 2024-2026, ~30k signals each):
+| variant | timeframe | median time PT | move from open to signal (already > 0.5 % its way) | P1 right / wrong | P1 vs base fit / CHECK | P2 vs base fit / CHECK |
+|---|---|---|---|---|---|---|
+| all setups | 5m | 07:30 | +1.01 % (58 %) | 22.8 / 22.2 | -1.3 / -1.6 | -1.9 / -0.7 |
+| all setups | 15m | 07:30 | +1.14 % (63 %) | 23.2 / 23.1 | -0.6 / -1.5 | -1.1 / -0.7 |
+| fresh fire | 5m | 07:30 | +1.39 % (72 %) | 23.7 / 23.6 | -2.4 / -0.6 | -2.9 / -0.6 |
+| fresh fire | 15m | 07:30 | +1.61 % (77 %) | 24.9 / 24.0 | +0.4 / -0.4 | -0.1 / 0.0 |
+| opp >= 85 | 5m | 07:45 | +1.10 % (63 %) | 26.1 / 25.2 | -1.3 / -1.8 | -1.9 / -1.0 |
+| opp >= 85 | 15m | 07:30 | +1.32 % (68 %) | 26.6 / 26.5 | -0.2 / -3.0 | +0.2 / -2.4 |
+**0 of 6 pass.** 5-min indicators catch the move only slightly earlier (~0.1-0.2 % less already moved; same clock time) and pick direction no better (all ~coin flip, -1 to -2 pt vs base).
+Conclusion: bar size is not the bottleneck -- neither exits nor the indicators improve on 5-min bars.
