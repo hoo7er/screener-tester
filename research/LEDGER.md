@@ -948,3 +948,14 @@ tight bars, checklist score, opp quintiles, momentum run length, move from open 
 pairs x the 6 entry/exit combos with the best FIT average per profile (+ E0 T15/S18 as the user's rule).
 **Finding rule (as in runs 1-9):** same sign fit (< 2025-12-30) / CHECK; CHECK n >= 100 and >= 30 days; CHECK average after the 10 % spread > 0 and > 0 at 5 %; beats the random
 control (same entry + exit, same day AND same side) with day-clustered sign-flip p, BH over ALL variations in this batch < 0.10 (cumulative BH with the earlier 2.6M also reported).
+
+### Result -- 5-min entry/exit variation grid (run 2026-11-19 20:15 PT; `grid_5min.py`)
+**54,728 variations** (3 entries x 59 exits x profiles alone 354; x 69 five-min-indicator atoms 23,954; pairs on the 8 FIT-best / user combos 30,420); 31,677 met the CHECK size rule.
+Entries with prices: E0 11,688, E1 (5-min momentum + ribbon confirmation) 3,732, E2 (5-min checklist >= 5) 4,077.
+**Survivors: none.** Only **4** of 31,677 eligible variations are positive after a 10 % spread in both fit and CHECK (best: A E0 no target / resting S25 & 5-min black dot &
+moved <= 1.98 % since open, CHECK +0.4 %, n 109); min BH q = 1.0 (batch and cumulative).
+- User's rule **E0, +15 % target, 18 % resting stop:** A ~7 DTE -8.1 % per trade at 5 % spread / -13.1 % at 10 % (win 48.7 %); B -10.9 / -15.9 %. Confirmation entries E1/E2: no better.
+- Best exits alone (CHECK, 10 % spread): A ~-7.5 % (tight 10 % resting stop, or trailing +10-15 % with a 15 % stop); B ~-10.6 %. Every exit x entry x profile negative.
+- **Resting stops do not 'sell before the stop is passed':** on A T15/S18, 71 % of stop exits happen on a 5-min bar that OPENS below the stop (the option traded through the level
+  between bars, often with no trades in between), filled at the open: average -30.3 % incl. 5 % spread; stops filled at the level -23.0 %; all stop exits -28.2 %.
+  Targets +12.5 % after costs (50.2 % of trades), average trade -7.6 %.
