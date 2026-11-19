@@ -1017,3 +1017,11 @@ Rule applied to the 11,688 historical trades (ATM, 5-min bars, entry E0, resting
 same-day/S15. Compare IV < HV vs IV >= HV vs all; control trades filtered the same way. Primary (7 exits x 2 profiles = 14): IV<HV subset average after the 10 % spread > 0 in fit and
 CHECK, CHECK n >= 100 / 30 days, beats control (same side, same day) with sign-flip p, BH over 14 < 0.10. The rule is also applied to the pending delta 0.20-0.35 test.
 (Note: run 8 already tested IV/RV as one of many filters on 15-min exits -- no edge; this is the user's mandatory version on 5-min exits.)
+
+### Result -- IV < HV rule (run 2026-11-19 22:05 PT; `ivhv_5min.py`)
+44.4 % of the historical trades have IV < HV (20-day). Average after the 10 % spread, screener trades, all dates [all / IV<HV / IV>=HV], A ~7 DTE:
+T15/S18 -12.6 / -12.0 / -13.1; T13/S25 -13.1 / -12.8 / -13.4; T20/S18 -12.4 / -11.4 / -13.2; T10/S10 -12.2 / -12.2 / -12.1; trail a10/t15/S15 -8.3 / -7.9 / -8.6;
+no target/S25 -6.8 / -4.4 / -8.6; same-day/S15 -9.3 / -9.3 / -9.4. B: IV<HV no target/S25 -1.3 (fit +3.8 / CHECK -11.4; 2025 +8.8, 2026 -11.1), others -5 to -14.
+**0 of 14 pass.** IV < HV is about 1-2 pt better than IV >= HV on most exits (cheaper options), but every IV<HV combination is negative in CHECK (-7.7 to -16.0 %), and the
+random-control trades with IV < HV do as well or better (vs control CHECK -0.6 to -15 pt): the small gain comes from buying cheaper volatility, not from the screener.
+Kept as a mandatory filter for the pending delta 0.20-0.35 test, as the user asked.
