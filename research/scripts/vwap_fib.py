@@ -55,6 +55,11 @@ for tk, s in sb.items():
                 if j in win and ext and ((L[j] <= vw[j] * 1.001) if sgn > 0 else (H[j] >= vw[j] * 0.999)) and sgn * (C[j] - vw[j]) > 0:
                     trig[('V2', sgn)] = j; break
                 if sgn * (C[j] / vw[j] - 1) * 100 >= 0.5 * a_: ext = True
+        # VT: first VWAP touch that closes back on the side (no extension requirement)
+        for sgn in (1, -1):
+            for j in win:
+                if ((L[j] <= vw[j] * 1.001) if sgn > 0 else (H[j] >= vw[j] * 0.999)) and sgn * (C[j] - vw[j]) > 0:
+                    trig[('VT', sgn)] = j; break
         # O1 break and FR retest
         orh, orl = max(H[f], H[f + 1]), min(L[f], L[f + 1])
         for j in win:
@@ -88,6 +93,7 @@ for tk, s in sb.items():
     print(tk, len(rows), flush=True)
 D = pd.DataFrame(rows, columns=['date', 'ticker', 'side', 'hour', 'tags', 'P1_r', 'P1_w', 'P2_r', 'P2_w'])
 RR = pd.DataFrame(rrows, columns=['date', 'ticker', 'side', 'rule', 'R'])
+D.to_pickle(f'{OUT}/vwap_rows.pkl')
 def has(t): return D.tags.str.contains(rf'(?:^|\|){t}(?:\||$)', regex=True)
 def cell_diff(sel, y):
     z = D.assign(y=y)

@@ -807,3 +807,16 @@ Combines the M1 set (stock gap >= 0.5 ATR in the same direction as a SPY opening
 Scoring: frozen P1 / P2 vs all 49 tickers same direction same day same hour, plus absolute right-first vs wrong-first. Because both parts were chosen after seeing their separate
 results, the HISTORICAL run is labelled exploratory (a lead), BH over these 4 tests reported for information only. **H11 (forward only, frozen as GV-A and GV-B):** days after
 2026-11-19; evaluate at >= 60 triggers and >= 30 days.
+
+### Result -- strong gapper + VWAP retest (run 2026-11-19 10:20 PT; `gap_vwap.py`; historical = exploratory lead)
+| rule | triggers (days) all / CHECK | P1 vs base all; fit / CHECK | P2 vs base all; fit / CHECK | CHECK right / wrong (P1; P2) |
+|---|---|---|---|---|
+| GV-A M1 + V2 retest | 138 (69) / 30 (21) | +6.0 (p 0.22); +1.2 / +16.9 | +19.1 (p 0.02); +12.6 / +34.0 | 40.0 / 26.7; 50.0 / 40.0 |
+| GV-B M1 + first VWAP touch-and-hold | 3,394 (359) / 1,205 (126) | -1.5 (p 0.80); -0.8 / -2.8 | -3.0 (p 0.92); -1.6 / -5.5 | 36.9 / 29.9; 47.3 / 42.6 |
+| ref: V2 on all stocks | 1,183 (423) / 369 (130) | **+6.4 (p 0.01)**; +5.0 / +9.5 | **+9.9 (p < 0.01)**; +9.2 / +11.6 | 34.7 / 25.5; 49.6 / 38.8 |
+| ref: any VWAP touch-and-hold, all stocks | 52,353 / 17,287 | -0.3 | -0.5 | 25.9 / 26.0; 41.1 / 41.2 |
+Read: the SPY-gap filter does not add to V2; it shrinks the sample to ~2 triggers a week (30 in CHECK), far below any threshold (GV-A calls look strong, puts negative -- noise-level n).
+GV-B (no extension requirement) is a coin flip, and so is any VWAP touch-and-hold. **What carries the edge is V2's 'extended >= 0.5 ATR from VWAP, then pulls back to VWAP and holds'**,
+on any stock, both sides, every year. H11 (GV-A/GV-B) stays registered for forward tracking, but H10 (V2 on all stocks) is the one to watch.
+Rough size of V2's edge in stock terms: P2 right-first 44 % vs wrong-first 36 % on +/-2 % moves (~+0.16 % per trade before costs); whether it survives option spreads
+(~10 %) needs real option prices at the V2 trigger times (not in the current option-bar files, which only cover screener entries).
