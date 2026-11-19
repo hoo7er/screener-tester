@@ -687,3 +687,12 @@ Profile B: T20/S18 top 5 -9.9 % (plan -11.1 %). Entries at ~08:00 / ~09:00 PT: n
 Every combination (T13/T20/T30 x S15-S40/none x 5 groups x 3 entry times x 2 profiles) is negative at 5 % spread and about -12..-21 % at 10 %.
 A +20 % / -18 % exit loses slightly less than the plan (~0.8 pt) but wins drop to ~49 % against a 64 % break-even. Realised losses are ~-30 % for an 18 % stop
 (close-triggered stop, next-bar fill, spread, overnight gaps). No exit fixes a coin-flip entry.
+
+### Why the average loss is ~-30 % with an 18 % stop (2026-11-19; `loss_breakdown.py`)
+Profile A top 5, T20/S18, 830 trades: ~99 % of losers are stop-outs. Average stopped trade = **-25.3 % at the 15-min close that triggers the stop** (the stop is checked on
+closes, and 10 % of all 15-min option bars move > 18 % in a single bar; median bar move 5.4 %), then ~0 more by the next-bar fill (-25.1 %), then **-5.0 % costs**
+(half of a 5 % spread on entry and on exit) = **-30.1 %**. 32 % of stops trigger beyond -25 %, 10 % beyond -35 %. Overnight gaps are rare (1.4 % of stops).
+27 % of stop fills come > 15 min after the trigger (sparse option prints); illiquid contracts -32.9 % vs liquid -29.3 %. At the real ~10 % spread the cost is ~10 pt, not 5.
+A resting stop order (fill at -18 % or the bar open if it gapped through) cuts the average loss to -27.2 % but also stops more trades that would have recovered:
+win 46.6 %, average -6.4 % per trade (vs -7.1 %). Example: BA 6/26 222.5 put, 2026-06-18: +17 % at 07:00 PT, +6 % at 07:30, -26 % at the 07:45 close (one bar), fill -27.6 %, -30.1 % after costs.
+Pre-market check: Drive stock bars and repo data/bars are regular-session only (09:30-16:00 ET; tester/collect.py uses yfinance 15m and core.regular_et), so no pre-market data exists yet.
