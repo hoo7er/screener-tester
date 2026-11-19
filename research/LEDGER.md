@@ -828,3 +828,14 @@ Rough size of V2's edge in stock terms: P2 right-first 44 % vs wrong-first 36 % 
 - Schwab API (user connected it in Colab): verified per schwab-py docs -- price history for stocks/ETFs only (1-min ~48 days, 5-30-min ~9 months, daily long history);
   no historical option prices and no historical bid/ask. Real-time quotes and option chains give live bid/ask going forward -> a quote/spread ledger must be built forward.
 - A Schwab credential file now sits in the shared `screener_results` folder; research runs never open it. User asked to move it out of that folder.
+
+---
+
+## Pre-registration 2026-11-19 18:00 PT -- V2 (VWAP pullback-retest) on REAL option prices (BEFORE any result; script `v2_options.py`)
+Data: user's Colab export `screener_results/v2_options/` (Alpaca 15-min option bars; ATM contract from the RAW stock price; A = expiry nearest 7 days (5-10), B = nearest 21 (17-28)).
+Entry = open of the first option bar starting at/after the trigger bar close. Fill rules = run8_sim (targets fill only if the high clears target + 2.5; stops on a 15-min close,
+filled at the next bar open - 2.5; time stop A day 2 12:45 PT, B day 7 12:45 PT). Costs: 5 % spread = raw - 2.5; 10 % spread (live quotes) = raw - 7.5.
+Exits (4): PLAN T13/S25; T20/S18; same-day exit at 12:45 PT, no stop; trail activate +15 % / trail 15 %, no stop. Profiles A and B -> 8 primary tests.
+Pass: average after the 10 % spread > 0 in fit (< 2025-12-30) AND CHECK; CHECK n >= 100 and >= 30 days; one-sided day-clustered sign-flip p (mean > 0) BH over 8 < 0.10.
+Reported: 5 % spread, win % (Wilson), avg win / loss, break-even win %, per year, calls vs puts, liquid subset (>= 40 % of hold bars with trades), and the same exits on all
+historical screener entries for comparison.
