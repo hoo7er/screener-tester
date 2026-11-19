@@ -820,3 +820,11 @@ GV-B (no extension requirement) is a coin flip, and so is any VWAP touch-and-hol
 on any stock, both sides, every year. H11 (GV-A/GV-B) stays registered for forward tracking, but H10 (V2 on all stocks) is the one to watch.
 Rough size of V2's edge in stock terms: P2 right-first 44 % vs wrong-first 36 % on +/-2 % moves (~+0.16 % per trade before costs); whether it survives option spreads
 (~10 %) needs real option prices at the V2 trigger times (not in the current option-bar files, which only cover screener entries).
+
+### Data notes (2026-11-19 10:45 PT)
+- V2 trigger list (1,183 historical VWAP pullback-retest triggers, date / ticker / side / ET trigger bar close / split-adjusted stock price) sent to the user with a Colab cell that
+  exports Alpaca option bars for the ATM contract (A ~7 DTE, B ~21 DTE; strike from the RAW unadjusted price) to Drive `screener_results/v2_options/`. Next run: price V2 on real options
+  after 5 % / 10 % spread.
+- Schwab API (user connected it in Colab): verified per schwab-py docs -- price history for stocks/ETFs only (1-min ~48 days, 5-30-min ~9 months, daily long history);
+  no historical option prices and no historical bid/ask. Real-time quotes and option chains give live bid/ask going forward -> a quote/spread ledger must be built forward.
+- A Schwab credential file now sits in the shared `screener_results` folder; research runs never open it. User asked to move it out of that folder.

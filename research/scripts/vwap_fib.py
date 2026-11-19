@@ -89,9 +89,9 @@ for tk, s in sb.items():
             for sgn in (1, -1):
                 tags = [r for (r, sg_), jj in trig.items() if sg_ == sgn and jj == j]
                 r1, w1, r2, w2 = (x[j] for x in res[sgn])
-                rows.append((ds, tk, 'CALL' if sgn > 0 else 'PUT', int((mins[j] + 15) // 60), '|'.join(tags), r1, w1, r2, w2))
+                rows.append((ds, tk, 'CALL' if sgn > 0 else 'PUT', int((mins[j] + 15) // 60), '|'.join(tags), r1, w1, r2, w2, int(mins[j] + 15), float(C[j])))
     print(tk, len(rows), flush=True)
-D = pd.DataFrame(rows, columns=['date', 'ticker', 'side', 'hour', 'tags', 'P1_r', 'P1_w', 'P2_r', 'P2_w'])
+D = pd.DataFrame(rows, columns=['date', 'ticker', 'side', 'hour', 'tags', 'P1_r', 'P1_w', 'P2_r', 'P2_w', 'end_min_et', 'px'])
 RR = pd.DataFrame(rrows, columns=['date', 'ticker', 'side', 'rule', 'R'])
 D.to_pickle(f'{OUT}/vwap_rows.pkl')
 def has(t): return D.tags.str.contains(rf'(?:^|\|){t}(?:\||$)', regex=True)
