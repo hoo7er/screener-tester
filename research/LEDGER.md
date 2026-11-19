@@ -853,3 +853,15 @@ options than ordinary screener entries. The stock-level lean (~+0.15 % per trade
 V2 also fires later (07:15-10:00 PT), leaving less of the session. Calls lose less than puts again (market drift).
 Implication: with this size of edge, ATM options cannot be the vehicle. If V2 holds forward (H10), the instrument would have to be the stock itself (spread ~0.02-0.1 %),
 which is a different strategy; option buying needs an edge roughly 10x larger.
+
+---
+
+## Pre-registration 2026-11-19 18:35 PT -- V2 as a STOCK trade (BEFORE any result; script `v2_stock.py`)
+Trades: the 1,183 historical V2 triggers (`v2_triggers.csv`); buy (CALL side) or short (PUT side) the stock at the trigger bar close. 15-min regular-session bars; split-adjusted prices
+(percent returns unaffected). Three exits, all flat by the 13:00 PT close the same day:
+- **X1 fixed:** target +1.5 %, stop -1.5 % (bar high/low touches; same-bar tie counts as the stop), else exit at the close 16 bars later or at the session close, whichever is first.
+- **X2 ATR:** stop 0.5 x ATR% (14-day average daily range), target 1.0 x ATR%, else the 13:00 PT close.
+- **X3 VWAP stop:** exit at the close of the first 15-min bar that closes back through session VWAP against the trade, else the 13:00 PT close.
+Costs: round-trip 0.05 % and 0.10 % of price (spread + slippage; no commission). Baseline: all 49 tickers entered in the same direction at the same bar on the same day with the same exit.
+Primary (3 tests): mean return after 0.10 % > 0 in fit (< 2025-12-30) and CHECK, CHECK n >= 100 and >= 30 days, one-sided day-clustered sign-flip p, BH over 3 < 0.10.
+Reported: vs baseline, win %, average win / loss, per year, calls vs puts.
