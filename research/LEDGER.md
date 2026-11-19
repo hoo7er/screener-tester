@@ -959,3 +959,17 @@ moved <= 1.98 % since open, CHECK +0.4 %, n 109); min BH q = 1.0 (batch and cumu
 - **Resting stops do not 'sell before the stop is passed':** on A T15/S18, 71 % of stop exits happen on a 5-min bar that OPENS below the stop (the option traded through the level
   between bars, often with no trades in between), filled at the open: average -30.3 % incl. 5 % spread; stops filled at the level -23.0 %; all stop exits -28.2 %.
   Targets +12.5 % after costs (50.2 % of trades), average trade -7.6 %.
+
+---
+
+## Pre-registration 2026-11-19 20:45 PT -- VWAP 5-min entries on options + indicator audit (BEFORE any result; scripts `vwap_entry_5min.py`, `indicator_audit.py`)
+**A. VWAP entries (real 5-min option bars, the 11,688 screener/control trades, same resting-stop sim as grid_5min).** Session VWAP from 5-min stock bars (typical price x volume).
+Entries: E0 immediate (reference); E3 VWAP pullback-hold = within 60 min after the 15-min signal, first 5-min bar whose low touches VWAP (<= VWAP x 1.001; high >= VWAP x 0.999 for
+puts) and closes back on the trade side, enter at the next option bar; E4 VWAP side filter = enter immediately only if the stock is on the trade side of VWAP at the signal; E5 VWAP
+reclaim = within 30 min, first 5-min close back across VWAP into the trade direction after a close on the wrong side, enter next bar. Exits (8): T15/S18, T13/S25, T20/S18, T10/S10,
+trail a10/t15/S15, trail a15/t15/S15, no target/S25, same-day 12:45 PT/S15 (all resting stops). Profiles A, B. Control = control_random trades with the same entry rule.
+Primary: E3/E4/E5 x 8 exits x 2 profiles = 48: average after 10 % spread > 0 in fit and CHECK, CHECK n >= 100 / 30 days, beats same-side same-day control (sign-flip), BH over 48 < 0.10.
+**B. Indicator audit (stock direction, 49 tickers, 2024-2026, 5-min bars, decision times every 15 min with bar close 06:45-10:00 PT).** Each indicator alone sets the direction:
+5m ribbon (lime = CALL), 5m price vs ribbon (above / below; inside = no call), 5m momentum sign, 5m momentum colour (aqua CALL / red PUT; others none), 1H ribbon, 1H price vs ribbon,
+1H momentum sign, squeeze-fire direction (fired <= 4 after >= 4 tight, momentum sign), price vs session VWAP, and the full 5m checklist (>= 5 of 6). Scored with frozen P1 / P2
+(right-first minus wrong-first, absolute, since the opposite direction is the natural baseline) per indicator; fit / CHECK, day-clustered sign-flip p, BH over 20.
