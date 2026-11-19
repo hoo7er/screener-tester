@@ -731,3 +731,17 @@ daily trend carry no direction information at these horizons. Right-way share af
 Cumulative picture: squeeze states (15m / 1H / daily), momentum, ribbon, opp, fire age, sector, market breadth, fade, continuation, ORB, daily trend, entry time --
 all ~coin flip on these 49 names at 1 h - 2 day horizons. Untested and plausibly informative: pre-market gap / volume and SPY/QQQ (files arriving), earnings / news
 catalysts, options flow (unusual option volume / IV change), and changing the bet so a coin flip can pay (premium selling / defined-risk spreads).
+
+---
+
+## Pre-registration 2026-11-19 08:30 PT -- Pre-market test (BEFORE any result; script `premarket_test.py`)
+New data (user's Colab, Alpaca SIP, Drive `screener_results/premarket/`): `premarket_bars_2024/2025/2026.csv.gz` (04:00-09:30 ET = 01:00-06:30 PT, 15-min, 49 tickers + SPY + QQQ),
+`index_bars_*` (SPY/QQQ regular session). All features are known at the 06:30 PT open:
+gap = regular open vs prior regular close (%), in units of the 14-day average daily range (ATR%); pre-market volume ratio = today's 01:00-06:30 PT volume / average of the
+prior 20 days' pre-market volume; SPY gap = SPY regular open vs prior close.
+Entry = 06:30 PT regular open price; frozen P1 (+/-1.5 % within 16 bars from the open, same session) and P2 (+/-2 % through the next day's close), right-first minus wrong-first.
+Baseline = all 49 tickers taken in the same direction on the same day with the same entry. Fit < 2025-12-30 <= CHECK; one-sided day-clustered sign-flip p; BH over 6; same pass rule.
+- **G1 gap-and-go on heavy pre-market volume:** |gap| >= 0.5 ATR and pre-market volume ratio >= 2 -> trade in the gap direction.
+- **G2 fade a quiet gap:** |gap| >= 0.5 ATR and pre-market volume ratio < 1 -> trade against the gap.
+- **M1 gap with the market:** |gap| >= 0.5 ATR in the same direction as a SPY gap of >= 0.25 % -> trade in the gap direction.
+Reported, not primary: by side and year; the mirrors of G1/G2/M1; pre-market volume ratio buckets for the earlier E3 early triggers (share that run).
