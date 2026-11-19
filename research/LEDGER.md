@@ -881,3 +881,12 @@ H10 stays a forward-only check.
 140 quotes, 5 tickers (BA, MS, NFLX, ORCL, TXN), 06:43-06:48 PT only (~6 snapshots). Median spread: A ~7 DTE ATM 13.0 % (90th pct 28 %), A delta ~0.26 12.8 %;
 B ~21 DTE ATM 9.0 %, B delta ~0.26 12.4 %. No zero-bid quotes. Too small to conclude; consistent with the ~10 % seen in data/quotes. Schwab has no historical option
 prices or historical bid/ask (price history = stocks/ETFs only, OHLCV candles), so spread data accumulates only forward.
+
+### Planned: 5-minute bars (2026-11-19 18:40 PT)
+No 5-min data exists yet (all stock and option bars so far are 15-min). Sent the user a Colab export cell: 5-min stock bars (49 tickers + SPY/QQQ, 2024-01..now, per quarter,
+`screener_results/bars_5min/stock5_*.csv.gz`) and 5-min option bars for the 10,018 contracts of the historical screener entries (`contracts_5min.csv`; per month, `opt5_*.csv.gz`).
+When it lands, two pre-registered tests (rules to be written in the ledger BEFORE computing):
+(1) same entries, same exit families as runs 6-9 (plan T13/S25, T20/S18, trails, time / same-day exits, partial take-profit) replayed on 5-min option bars vs the 15-min replay
+-> does faster checking cut the stop overshoot and raise the average return;
+(2) the screener's own indicators (tester/core: squeeze, momentum, HMA-Kahlman ribbon, opp score) computed on 5-min stock bars -> earlier signals; direction scored with the frozen
+P1/P2 rules vs random, and lateness (move from the open to the signal) vs the 15-min version.
