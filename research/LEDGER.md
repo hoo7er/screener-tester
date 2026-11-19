@@ -865,3 +865,19 @@ Trades: the 1,183 historical V2 triggers (`v2_triggers.csv`); buy (CALL side) or
 Costs: round-trip 0.05 % and 0.10 % of price (spread + slippage; no commission). Baseline: all 49 tickers entered in the same direction at the same bar on the same day with the same exit.
 Primary (3 tests): mean return after 0.10 % > 0 in fit (< 2025-12-30) and CHECK, CHECK n >= 100 and >= 30 days, one-sided day-clustered sign-flip p, BH over 3 < 0.10.
 Reported: vs baseline, win %, average win / loss, per year, calls vs puts.
+
+### Result -- V2 as a STOCK trade (run 2026-11-19 18:45 PT; `v2_stock.py`)
+1,183 trades (fit 814 / CHECK 369, 130 days). Average % per trade (gross; after 0.10 % round trip), win % after costs:
+| exit | gross | net 0.10 % (fit / CHECK) | win % | avg win / avg loss | vs same-bar baseline (p) | BH q |
+|---|---|---|---|---|---|---|
+| X1 +/-1.5 %, 4 h | +0.05 | -0.05 (-0.07 / +0.01) | 49.5 | +1.02 / -1.10 | +0.02 (0.04) | 0.52 |
+| X2 1.0 ATR target / 0.5 ATR stop | +0.07 | -0.03 (-0.02 / -0.06) | 44.7 | +1.47 / -1.25 | +0.01 (0.09) | 0.52 |
+| X3 VWAP-close stop | -0.09 | -0.19 (-0.23 / -0.10) | 23.6 | +1.58 / -0.73 | -0.05 (0.53) | 0.80 |
+**Verdict: 0 of 3 pass.** As a stock trade V2 earns ~+0.05-0.07 % gross per trade, about the size of a round-trip cost; net of 0.05 % it is ~0 and net of 0.10 % slightly negative.
+The right-first lean (35 vs 25 out of 100 on +/-1.5 %) is offset because most trades hit neither level and the end-of-window returns are small. Not tradeable as stock either.
+H10 stays a forward-only check.
+
+### First Schwab quote file (2026-11-19, user's Cell 48 logger, `screener_results/schwab_quotes/`)
+140 quotes, 5 tickers (BA, MS, NFLX, ORCL, TXN), 06:43-06:48 PT only (~6 snapshots). Median spread: A ~7 DTE ATM 13.0 % (90th pct 28 %), A delta ~0.26 12.8 %;
+B ~21 DTE ATM 9.0 %, B delta ~0.26 12.4 %. No zero-bid quotes. Too small to conclude; consistent with the ~10 % seen in data/quotes. Schwab has no historical option
+prices or historical bid/ask (price history = stocks/ETFs only, OHLCV candles), so spread data accumulates only forward.
