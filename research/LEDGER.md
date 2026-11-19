@@ -984,3 +984,13 @@ trail a10/t15/S15 -8.3 / -7.4 / -8.3 / -6.8; no target/S25 -6.8 / -6.6 / -6.8 / 
 1H price vs ribbon +0.4 (+0.8 / -0.4); 1H momentum +0.2 (-0.5 / +1.4); fresh squeeze fire x momentum 0.0 (-0.4 / +0.7); **price vs session VWAP +1.0 (+1.2 / +0.4; 2024 / 2025 / 2026
 +2.0 / +0.6 / +0.4)**; 5m checklist >= 5 +0.6 (+0.5 / +0.9). **0 of 20 pass (min q 0.63).** Every indicator is within about +/-1.5 pt of a coin flip (right ~20-21 % vs wrong ~20 %).
 VWAP is the most consistent but still ~1 pt. No component is clearly informative or clearly harmful; replacing one with VWAP would move direction accuracy by ~1 pt at most.
+
+---
+
+## Pre-registration 2026-11-19 21:20 PT -- 5-min squeeze reader: coil length before the fire vs the drift after it (BEFORE any result; script `squeeze_count_5min.py`)
+5-min squeeze dots from tester/core.squeeze_calc (panel5.pkl, 49 tickers, 2024-03..2026-11). A **fire** = the first green dot after a coil (a run of non-green dots).
+Coil counts: tight = number of orange + red dots in that run (the screener's definition), plus orange-only count and total run length (incl. black) reported.
+Direction = sign of 5-min squeeze momentum at the fire bar (aqua/blue = CALL, red/yellow = PUT). Fires whose bar closes 06:45-12:00 PT. Entry = the fire bar's close.
+Buckets of tight: 0, 1-3, 4-6, 7-10, 11-15, 16-25, 26+. Drift = signed stock return after 15 / 30 / 60 / 120 min and at the 13:00 PT close; frozen P1 (+/-1.5 % within 4 h)
+and P2 (+/-2 % by next day's close), right-first minus wrong-first. Baseline = all ticker 5-min bars of the same day, same direction-by-momentum-sign, same clock hour.
+Primary: buckets 1-3 .. 26+ (6) x P1 / P2 = 12 tests; fit (< 2025-12-30) and CHECK same sign, CHECK n >= 100 / 30 days, day-clustered sign-flip vs baseline, BH over 12 < 0.10.
