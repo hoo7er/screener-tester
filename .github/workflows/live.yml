@@ -42,9 +42,15 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         run: pip install -r requirements.txt
       - name: Run live step
+        id: run
+        continue-on-error: true
         if: steps.gate.outputs.run == 'true'
         env:
           FORCE_LIVE: ${{ inputs.force && '1' || '' }}
+          DATA_SOURCE: ${{ vars.DATA_SOURCE }}
+          SCHWAB_APP_KEY: ${{ secrets.SCHWAB_APP_KEY }}
+          SCHWAB_APP_SECRET: ${{ secrets.SCHWAB_APP_SECRET }}
+          SCHWAB_REFRESH_TOKEN: ${{ secrets.SCHWAB_REFRESH_TOKEN }}
         run: python -m tester.collect live
       - name: Commit data
         if: steps.gate.outputs.run == 'true'
@@ -56,3 +62,8 @@ jobs:
             git commit -m "live $(date -u +%Y-%m-%d_%H:%M)"
             for i in 1 2 3 4; do git pull --rebase -q && git push -q && break || sleep 6; done
           fi
+      - name: Alert if Schwab auth failed
+        if: steps.run.outcome == 'failure'
+        run: |
+          echo "::error::This step failed. If the log says Schwab auth failed, the refresh token expired and data fell back to Yahoo. Re-authorize and update the SCHWAB_REFRESH_TOKEN secret."
+          exit 1

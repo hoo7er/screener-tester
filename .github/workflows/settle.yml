@@ -37,7 +37,14 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         run: pip install -r requirements.txt
       - name: Settle the day
+        id: run
+        continue-on-error: true
         if: steps.gate.outputs.run == 'true'
+        env:
+          DATA_SOURCE: ${{ vars.DATA_SOURCE }}          # repository variable: set to "schwab" to switch (leave empty for Yahoo)
+          SCHWAB_APP_KEY: ${{ secrets.SCHWAB_APP_KEY }}
+          SCHWAB_APP_SECRET: ${{ secrets.SCHWAB_APP_SECRET }}
+          SCHWAB_REFRESH_TOKEN: ${{ secrets.SCHWAB_REFRESH_TOKEN }}
         run: python -m tester.collect settle
       - name: Commit data
         if: steps.gate.outputs.run == 'true'
@@ -49,3 +56,8 @@ jobs:
             git commit -m "settle $(date -u +%Y-%m-%d)"
             for i in 1 2 3 4; do git pull --rebase -q && git push -q && break || sleep 6; done
           fi
+      - name: Alert if Schwab auth failed
+        if: steps.run.outcome == 'failure'
+        run: |
+          echo "::error::This step failed. If the log says Schwab auth failed, the refresh token expired and data fell back to Yahoo. Re-authorize and update the SCHWAB_REFRESH_TOKEN secret."
+          exit 1
