@@ -696,3 +696,13 @@ closes, and 10 % of all 15-min option bars move > 18 % in a single bar; median b
 A resting stop order (fill at -18 % or the bar open if it gapped through) cuts the average loss to -27.2 % but also stops more trades that would have recovered:
 win 46.6 %, average -6.4 % per trade (vs -7.1 %). Example: BA 6/26 222.5 put, 2026-06-18: +17 % at 07:00 PT, +6 % at 07:30, -26 % at the 07:45 close (one bar), fill -27.6 %, -30.1 % after costs.
 Pre-market check: Drive stock bars and repo data/bars are regular-session only (09:30-16:00 ET; tester/collect.py uses yfinance 15m and core.regular_et), so no pre-market data exists yet.
+
+### Hold longer / longer DTE? (2026-11-19; `hold_dte.py`, real option bars, exploratory)
+**Cost of time** (option return when the stock ends flat, regression intercept, no spread; exit 12:45 PT): A (~7 DTE): day 0 -0.5 %, day 1 -4.5 %, day 2 -10.7 %.
+B (~21 DTE): day 0 ~0, day 1 -1.9 %, day 2 -5.2 %, day 3 -6.4 %, day 5 -11.0 %, day 7 -17.4 %. Leverage: A ~12 % option move per 1 % stock move, B ~8 %.
+So B roughly halves the daily time cost but also gives ~1/3 less leverage.
+**Hold to 12:45 PT, no target / no stop, after 5 % spread (top 5; all screener; random):** A day 0 -3.9 / -4.5 / -6.3 %, day 1 -3.0 / -6.9 / -5.9 %, day 2 -7.5 / -7.8 / -8.1 %;
+B day 0 -3.4 / -4.1 / -6.0 %, day 1 -4.4 / -5.7 / -6.0 %, day 2 -5.1 / -8.6 / -7.0 %, day 3 -6.0 %, day 4-7 -8 to -24 %. Every cell negative; CHECK worse than fit
+(top 5 A day 1: fit -2.1 / CHECK -4.9 %). Calls ~0 to +2.5 % vs puts -6 to -18 % (market up-drift). At 10 % spread add ~-5 pt. Medians -6 to -47 %.
+Read: shorter, same-day exits lose least; holding past day 2 on B gets much worse (the stock itself drifts against the signal after ~day 2). Lower theta does not make it profitable.
+Pre-market export (user's Colab, Alpaca SIP): 2024 and 2025 files written; 2026 failed on 'subscription does not permit querying recent SIP data' (end date in the last 15 min).
