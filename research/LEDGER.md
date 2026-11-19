@@ -973,3 +973,14 @@ Primary: E3/E4/E5 x 8 exits x 2 profiles = 48: average after 10 % spread > 0 in 
 5m ribbon (lime = CALL), 5m price vs ribbon (above / below; inside = no call), 5m momentum sign, 5m momentum colour (aqua CALL / red PUT; others none), 1H ribbon, 1H price vs ribbon,
 1H momentum sign, squeeze-fire direction (fired <= 4 after >= 4 tight, momentum sign), price vs session VWAP, and the full 5m checklist (>= 5 of 6). Scored with frozen P1 / P2
 (right-first minus wrong-first, absolute, since the opposite direction is the natural baseline) per indicator; fit / CHECK, day-clustered sign-flip p, BH over 20.
+
+### Result -- VWAP 5-min entries on options + indicator audit (run 2026-11-19 21:05 PT)
+**A. VWAP entries (`vwap_entry_5min.py`)** -- trades with an entry: E0 11,688, E3 pullback-hold 6,707, E4 VWAP-side 7,797, E5 reclaim 2,920.
+Average after 10 % spread, screener trades, ~7 DTE (A) all dates [E0 / E3 / E4 / E5]: T15/S18 -12.6 / -12.9 / -12.4 / -13.5; T10/S10 -12.2 / -12.1 / -11.9 / -12.1;
+trail a10/t15/S15 -8.3 / -7.4 / -8.3 / -6.8; no target/S25 -6.8 / -6.6 / -6.8 / -4.9. B similar (-4.7 to -15.8). **0 of 48 pass**; every combination negative in CHECK
+(-7.3 to -16.4 %), and VWAP entries are mostly WORSE than the random control with the same VWAP entry (vs control CHECK -15 to +8 pt). VWAP timing does not help on options.
+**B. Indicator audit (`indicator_audit.py`)** -- 453,694 ticker x 15-min decision points, 684 days; each indicator alone sets the direction; P1 right-first minus wrong-first (pt):
+5m ribbon +0.5 (fit +0.6 / CHECK +0.1); 5m price vs ribbon 0.0 (+0.2 / -0.5); 5m momentum sign +0.5 (+0.6 / +0.5); 5m momentum colour +0.6 (+0.8 / +0.4); 1H ribbon -0.2 (-0.3 / -0.1);
+1H price vs ribbon +0.4 (+0.8 / -0.4); 1H momentum +0.2 (-0.5 / +1.4); fresh squeeze fire x momentum 0.0 (-0.4 / +0.7); **price vs session VWAP +1.0 (+1.2 / +0.4; 2024 / 2025 / 2026
++2.0 / +0.6 / +0.4)**; 5m checklist >= 5 +0.6 (+0.5 / +0.9). **0 of 20 pass (min q 0.63).** Every indicator is within about +/-1.5 pt of a coin flip (right ~20-21 % vs wrong ~20 %).
+VWAP is the most consistent but still ~1 pt. No component is clearly informative or clearly harmful; replacing one with VWAP would move direction accuracy by ~1 pt at most.
