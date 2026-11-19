@@ -994,3 +994,17 @@ Direction = sign of 5-min squeeze momentum at the fire bar (aqua/blue = CALL, re
 Buckets of tight: 0, 1-3, 4-6, 7-10, 11-15, 16-25, 26+. Drift = signed stock return after 15 / 30 / 60 / 120 min and at the 13:00 PT close; frozen P1 (+/-1.5 % within 4 h)
 and P2 (+/-2 % by next day's close), right-first minus wrong-first. Baseline = all ticker 5-min bars of the same day, same direction-by-momentum-sign, same clock hour.
 Primary: buckets 1-3 .. 26+ (6) x P1 / P2 = 12 tests; fit (< 2025-12-30) and CHECK same sign, CHECK n >= 100 / 30 days, day-clustered sign-flip vs baseline, BH over 12 < 0.10.
+
+### Result -- 5-min squeeze reader: coil length before the fire (run 2026-11-19 21:35 PT; `squeeze_count_5min.py`)
+47,292 fires (06:45-12:00 PT), baseline 2.07M ticker-bars. P1 right-first minus wrong-first vs baseline (pt), all dates (fit / CHECK); drift after 60 min vs baseline:
+| orange + red dots before the fire | fires | right / wrong first | P1 vs base | P2 vs base fit / CHECK | 60-min drift vs base | right way at 60 min |
+|---|---|---|---|---|---|---|
+| 0 (only black) | 11,198 | 17.0 / 16.2 | -1.3 (-1.8 / -0.3) | -0.9 / -0.4 | -0.03 % | 48.5 % |
+| 1-3 | 4,777 | 18.8 / 17.4 | -1.5 (-0.5 / -3.5) | -0.4 / -5.1 | -0.08 % | 47.9 % |
+| 4-6 | 4,152 | 18.2 / 16.7 | -1.9 (-1.9 / -2.0) | -0.7 / +3.4 | -0.05 % | 50.0 % |
+| 7-10 | 4,581 | 17.3 / 16.1 | -1.9 (-2.5 / -0.3) | -1.9 / -1.0 | -0.04 % | 48.9 % |
+| 11-15 | 4,769 | 17.4 / 15.3 | -1.0 (-1.5 / 0.0) | -2.5 / +0.2 | -0.04 % | 48.6 % |
+| 16-25 | 6,791 | 15.8 / 14.6 | -1.9 (-1.9 / -2.0) | -2.9 / -0.1 | -0.06 % | 49.4 % |
+| 26+ | 11,024 | 16.5 / 15.6 | -2.1 (-2.2 / -1.8) | -2.0 / -3.7 | -0.05 % | 48.7 % |
+**0 of 12 pass.** No coil length gives a drift: after any number of red/orange dots, a 5-min fire in the momentum direction does slightly WORSE (1-2 pt) than any bar taken in the
+momentum direction at the same hour, and the stock goes the right way 48-50 % of the time at 60 min. Orange-only counts and total run length (incl. black): same picture.
