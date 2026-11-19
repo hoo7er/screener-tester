@@ -1045,3 +1045,16 @@ trades and with the user's mandatory IV < HV rule, vs control trades with the sa
 Primary family: every tag x {P1 on 15-min screener signals, avg after 10 % spread for T15/S18 + IV<HV} ; same pass rule (fit and CHECK > 0, CHECK n >= 100 / 30 days, sign-flip p,
 BH over the whole family < 0.10). Options flow / dealer gamma: NOT testable historically (no free historical open interest or flow); proxy = entry IV vs the ticker's own
 recent IV (IV jump) reported only; real flow / gamma can only be logged forward (Schwab chains include OI and gamma).
+
+## Result 2026-11-19 23:40 PT -- CONTEXT test (earnings, macro, news, regime): 0 of 48 pass
+Script `research/scripts/context_test.py`; outputs `research/results/context_direction.csv`, `context_options.csv`. Data: Yahoo earnings (2,120 rows, all 49 tickers), Yahoo VIX,
+`research/data/macro_dates.csv` (FOMC 22, CPI 32, jobs 32 -- the Colab BLS fetch was blocked, so the 2024-25 CPI/jobs dates were read from the official BLS schedule pages instead),
+Alpaca news only from 2026-04-29 (Alpaca returned 0 rows for 2024-25; news tags are CHECK-only and cannot pass). 3,511 screener 15-min signals, 47,292 5-min squeeze fires, 6,452 real option trades.
+- Direction (P1 vs same-day same-hour baseline): no tag moves the screener off the coin flip. Best CHECK p = 0.22 (drift_with). Earnings reaction days are almost never traded (16 signals).
+  Macro days have only 1-4 CHECK days each (untestable yet).
+- Options T15/S18 + IV<HV (primary): negative in every tag after a 10 % spread (best: jobs -5.3, CPI -6.5, VIX low -11.7). 0 pass.
+- Secondary, 5-min squeeze fires: consistently WORSE when trading with SPY's move since the open (-3.2 pts) and when SPY is in a falling 20-day trend (-5.7 pts), in both periods;
+  against SPY's move ~0. These are avoid-filters, not edges.
+- Lead (NOT primary, NOT a pass): no target / stop 25 + IV<HV + trade AGAINST SPY's move since the open: +2.5 % fit / +7.7 % CHECK per trade after a 10 % spread (n 1,100; CHECK 327 / 55 days),
+  but control trades with the same tag did as well (vs control -1.8), p 0.21 -> the edge is the tag, not the screener. Candidate forward hypothesis only.
+- Options flow / dealer gamma: not testable historically; IV-jump proxy reported only (high IV jump = worse, -14.3 vs -13.2).
