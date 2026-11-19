@@ -1075,3 +1075,7 @@ hold while 5-min mom strong (aqua/red) floor T+1, hold while 5-min mom sign floo
 momentum flip against the trade {no, yes} = 420 exits per rule.
 Metrics: win %, avg win, avg loss, avg per trade after 5 % and 10 % cost, vs control trades (same rule, same day and side). Pass: avg5 fit > 0 and CHECK > 0, CHECK n >= 100 and >= 30 days,
 vs control CHECK > 0, BH (all stage-1 + stage-2 variants) on max(p profit, p vs control) < 0.10. Known limits: no historical bid/ask, so "< 5 % spread" is a cost assumption, not a filter.
+
+## Pre-registration 2026-11-20 00:20 PT -- MTF drift grid stage 3 (elimination; BEFORE its result)
+Stages 1-2 are done (result logged below after stage 3). Stage 3: every entry rule using AT MOST 2 of the 6 factors (single filters and pairs, incl. the no-filter rule) x the same 420 exits.
+Same metrics and pass rule; BH over stages 1 + 2 + 3 together.
