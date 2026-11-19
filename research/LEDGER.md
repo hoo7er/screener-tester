@@ -890,3 +890,19 @@ When it lands, two pre-registered tests (rules to be written in the ledger BEFOR
 -> does faster checking cut the stop overshoot and raise the average return;
 (2) the screener's own indicators (tester/core: squeeze, momentum, HMA-Kahlman ribbon, opp score) computed on 5-min stock bars -> earlier signals; direction scored with the frozen
 P1/P2 rules vs random, and lateness (move from the open to the signal) vs the 15-min version.
+
+---
+
+## Pre-registration 2026-11-19 19:15 PT -- 5-minute bar tests (BEFORE any result; scripts `exits_5min.py`, `signals_5min.py`)
+Data (user's Colab, Alpaca, Drive `screener_results/bars_5min/`): stock5_* (2.78M 5-min regular-session bars, 51 tickers, 2024-01-02..2026-11-19) and opt5_* (1.24M 5-min bars,
+all 10,018 contracts of the historical screener entries).
+**Test 1 -- same trades, exits checked every 5 min.** The 11,688 entry x profile rows of cell37_scenario_trades; entry = open of the first 5-min option bar starting at/after the signal
+(same moment as the 15-min replay). Fill rules as run8_sim, on 5-min bars (stop on a 5-min close -> next 5-min open - 2.5; target fills if the high clears target + 2.5;
+time stop A day 2 / B day 7 at 12:45 PT). Exits (6): PLAN T13/S25; T20/S18; T20/S25; same-day 12:45 PT; trail +15/15; trail +10/10. Groups: all screener entries, top 5, random control.
+Primary per exit x profile for the screener group (12): (a) profitable = average after a 10 % spread > 0 in fit AND CHECK, CHECK n >= 100 / >= 30 days, day-clustered sign-flip p,
+BH over 12 < 0.10; (b) improvement = 5-min minus 15-min on the same trades > 0 in fit and CHECK (reported, day-clustered p). Also: stop overshoot (return at the triggering close).
+**Test 2 -- the screener's indicators on 5-min charts.** tester/core build_tf (squeeze state + momentum + HMA-Kahlman ribbon + price vs ribbon) on 5-min bars and on 15-min bars
+resampled from the same 5-min data, with the 1H layer from to_1h, scored by core.score_panel. Signal = first bar per ticker-day-direction with setup == True (checklist >= 5 of 6),
+bar close 06:45-10:00 PT; variants: (S) all setups, (F) setups with a fresh fire (fired <= 4 bars after >= 4 tight bars), (H) setups with opp >= 85.
+For each variant x timeframe: lateness (signed move from the 06:30 PT open to the signal), signal time, frozen P1 / P2 right-first vs wrong-first vs all tickers same direction same
+day same hour. Primary (6 = 3 variants x P1/P2, 5-min only): same pass rule as before (fit and CHECK > 0 vs baseline, n, BH over 6). 5-min vs 15-min differences reported.
