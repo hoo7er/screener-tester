@@ -1,6 +1,7 @@
 """Entry points:
     python -m tester.collect seed     one-time: download ~58 days of bars and replay them through every tester
     python -m tester.collect live     every 15 min in market hours: log what each tester would do on the newest bars
+    python -m tester.collect live5    every 5 min in market hours: the 5-minute layer (tester/fivemin.py)
     python -m tester.collect settle   after the close: store the day's bars, simulate exits, update the reports
 """
 import json
@@ -13,7 +14,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from . import core, engine, plan, quotes, report
+from . import core, engine, fivemin, plan, quotes, report, schwab
 from .variants import VARIANTS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,14 +34,40 @@ def universe():
     return list(dict.fromkeys(out))
 
 
-def fetch(tickers, period, chunk=25):
+def use_schwab():
+    """DATA_SOURCE=schwab switches the bar source; the default stays Yahoo so nothing changes until you flip it."""
+    if os.environ.get("DATA_SOURCE", "").lower() != "schwab":
+        return False
+    if not schwab.configured():
+        print("DATA_SOURCE=schwab but the SCHWAB_* secrets are missing: using Yahoo")
+        schwab.AUTH_FAILED = True
+    return not schwab.AUTH_FAILED
+
+
+def fetch_minutes(tickers, minutes, days):
+    """Bars at any size: Schwab if enabled (falls back to Yahoo if Schwab auth fails), else Yahoo."""
+    if use_schwab():
+        try:
+            return schwab.fetch_bars(tickers, minutes, days, core.regular_et)
+        except schwab.SchwabAuthError as e:
+            print("SCHWAB AUTH FAILED, falling back to Yahoo:", e)
+    return yahoo(tickers, f"{min(days, 58)}d", minutes=minutes)
+
+
+def fetch(tickers, period, chunk=25, minutes=15):
+    if use_schwab():
+        return fetch_minutes(tickers, minutes, int(period.rstrip("d")))
+    return yahoo(tickers, period, chunk, minutes)
+
+
+def yahoo(tickers, period, chunk=25, minutes=15):
     out = {}
     todo = list(tickers)
     for attempt in range(2):
         for i in range(0, len(todo), chunk):
             batch = todo[i:i + chunk]
             try:
-                h = yf.download(batch, period=period, interval="15m", auto_adjust=True,
+                h = yf.download(batch, period=period, interval=f"{minutes}m", auto_adjust=True,
                                 group_by="ticker", progress=False, threads=True)
             except Exception as e:
                 print("download failed:", type(e).__name__, str(e)[:100])
@@ -181,6 +208,19 @@ def live():
     quotes.run(now, new if flagged else None)      # real option bid/ask for the new signals and re-quotes of earlier ones (never raises)
 
 
+def live5():
+    """Every 5 min in market hours: the 5-minute layer only (separate workflow, never touches the 15m scoreboard)."""
+    now = core.now_et()
+    if not market_open_now(now) and not os.environ.get("FORCE_LIVE"):
+        print("market closed, nothing to do:", now)
+        return
+    fivemin.live5(now, universe(), fetch_minutes5)
+
+
+def fetch_minutes5(tickers, days):
+    return fetch_minutes(tickers, 5, days)
+
+
 # ---------------- settle ----------------
 def settle(bars=None, save=True):
     now = core.now_et()
@@ -240,6 +280,12 @@ def settle(bars=None, save=True):
     scored = plan.compute(TRADES, BARS)          # your exits: +13% target / -25% stop / time stop on every entry
     report.write_reports(TRADES, DATA, REPORTS, pd.read_csv(q_file) if q_file.exists() else None, plan=scored)
     print("reports updated")
+    try:                                              # 5-minute layer: separate files, never allowed to break the 15m settle
+        fivemin.settle5(now, universe(), fetch_minutes5, m, save_meta)
+    except schwab.SchwabAuthError:
+        pass
+    except Exception as e:
+        print("5m settle skipped:", type(e).__name__, str(e)[:200])
     try:
         quotes.summary(write=True)                  # reports/spreads.csv: real spreads and real round trips
     except Exception as e:
@@ -258,4 +304,7 @@ def seed():
 
 
 if __name__ == "__main__":
-    {"live": live, "settle": settle, "seed": seed}[sys.argv[1]]()
+    {"live": live, "live5": live5, "settle": settle, "seed": seed}[sys.argv[1]]()
+    if schwab.AUTH_FAILED:                            # the run still finished (Yahoo fallback); fail it so GitHub e-mails you
+        print("::error::Schwab refresh token expired or rejected. Re-authorize and update the SCHWAB_REFRESH_TOKEN secret.")
+        sys.exit(3)

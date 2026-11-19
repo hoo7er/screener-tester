@@ -1,0 +1,71 @@
+name: live5
+# The 5-minute layer (tester/fivemin.py). Separate from `live` so the 15m scoreboard is never disturbed; disable this workflow to stop it.
+# GitHub's cron is best-effort: runs are often a few minutes late and sometimes skipped. Check data/live5/runs5.csv.
+# Private repos have a monthly free-minutes allowance: 5-minute runs use about 4x more than `live`. Check Settings -> Billing.
+on:
+  schedule:
+    - cron: "2-57/5 13-21 * * 1-5"          # UTC, every 5 minutes. Covers 9:30-16:00 ET in both winter and summer time.
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run even if the market is closed (for testing)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tester
+  cancel-in-progress: false
+
+jobs:
+  live5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Is the market open?
+        id: gate
+        run: |
+          H=$(TZ=America/New_York date +%H%M); D=$(TZ=America/New_York date +%u)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || { [ "$D" -le 5 ] && [ "$H" -ge 0935 ] && [ "$H" -le 1610 ]; }; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "outside market hours ($D $H), skipping"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        if: steps.gate.outputs.run == 'true'
+        run: pip install -r requirements.txt
+      - name: Run 5-minute live step
+        id: run
+        continue-on-error: true
+        if: steps.gate.outputs.run == 'true'
+        env:
+          FORCE_LIVE: ${{ inputs.force && '1' || '' }}
+          DATA_SOURCE: ${{ vars.DATA_SOURCE }}
+          SCHWAB_APP_KEY: ${{ secrets.SCHWAB_APP_KEY }}
+          SCHWAB_APP_SECRET: ${{ secrets.SCHWAB_APP_SECRET }}
+          SCHWAB_REFRESH_TOKEN: ${{ secrets.SCHWAB_REFRESH_TOKEN }}
+        run: python -m tester.collect live5
+      - name: Commit data
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          git config user.name "tester-bot"
+          git config user.email "tester-bot@users.noreply.github.com"
+          git add -A data
+          if ! git diff --cached --quiet; then
+            git commit -m "live5 $(date -u +%Y-%m-%d_%H:%M)"
+            for i in 1 2 3 4; do git pull --rebase -q && git push -q && break || sleep 6; done
+          fi
+      - name: Alert if Schwab auth failed
+        if: steps.run.outcome == 'failure'
+        run: |
+          echo "::error::This step failed. If the log says Schwab auth failed, the refresh token expired and data fell back to Yahoo. Re-authorize and update the SCHWAB_REFRESH_TOKEN secret."
+          exit 1

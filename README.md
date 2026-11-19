@@ -82,3 +82,16 @@ can be stale (`last_trade_age_min`), three snapshots per signal only, at most 12
 - Yahoo's free intraday feed can lag slightly and differs a little from TradingView's bars, so borderline squeeze colors can differ.
 - Free minutes: public repos are free. Private repos on the Free plan have a monthly allowance (check Settings -> Billing); this uses roughly 700-900 minutes a month.
 - GitHub may pause scheduled workflows in a public repo after ~60 days with no repository activity. The daily data commits normally count as activity; if runs stop, re-enable under the Actions tab.
+
+## Schwab data and the 5-minute layer (optional, off until you switch it on)
+
+**Switching the bar source to Schwab** (read-only market data; no account access, no orders):
+1. Make the repo **private** first (Schwab's market-data terms probably do not allow publishing their bars; this repo commits bars to `data/bars*`).
+2. Settings -> Secrets and variables -> Actions -> **Secrets**: add `SCHWAB_APP_KEY`, `SCHWAB_APP_SECRET`, `SCHWAB_REFRESH_TOKEN` (get the refresh token with the same OAuth login you used in Colab). Never put these in a file.
+3. Same page -> **Variables**: add `DATA_SOURCE` = `schwab`. Remove it (or empty it) to go back to Yahoo at any time.
+4. The refresh token **expires about every 7 days**. When it does, the run still finishes using Yahoo, then fails on purpose so GitHub e-mails you. Re-authorize and update the secret.
+5. Switching sources changes the bars the forward record is scored on (Yahoo is split/dividend adjusted, Schwab is not; timestamps and volume can differ slightly). Treat the switch date as a seam and note it. Confirm Schwab's current minute-bar lookback (`SCHWAB_MAX_DAYS` in `tester/schwab.py`) before running `seed`.
+
+**The 5-minute layer** (`tester/fivemin.py`, workflow `live5`, extra step in `settle`): separate testers `m5_parent_15m`, `m5_confirm`, `m5_opp85`, `m5_fire` and a random control. They add two 5m checks (ribbon, momentum bar) to the six existing ones, score with the same opp weights on 5m timing, enter at the next 5m bar's open and exit with your plan walked on 5m bars. Outputs: `data/bars5`, `data/live5`, `data/trades5`, `reports/summary_5m.md`. Forward clock: `forward_start_5m` in `data/meta.json` (set at the first settle). The 15m scoreboard is untouched.
+`m5_parent_15m` is the old 15m rule entered on 5m bars: a 5m variant only counts if it beats it and `control_random` over a real forward sample (>= 20 days). Results are the stock's move converted to a modelled option return, not real option P&L.
+GitHub's 5-minute cron is best-effort (late or skipped runs happen) and private repos have a monthly free-minutes limit; check `data/live5/runs5.csv` and Settings -> Billing.
