@@ -1177,3 +1177,8 @@ day-clustered sign-flip p, BH over the 64 < 0.10. Also reported: win %, avg win,
 (55 -> 46 %) because many trades that dip 12 % later reach +15 %. 36-47 % of A triggers (CONS, F20) never fill at the limit -- the price keeps falling -- and those end at ~-29 % (F20),
 ~-40 % (F30) or ~-62 % with no fallback. The control_random trades improve the same way (vs control negative for most rules), so the gain is exit mechanics, not an edge.
 Every year negative. Mid fills on trade prints are optimistic; real fills would be worse.
+
+### Top-5 split of the stop-limit test + dip-and-recover count (2026-11-19 container clock; exploratory, same `stoplimit_mid.py` sim, M5 costs)
+Profile A, top 5 (n 830): resting market S20 -3.6 % (fit -3.7 / CHECK -3.5); stop-limit T12 + market at -20 % -2.2 (-2.1 / -2.5); T12 no fallback -1.8 (-1.9 / -1.6).
+All screener -4.1 / -2.9 / -2.6; control_random -4.7 / -3.7 / -2.0. Profile B top 5: -7.2 / -5.9 / -3.7. Top 5 is ~0.5-1 pt better than all screener, not different from control in kind; all negative.
+Dip and recover (A): 54 % of top-5 trades touch -12 % before +15 %; of those, 50 % still reach +15 % later in the hold and 88 % touch -20 % at some point (all screener 55 / 48 / 88 %; control 57 / 47 / 88 %).
