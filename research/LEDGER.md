@@ -1146,3 +1146,18 @@ S10 -20.5 / -7.6. 50 variants cut the avg loss AND raise the avg per trade in bo
 With the trail-10 exit, cutting losses LOWERS the average (it cuts the runners).
 Apparent lead, rejected: delta 0.27 / 0.20 + trail 10 + no stop: +5.2 fit / +12.3 CHECK, but p 0.08-0.16 (q 1.0), median trade +4 %, and the mean is negative (-2.1 %) once the top 1 % of trades
 are removed (one trade +10,695 %). Lottery tail, not an edge. 0 pass.
+
+## Pre-registration 2026-11-19 19:05 PT (container clock) -- EARLY STOP-LIMIT exits at the mid (user rule; BEFORE any result; script `stoplimit_mid.py`)
+User rule: when the option touches an early level (e.g. -12 %), submit a SELL LIMIT at that level at the mid (never cross to the bid/ask), assuming the next 5-min bar may gap past -20 %;
+only 5 %-spread opportunities; entries also at the mid. Data: real 5-min ATM option bars (`bars_5min/opt5_*`, Alpaca trade prints; bar prices are treated as the mid), the historical
+screener and control_random entries (`cell37_scenario_trades`), entry E0 = open of the first option bar at/after the signal. Target: +15 % sell limit at the mid (fills when a bar's high
+is above it). Time stop as `grid_5min` (A day 2 12:45 PT, B day 7 12:45 PT).
+Stop-limit: trigger when a bar's low <= entry x (1 - T); a sell limit at the trigger level. Fill models: OPT = fills at the trigger on the touching bar if that bar opened above the
+trigger (price traded through the level), otherwise on any bar (incl. the touching bar) whose high >= the limit; CONS = fills only on a LATER bar whose high >= the limit (fill at
+max(open, limit)). If unfilled, fallback: F20 = market sell at the bid when the low touches -20 % (fill min(open, -20 % level) minus half the spread); F30 = same at -30 %;
+C1 = cancel after 1 unfilled bar and sell at the next bar's open at the bid; NONE = hold to target / time stop.
+Grid: T {8, 10, 12, 15} x fallback {F20, F30, C1, NONE} x fill {OPT, CONS} x profile {A, B} = 64 primary variants. References (not counted): resting market stop S20 and S12 at the bid.
+Costs: M5 = entry and limit exits at the mid, market fills pay half of a 5 % spread (2.5 pt); M10 = same with a 10 % spread (5 pt); X5 = entry pays the ask too (+2.5 pt, reported).
+Note: there is no historical bid/ask, so "only 5 %-spread trades" cannot be filtered; it is a cost assumption. Mid fills on trade prints are optimistic (queue, no print at the mid).
+Pass: avg per trade > 0 in fit (< 2025-12-30) AND CHECK under M5 and M10; CHECK n >= 100 and >= 30 days; beats control_random (same rule, same day and side) with a
+day-clustered sign-flip p, BH over the 64 < 0.10. Also reported: win %, avg win, avg loss, share of stop-limits that never fill, avg loss of those, year by year.
