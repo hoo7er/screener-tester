@@ -1182,3 +1182,40 @@ Every year negative. Mid fills on trade prints are optimistic; real fills would 
 Profile A, top 5 (n 830): resting market S20 -3.6 % (fit -3.7 / CHECK -3.5); stop-limit T12 + market at -20 % -2.2 (-2.1 / -2.5); T12 no fallback -1.8 (-1.9 / -1.6).
 All screener -4.1 / -2.9 / -2.6; control_random -4.7 / -3.7 / -2.0. Profile B top 5: -7.2 / -5.9 / -3.7. Top 5 is ~0.5-1 pt better than all screener, not different from control in kind; all negative.
 Dip and recover (A): 54 % of top-5 trades touch -12 % before +15 %; of those, 50 % still reach +15 % later in the hold and 88 % touch -20 % at some point (all screener 55 / 48 / 88 %; control 57 / 47 / 88 %).
+
+---
+
+## Run 2026-11-20 14:26 PT (daily forward run; scripts `top5_fwd_h8.py`, `h10_h11_fwd.py` (new, forward-only, frozen V2 / GV-A / GV-B rules copied from `vwap_fib.py` / `gap_vwap.py`), `fwd_tally.py`, `schwab_spreads.py`)
+
+**Top-5 direction, forward (frozen rules; qualifying = after 2026-11-18): 2 days (Nov 19-20), 10 signals -- too early, no conclusion.** P2: Nov 19 scored (5), Nov 20 pending.
+| entry | subset | n | open -> entry (top5 / random) | P1 right / wrong first [Wilson 95 % of right] | random right / wrong | P2 right / wrong (n) | random P2 right / wrong |
+|---|---|---|---|---|---|---|---|
+| 07:00 PT | all | 10 | +1.1 / -0.6 % | 40 / 40 % [17-69] | 40 / 40 % | 40 / 60 % (5) | 20 / 80 % |
+| 08:00 PT | all | 10 | +1.5 / -0.1 % | 30 / 60 % [11-60] | 50 / 30 % | 40 / 60 % (5) | 20 / 80 % |
+| 09:00 PT | all | 10 | +0.8 / +0.1 % | 40 / 50 % [17-69] | 50 / 40 % | 60 / 40 % (5) | 20 / 80 % |
+| 07-09 PT | H7 (not moved > +0.5 % by 07:00) | 4 | -1.0 to -2.1 % | 25 / 50 % at each time | | 0-50 / 50-100 % (2) | |
+| 07-09 PT | H8 1H orange/red (Nov 20: MRNA CALL red) | 3 | | 0 / 100 % at each time | | 0 / 100 % (2) | |
+Lateness again: the picks had already moved +1.1 % their way by 07:00 PT (random -0.6 %). Nov 20 picks: ANET PUT, ACN CALL, MCD CALL, COIN PUT, MRNA CALL.
+
+**H10 (V2, all tickers; needs >= 100 triggers, 30 days):** day 1 (Nov 20): 2 triggers (IBM CALL 09:00 PT bar close, NOW CALL 08:00 PT); P1 2 of 2 right-first (base 42.5 / 42.5 %); P2 pending. Too early, no conclusion.
+**H11 (GV-A / GV-B; needs >= 60 triggers, 30 days):** 0 scorable -- the M1 condition needs SPY's Nov 20 opening gap, and no SPY export covers Nov 20. Candidates on the stock side
+(gap >= 0.5 ATR + trigger): 0 V2, 4 VT (VT P1 0 right / 3 wrong of 4). Pending SPY.
+**H9 (SPY against the gap; >= 60 days):** waiting for a fresh SPY export (newest `premarket/index_bars_2026.csv.gz` was written 2026-11-19 07:17 PT, last bar Nov 19 06:30 PT). 0 qualifying days.
+**H1 / H2 / H4 / H5:** 251 forward rows after 2026-11-18 (2 days), no forward option prices -> not testable.
+
+**Forward tally** (`fwd_tally.py`): 6 forward days (Nov 13-20), 734 rows. `control_random` +0.13 ATR (win 60 %, n 30); every screener variant except `dot_fire_after_black` (n 7) is below it
+(-0.08 to -0.24 ATR vs control; screener_top5 -0.02 ATR, win 48 %, n 25). Live vs replay: Nov 13 only, 7 matched rows identical.
+
+**Real spreads (cumulative).**
+- Schwab Cell-48 logger (`schwab_quotes/`): **still 1 file (Nov 19) -- no Nov 20 file was written** (nothing in `screener_results` modified after 2026-11-19 14:32 PT). Unchanged: 280 quotes, 6 tickers,
+  09:43-12:xx PT; median / p75 / p90: A ATM 9.6 / 13.4 / 25.1, A ~0.26 delta 11.3 / 24.5 / 35.0, B ATM 6.1 / 10.2 / 13.1, B ~0.26 delta 12.7 / 21.1 / 24.6; zero-bid 0 %; no 06:30-09:00 PT quotes.
+- data/quotes (screener entries, Nov 18-20, 3 days, 984 quotes, 49 tickers): entry median A 10.7 % / B 11.5 % (p90 34 / 29 %); +1 h A 9.8 / B 8.0; next day A 10.8 / B 9.6. By PT slot (A / B):
+  06:30-07:30 11.2 / 13.9 (p90 40 / 30); 07:30-09:00 10.4 / 9.0; 09:00-11:00 9.5 / 7.9; 11:00-13:00 10.7 / 10.5 (n 16). Zero-bid 0 %. Widest tickers (median): KLAC 31.5, TJX 30.3, MRK 29.2, GILD 28.0, ABBV 25.7 %.
+  Joined to forward entries: A 9.6 % (n 46), B 11.1 % (n 48). Nov 20 alone: A 11.1 / B 10.6 %. Drive tradability logs (4 days, not updated): ATM ~6.8 %, delta 12-13 %.
+- Implication: medians ~10-11 % at the screener's entries, i.e. at the 10 % stress cost and ~2x the 5 % base; the first hour and ~0.26-delta contracts are worst. Still only 1-3 days.
+
+**New data check.** No file in `screener_results` (incl. subfolders) modified after 2026-11-19 14:32 PT; the `delta_5min/` export completed then and was already used by the loss-focus test.
+No new test registered or run. The Schwab credential file is still in `screener_results` (never opened).
+
+**Next:** keep the daily tally (Nov 23 scores Nov 20's P2). H9 / H11 need a SPY export covering Nov 20+; the Schwab logger produced no Nov 20 file -- spread stats stay at 1 day until it runs again.
+Files: `research/results/2026-11-20_1426_forward.csv.gz`; `python -I h10_h11_fwd.py <main data dir> <index_bars dir> <out.csv>`.
