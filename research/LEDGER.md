@@ -1161,3 +1161,19 @@ Costs: M5 = entry and limit exits at the mid, market fills pay half of a 5 % spr
 Note: there is no historical bid/ask, so "only 5 %-spread trades" cannot be filtered; it is a cost assumption. Mid fills on trade prints are optimistic (queue, no print at the mid).
 Pass: avg per trade > 0 in fit (< 2025-12-30) AND CHECK under M5 and M10; CHECK n >= 100 and >= 30 days; beats control_random (same rule, same day and side) with a
 day-clustered sign-flip p, BH over the 64 < 0.10. Also reported: win %, avg win, avg loss, share of stop-limits that never fill, avg loss of those, year by year.
+
+### Result -- early stop-limit at the mid (run 2026-11-19 19:20 PT container clock; `stoplimit_mid.py`)
+7,812 ATM trades with 5-min option paths (6,452 screener, 1,632 control); CHECK n ~1,070-1,100 per profile, > 30 days. Entry and limit exits at the mid; market fills pay half the spread.
+| rule (screener, all dates, M5) | A ~7 DTE: win % / avg win / avg loss / avg (fit; CHECK) | B ~21 DTE: avg (fit; CHECK) | limit filled (of triggers), A | unfilled, A avg |
+|---|---|---|---|---|
+| ref: resting market stop S20 | 55.2 / +14.9 / -27.4 / **-4.1** (-3.7; -4.7) | -6.2 (-5.7; -7.1) | -- | -- |
+| ref: resting market stop S12 | 44.4 / +15.0 / -19.0 / -4.0 (-3.6; -4.7) | -5.6 | -- | -- |
+| stop-limit T12, fallback market at -20 (F20), OPT | 46.0 / +14.9 / -17.9 / **-2.9** (-2.5; -3.6) | -4.8 | 64 % | -30.0 |
+| stop-limit T12 F20, CONS | 46.7 / +14.7 / -18.7 / -3.1 (-2.7; -3.9) | -4.9 | 53 % | -28.8 |
+| stop-limit T12, no fallback | 48.1 / +14.9 / -18.8 / -2.6 (-1.9; -3.9) | -3.5 | 85 % | -62.8 |
+| best of 64: T8 no fallback OPT | 43.5 / +15.0 / -15.0 / -1.9 (-1.5; -2.9) | -3.5 | 86 % | -60.3 |
+**Verdict: 0 of 64 pass; all 64 are negative in fit and CHECK even with mid fills (M5); min BH q = 1.0.** At a 10 % spread (M10) and with the entry paying the ask (X5) everything is worse
+(T12 F20 A CHECK -4.1 / -6.1). Early stop-limits do cut the average loss (-27 -> -18 % at T12) and add ~1-1.5 pt per trade vs a resting -20 % market stop, but the win rate falls
+(55 -> 46 %) because many trades that dip 12 % later reach +15 %. 36-47 % of A triggers (CONS, F20) never fill at the limit -- the price keeps falling -- and those end at ~-29 % (F20),
+~-40 % (F30) or ~-62 % with no fallback. The control_random trades improve the same way (vs control negative for most rules), so the gain is exit mechanics, not an edge.
+Every year negative. Mid fills on trade prints are optimistic; real fills would be worse.
