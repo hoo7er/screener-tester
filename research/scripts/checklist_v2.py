@@ -28,7 +28,7 @@ for tk, g in st.groupby('ticker'):
     x = pd.merge_asof(a.sort_values('end'), b.sort_values('end'), on='end', direction='backward')
     a5 = core.build_tf(d5, 5, FAR)
     if a5 is None: continue
-    x = pd.merge_asof(x, a5[['end', 'sq', 'fired', 'tight', 'mcol']].rename(columns={'sq': 'sq5', 'fired': 'fired5', 'tight': 'tight5', 'mcol': 'mcol5'}).sort_values('end'), on='end', direction='backward')
+    x = pd.merge_asof(x, a5[['end', 'sq', 'fired', 'tight', 'rib']].rename(columns={'sq': 'sq5', 'fired': 'fired5', 'tight': 'tight5', 'rib': 'rib5'}).sort_values('end'), on='end', direction='backward')
     x['ticker'] = tk; x['date'] = x.end.dt.normalize(); gg = x.groupby('date')
     x['prev_close'] = x.date.map(gg.close.last().shift(1)); x['atr'] = x.date.map(atr_s); x['sma20'] = x.date.map(sma_s)
     x['gap_atr'] = ((gg.open.transform('first') / x.prev_close - 1) * 100).abs() / x.atr; x['mins'] = x.end.dt.hour * 60 + x.end.dt.minute
@@ -64,10 +64,10 @@ k['c2'], k['p2'] = (X.pxv_1h == 'above').astype(int), (X.pxv_1h == 'below').asty
 k['c3'], k['p3'] = (X.mom_1h > 0).astype(int), (X.mom_1h < 0).astype(int)
 k['c2n'], k['p2n'] = X.pxv_1h.isin(['above', 'inside']).astype(int), X.pxv_1h.isin(['below', 'inside']).astype(int)
 k['c3n'], k['p3n'] = (X.mcol_1h == 'yellow').astype(int), (X.mcol_1h == 'blue').astype(int)
-k['c3f'], k['p3f'] = (X.mcol5 == 'yellow').astype(int), (X.mcol5 == 'blue').astype(int)
+k['c4f'], k['p4f'] = (X.rib5 == 'lime').astype(int), (X.rib5 == 'red').astype(int)
 k['c4'], k['p4'] = (X.rib == 'lime').astype(int), (X.rib == 'red').astype(int)
 k['c5'], k['p5'] = (X.mcol == 'aqua').astype(int), (X.mcol == 'red').astype(int)
-V2 = ['2n', '3n', '4', '5']; V3 = ['2n', '3f', '4', '5']; OLDK = ['1', '2', '3', '4', '5']
+V2 = ['2n', '3n', '4', '5']; V3 = ['2n', '3n', '4f', '5']; OLDK = ['1', '2', '3', '4', '5']
 MODE = sys.argv[4] if len(sys.argv) > 4 else 'v2'
 VAR = {'OLD (live, >=5 of 6)': (OLDK, 5, 6, '15m'), 'V2 >=4 of 5': (V2, 4, 5, '5m'), 'V2 =5 of 5': (V2, 5, 5, '5m'),
        'V2 >=4 of 5, 5m squeeze 1h counts': (V2, 4, 5, '5m-1h'), 'V2 >=4 of 5, 15m squeeze': (V2, 4, 5, '15m'),

@@ -1272,3 +1272,10 @@ Script `checklist_v2.py`; results `research/results/checklist_v2.csv`. 2024-03 t
 User change to v2: step 3 reads the 5-MIN squeeze momentum instead of 1H: CALL point if 5-min momentum is negative and rising (yellow), PUT point if positive and falling (blue).
 All else as v2 (steps 2n, 4, 5; step 6 on the 5-min squeeze). Primary family: {V3 >= 4 of 5, V3 = 5 of 5} x {TOP5, ALL} x {P1, P2} = 4 x 2 = 8, BH over the 8; same pass rule.
 References (reported, not in the family): OLD (live), V2 >= 4 of 5. Caution logged: the fit / CHECK history has now been seen in many tests; a pass here would still need the forward test.
+**WITHDRAWN (same day, before any result):** the user meant step 4, not step 3. The step-3 v3 run was stopped while building panels; no results were produced or looked at.
+
+## Pre-registration 2026-11-23 (PT) -- CHECKLIST v3 (corrected): step 4 on 5-min bars (user; BEFORE any result; script `checklist_v2.py`, mode v3)
+User change to v2: step 4 (ribbon colour) reads the 5-MIN HMA-Kahlman ribbon instead of 15-min: CALL point if the 5-min ribbon is lime, PUT point if red.
+All else as v2 (step 2n = 1H price at/above or at/below the ribbon; step 3n = 1H momentum fading: yellow for CALL, blue for PUT; step 5 = 15-min momentum aqua / red; step 6 = 5-min squeeze).
+Primary family: {V3 >= 4 of 5, V3 = 5 of 5} x {TOP5, ALL} x {P1, P2} = 8, BH over the 8; same pass rule. References (not in the family): OLD (live), V2 >= 4 of 5.
+Caution: the fit / CHECK history has been seen in many tests; a pass would still need the forward test.
