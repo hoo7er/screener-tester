@@ -1380,3 +1380,15 @@ Script `vwap_smart.py`; results `research/results/vwap_smart.csv`. v2 picks, pro
   R8 opening range -9.2 (avg loss -33.1). Every filter raises the win rate and the avg loss and lowers the average.
 - With hold-while-5m-fires: R0 -5.5 (fit -6.4 / CHECK -3.9; win 33.3 %, avg win +17.6, avg loss -17.0; vs OLD +1.7) = best A ATM exit in any test so far; filters again worse (-5.7 to -6.9).
 - At 10 % spread R0 + hold = -10.5. B delta 0.35 again positive only through 2024 (CHECK -6.8). 0 pass, 0 'improves' flags, min q 1.0.
+
+## Pre-registration 2026-11-23 (PT) -- WIN-RATE grid with the VWAP stop kept, incl. debit spreads (user: win rate ~60 % while keeping VWAP; BEFORE any result; script `winrate_vwap.py`)
+Data: checklist v2 option export (v2 / v2 step 3 x2 primary, OLD reference), IV < HV (on the ATM leg), entry at the 07:00 PT signal unless stated, VWAP stop (one 5-min close on the
+wrong side of session VWAP) + -40 % catastrophe stop always on.
+Grid: target {T5, T8, T10, T12, T15, T15 + hold while 5-min fires (floor +16), PARTIAL = half at +8 / half T15 + hold} x break-even stop after +5 {off, on}
+x entry {at signal; only if price is already >= 0.1 x ATR10 on the right side of VWAP; only if 0-0.5 x ATR10 on the right side (not extended);
+delayed: first 5-min bar within 2 h, same session, where price is 0-0.1 x ATR10 on the right side of VWAP (pullback entry)}
+x structure {single ATM option; DEBIT SPREAD = long ATM / short delta 0.35, same expiry} x profile {A, B}.
+Debit-spread prices = ATM leg - 0.35 leg on common 5-min timestamps (last price carried forward; spread high/low = max/min of its open/close), costs = BOTH legs pay the spread:
+5 % per leg -> round trip 5 % x (ATM + 0.35 premium) / net debit (10 % per leg reported), computed per trade.
+Metrics: win %, avg win, avg loss, avg per trade (fit / CHECK / years), at 5 % and 10 %. Pass as before (avg > 0 at 5 % AND 10 %, fit AND CHECK, n >= 100 / 30 days, beats OLD same days,
+BH q < 0.10 over the 896 primary variants). Also flagged: win >= 60 % AND avg > 0 in both periods.
