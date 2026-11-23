@@ -15,11 +15,17 @@ Purpose: look for ways to improve the user's live trades (entries, contract choi
 Best entry: checklist v2 top 5 at 07:00 PT (direction edge ~+2-3 points, not significant). Best exit: VWAP stop + hold while the 5-min trend fires
 (-5.5 % per trade at a 5 % spread on 7-DTE ATM, CHECK -3.9 %). Real entry spreads ~10 %. Nothing is profitable after costs yet.
 
+## Cost model (user, 2026-11-23)
+Trades only when the option spread is 5-8 %, buying BELOW the ask (limit between mid and ask). Model: entry fill = mid + 1/4 of the spread, exit at the bid (market) for stops and
+at the limit for targets; test at spreads of 5 %, 6.5 % and 8 % (round trip = 0.75 x spread on stops, 0.5 x spread on target fills). 10 % (market both ways) reported as a stress case.
+Pass needs > 0 at the 8 % spread with the under-ask entry, in fit AND CHECK.
+
 ## Backlog (not yet tested)
 - Concentration: top 1 / top 2 / top 3 v2 picks vs top 5 (does rank predict accuracy?).
-- Contract choice: delta 0.30-0.45 band (user preference: slightly OTM, delta >= 0.2) vs ATM, with the VWAP + hold exit.
+- Contract choice: delta 0.20-0.35 (user preference, set 2026-11-23) vs ATM, with the VWAP + hold exit. v2 picks have delta 0.35 data; 0.20 / 0.27 need a Colab export.
 - Holding period with the VWAP + hold exit: same day only / day 1 / day 2 / ~21 DTE profile.
 - Cost-aware selection: rank picks by option liquidity proxies (option volume, trade count, premium size) known at entry.
-- Day filters knowable at 07:00 PT (VIX level, SPY gap size, SPY trend) on the v2 + VWAP strategy.
+- Day filters known as EARLY as possible (user, 2026-11-23): before or at the 06:30 PT open -- VIX / VIX9D prior close and their ratio, SPY's opening gap, SPY's pre-market
+  trend (screener_results/premarket index bars), SPY's prior-day / 20-day trend -- applied to the v2 + VWAP strategy.
 
 ## Log
