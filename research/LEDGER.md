@@ -1321,3 +1321,6 @@ beats OLD picks on the same days (day-clustered sign-flip), q < 0.10. Also repor
 **Amendment (2026-11-23 PT, user request, BEFORE any option data):** add stock-based ATR stops to the v2 option-test exit list (method as `atr_stops.py`: level on the underlying,
 exit at the next option bar's open after the 5-min stock bar touches it): entry -/+ k x daily ATR14 (from prior days) for k {0.25, 0.5, 1.0}, and 2 x 5-min ATR14; each with the
 T15 target, with no option stop and with a 40 % catastrophe stop, and each also combined with no losing overnight. Same pass rule and BH family.
+**Amendment 2 (2026-11-23 PT, user request, BEFORE any option data):** the daily-ATR stops in the v2 option test use the 10-DAY ATR (mean true range of the 10 prior sessions) instead of 14;
+multiples unchanged {0.25, 0.5, 1.0} x ATR10 plus 2 x 5-min ATR14. ATR14 versions reported only. Reference (descriptive): ATR10 on 2026-11-19 = median 5.3 % of price across the 49 tickers
+(history median 3.2 %), so 0.25 / 0.5 / 1.0 x ATR10 = median 1.3 / 2.7 / 5.3 % today.
