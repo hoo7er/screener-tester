@@ -1421,3 +1421,9 @@ E2 overnight scan +0.4 / +0.9 / -0.6 [0]; E3 coiled and quiet +1.1 / +0.9 / +1.5
 E5b drift + v2 >= 3 0.0 / -0.2 / +0.5; E6 sector RS +1.1 / +0.1 / +3.3 [2.11] (P2 CHECK +4.5, p 0.06, but fit ~0).
 Reading: entering earlier or before the stock moves removes the lateness but also the edge; the v2 edge seems to need the first 30 minutes of price action. Earnings drift has no edge here.
 E6 is CHECK-only (fit ~0) -- not a pass. User note logged: future option exports to use slightly OTM contracts with delta >= 0.2 (0.30-0.45 band) next to ATM.
+
+## Registration 2026-11-23 (PT) -- PAPER TRADES with real Schwab quotes (forward, descriptive; Colab `colab_paper_trader.py`, output `screener_results/paper/`)
+The user's Colab records (no orders) the full strategy each trading day: v2 top 5 at 07:00 PT (exact v2, 5-min step 6; logic verified to reproduce the research picks for 2026-11-12),
+contracts ATM and delta ~0.30 (0.20-0.35), first Friday >= 4 days out; entry only if spread <= 8 % and IV < HV20, paper fill = mid + 1/4 spread; exits every 5 min at the BID:
+VWAP stop, -40 % catastrophe, +15 % -> hold while the 5-min momentum is strong, sell on fade or at +16 %, time stop day 2 12:45 PT; quotes of open contracts logged every 5 min.
+Purpose: real-cost P&L and real spreads. Descriptive only (no pass rule) until >= 60 trading days; it never feeds back into H13 / H14 or any rule. Days without the Colab running are missing, not zero.
