@@ -1257,3 +1257,13 @@ Stock direction only; option returns for new picks need a new Colab export (cont
 Step 6 (fresh squeeze, no direction) now reads the 5-MIN squeeze: orange/red 5-min dots now, or fired within 4 five-min bars after >= 4 orange/red dots. V2 = steps 2n, 3n, 4, 5 + 5-min step 6.
 Primary unchanged: {V2 >= 4 of 5, V2 = 5 of 5} x {TOP5, ALL} x {P1, P2} = 8 tests, BH over the 8. Reported ablations (not in the family): V2 with the 5-min squeeze on 1-hour counts
 (fired <= 12, tight >= 12), V2 with the 15-min squeeze, each single change alone (remove step 1; new step 2; new step 3; step 6 on 5-min), and OLD (live). opp ranking keeps the 15-min squeeze timing.
+
+## Result 2026-11-23 (PT) -- CHECKLIST v2: 0 of 8 pass; the top-5 direction improves but is not proven
+Script `checklist_v2.py`; results `research/results/checklist_v2.csv`. 2024-03 to 2026-11, 682 days (CHECK 225 days). Edge = right-first minus wrong-first (points) vs all tickers same side / day / hour.
+- TOP5 at 07:00 PT, P1 (+/-1.5 % in 4 h): OLD (live) right 27.5 % / wrong 28.0 %, edge -0.3 (fit +1.0, CHECK -3.0). V2 >= 4 of 5: right 28.3 / wrong 25.9, edge +2.7 (fit +3.0, CHECK +2.0,
+  p 0.21, q 0.55); positive in 2024 / 2025 / 2026 (+1.1 / +4.5 / +2.1). V2 = 5 of 5: +2.7 (fit +3.1, CHECK +2.1, p 0.38).
+- TOP5, P2 (+/-2 % through the next close): OLD +3.4; V2 >= 4 +3.8 (fit +3.6, CHECK +4.3, p 0.06, q 0.42); V2 = 5 +5.1.
+- ALL setups 07:00-10:00 PT: every variant within +/-1.6 points (no edge). The improvement exists only for the ranked top 5.
+- Ablations (not in the family): the new step 3 (fading 1H momentum) carries most of it (TOP5 P1 +2.3, both periods > 0); remove step 1 alone and new step 2 alone are worse in CHECK (-4.1 / -5.3);
+  step 6 on 5-min alone ~0. V2 with the 5-min squeeze on 1-hour counts: TOP5 P1 +3.3 (CHECK +4.7, p 0.04), P2 +4.9 (CHECK +6.3, p 0.02) -- post-hoc ablation, not a pass.
+- Verdict: no pass (min q 0.42). V2 top 5 is the first direction rule positive in fit, CHECK and every year, but the edge is ~2-4 points and not significant. Candidate for a forward test.
