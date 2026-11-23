@@ -1219,3 +1219,17 @@ No new test registered or run. The Schwab credential file is still in `screener_
 
 **Next:** keep the daily tally (Nov 23 scores Nov 20's P2). H9 / H11 need a SPY export covering Nov 20+; the Schwab logger produced no Nov 20 file -- spread stats stay at 1 day until it runs again.
 Files: `research/results/2026-11-20_1426_forward.csv.gz`; `python -I h10_h11_fwd.py <main data dir> <index_bars dir> <out.csv>`.
+
+## Pre-registration 2026-11-23 (PT) -- STOCK-LEVEL STOPS: ATR-based and support/resistance (user request; BEFORE any result; script `atr_stops.py`)
+Goal (user): reduce the average loss. Stop decided on the UNDERLYING stock, not the option %. Exit = sell the option at the open of the first option 5-min bar starting at/after the close
+of the 5-min stock bar that triggers. Same universe as `loss_focus.py`: IV < HV, screener + control_random entries, entry E0, contracts ATM and delta 0.35, cost 5 % spread (10 % reported).
+Stop levels (call: below entry; put: mirrored above), each in two trigger modes: TOUCH (5-min low/high reaches the level) and CLOSE (5-min close beyond the level):
+- ATR (daily ATR14 from prior days, known before the session): entry -/+ k x ATR, k {0.25, 0.5, 0.75, 1.0, 1.5}.
+- Chandelier (trailing): best price since entry -/+ k x daily ATR, k {0.5, 1.0}.
+- Intraday ATR (5-min ATR14 at entry): entry -/+ m x ATR5, m {2, 3, 4}.
+- Support / resistance: session low (high) so far at entry - 0.1 ATR buffer; opening-range (first 30 min) low (high) - 0.1 ATR (only after 07:00 PT, else session low); prior-day low (high);
+  1-hour swing low (low of the last 12 five-min bars) - 0.1 ATR; 2-hour swing low (last 24 bars) - 0.1 ATR.
+References: option stop S20 (baseline), VWAP stop (from loss_focus).
+Grid: (17 stock stops x 2 modes + 2 references) x catastrophe option stop {none, S40} x overnight {hold, no losing overnight} x target {T15, T15 + trail 10} x contract {ATM, d35}.
+Metrics and pass rule as loss_focus (avg per trade fit and CHECK > 0, n >= 100 / 30 days, vs control > 0, BH q < 0.10); headline = change in avg loss AND in avg per trade vs the S20
+baseline, both periods (`improves`). Also reported: stop distance in % of stock price and how often the stop is hit.
