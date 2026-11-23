@@ -1392,3 +1392,12 @@ Debit-spread prices = ATM leg - 0.35 leg on common 5-min timestamps (last price 
 5 % per leg -> round trip 5 % x (ATM + 0.35 premium) / net debit (10 % per leg reported), computed per trade.
 Metrics: win %, avg win, avg loss, avg per trade (fit / CHECK / years), at 5 % and 10 %. Pass as before (avg > 0 at 5 % AND 10 %, fit AND CHECK, n >= 100 / 30 days, beats OLD same days,
 BH q < 0.10 over the 896 primary variants). Also flagged: win >= 60 % AND avg > 0 in both periods.
+
+## Result 2026-11-23 (PT) -- WIN-RATE grid with the VWAP stop: 0 of 448 pass; no variant reaches 60 % (max 54.6 %); debit spreads much worse
+Script `winrate_vwap.py`; results `research/results/winrate_vwap.csv`. v2 picks, A ATM single option, entry at signal, 5 % spread (win % / avg win / avg loss / avg; CHECK avg):
+T5 47.1 / +2.8 / -17.1 / -7.7 (CHECK -6.0); T8 42.0 / +5.6 / -17.1 / -7.6; T10 40.4 / +7.4 / -7.2; T12 38.2 / +9.1 / -7.1; T15 34.9 / +11.6 / -7.1; T15 + hold 33.3 / +17.6 / -17.0 / -5.5 (CHECK -3.9);
+PARTIAL half +8 / half hold 35.0 / +11.1 / -16.1 / -6.5. Highest win rate anywhere: 54.6 % (T5, cushion entry, avg -9.0). Lower targets raise the win rate only slowly because the VWAP stop
+exits ~2/3 of trades before they reach even +5 %; the needed win rate rises faster (T5 needs ~77 %). Break-even stop after +5 lowers the win rate (27.5 -> 24.5 % avg over the grid).
+Entries: cushion / not-extended / pullback change little (pullback: lowest avg loss -20.5 % over the grid but fewer trades).
+Debit spreads (long ATM / short 0.35): round-trip cost = 17-21 % of the net debit at 5 % per leg; win 5-30 %, avg -21 % (A) / -25 % (B). Spread highs/lows are approximated from opens/closes
+(understates intrabar touches), but the cost alone rules them out at these spreads.
