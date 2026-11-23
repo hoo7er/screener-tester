@@ -26,6 +26,9 @@ for tk, g in st.groupby('ticker'):
     if a is None or b is None: continue
     b = b[['end', 'rib', 'pxv', 'mom', 'mcol']].rename(columns={'rib': 'rib_1h', 'pxv': 'pxv_1h', 'mom': 'mom_1h', 'mcol': 'mcol_1h'})
     x = pd.merge_asof(a.sort_values('end'), b.sort_values('end'), on='end', direction='backward')
+    a5 = core.build_tf(d5, 5, FAR)
+    if a5 is None: continue
+    x = pd.merge_asof(x, a5[['end', 'sq', 'fired', 'tight']].rename(columns={'sq': 'sq5', 'fired': 'fired5', 'tight': 'tight5'}).sort_values('end'), on='end', direction='backward')
     x['ticker'] = tk; x['date'] = x.end.dt.normalize(); gg = x.groupby('date')
     x['prev_close'] = x.date.map(gg.close.last().shift(1)); x['atr'] = x.date.map(atr_s); x['sma20'] = x.date.map(sma_s)
     x['gap_atr'] = ((gg.open.transform('first') / x.prev_close - 1) * 100).abs() / x.atr; x['mins'] = x.end.dt.hour * 60 + x.end.dt.minute
@@ -52,7 +55,9 @@ PB['date'] = PB.end.dt.date.astype(str); PB['hour'] = PB.end.dt.hour; em = PB.en
 BASE = PB[(em >= 585) & (em <= 900)].groupby(['date', 'side', 'hour'])[['P1', 'P2']].mean()
 
 # ---------- checklists ----------
-fr = (X.sq.isin(['orange', 'red']) | ((X.fired <= core.FIRE_WINDOW) & (X.tight >= core.MIN_TIGHT_BARS))).astype(int)
+FR = {'15m': (X.sq.isin(['orange', 'red']) | ((X.fired <= core.FIRE_WINDOW) & (X.tight >= core.MIN_TIGHT_BARS))).astype(int),
+      '5m': (X.sq5.isin(['orange', 'red']) | ((X.fired5 <= 4) & (X.tight5 >= 4))).astype(int),          # same bar counts on 5-min bars (20 min)
+      '5m-1h': (X.sq5.isin(['orange', 'red']) | ((X.fired5 <= 12) & (X.tight5 >= 12))).astype(int)}    # same clock time as the 15-min rule (1 h)
 k = {}
 k['c1'], k['p1'] = (X.rib_1h == 'lime').astype(int), (X.rib_1h == 'red').astype(int)
 k['c2'], k['p2'] = (X.pxv_1h == 'above').astype(int), (X.pxv_1h == 'below').astype(int)
@@ -61,9 +66,11 @@ k['c2n'], k['p2n'] = X.pxv_1h.isin(['above', 'inside']).astype(int), X.pxv_1h.is
 k['c3n'], k['p3n'] = (X.mcol_1h == 'yellow').astype(int), (X.mcol_1h == 'blue').astype(int)
 k['c4'], k['p4'] = (X.rib == 'lime').astype(int), (X.rib == 'red').astype(int)
 k['c5'], k['p5'] = (X.mcol == 'aqua').astype(int), (X.mcol == 'red').astype(int)
-VAR = {'OLD (live, >=5 of 6)': (['1', '2', '3', '4', '5'], 5, 6), 'V2 >=4 of 5': (['2n', '3n', '4', '5'], 4, 5), 'V2 =5 of 5': (['2n', '3n', '4', '5'], 5, 5),
-       'only remove (1), >=4 of 5': (['2', '3', '4', '5'], 4, 5), 'only replace (2), >=5 of 6': (['1', '2n', '3', '4', '5'], 5, 6),
-       'only replace (3), >=5 of 6': (['1', '2', '3n', '4', '5'], 5, 6)}
+V2 = ['2n', '3n', '4', '5']; OLDK = ['1', '2', '3', '4', '5']
+VAR = {'OLD (live, >=5 of 6)': (OLDK, 5, 6, '15m'), 'V2 >=4 of 5': (V2, 4, 5, '5m'), 'V2 =5 of 5': (V2, 5, 5, '5m'),
+       'V2 >=4 of 5, 5m squeeze 1h counts': (V2, 4, 5, '5m-1h'), 'V2 >=4 of 5, 15m squeeze': (V2, 4, 5, '15m'),
+       'only remove (1), >=4 of 5': (['2', '3', '4', '5'], 4, 5, '15m'), 'only replace (2), >=5 of 6': (['1', '2n', '3', '4', '5'], 5, 6, '15m'),
+       'only replace (3), >=5 of 6': (['1', '2', '3n', '4', '5'], 5, 6, '15m'), 'only step 6 on 5m, >=5 of 6': (OLDK, 5, 6, '5m')}
 PRIM = {'V2 >=4 of 5', 'V2 =5 of 5'}
 comp = X.sq.map({'orange': 25, 'red': 20, 'black': 10}).fillna(0).values
 real = X.fired.notna() & (X.tight >= core.MIN_TIGHT_BARS); fw = core.FIRE_WINDOW
@@ -74,8 +81,8 @@ def sflip(dd):
     if len(dd) < 5: return np.nan
     s = rng.choice([-1.0, 1.0], size=(20000, len(dd))); return (1 + ((s * dd).mean(1) >= dd.mean()).sum()) / 20001
 rows = []; picks_all = []
-for vn, (ks, thr, nck) in VAR.items():
-    c = sum(k['c' + q] for q in ks) + fr; p = sum(k['p' + q] for q in ks) + fr
+for vn, (ks, thr, nck, frk) in VAR.items():
+    fr = FR[frk]; c = sum(k['c' + q] for q in ks) + fr; p = sum(k['p' + q] for q in ks) + fr
     call, put = (c >= thr) & (c > p), (p >= thr) & (p > c)
     Y = X.assign(side=np.where(call, 'CALL', np.where(put, 'PUT', None)), chk=np.where(call, c, p))
     dirn = np.where(call, 1, -1); e = dirn * (X.close / X.sma20 - 1) * 100
