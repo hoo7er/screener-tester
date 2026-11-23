@@ -1324,3 +1324,9 @@ T15 target, with no option stop and with a 40 % catastrophe stop, and each also 
 **Amendment 2 (2026-11-23 PT, user request, BEFORE any option data):** the daily-ATR stops in the v2 option test use the 10-DAY ATR (mean true range of the 10 prior sessions) instead of 14;
 multiples unchanged {0.25, 0.5, 1.0} x ATR10 plus 2 x 5-min ATR14. ATR14 versions reported only. Reference (descriptive): ATR10 on 2026-11-19 = median 5.3 % of price across the 49 tickers
 (history median 3.2 %), so 0.25 / 0.5 / 1.0 x ATR10 = median 1.3 / 2.7 / 5.3 % today.
+
+## Pre-registration 2026-11-23 (PT) -- CHECKLIST v4: step 4 = session VWAP (user; BEFORE any result; script `checklist_v2.py`, mode v4)
+User change to v2: step 4 (15-min ribbon colour) is replaced by price vs session VWAP: CALL point if the 15-min close is above the session VWAP (typical price x volume from 09:30 ET,
+5-min SIP bars through the same bar end), PUT point if below. All else as v2 (step 2n, step 3n = 1H momentum fading, step 5 = 15-min momentum aqua / red, step 6 = 5-min squeeze).
+Primary family: {v4 >= 4 of 5, v4 = 5 of 5} x {TOP5, ALL} x {P1, P2} = 8, BH over the 8; same pass rule. Reported (not in the family): OLD, v2 >= 4 of 5, v4 with step 3 doubled (>= 5 of 6).
+H13 / H14 stay frozen; if v4 clearly beats v2 in fit AND CHECK it becomes a separate forward hypothesis (H15), it does not replace v2.

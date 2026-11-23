@@ -28,6 +28,9 @@ for tk, g in st.groupby('ticker'):
     x = pd.merge_asof(a.sort_values('end'), b.sort_values('end'), on='end', direction='backward')
     a5 = core.build_tf(d5, 5, FAR)
     if a5 is None: continue
+    tp5 = (d5.High + d5.Low + d5.Close) / 3; dd5 = d5.index.date
+    vw5 = pd.DataFrame({'end': d5.index + pd.Timedelta(minutes=5), 'vwap5': ((tp5 * d5.Volume).groupby(dd5).cumsum() / d5.Volume.groupby(dd5).cumsum().clip(lower=1)).values})
+    x = pd.merge_asof(x.sort_values('end'), vw5.sort_values('end'), on='end', direction='backward')
     x = pd.merge_asof(x, a5[['end', 'sq', 'fired', 'tight', 'rib']].rename(columns={'sq': 'sq5', 'fired': 'fired5', 'tight': 'tight5', 'rib': 'rib5'}).sort_values('end'), on='end', direction='backward')
     x['ticker'] = tk; x['date'] = x.end.dt.normalize(); gg = x.groupby('date')
     x['prev_close'] = x.date.map(gg.close.last().shift(1)); x['atr'] = x.date.map(atr_s); x['sma20'] = x.date.map(sma_s)
@@ -65,6 +68,7 @@ k['c3'], k['p3'] = (X.mom_1h > 0).astype(int), (X.mom_1h < 0).astype(int)
 k['c2n'], k['p2n'] = X.pxv_1h.isin(['above', 'inside']).astype(int), X.pxv_1h.isin(['below', 'inside']).astype(int)
 k['c3n'], k['p3n'] = (X.mcol_1h == 'yellow').astype(int), (X.mcol_1h == 'blue').astype(int)
 k['c4f'], k['p4f'] = (X.rib5 == 'lime').astype(int), (X.rib5 == 'red').astype(int)
+k['c4v'], k['p4v'] = (X.close > X.vwap5).astype(int), (X.close < X.vwap5).astype(int)
 k['c4'], k['p4'] = (X.rib == 'lime').astype(int), (X.rib == 'red').astype(int)
 k['c5'], k['p5'] = (X.mcol == 'aqua').astype(int), (X.mcol == 'red').astype(int)
 V2 = ['2n', '3n', '4', '5']; V3 = ['2n', '3n', '4f', '5']; OLDK = ['1', '2', '3', '4', '5']
@@ -77,6 +81,11 @@ PRIM = {'V2 >=4 of 5', 'V2 =5 of 5'}
 if MODE == 'v3':
     VAR = {'OLD (live, >=5 of 6)': (OLDK, 5, 6, '15m'), 'V2 >=4 of 5 (ref)': (V2, 4, 5, '5m'), 'V3 >=4 of 5': (V3, 4, 5, '5m'), 'V3 =5 of 5': (V3, 5, 5, '5m')}
     PRIM = {'V3 >=4 of 5', 'V3 =5 of 5'}
+if MODE == 'v4':
+    V4 = ['2n', '3n', '4v', '5']
+    VAR = {'OLD (live, >=5 of 6)': (OLDK, 5, 6, '15m'), 'V2 >=4 of 5 (ref)': (V2, 4, 5, '5m'), 'V4 >=4 of 5': (V4, 4, 5, '5m'), 'V4 =5 of 5': (V4, 5, 5, '5m'),
+           'V4 step 3 x2 (>=5 of 6)': (['2n', '3n*2', '4v', '5'], 5, 6, '5m')}
+    PRIM = {'V4 >=4 of 5', 'V4 =5 of 5'}
 if MODE == 'w':
     VAR = {'V2 >=4 of 5 (ref)': (V2, 4, 5, '5m')}
     for st_, q in [(2, '2n'), (3, '3n'), (4, '4'), (5, '5')]:
