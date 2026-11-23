@@ -1427,3 +1427,43 @@ The user's Colab records (no orders) the full strategy each trading day: v2 top 
 contracts ATM and delta ~0.30 (0.20-0.35), first Friday >= 4 days out; entry only if spread <= 8 % and IV < HV20, paper fill = mid + 1/4 spread; exits every 5 min at the BID:
 VWAP stop, -40 % catastrophe, +15 % -> hold while the 5-min momentum is strong, sell on fade or at +16 %, time stop day 2 12:45 PT; quotes of open contracts logged every 5 min.
 Purpose: real-cost P&L and real spreads. Descriptive only (no pass rule) until >= 60 trading days; it never feeds back into H13 / H14 or any rule. Days without the Colab running are missing, not zero.
+
+## Run 2026-11-23 14:30 PT (daily forward run; scripts `top5_fwd_h8.py`, `h10_h11_fwd.py`, `fwd_tally.py`, `schwab_spreads.py`, `checklist_v2_fwd.py`)
+
+**Top-5 direction, forward (frozen; qualifying = after 2026-11-18): 3 days (Nov 19, 20, 23), 15 signals -- too early, no conclusion.** P2: Nov 19-20 scored (10), Nov 23 pending.
+| entry | subset | n | open -> entry (top5 / random) | P1 right / wrong first [Wilson 95 % of right] | random right / wrong | P2 right / wrong (n) | random P2 right / wrong |
+|---|---|---|---|---|---|---|---|
+| 07:00 PT | all | 15 | +1.2 / -0.5 % | 26.7 / 40.0 % [11-52] | 26.7 / 40.0 % | 40 / 60 % (10) | 50 / 40 % |
+| 08:00 PT | all | 15 | +1.5 / -0.3 % | 20.0 / 46.7 % [7-45] | 40.0 / 20.0 % | 40 / 50 % (10) | 40 / 40 % |
+| 09:00 PT | all | 15 | +0.9 / -0.2 % | 26.7 / 40.0 % [11-52] | 40.0 / 26.7 % | 50 / 40 % (10) | 30 / 40 % |
+| 07:00 PT | H7 (not moved > +0.5 %) | 6 | -0.8 % | 16.7 / 50.0 % [3-56] | 25.0 / 41.7 % | 25 / 75 % (4) | |
+| 07:00 PT | H8 (1H orange/red) | 5 | +1.2 % | 0 / 60 % [0-43] | 14.3 / 28.6 % | 0 / 100 % (3) | |
+Nov 23 alone (OLD live top 5, all PUTs: TJX, CRWD, XOM, NKE, NFLX): 07:00 PT 0 right / 2 wrong first of 5. Lateness persists (+1.2 % their way by 07:00 PT vs random -0.5 %).
+
+**H13 / H14 (checklist v2 forward; qualifying from 2026-11-23): 1 forward day -- too early, no conclusion (decision at 60 days).**
+H13 (>= 4 of 5): 4 picks (CRWD PUT, TJX PUT, MRK CALL, XOM PUT); P1 right 0 % [0-49] / wrong 25 % (CRWD), edge vs baseline -29.6 pt (p n/a, 1 day); P2 pending.
+H14 (step 3 x2, >= 5 of 6): 1 pick (MRK CALL), P1 neither side hit; P2 pending. Same day OLD live top 5: 0 right / 2 wrong first of 5. H13b not run (no 5-min stock export newer than 2026-11-19).
+
+**H10 (V2, all tickers; >= 100 triggers / 30 days):** 5 triggers, 2 days; P1 60 / 20 % [23-88] vs base 32 / 32 %; P2 2 scored (1 / 1). Too early, no conclusion.
+**H11:** 0 scorable (needs SPY gap; no SPY export after Nov 19). Candidates on the stock side: 2 V2, 42 VT (VT P1 45 / 17 %), pending SPY.
+**H9:** waiting for a fresh SPY export (newest `premarket/index_bars_2026.csv.gz` still ends Nov 19 06:30 PT). 0 qualifying days. The new `morning/` snapshot has a SPY quote but no 15-min path -> not the registered data, not used.
+**H1 / H2 / H4 / H5:** 360 forward rows after 2026-11-18 (3 days), no forward option prices -> not testable.
+
+**Forward tally** (`fwd_tally.py`): 7 forward days (Nov 13-23), 843 rows. `control_random` +0.08 ATR (win 51 %, n 35); every variant except `dot_fire_after_black` (n 8) is below it;
+screener_top5 -0.02 ATR (win 47 %, n 30, -0.10 vs control).
+
+**Real spreads (cumulative).**
+- Schwab Cell-48 logger (`schwab_quotes/`): still only the Nov 19 file (no Nov 20 or Nov 23 file). Unchanged: 280 quotes, 6 tickers, 1 day; median / p75 / p90: A ATM 9.6 / 13.4 / 25.1,
+  A ~0.26 delta 11.3 / 24.5 / 35.0, B ATM 6.1 / 10.2 / 13.1, B ~0.26 delta 12.7 / 21.1 / 24.6; zero-bid 0 %.
+- data/quotes (screener entries, Nov 18-23, 4 days, 1,228 quotes, 49 tickers): entry median A 11.1 % / B 11.6 % (p75 20 / 20.5, p90 37 / 30); +1 h A 10.0 / B 8.1; next day A 10.7 / B 9.9.
+  By PT slot (A / B median): 06:30-07:30 11.4 / 14.2 (p90 47 / 35); 07:30-09:00 10.6 / 9.2; 09:00-11:00 9.0 / 7.9; 11:00-13:00 11.7 / 11.0 (n 17). Zero-bid 0 %.
+  Widest tickers (median): TJX 36.5, KLAC 36.2, MRK 35.9, GILD 28.0, ABBV 27.3, BKNG 23.0 %. Joined to forward entries: A 10.2 % (n 62), B 11.6 % (n 64). Nov 23 alone: A 11.4 / B 11.0 %.
+  Share <= 5 %: A 18 %, B 14 %. Drive tradability logs (4 days, not updated since Nov 19): ATM ~6.8 %, delta 12-13 %.
+- Implication: medians stay ~10-12 % at the screener's entries = at the 10 % stress cost, ~2x the 5 % base; the first hour and ~0.26-delta contracts are worst. Still only 4 days.
+
+**New data check.** New since the last run: `v2_picks_5min/` (optv2_*, v2_targets/contracts; already used by today's option-price test, 0 of 200), `morning/morning_2026-11-23.*`
+(one Schwab stock/index quote snapshot written 14:05 PT, no option quotes, no history), notebooks. No new bars, SPY, 5-min stock, Schwab option-quote or paper-trade files. No new test registered or run.
+The Schwab credential file in `screener_results` was not opened.
+
+**Next:** keep the daily tally (Nov 24 scores Nov 23's P2 and H13/H14 day 2). H9 / H11 still need a SPY export covering Nov 20+; the Schwab logger and the paper trader have not written files yet.
+Files: `research/results/2026-11-23_1430_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`.
