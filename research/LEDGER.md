@@ -1308,3 +1308,13 @@ an option-price test on the forward picks. Sanity run on 2026-10-01 to 11-20 (li
 H13 37 days, P1 right 33.5 % / wrong 25.9 %, edge +8.0; H14 +10.2.
 **Amendment (2026-11-23 08:06 PT, user request):** H13 / H14 qualifying days start 2026-11-23 (today). Rules were frozen at 08:04 PT; today's 07:00 PT picks' outcomes (P1 window to 11:00 PT,
 P2 to the next close) were unknown and no 2026-11-23 bars had been stored or seen, so today is out-of-sample. Nothing else changes.
+
+## Pre-registration 2026-11-23 (PT) -- OPTION-PRICE test of the checklist v2 top-5 picks (BEFORE any option data; scripts `v2_option_targets.py`, `colab_v2pick_export.py`, analysis `v2_options.py` to come)
+Picks (historical TOP5 at 07:00 PT, 2024-03 .. 2026-11): v2 >= 4 of 5 (5-min step 6; 3,329 picks), v2 step 3 x2 (3,104), OLD live checklist (3,119, reference); 6,001 unique picks x profile
+{A ~7 DTE, B ~21 DTE} x contract {ATM, delta 0.35 (strike from 20-day realized vol)} = 24,004 contract rows (`v2_targets.csv`), exported by the user's Colab to `screener_results/v2_picks_5min/`.
+Entry: first 5-min option bar at/after 07:00 PT (E0). IV < HV mandatory (IV backed out of the entry price with Black-Scholes, r = 4.5 %; HV = 20-day realized vol known before the day).
+Exits (fixed list, no new tuning): plain T15/S20 (user rule), T15 + hold while 5-min trend fires floor +16 (user rule), VWAP stop, momentum-flip stop, stock stop 1 %, no losing overnight,
+flat 12:45 PT day 0, trail 10 after +15 with no stop, and VWAP stop + no losing overnight. Costs 5 % and 10 % spread.
+Comparison: v2 picks vs OLD picks on the same days (paired by day), and vs the random-control option trades already in hand.
+Pass (per rule x exit x profile x contract, BH over the whole set): avg per trade > 0 at BOTH 5 % and 10 % spread in fit (< 2025-12-30) AND CHECK, CHECK n >= 100 / 30 days,
+beats OLD picks on the same days (day-clustered sign-flip), q < 0.10. Also reported: win %, avg win, avg loss, year by year. A pass here still needs the H13 / H14 forward confirmation.
