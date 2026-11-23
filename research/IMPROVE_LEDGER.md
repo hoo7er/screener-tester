@@ -27,5 +27,9 @@ Pass needs > 0 at the 8 % spread with the under-ask entry, in fit AND CHECK.
 - Cost-aware selection: rank picks by option liquidity proxies (option volume, trade count, premium size) known at entry.
 - Day filters known as EARLY as possible (user, 2026-11-23): before or at the 06:30 PT open -- VIX / VIX9D prior close and their ratio, SPY's opening gap, SPY's pre-market
   trend (screener_results/premarket index bars), SPY's prior-day / 20-day trend -- applied to the v2 + VWAP strategy.
+- Volatility / liquidity floor (user, 2026-11-23: 'not good volatile high-liquid stocks'): only picks with ATR% >= the universe median (or top half by option volume / open interest),
+  and ranking that weights ATR rank more than the current 10 %. Example that prompted it: on 2026-11-23 the v2 top 5 were TJX / MRK / XOM (ATR 2.8-3.5 % vs universe median 6.8 %) + CRWD.
+- Market-gap days: on 2026-11-23, 30 of 49 tickers gapped > 1 ATR and were skipped by the gap filter, leaving only 4 setups (3 puts on a +5 % SPY day). Test: when SPY gaps >= 1 %,
+  (a) skip the day, (b) relax the per-ticker gap filter to the stock's gap minus SPY's gap, (c) no trades against SPY's gap direction. History only.
 
 ## Log
