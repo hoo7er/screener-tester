@@ -85,6 +85,11 @@ VAR = {'OLD (live, >=5 of 6)': (OLDK, 5, 6, '15m'), 'V2 >=4 of 5': (V2, 4, 5, '5
        'only remove (1), >=4 of 5': (['2', '3', '4', '5'], 4, 5, '15m'), 'only replace (2), >=5 of 6': (['1', '2n', '3', '4', '5'], 5, 6, '15m'),
        'only replace (3), >=5 of 6': (['1', '2', '3n', '4', '5'], 5, 6, '15m'), 'only step 6 on 5m, >=5 of 6': (OLDK, 5, 6, '5m')}
 PRIM = {'V2 >=4 of 5', 'V2 =5 of 5'}
+GAPT = {}
+if MODE == 'gap':
+    VAR = {f'V2 gap <= {g}': (V2, 4, 5, '5m') for g in ['1.0 (current)', '1.5', '2.0', '3.0', 'none']}
+    GAPT = {k: (9e9 if 'none' in k else float(k.split('<= ')[1].split(' ')[0])) for k in VAR}
+    PRIM = {k for k in VAR if 'current' not in k}
 if MODE == 'v3':
     VAR = {'OLD (live, >=5 of 6)': (OLDK, 5, 6, '15m'), 'V2 >=4 of 5 (ref)': (V2, 4, 5, '5m'), 'V3 >=4 of 5': (V3, 4, 5, '5m'), 'V3 =5 of 5': (V3, 5, 5, '5m')}
     PRIM = {'V3 >=4 of 5', 'V3 =5 of 5'}
@@ -212,7 +217,7 @@ for vn, (ks, thr, nck, frk) in VAR.items():
     dirn = np.where(call, 1, -1); e = dirn * (X.close / X.sma20 - 1) * 100
     ext = np.where(e.isna(), 0, np.where(e <= X.atr, 15, np.where(e <= 2 * X.atr, 8, 0))); mv = X.mcol.values == np.where(dirn == 1, 'aqua', 'red')
     Y['opp'] = np.column_stack([Y.chk / nck, np.maximum(comp, fire) / 25, mv.astype(float), ext / 15, X.ticker.map(atr_rank).fillna(0.5).values]) @ core.CUR_W
-    Y = Y[Y.side.notna() & (Y.gap_atr <= 1.0)]
+    Y = Y[Y.side.notna() & (Y.gap_atr <= GAPT.get(vn, 1.0))]
     # TOP5 at the 07:00 PT bar (end 10:00 ET)
     t5 = Y[Y.mins == 600].sort_values(['date', 'chk', 'opp', 'ticker'], ascending=[True, False, False, True]); keep = []
     for dte, gd in t5.groupby('date'):

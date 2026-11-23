@@ -1474,3 +1474,8 @@ Overnight option change when the stock moved < 0.25 % overnight (decay + IV): A 
 Flat by 12:45 PT day 0: A -5.5 -> -5.0 (CHECK -3.9 -> -3.5); B -6.1 -> -4.7. (Without the VWAP stop, earlier loss_focus: T15 flat day 0 -5.7 vs -8.3 held.)
 **Amendment (2026-11-23 PT, user request, before the first paper-trade day):** the paper trader closes every open position at 12:45 PT the SAME day (no overnight holds; the
 theta / overnight anatomy above showed same-day exits better on 7-DTE). A position left open by a Colab disconnect is sold at the next run's first check and labelled as such.
+
+## Pre-registration 2026-11-23 (PT) -- GAP FILTER level for the v2 top 5 (user: "move the ATR level to 2?"; BEFORE any result; `checklist_v2.py` mode gap)
+v2 >= 4 of 5, TOP5 at 07:00 PT; the only change is the per-ticker opening-gap skip: gap <= 1.0 ATR (current) vs <= 1.5, <= 2.0, <= 3.0, no filter. Primary: {1.5, 2.0, 3.0, none} x {P1, P2} = 8,
+BH < 0.10; pass = edge vs baseline > 0 fit and CHECK, n >= 100 / 30 days, AND better than the 1.0 filter in both periods. Also reported: share of days with < 5 picks; results on
+SPY-gap days (|SPY open vs prior close| >= 1 %). History only; the live screener / H13 / H14 keep 1.0.
