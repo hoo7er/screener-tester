@@ -1414,3 +1414,10 @@ Stock-direction test (frozen P1 / P2 vs all tickers same side / day / hour), 202
   v2 >= 3 of 5 in the RS direction; CALL for leaders, PUT for laggards.
 Primary family: 7 rules x {P1, P2} = 14, BH < 0.10; same pass rule (edge > 0 fit and CHECK, CHECK n >= 100 / 30 days). Reported: lateness = move since the open in the trade direction at entry;
 v2 07:00 top 5 as reference. A pass needs an option-price export before any use.
+
+### Result -- NEW ENTRIES against lateness: 0 of 14 pass (min q 0.49); none beats the v2 07:00 top 5
+P1 edge (all / fit / CHECK) [median lateness = move since the open in the trade direction, %]: REF v2 07:00 +2.7 / +3.0 / +2.0 [0.61]; E1 06:45 scan +0.7 / +1.5 / -0.7 [0.52];
+E2 overnight scan +0.4 / +0.9 / -0.6 [0]; E3 coiled and quiet +1.1 / +0.9 / +1.5 [0.12]; E4 not moved +1.7 / +1.9 / +1.3 [0.45]; E5 earnings drift -1.1 / -0.8 / -1.8;
+E5b drift + v2 >= 3 0.0 / -0.2 / +0.5; E6 sector RS +1.1 / +0.1 / +3.3 [2.11] (P2 CHECK +4.5, p 0.06, but fit ~0).
+Reading: entering earlier or before the stock moves removes the lateness but also the edge; the v2 edge seems to need the first 30 minutes of price action. Earnings drift has no edge here.
+E6 is CHECK-only (fit ~0) -- not a pass. User note logged: future option exports to use slightly OTM contracts with delta >= 0.2 (0.30-0.45 band) next to ATM.

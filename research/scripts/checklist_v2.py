@@ -116,6 +116,91 @@ def sflip(dd):
     dd = np.asarray(dd, float); dd = dd[~np.isnan(dd)]
     if len(dd) < 5: return np.nan
     s = rng.choice([-1.0, 1.0], size=(20000, len(dd))); return (1 + ((s * dd).mean(1) >= dd.mean()).sum()) / 20001
+
+if MODE == 'entries':
+    EARN = sys.argv[5]
+    fr5 = FR['5m']; c2 = sum(k['c' + q] for q in V2) + fr5; p2 = sum(k['p' + q] for q in V2) + fr5
+    dirn_ = np.where(c2 > p2, 1, -1); e_ = dirn_ * (X.close / X.sma20 - 1) * 100
+    ext_ = np.where(e_.isna(), 0, np.where(e_ <= X.atr, 15, np.where(e_ <= 2 * X.atr, 8, 0))); mv_ = X.mcol.values == np.where(dirn_ == 1, 'aqua', 'red')
+    Z0 = X[['ticker', 'end', 'date', 'mins', 'gap_atr', 'ret_open', 'atr', 'sq']].copy()
+    Z0['c2'], Z0['p2'] = c2.values, p2.values
+    Z0['setup_side'] = np.where((c2 >= 4) & (c2 > p2), 'CALL', np.where((p2 >= 4) & (p2 > c2), 'PUT', None))
+    Z0['chk'] = np.maximum(c2, p2).values
+    Z0['opp'] = np.column_stack([Z0.chk / 5, np.maximum(comp, fire) / 25, mv_.astype(float), ext_ / 15, X.ticker.map(atr_rank).fillna(0.5).values]) @ core.CUR_W
+    Z0['dstr'] = Z0.date.dt.strftime('%Y-%m-%d') if hasattr(Z0.date, 'dt') else Z0.date.astype(str)
+    def top5(cand, sortcols, asc):
+        keep = []
+        for dte, gd in cand.sort_values(sortcols, ascending=asc).groupby('dstr'):
+            cnt, n_ = {}, 0
+            for idx, tk in zip(gd.index, gd.ticker):
+                s_ = SEC.get(tk, tk); s_ = tk if (not isinstance(s_, str) or s_ in ('', 'Unknown')) else s_
+                if cnt.get(s_, 0) >= 2: continue
+                cnt[s_] = cnt.get(s_, 0) + 1; n_ += 1; keep.append(idx)
+                if n_ == 5: break
+        return cand.loc[keep]
+    base = Z0[(Z0.gap_atr <= 1.0)]
+    S = {}
+    s7 = base[(base.mins == 600) & base.setup_side.notna()]
+    S['REF v2 07:00 top 5'] = top5(s7, ['chk', 'opp'], [False, False]).assign(side=lambda d: d.setup_side)
+    s645 = base[(base.mins == 585) & base.setup_side.notna()]
+    S['E1 06:45 scan'] = top5(s645, ['chk', 'opp'], [False, False]).assign(side=lambda d: d.setup_side)
+    # E2: previous session's last bar -> today's first 5-min bar
+    days = np.array(sorted(Z0.dstr.unique())); nxt = dict(zip(days[:-1], days[1:]))
+    sl = Z0[(Z0.mins == 960) & Z0.setup_side.notna()].copy(); sl = top5(sl, ['chk', 'opp'], [False, False])
+    sl['dnext'] = sl.dstr.map(nxt); sl = sl.dropna(subset=['dnext'])
+    e2 = pd.DataFrame({'ticker': sl.ticker.values, 'side': sl.setup_side.values,
+                       'end': pd.to_datetime(sl.dnext + ' 09:35').dt.tz_localize(NY), 'ret_open': 0.0})
+    S['E2 overnight scan'] = e2
+    q7 = base[(base.mins == 600) & base.setup_side.notna()]
+    S['E3 coiled and quiet'] = top5(q7[(q7.ret_open.abs() < 0.25 * q7.atr) & q7.sq.isin(['orange', 'red'])], ['chk', 'opp'], [False, False]).assign(side=lambda d: d.setup_side)
+    S['E4 not moved'] = top5(q7[q7.ret_open.abs() < 0.5 * q7.atr], ['chk', 'opp'], [False, False]).assign(side=lambda d: d.setup_side)
+    # E5 earnings drift
+    ea = pd.read_csv(EARN); ea['t'] = pd.to_datetime(ea['Earnings Date'], utc=True).dt.tz_convert(NY); ea = ea[ea['Reported EPS'].notna()].copy()
+    mn = ea.t.dt.hour * 60 + ea.t.dt.minute; ed = ea.t.dt.date.astype(str); DI_ = {d: i for i, d in enumerate(days)}
+    def onday(d):
+        k_ = np.searchsorted(days, d); return days[k_] if k_ < len(days) else None
+    def nextd(d):
+        k_ = np.searchsorted(days, d, side='right'); return days[k_] if k_ < len(days) else None
+    ea['react'] = [nextd(d) if m_ >= 960 else onday(d) for d, m_ in zip(ed, mn)]
+    sur = ea['Surprise(%)'].where(ea['Surprise(%)'].notna(), ea['Reported EPS'] - ea['EPS Estimate']); ea['ss'] = np.sign(sur.fillna(0))
+    drift = []
+    for r in ea.dropna(subset=['react']).itertuples():
+        ri = DI_.get(r.react)
+        if ri is None or r.ss == 0: continue
+        for off in range(1, 6):
+            if ri + off < len(days): drift.append((r.ticker, days[ri + off], 'CALL' if r.ss > 0 else 'PUT'))
+    D5 = pd.DataFrame(drift, columns=['ticker', 'dstr', 'side']).drop_duplicates(['ticker', 'dstr'])
+    a7 = base[base.mins == 600][['ticker', 'dstr', 'end', 'c2', 'p2', 'ret_open']]
+    e5 = D5.merge(a7, on=['ticker', 'dstr'], how='inner'); S['E5 earnings drift'] = e5
+    S['E5b earnings drift + v2 >= 3'] = e5[np.where(e5.side == 'CALL', e5.c2, e5.p2) >= 3]
+    # E6 sector relative strength
+    a6 = base[base.mins == 600].copy(); a6['sec'] = a6.ticker.map(SEC).fillna('?')
+    g6 = a6.groupby(['dstr', 'sec']).ret_open; a6['sec_n'] = g6.transform('count'); a6['sec_sum'] = g6.transform('sum')
+    a6['bench'] = np.where(a6.sec_n >= 3, (a6.sec_sum - a6.ret_open) / (a6.sec_n - 1).clip(lower=1), X.loc[a6.index, 'spy_ret'].values)
+    a6['rs'] = a6.ret_open - a6.bench; a6['side'] = np.where(a6.rs > 0, 'CALL', 'PUT'); a6['absrs'] = a6.rs.abs()
+    a6 = a6[np.where(a6.side == 'CALL', a6.c2, a6.p2) >= 3]
+    S['E6 sector relative strength'] = top5(a6, ['absrs'], [False])
+    rowsE = []
+    for nm, Z in S.items():
+        Z = Z[['ticker', 'end', 'side', 'ret_open']].copy(); Z['late'] = np.where(Z.side == 'CALL', 1, -1) * Z.ret_open
+        Z = Z.merge(PB, on=['ticker', 'end', 'side'], how='inner').join(BASE, on=['date', 'side', 'hour'], rsuffix='_b')
+        for pk in ['P1', 'P2']:
+            r = dict(entry=nm, score=pk, primary=not nm.startswith('REF'), lateness_med=Z.late.median(), calls_pct=100 * (Z.side == 'CALL').mean())
+            for part, pm_ in [('all', np.ones(len(Z), bool)), ('fit', (Z.date < CUT).values), ('chk', (Z.date >= CUT).values)]:
+                zz = Z[pm_ & Z[pk].notna().values]; dd = (zz[pk] - zz[f'{pk}_b']) * 100
+                r[f'n_{part}'] = len(zz); r[f'days_{part}'] = zz.date.nunique(); r[f'edge_{part}'] = dd.mean()
+                if pk == 'P1': r[f'right_{part}'] = 100 * zz.R1.mean(); r[f'wrong_{part}'] = 100 * zz.W1.mean()
+                if part != 'fit': r[f'p_{part}'] = sflip(dd.groupby(zz.date.values).mean().values)
+            for y in ['2024', '2025', '2026']:
+                zz = Z[(Z.date.str[:4] == y) & Z[pk].notna()]; r[f'edge_{y}'] = ((zz[pk] - zz[f'{pk}_b']) * 100).mean()
+            rowsE.append(r)
+        print('entry', nm, len(Z), flush=True)
+    R = pd.DataFrame(rowsE); pm = R.primary.values; pv = R.loc[pm, 'p_chk'].fillna(1).values; o = np.argsort(pv); q = np.empty(len(pv))
+    q[o] = np.minimum.accumulate((pv[o] * len(pv) / np.arange(1, len(pv) + 1))[::-1])[::-1]; R.loc[pm, 'q_bh'] = np.minimum(q, 1)
+    R['passes'] = pm & (R.edge_fit > 0) & (R.edge_chk > 0) & (R.n_chk >= 100) & (R.days_chk >= 30) & (R.q_bh < 0.10)
+    R.to_csv(f'{OUT}/checklist_entries.csv', index=False); pd.set_option('display.width', 260)
+    print(R[['entry', 'score', 'n_all', 'days_all', 'lateness_med', 'right_all', 'wrong_all', 'edge_all', 'edge_fit', 'edge_chk', 'n_chk', 'days_chk', 'p_chk', 'q_bh', 'passes', 'edge_2024', 'edge_2025', 'edge_2026']].round(2).to_string(index=False))
+    sys.exit(0)
 rows = []; picks_all = []
 for vn, (ks, thr, nck, frk) in VAR.items():
     wq = lambda q: (q.split('*')[0], int(q.split('*')[1]) if '*' in q else 1)
