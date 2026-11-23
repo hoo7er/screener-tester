@@ -1252,3 +1252,8 @@ Selections: TOP5 = the dashboard rule at the 07:00 PT bar (setups, then checklis
 between 07:00 and 10:00 PT. Scoring: frozen P1 (+/-1.5 % within 4 h, same session, right-first vs wrong-first) and P2 (+/-2 % through the next close), vs all tickers same direction same day same hour.
 Primary family: {V2 >= 4, V2 = 5} x {TOP5, ALL} x {P1, P2} = 8; pass = edge vs baseline > 0 fit and CHECK, CHECK n >= 100 / 30 days, day-clustered sign-flip p, BH < 0.10.
 Stock direction only; option returns for new picks need a new Colab export (contracts not yet downloaded).
+
+### Amendment 2026-11-23 (PT) to the CHECKLIST v2 pre-registration -- locked by the user BEFORE any result
+Step 6 (fresh squeeze, no direction) now reads the 5-MIN squeeze: orange/red 5-min dots now, or fired within 4 five-min bars after >= 4 orange/red dots. V2 = steps 2n, 3n, 4, 5 + 5-min step 6.
+Primary unchanged: {V2 >= 4 of 5, V2 = 5 of 5} x {TOP5, ALL} x {P1, P2} = 8 tests, BH over the 8. Reported ablations (not in the family): V2 with the 5-min squeeze on 1-hour counts
+(fired <= 12, tight >= 12), V2 with the 15-min squeeze, each single change alone (remove step 1; new step 2; new step 3; step 6 on 5-min), and OLD (live). opp ranking keeps the 15-min squeeze timing.
