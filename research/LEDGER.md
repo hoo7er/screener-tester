@@ -1309,7 +1309,7 @@ H13 37 days, P1 right 33.5 % / wrong 25.9 %, edge +8.0; H14 +10.2.
 **Amendment (2026-11-23 08:06 PT, user request):** H13 / H14 qualifying days start 2026-11-23 (today). Rules were frozen at 08:04 PT; today's 07:00 PT picks' outcomes (P1 window to 11:00 PT,
 P2 to the next close) were unknown and no 2026-11-23 bars had been stored or seen, so today is out-of-sample. Nothing else changes.
 
-## Pre-registration 2026-11-23 (PT) -- OPTION-PRICE test of the checklist v2 top-5 picks (BEFORE any option data; scripts `v2_option_targets.py`, `colab_v2pick_export.py`, analysis `v2_options.py` to come)
+## Pre-registration 2026-11-23 (PT) -- OPTION-PRICE test of the checklist v2 top-5 picks (BEFORE any option data; scripts `v2_option_targets.py`, `colab_v2pick_export.py`, analysis `checklist_v2_options.py`)
 Picks (historical TOP5 at 07:00 PT, 2024-03 .. 2026-11): v2 >= 4 of 5 (5-min step 6; 3,329 picks), v2 step 3 x2 (3,104), OLD live checklist (3,119, reference); 6,001 unique picks x profile
 {A ~7 DTE, B ~21 DTE} x contract {ATM, delta 0.35 (strike from 20-day realized vol)} = 24,004 contract rows (`v2_targets.csv`), exported by the user's Colab to `screener_results/v2_picks_5min/`.
 Entry: first 5-min option bar at/after 07:00 PT (E0). IV < HV mandatory (IV backed out of the entry price with Black-Scholes, r = 4.5 %; HV = 20-day realized vol known before the day).
@@ -1346,3 +1346,14 @@ A clear winner over v2 in fit AND CHECK becomes a separate forward hypothesis (H
 ### Result -- CHECKLIST v5 (relative strength) / v6 (not extended): 0 of 16 pass (min q 0.74); both worse than v2
 TOP5 P1 edge (all / fit / CHECK): v5 >= 4 +0.4 / +1.4 / -1.6; v5 = 5 +0.4 / +0.6 / 0.0; v6 >= 4 +1.5 / +1.3 / +1.9; v6 = 5 +2.4 / +3.3 / +0.8. v2 +2.7 / +3.0 / +2.0.
 TOP5 P2: v5 +1.3 / +3.0; v6 +3.2 / +4.0; v2 +3.8. ALL setups ~0. Step-4 replacements (5-min ribbon, VWAP, relative strength, not extended) all lose to the 15-min ribbon; no H15. Step 4 stays as in v2.
+
+## Result 2026-11-23 (PT) -- OPTION-PRICE test of the checklist v2 picks: 0 of 200 pass (min q 1.0)
+Script `checklist_v2_options.py`; results `research/results/checklist_v2_options.csv`. 21,922 of 24,004 contracts found; 20,783 with 5-min paths; IV < HV kept 45.8 %.
+Profile A ATM (~7 DTE), v2 picks, 5 % spread (all / fit / CHECK), vs OLD-checklist picks on the same days in CHECK:
+- T15/S20 (user): win 48.6 %, avg win +12.5, avg loss -30.4, avg -9.5 (-10.4 / -7.9), vs OLD +1.5.  Hold while 5-min fires, floor +16: -6.9 (-7.8 / -5.2), vs OLD +2.8.
+- VWAP stop -7.1 (CHECK -5.4); momentum flip -7.2; no losing overnight -9.2; flat 12:45 PT -7.2; VWAP + no losing overnight -7.0; trail10 no stop -7.6.
+- ATR10 stock stops: 0.25x -7.3 (CHECK -5.6, avg loss -26.1, vs OLD +3.6); 0.5x -9.9; 1.0x -11.9 (avg loss -57.7); 5-min ATR x2 -7.2 (CHECK -5.4). Wider ATR = bigger losses.
+- At 10 % spread every A variant is about -12 to -17 %.
+v2 beats the OLD picks in CHECK on most exits (A: +1 to +3.6 points per trade) -- the direction edge shows up in option P&L, but it is ~2-3 points against ~8-10 points of cost + decay.
+v2 is not better than OLD in the fit period (OLD had a strong 2024). Profile B delta 0.35 looks positive in fit (+14 %) only because of 2024 (+55 %, a few huge winners) and is -9 % in CHECK: rejected.
+Verdict: no option rule is profitable for v2 picks; H13 / H14 forward tracking continues on stock direction only.
