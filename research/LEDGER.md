@@ -1479,3 +1479,7 @@ theta / overnight anatomy above showed same-day exits better on 7-DTE). A positi
 v2 >= 4 of 5, TOP5 at 07:00 PT; the only change is the per-ticker opening-gap skip: gap <= 1.0 ATR (current) vs <= 1.5, <= 2.0, <= 3.0, no filter. Primary: {1.5, 2.0, 3.0, none} x {P1, P2} = 8,
 BH < 0.10; pass = edge vs baseline > 0 fit and CHECK, n >= 100 / 30 days, AND better than the 1.0 filter in both periods. Also reported: share of days with < 5 picks; results on
 SPY-gap days (|SPY open vs prior close| >= 1 %). History only; the live screener / H13 / H14 keep 1.0.
+
+### Result -- GAP FILTER level: 0 of 8 pass (min q 0.38); the level barely matters
+TOP5 P1 edge (all / fit / CHECK): 1.0 (current) +2.7 / +3.0 / +2.0; 1.5 +2.7 / +3.0 / +2.0; 2.0 +2.7 / +3.0 / +2.1; 3.0 +2.7 / +3.1 / +1.9; none +2.7 / +3.1 / +1.9. P2 +3.7 to +3.8.
+Only ~12 of ~3,340 picks change between 1.0 and no filter: big-gap days (like 2026-11-23) are rare in the history, so the history cannot tell which level is better on them. No change recommended.
