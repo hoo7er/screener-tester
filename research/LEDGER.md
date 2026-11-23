@@ -1401,3 +1401,16 @@ exits ~2/3 of trades before they reach even +5 %; the needed win rate rises fast
 Entries: cushion / not-extended / pullback change little (pullback: lowest avg loss -20.5 % over the grid but fewer trades).
 Debit spreads (long ATM / short 0.35): round-trip cost = 17-21 % of the net debit at 5 % per leg; win 5-30 %, avg -21 % (A) / -25 % (B). Spread highs/lows are approximated from opens/closes
 (understates intrabar touches), but the cost alone rules them out at these spreads.
+
+## Pre-registration 2026-11-23 (PT) -- NEW ENTRIES against lateness (user; BEFORE any result; script `checklist_v2.py`, mode entries)
+Stock-direction test (frozen P1 / P2 vs all tickers same side / day / hour), 2024-03 .. 2026-11, v2 checklist = steps 2n, 3n, 4, 5 + 5-min step 6, gap <= 1 ATR, max 2 per sector, top 5 per day:
+- E1 early scan: v2 top 5 at the 06:45 PT bar (first 15-min bar).
+- E2 overnight scan: v2 top 5 on the previous session's last 15-min bar; entry at today's first 5-min bar close (06:35 PT).
+- E3 coiled and quiet: v2 setups at 07:00 PT with |move since the open| < 0.25 x ATR% and the 15-min squeeze orange / red now (not fired); top 5 by score / opp.
+- E4 not moved: v2 setups at 07:00 PT with |move since the open| < 0.5 x ATR%; top 5.
+- E5 earnings drift: tickers 1-5 sessions after an earnings reaction day (Yahoo, BMO / AMC respected); CALL if EPS beat, PUT if miss; entry 07:00 PT; all such tickers (no cap).
+- E5b: E5 where the v2 score in that direction is >= 3 of 5.
+- E6 sector relative strength: at 07:00 PT, stock move since the open minus its sector's average (other tickers; SPY if the sector has < 3 tickers); top 5 by |RS| among those with
+  v2 >= 3 of 5 in the RS direction; CALL for leaders, PUT for laggards.
+Primary family: 7 rules x {P1, P2} = 14, BH < 0.10; same pass rule (edge > 0 fit and CHECK, CHECK n >= 100 / 30 days). Reported: lateness = move since the open in the trade direction at entry;
+v2 07:00 top 5 as reference. A pass needs an option-price export before any use.
