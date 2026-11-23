@@ -12,7 +12,10 @@ core.wma = fast_wma
 NY = 'America/New_York'; CUT = '2025-12-30'; rng = np.random.default_rng(2311); FAR = pd.Timestamp('2030-01-01', tz=NY)
 SEC = pd.read_csv(f'{REPO}/data/sectors.csv').set_index('ticker').sector.to_dict()
 st = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(f'{B5}/stock5_*.csv.gz'))], ignore_index=True)
-st['ts'] = pd.to_datetime(st.timestamp, utc=True).dt.tz_convert(NY); st = st[~st.ticker.isin(['SPY', 'QQQ'])].sort_values(['ticker', 'ts']).drop_duplicates(['ticker', 'ts'])
+st['ts'] = pd.to_datetime(st.timestamp, utc=True).dt.tz_convert(NY)
+_spy = st[st.ticker == 'SPY'].sort_values('ts').drop_duplicates('ts'); _spy = _spy[(_spy.ts.dt.hour * 60 + _spy.ts.dt.minute >= 570) & (_spy.ts.dt.hour * 60 + _spy.ts.dt.minute < 960)]
+SPYR = pd.DataFrame({'end': _spy.ts + pd.Timedelta(minutes=5), 'spy_ret': (_spy.close / _spy.groupby(_spy.ts.dt.date).open.transform('first') - 1).values * 100}).sort_values('end')
+st = st[~st.ticker.isin(['SPY', 'QQQ'])].sort_values(['ticker', 'ts']).drop_duplicates(['ticker', 'ts'])
 m = st.ts.dt.hour * 60 + st.ts.dt.minute; st = st[(m >= 570) & (m < 960)].copy(); st['end'] = st.ts + pd.Timedelta(minutes=5); st['d'] = st.ts.dt.date
 agg = {'Open': 'first', 'High': 'max', 'Low': 'min', 'Close': 'last', 'Volume': 'sum'}
 
@@ -32,7 +35,9 @@ for tk, g in st.groupby('ticker'):
     vw5 = pd.DataFrame({'end': d5.index + pd.Timedelta(minutes=5), 'vwap5': ((tp5 * d5.Volume).groupby(dd5).cumsum() / d5.Volume.groupby(dd5).cumsum().clip(lower=1)).values})
     x = pd.merge_asof(x.sort_values('end'), vw5.sort_values('end'), on='end', direction='backward')
     x = pd.merge_asof(x, a5[['end', 'sq', 'fired', 'tight', 'rib']].rename(columns={'sq': 'sq5', 'fired': 'fired5', 'tight': 'tight5', 'rib': 'rib5'}).sort_values('end'), on='end', direction='backward')
+    x = pd.merge_asof(x.sort_values('end'), SPYR, on='end', direction='backward')
     x['ticker'] = tk; x['date'] = x.end.dt.normalize(); gg = x.groupby('date')
+    x['ret_open'] = (x.close / gg.open.transform('first') - 1) * 100
     x['prev_close'] = x.date.map(gg.close.last().shift(1)); x['atr'] = x.date.map(atr_s); x['sma20'] = x.date.map(sma_s)
     x['gap_atr'] = ((gg.open.transform('first') / x.prev_close - 1) * 100).abs() / x.atr; x['mins'] = x.end.dt.hour * 60 + x.end.dt.minute
     fr_.append(x)
@@ -69,6 +74,8 @@ k['c2n'], k['p2n'] = X.pxv_1h.isin(['above', 'inside']).astype(int), X.pxv_1h.is
 k['c3n'], k['p3n'] = (X.mcol_1h == 'yellow').astype(int), (X.mcol_1h == 'blue').astype(int)
 k['c4f'], k['p4f'] = (X.rib5 == 'lime').astype(int), (X.rib5 == 'red').astype(int)
 k['c4v'], k['p4v'] = (X.close > X.vwap5).astype(int), (X.close < X.vwap5).astype(int)
+k['c4r'], k['p4r'] = (X.ret_open > X.spy_ret).astype(int), (X.ret_open < X.spy_ret).astype(int)
+k['c4x'], k['p4x'] = (X.ret_open < 0.5 * X.atr).astype(int), (X.ret_open > -0.5 * X.atr).astype(int)
 k['c4'], k['p4'] = (X.rib == 'lime').astype(int), (X.rib == 'red').astype(int)
 k['c5'], k['p5'] = (X.mcol == 'aqua').astype(int), (X.mcol == 'red').astype(int)
 V2 = ['2n', '3n', '4', '5']; V3 = ['2n', '3n', '4f', '5']; OLDK = ['1', '2', '3', '4', '5']
@@ -86,6 +93,12 @@ if MODE == 'v4':
     VAR = {'OLD (live, >=5 of 6)': (OLDK, 5, 6, '15m'), 'V2 >=4 of 5 (ref)': (V2, 4, 5, '5m'), 'V4 >=4 of 5': (V4, 4, 5, '5m'), 'V4 =5 of 5': (V4, 5, 5, '5m'),
            'V4 step 3 x2 (>=5 of 6)': (['2n', '3n*2', '4v', '5'], 5, 6, '5m')}
     PRIM = {'V4 >=4 of 5', 'V4 =5 of 5'}
+if MODE == 'v56':
+    V5 = ['2n', '3n', '4r', '5']; V6 = ['2n', '3n', '4x', '5']
+    VAR = {'OLD (live, >=5 of 6)': (OLDK, 5, 6, '15m'), 'V2 >=4 of 5 (ref)': (V2, 4, 5, '5m'),
+           'V5 rel. strength >=4 of 5': (V5, 4, 5, '5m'), 'V5 rel. strength =5 of 5': (V5, 5, 5, '5m'),
+           'V6 not extended >=4 of 5': (V6, 4, 5, '5m'), 'V6 not extended =5 of 5': (V6, 5, 5, '5m')}
+    PRIM = {'V5 rel. strength >=4 of 5', 'V5 rel. strength =5 of 5', 'V6 not extended >=4 of 5', 'V6 not extended =5 of 5'}
 if MODE == 'w':
     VAR = {'V2 >=4 of 5 (ref)': (V2, 4, 5, '5m')}
     for st_, q in [(2, '2n'), (3, '3n'), (4, '4'), (5, '5')]:

@@ -1334,3 +1334,11 @@ H13 / H14 stay frozen; if v4 clearly beats v2 in fit AND CHECK it becomes a sepa
 ### Result -- CHECKLIST v4 (step 4 = session VWAP): 0 of 8 pass (min q 0.96); worse than v2
 TOP5 P1 edge (all / fit / CHECK): v4 >= 4 +1.6 / +2.2 / +0.5; v4 = 5 +1.3 / +2.5 / -1.1; v4 step 3 x2 +2.3 / +2.7 / +1.5. v2 reference +2.7 / +3.0 / +2.0.
 TOP5 P2: v4 >= 4 +2.0 (CHECK +1.0); v4 = 5 +4.9 (CHECK +1.0); v2 +3.8 (CHECK +4.3). ALL setups ~0 for every variant. VWAP adds no direction information beyond steps 3 and 5. No H15.
+
+## Pre-registration 2026-11-23 (PT) -- CHECKLIST v5 / v6: step 4 = relative strength vs SPY / not yet extended (user; BEFORE any result; script `checklist_v2.py`, mode v56)
+Two replacements for v2's step 4 (everything else as v2):
+- v5 relative strength: CALL point if the stock's move since the open (15-min close / day's first open - 1) is above SPY's move since its open at the same bar end; PUT point if below.
+- v6 not yet extended: CALL point if the stock's move since the open is < +0.5 x daily ATR% (it has not already run up); PUT point if > -0.5 x ATR% (not already run down).
+  Both can be true at once (direction-neutral when the stock is near its open).
+Primary family: {v5, v6} x {>= 4 of 5, = 5 of 5} x {TOP5, ALL} x {P1, P2} = 16, BH over the 16; same pass rule. Reference: v2 >= 4 of 5, OLD.
+A clear winner over v2 in fit AND CHECK becomes a separate forward hypothesis (H15); v2 / H13 / H14 stay frozen.
