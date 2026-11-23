@@ -1371,3 +1371,12 @@ Analysis per rule: win %, avg win, avg loss, loss percentiles, avg per trade (fi
 the share whose option later reaches +15 % before the time stop; per rule: R0 stop-outs it keeps, how many of those end as winners vs worse than the R0 exit.
 Pass: avg per trade > 0 at 5 % and 10 % in fit and CHECK, CHECK n >= 100 / 30 days, beats OLD picks same days, BH q < 0.10 over the primary family (v2 / v2 x2 x 9 rules x 2 targets x 4 = 144).
 Descriptive improvement flag: avg loss within 3 points of R0 AND avg per trade above R0 in both fit and CHECK.
+
+## Result 2026-11-23 (PT) -- SMARTER VWAP STOPS: 0 of 144 pass; no filter beats the plain VWAP stop; VWAP stop + hold-while-firing is the best exit so far (still negative)
+Script `vwap_smart.py`; results `research/results/vwap_smart.csv`. v2 picks, profile A ATM, IV < HV (n 1,263), 5 % spread, -40 % catastrophe stop on all:
+- Shake-outs are real: 54.9 % of the trades the base VWAP stop exits later touch +15 % before the time stop. But no rule can tell them apart: of the R0 stop-outs each rule keeps,
+  only 12-38 % end as winners and 59-70 % end WORSE than the R0 exit (avg change per kept trade -0.6 to -3.5 points). The comebacks usually first fall further.
+- Plain T15: R0 -7.1 (avg loss -17.2, win 34.9); R1 2 closes -7.4 (-19.0); R3 3 closes -7.6; R5 15-min grace -7.5; R7 low volume -7.9; R4 band -8.4; R2 buffer -8.5; R6 15m momentum -8.8;
+  R8 opening range -9.2 (avg loss -33.1). Every filter raises the win rate and the avg loss and lowers the average.
+- With hold-while-5m-fires: R0 -5.5 (fit -6.4 / CHECK -3.9; win 33.3 %, avg win +17.6, avg loss -17.0; vs OLD +1.7) = best A ATM exit in any test so far; filters again worse (-5.7 to -6.9).
+- At 10 % spread R0 + hold = -10.5. B delta 0.35 again positive only through 2024 (CHECK -6.8). 0 pass, 0 'improves' flags, min q 1.0.
