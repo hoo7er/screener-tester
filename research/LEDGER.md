@@ -1267,3 +1267,8 @@ Script `checklist_v2.py`; results `research/results/checklist_v2.csv`. 2024-03 t
 - Ablations (not in the family): the new step 3 (fading 1H momentum) carries most of it (TOP5 P1 +2.3, both periods > 0); remove step 1 alone and new step 2 alone are worse in CHECK (-4.1 / -5.3);
   step 6 on 5-min alone ~0. V2 with the 5-min squeeze on 1-hour counts: TOP5 P1 +3.3 (CHECK +4.7, p 0.04), P2 +4.9 (CHECK +6.3, p 0.02) -- post-hoc ablation, not a pass.
 - Verdict: no pass (min q 0.42). V2 top 5 is the first direction rule positive in fit, CHECK and every year, but the edge is ~2-4 points and not significant. Candidate for a forward test.
+
+## Pre-registration 2026-11-23 (PT) -- CHECKLIST v3: step 3 on 5-min bars (user; BEFORE any result; script `checklist_v2.py`, v3 variants)
+User change to v2: step 3 reads the 5-MIN squeeze momentum instead of 1H: CALL point if 5-min momentum is negative and rising (yellow), PUT point if positive and falling (blue).
+All else as v2 (steps 2n, 4, 5; step 6 on the 5-min squeeze). Primary family: {V3 >= 4 of 5, V3 = 5 of 5} x {TOP5, ALL} x {P1, P2} = 4 x 2 = 8, BH over the 8; same pass rule.
+References (reported, not in the family): OLD (live), V2 >= 4 of 5. Caution logged: the fit / CHECK history has now been seen in many tests; a pass here would still need the forward test.

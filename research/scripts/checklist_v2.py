@@ -28,7 +28,7 @@ for tk, g in st.groupby('ticker'):
     x = pd.merge_asof(a.sort_values('end'), b.sort_values('end'), on='end', direction='backward')
     a5 = core.build_tf(d5, 5, FAR)
     if a5 is None: continue
-    x = pd.merge_asof(x, a5[['end', 'sq', 'fired', 'tight']].rename(columns={'sq': 'sq5', 'fired': 'fired5', 'tight': 'tight5'}).sort_values('end'), on='end', direction='backward')
+    x = pd.merge_asof(x, a5[['end', 'sq', 'fired', 'tight', 'mcol']].rename(columns={'sq': 'sq5', 'fired': 'fired5', 'tight': 'tight5', 'mcol': 'mcol5'}).sort_values('end'), on='end', direction='backward')
     x['ticker'] = tk; x['date'] = x.end.dt.normalize(); gg = x.groupby('date')
     x['prev_close'] = x.date.map(gg.close.last().shift(1)); x['atr'] = x.date.map(atr_s); x['sma20'] = x.date.map(sma_s)
     x['gap_atr'] = ((gg.open.transform('first') / x.prev_close - 1) * 100).abs() / x.atr; x['mins'] = x.end.dt.hour * 60 + x.end.dt.minute
@@ -64,14 +64,19 @@ k['c2'], k['p2'] = (X.pxv_1h == 'above').astype(int), (X.pxv_1h == 'below').asty
 k['c3'], k['p3'] = (X.mom_1h > 0).astype(int), (X.mom_1h < 0).astype(int)
 k['c2n'], k['p2n'] = X.pxv_1h.isin(['above', 'inside']).astype(int), X.pxv_1h.isin(['below', 'inside']).astype(int)
 k['c3n'], k['p3n'] = (X.mcol_1h == 'yellow').astype(int), (X.mcol_1h == 'blue').astype(int)
+k['c3f'], k['p3f'] = (X.mcol5 == 'yellow').astype(int), (X.mcol5 == 'blue').astype(int)
 k['c4'], k['p4'] = (X.rib == 'lime').astype(int), (X.rib == 'red').astype(int)
 k['c5'], k['p5'] = (X.mcol == 'aqua').astype(int), (X.mcol == 'red').astype(int)
-V2 = ['2n', '3n', '4', '5']; OLDK = ['1', '2', '3', '4', '5']
+V2 = ['2n', '3n', '4', '5']; V3 = ['2n', '3f', '4', '5']; OLDK = ['1', '2', '3', '4', '5']
+MODE = sys.argv[4] if len(sys.argv) > 4 else 'v2'
 VAR = {'OLD (live, >=5 of 6)': (OLDK, 5, 6, '15m'), 'V2 >=4 of 5': (V2, 4, 5, '5m'), 'V2 =5 of 5': (V2, 5, 5, '5m'),
        'V2 >=4 of 5, 5m squeeze 1h counts': (V2, 4, 5, '5m-1h'), 'V2 >=4 of 5, 15m squeeze': (V2, 4, 5, '15m'),
        'only remove (1), >=4 of 5': (['2', '3', '4', '5'], 4, 5, '15m'), 'only replace (2), >=5 of 6': (['1', '2n', '3', '4', '5'], 5, 6, '15m'),
        'only replace (3), >=5 of 6': (['1', '2', '3n', '4', '5'], 5, 6, '15m'), 'only step 6 on 5m, >=5 of 6': (OLDK, 5, 6, '5m')}
 PRIM = {'V2 >=4 of 5', 'V2 =5 of 5'}
+if MODE == 'v3':
+    VAR = {'OLD (live, >=5 of 6)': (OLDK, 5, 6, '15m'), 'V2 >=4 of 5 (ref)': (V2, 4, 5, '5m'), 'V3 >=4 of 5': (V3, 4, 5, '5m'), 'V3 =5 of 5': (V3, 5, 5, '5m')}
+    PRIM = {'V3 >=4 of 5', 'V3 =5 of 5'}
 comp = X.sq.map({'orange': 25, 'red': 20, 'black': 10}).fillna(0).values
 real = X.fired.notna() & (X.tight >= core.MIN_TIGHT_BARS); fw = core.FIRE_WINDOW
 fire = np.where(~real, 0, np.where(X.fired <= fw // 2, 25, np.where(X.fired <= fw, 20, np.where(X.fired <= 2 * fw, 10, 0))))
@@ -117,7 +122,7 @@ for vn, (ks, thr, nck, frk) in VAR.items():
 R = pd.DataFrame(rows); pm = R.primary.values; pv = R.loc[pm, 'p_chk'].fillna(1).values; o = np.argsort(pv); q = np.empty(len(pv))
 q[o] = np.minimum.accumulate((pv[o] * len(pv) / np.arange(1, len(pv) + 1))[::-1])[::-1]; R.loc[pm, 'q_bh'] = np.minimum(q, 1)
 R['passes'] = pm & (R.edge_fit > 0) & (R.edge_chk > 0) & (R.n_chk >= 100) & (R.days_chk >= 30) & (R.q_bh < 0.10)
-R.to_csv(f'{OUT}/checklist_v2.csv', index=False); pd.concat(picks_all).to_csv(f'{OUT}/checklist_v2_picks.csv.gz', index=False)
+R.to_csv(f'{OUT}/checklist_{MODE}.csv', index=False); pd.concat(picks_all).to_csv(f'{OUT}/checklist_{MODE}_picks.csv.gz', index=False)
 pd.set_option('display.width', 260)
 print(R[['variant', 'selection', 'score', 'calls_pct', 'n_all', 'days_all', 'right_all', 'wrong_all', 'edge_all', 'edge_fit', 'edge_chk', 'n_chk', 'days_chk', 'p_chk', 'q_bh', 'passes',
          'edge_2024', 'edge_2025', 'edge_2026']].round(2).to_string(index=False))
