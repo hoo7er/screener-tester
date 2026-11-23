@@ -1,0 +1,116 @@
+"""CHECKLIST v2 (pre-registered 2026-11-23 PT): user's edited direction checklist vs the live one, on stock direction (P1 / P2).
+Usage: python -I checklist_v2.py <bars_5min_dir> <repo_root> <out_dir>"""
+import sys, glob, numpy as np, pandas as pd
+B5, REPO, OUT = sys.argv[1:4]
+sys.path.insert(0, REPO)
+import tester.core as core
+def fast_wma(s, n):
+    n = int(n); w = np.arange(1, n + 1, dtype=float); v = s.values.astype(float); out = np.full(len(v), np.nan)
+    if len(v) >= n: out[n - 1:] = np.convolve(v, w[::-1], mode='valid') / w.sum()
+    return pd.Series(out, index=s.index)
+core.wma = fast_wma
+NY = 'America/New_York'; CUT = '2025-12-30'; rng = np.random.default_rng(2311); FAR = pd.Timestamp('2030-01-01', tz=NY)
+SEC = pd.read_csv(f'{REPO}/data/sectors.csv').set_index('ticker').sector.to_dict()
+st = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(f'{B5}/stock5_*.csv.gz'))], ignore_index=True)
+st['ts'] = pd.to_datetime(st.timestamp, utc=True).dt.tz_convert(NY); st = st[~st.ticker.isin(['SPY', 'QQQ'])].sort_values(['ticker', 'ts']).drop_duplicates(['ticker', 'ts'])
+m = st.ts.dt.hour * 60 + st.ts.dt.minute; st = st[(m >= 570) & (m < 960)].copy(); st['end'] = st.ts + pd.Timedelta(minutes=5); st['d'] = st.ts.dt.date
+agg = {'Open': 'first', 'High': 'max', 'Low': 'min', 'Close': 'last', 'Volume': 'sum'}
+
+# ---------- 15-min panels with 1H context (as tester/core.build_panel, plus the 1H momentum colour) ----------
+fr_ = []; PB = []
+for tk, g in st.groupby('ticker'):
+    d5 = g.set_index('ts')[['open', 'high', 'low', 'close', 'volume']].rename(columns=str.capitalize)
+    d15 = d5.resample('15min').agg(agg).dropna(subset=['Close']); d15 = d15[d15.index.hour * 60 + d15.index.minute >= 570]
+    day, atr_s, sma_s = core.daily_from_15m(d15)
+    a = core.build_tf(d15, 15, FAR); b = core.build_tf(core.to_1h(d15), 60, FAR)
+    if a is None or b is None: continue
+    b = b[['end', 'rib', 'pxv', 'mom', 'mcol']].rename(columns={'rib': 'rib_1h', 'pxv': 'pxv_1h', 'mom': 'mom_1h', 'mcol': 'mcol_1h'})
+    x = pd.merge_asof(a.sort_values('end'), b.sort_values('end'), on='end', direction='backward')
+    x['ticker'] = tk; x['date'] = x.end.dt.normalize(); gg = x.groupby('date')
+    x['prev_close'] = x.date.map(gg.close.last().shift(1)); x['atr'] = x.date.map(atr_s); x['sma20'] = x.date.map(sma_s)
+    x['gap_atr'] = ((gg.open.transform('first') / x.prev_close - 1) * 100).abs() / x.atr; x['mins'] = x.end.dt.hour * 60 + x.end.dt.minute
+    fr_.append(x)
+    # P1 / P2 on 5-min bars (same frozen definition as context_test.py)
+    H, L, C = g.high.values, g.low.values, g.close.values; n = len(C); di = pd.factorize(g.d.values)[0]; nd = di.max() + 1
+    last = pd.Series(np.arange(n)).groupby(di).max().values; lim2 = np.where(di + 1 < nd, last[np.minimum(di + 1, nd - 1)], -1)
+    for sgn, nm in [(1, 'CALL'), (-1, 'PUT')]:
+        jf1 = np.full(n, 9999); ja1 = jf1.copy(); jf2 = jf1.copy(); ja2 = jf1.copy()
+        for k in range(1, 200):
+            idx = np.minimum(np.arange(n) + k, n - 1); ok = (np.arange(n) + k) < n
+            same = ok & (di[idx] == di) & (k <= 48); in2 = ok & (idx <= lim2) & (lim2 >= 0)
+            u1 = H[idx] >= C * 1.015; d1 = L[idx] <= C * 0.985; u2 = H[idx] >= C * 1.02; d2 = L[idx] <= C * 0.98
+            f1, a1 = (u1, d1) if sgn > 0 else (d1, u1); f2, a2 = (u2, d2) if sgn > 0 else (d2, u2)
+            jf1 = np.where(same & f1 & (jf1 == 9999), k, jf1); ja1 = np.where(same & a1 & (ja1 == 9999), k, ja1)
+            jf2 = np.where(in2 & f2 & (jf2 == 9999), k, jf2); ja2 = np.where(in2 & a2 & (ja2 == 9999), k, ja2)
+        PB.append(pd.DataFrame({'ticker': tk, 'end': g.end.values, 'side': nm, 'P1': (jf1 < ja1).astype(float) - (ja1 < jf1).astype(float),
+                                'R1': (jf1 < ja1).astype(float), 'W1': (ja1 < jf1).astype(float),
+                                'P2': np.where(lim2 >= 0, (jf2 < ja2).astype(float) - (ja2 < jf2).astype(float), np.nan)}))
+    print(tk, flush=True)
+X = pd.concat(fr_, ignore_index=True); X = X[X.atr.notna() & X.sma20.notna() & (X.end.dt.date.astype(str) >= '2024-03-01')].copy()
+PB = pd.concat(PB, ignore_index=True); PB['end'] = pd.to_datetime(PB.end, utc=True).dt.tz_convert(NY)
+PB['date'] = PB.end.dt.date.astype(str); PB['hour'] = PB.end.dt.hour; em = PB.end.dt.hour * 60 + PB.end.dt.minute
+BASE = PB[(em >= 585) & (em <= 900)].groupby(['date', 'side', 'hour'])[['P1', 'P2']].mean()
+
+# ---------- checklists ----------
+fr = (X.sq.isin(['orange', 'red']) | ((X.fired <= core.FIRE_WINDOW) & (X.tight >= core.MIN_TIGHT_BARS))).astype(int)
+k = {}
+k['c1'], k['p1'] = (X.rib_1h == 'lime').astype(int), (X.rib_1h == 'red').astype(int)
+k['c2'], k['p2'] = (X.pxv_1h == 'above').astype(int), (X.pxv_1h == 'below').astype(int)
+k['c3'], k['p3'] = (X.mom_1h > 0).astype(int), (X.mom_1h < 0).astype(int)
+k['c2n'], k['p2n'] = X.pxv_1h.isin(['above', 'inside']).astype(int), X.pxv_1h.isin(['below', 'inside']).astype(int)
+k['c3n'], k['p3n'] = (X.mcol_1h == 'yellow').astype(int), (X.mcol_1h == 'blue').astype(int)
+k['c4'], k['p4'] = (X.rib == 'lime').astype(int), (X.rib == 'red').astype(int)
+k['c5'], k['p5'] = (X.mcol == 'aqua').astype(int), (X.mcol == 'red').astype(int)
+VAR = {'OLD (live, >=5 of 6)': (['1', '2', '3', '4', '5'], 5, 6), 'V2 >=4 of 5': (['2n', '3n', '4', '5'], 4, 5), 'V2 =5 of 5': (['2n', '3n', '4', '5'], 5, 5),
+       'only remove (1), >=4 of 5': (['2', '3', '4', '5'], 4, 5), 'only replace (2), >=5 of 6': (['1', '2n', '3', '4', '5'], 5, 6),
+       'only replace (3), >=5 of 6': (['1', '2', '3n', '4', '5'], 5, 6)}
+PRIM = {'V2 >=4 of 5', 'V2 =5 of 5'}
+comp = X.sq.map({'orange': 25, 'red': 20, 'black': 10}).fillna(0).values
+real = X.fired.notna() & (X.tight >= core.MIN_TIGHT_BARS); fw = core.FIRE_WINDOW
+fire = np.where(~real, 0, np.where(X.fired <= fw // 2, 25, np.where(X.fired <= fw, 20, np.where(X.fired <= 2 * fw, 10, 0))))
+atr_rank = X.groupby('ticker').atr.median().rank(pct=True)
+def sflip(dd):
+    dd = np.asarray(dd, float); dd = dd[~np.isnan(dd)]
+    if len(dd) < 5: return np.nan
+    s = rng.choice([-1.0, 1.0], size=(20000, len(dd))); return (1 + ((s * dd).mean(1) >= dd.mean()).sum()) / 20001
+rows = []; picks_all = []
+for vn, (ks, thr, nck) in VAR.items():
+    c = sum(k['c' + q] for q in ks) + fr; p = sum(k['p' + q] for q in ks) + fr
+    call, put = (c >= thr) & (c > p), (p >= thr) & (p > c)
+    Y = X.assign(side=np.where(call, 'CALL', np.where(put, 'PUT', None)), chk=np.where(call, c, p))
+    dirn = np.where(call, 1, -1); e = dirn * (X.close / X.sma20 - 1) * 100
+    ext = np.where(e.isna(), 0, np.where(e <= X.atr, 15, np.where(e <= 2 * X.atr, 8, 0))); mv = X.mcol.values == np.where(dirn == 1, 'aqua', 'red')
+    Y['opp'] = np.column_stack([Y.chk / nck, np.maximum(comp, fire) / 25, mv.astype(float), ext / 15, X.ticker.map(atr_rank).fillna(0.5).values]) @ core.CUR_W
+    Y = Y[Y.side.notna() & (Y.gap_atr <= 1.0)]
+    # TOP5 at the 07:00 PT bar (end 10:00 ET)
+    t5 = Y[Y.mins == 600].sort_values(['date', 'chk', 'opp', 'ticker'], ascending=[True, False, False, True]); keep = []
+    for dte, gd in t5.groupby('date'):
+        cnt = {}
+        for idx, tk in zip(gd.index, gd.ticker):
+            s_ = SEC.get(tk, tk); s_ = tk if (not isinstance(s_, str) or s_ in ('', 'Unknown')) else s_
+            if cnt.get(s_, 0) >= 2: continue
+            cnt[s_] = cnt.get(s_, 0) + 1; keep.append(idx)
+            if len(keep) and sum(cnt.values()) == 5: break
+    T5 = Y.loc[keep]
+    AL = Y[(Y.mins >= 600) & (Y.mins <= 780)].sort_values('end').drop_duplicates(['ticker', 'date', 'side'])
+    for sel, Z in [('TOP5', T5), ('ALL', AL)]:
+        Z = Z[['ticker', 'end', 'side']].merge(PB, on=['ticker', 'end', 'side'], how='inner').join(BASE, on=['date', 'side', 'hour'], rsuffix='_b')
+        picks_all.append(Z.assign(variant=vn, sel=sel))
+        for pk in ['P1', 'P2']:
+            r = dict(variant=vn, selection=sel, score=pk, primary=vn in PRIM, calls_pct=100 * (Z.side == 'CALL').mean())
+            for part, pm in [('all', np.ones(len(Z), bool)), ('fit', (Z.date < CUT).values), ('chk', (Z.date >= CUT).values)]:
+                zz = Z[pm & Z[pk].notna().values]; dd = (zz[pk] - zz[f'{pk}_b']) * 100
+                r[f'n_{part}'] = len(zz); r[f'days_{part}'] = zz.date.nunique(); r[f'edge_{part}'] = dd.mean()
+                if pk == 'P1': r[f'right_{part}'] = 100 * zz.R1.mean(); r[f'wrong_{part}'] = 100 * zz.W1.mean()
+                if part != 'fit': r[f'p_{part}'] = sflip(dd.groupby(zz.date.values).mean().values)
+            for y in ['2024', '2025', '2026']:
+                zz = Z[(Z.date.str[:4] == y) & Z[pk].notna()]; r[f'edge_{y}'] = ((zz[pk] - zz[f'{pk}_b']) * 100).mean()
+            rows.append(r)
+    print('variant', vn, 'top5', len(T5), 'all', len(AL), flush=True)
+R = pd.DataFrame(rows); pm = R.primary.values; pv = R.loc[pm, 'p_chk'].fillna(1).values; o = np.argsort(pv); q = np.empty(len(pv))
+q[o] = np.minimum.accumulate((pv[o] * len(pv) / np.arange(1, len(pv) + 1))[::-1])[::-1]; R.loc[pm, 'q_bh'] = np.minimum(q, 1)
+R['passes'] = pm & (R.edge_fit > 0) & (R.edge_chk > 0) & (R.n_chk >= 100) & (R.days_chk >= 30) & (R.q_bh < 0.10)
+R.to_csv(f'{OUT}/checklist_v2.csv', index=False); pd.concat(picks_all).to_csv(f'{OUT}/checklist_v2_picks.csv.gz', index=False)
+pd.set_option('display.width', 260)
+print(R[['variant', 'selection', 'score', 'calls_pct', 'n_all', 'days_all', 'right_all', 'wrong_all', 'edge_all', 'edge_fit', 'edge_chk', 'n_chk', 'days_chk', 'p_chk', 'q_bh', 'passes',
+         'edge_2024', 'edge_2025', 'edge_2026']].round(2).to_string(index=False))
