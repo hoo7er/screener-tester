@@ -1330,3 +1330,7 @@ User change to v2: step 4 (15-min ribbon colour) is replaced by price vs session
 5-min SIP bars through the same bar end), PUT point if below. All else as v2 (step 2n, step 3n = 1H momentum fading, step 5 = 15-min momentum aqua / red, step 6 = 5-min squeeze).
 Primary family: {v4 >= 4 of 5, v4 = 5 of 5} x {TOP5, ALL} x {P1, P2} = 8, BH over the 8; same pass rule. Reported (not in the family): OLD, v2 >= 4 of 5, v4 with step 3 doubled (>= 5 of 6).
 H13 / H14 stay frozen; if v4 clearly beats v2 in fit AND CHECK it becomes a separate forward hypothesis (H15), it does not replace v2.
+
+### Result -- CHECKLIST v4 (step 4 = session VWAP): 0 of 8 pass (min q 0.96); worse than v2
+TOP5 P1 edge (all / fit / CHECK): v4 >= 4 +1.6 / +2.2 / +0.5; v4 = 5 +1.3 / +2.5 / -1.1; v4 step 3 x2 +2.3 / +2.7 / +1.5. v2 reference +2.7 / +3.0 / +2.0.
+TOP5 P2: v4 >= 4 +2.0 (CHECK +1.0); v4 = 5 +4.9 (CHECK +1.0); v2 +3.8 (CHECK +4.3). ALL setups ~0 for every variant. VWAP adds no direction information beyond steps 3 and 5. No H15.
