@@ -1233,3 +1233,11 @@ References: option stop S20 (baseline), VWAP stop (from loss_focus).
 Grid: (17 stock stops x 2 modes + 2 references) x catastrophe option stop {none, S40} x overnight {hold, no losing overnight} x target {T15, T15 + trail 10} x contract {ATM, d35}.
 Metrics and pass rule as loss_focus (avg per trade fit and CHECK > 0, n >= 100 / 30 days, vs control > 0, BH q < 0.10); headline = change in avg loss AND in avg per trade vs the S20
 baseline, both periods (`improves`). Also reported: stop distance in % of stock price and how often the stop is hit.
+
+## Result 2026-11-23 (PT) -- STOCK-LEVEL STOPS (ATR / support): 0 of 512 pass; nothing beats the VWAP stop on losses
+Script `atr_stops.py`; results `research/results/atr_stops.csv`. ATM, T15, no catastrophe stop, hold overnight (baseline S20: win 52.8 %, avg loss -31.5 %, avg -8.3 %).
+- Daily-ATR stops: 0.25 ATR (median 1.1 % of the stock) avg loss -23.0 / avg -6.9 (improves both periods); 0.5 ATR -36.8 / -8.3; 1.0 ATR -54.4 / -8.9; 1.5 ATR -61.2 / -9.0.
+  Wider than ~0.3 ATR is WORSE than the -20 % option stop: on a ~7 DTE ATM option a 0.5-1 ATR stock move against already costs 35-55 % of the premium.
+- 5-min ATR x2 (1.1 %): -22.3 / -7.1; chandelier 0.5 ATR -29.3 / -7.2; session / opening-range low (2.0 %) -34.7 / -8.2; prior-day low (3.4 %) -48.9 / -8.5; 1h swing low -32.8 / -7.8.
+- Reference VWAP stop -14.9 / -5.9 is still the best loss cutter. No losing overnight lowers the avg loss further on every stop (mean -37.5 -> -25.2).
+- With the trail-10 target, wide ATR stops (1-1.5 ATR) give +2.5-4.4 % in fit but -2 to -4 % in CHECK and lose to control (-10). 159 variants improve loss and avg in both periods; all negative. Min q 1.0.
