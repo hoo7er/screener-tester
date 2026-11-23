@@ -1279,3 +1279,7 @@ User change to v2: step 4 (ribbon colour) reads the 5-MIN HMA-Kahlman ribbon ins
 All else as v2 (step 2n = 1H price at/above or at/below the ribbon; step 3n = 1H momentum fading: yellow for CALL, blue for PUT; step 5 = 15-min momentum aqua / red; step 6 = 5-min squeeze).
 Primary family: {V3 >= 4 of 5, V3 = 5 of 5} x {TOP5, ALL} x {P1, P2} = 8, BH over the 8; same pass rule. References (not in the family): OLD (live), V2 >= 4 of 5.
 Caution: the fit / CHECK history has been seen in many tests; a pass would still need the forward test.
+
+### Result -- CHECKLIST v3 (step 4 on 5-min ribbon): 0 of 8 pass; worse than v2
+TOP5 P1: V3 >= 4 edge +1.3 (fit +2.9, CHECK -2.0, p 0.76); V3 = 5: +1.9 (fit +3.1, CHECK -0.6). TOP5 P2: V3 >= 4 +1.8 (CHECK -0.5); V3 = 5 +4.1 (CHECK +1.5). ALL setups: -0.9 to +0.7.
+v2 (15-min ribbon) stays better: TOP5 P1 CHECK +2.0, P2 CHECK +4.3. Min q 0.93. The 5-min ribbon adds noise; keep step 4 on 15-min.
