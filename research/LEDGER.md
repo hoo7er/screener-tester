@@ -1318,3 +1318,6 @@ flat 12:45 PT day 0, trail 10 after +15 with no stop, and VWAP stop + no losing 
 Comparison: v2 picks vs OLD picks on the same days (paired by day), and vs the random-control option trades already in hand.
 Pass (per rule x exit x profile x contract, BH over the whole set): avg per trade > 0 at BOTH 5 % and 10 % spread in fit (< 2025-12-30) AND CHECK, CHECK n >= 100 / 30 days,
 beats OLD picks on the same days (day-clustered sign-flip), q < 0.10. Also reported: win %, avg win, avg loss, year by year. A pass here still needs the H13 / H14 forward confirmation.
+**Amendment (2026-11-23 PT, user request, BEFORE any option data):** add stock-based ATR stops to the v2 option-test exit list (method as `atr_stops.py`: level on the underlying,
+exit at the next option bar's open after the 5-min stock bar touches it): entry -/+ k x daily ATR14 (from prior days) for k {0.25, 0.5, 1.0}, and 2 x 5-min ATR14; each with the
+T15 target, with no option stop and with a 40 % catastrophe stop, and each also combined with no losing overnight. Same pass rule and BH family.
