@@ -1483,3 +1483,10 @@ SPY-gap days (|SPY open vs prior close| >= 1 %). History only; the live screener
 ### Result -- GAP FILTER level: 0 of 8 pass (min q 0.38); the level barely matters
 TOP5 P1 edge (all / fit / CHECK): 1.0 (current) +2.7 / +3.0 / +2.0; 1.5 +2.7 / +3.0 / +2.0; 2.0 +2.7 / +3.0 / +2.1; 3.0 +2.7 / +3.1 / +1.9; none +2.7 / +3.1 / +1.9. P2 +3.7 to +3.8.
 Only ~12 of ~3,340 picks change between 1.0 and no filter: big-gap days (like 2026-11-23) are rare in the history, so the history cannot tell which level is better on them. No change recommended.
+
+## Pre-registration 2026-11-23 (PT) -- SIT OUT SPY-GAP DAYS (user; BEFORE any option result; script `spy_gap_skip.py`)
+Rule known at the 06:30 PT open: skip the whole day when |SPY open / prior close - 1| >= 1.0 % (primary); 0.75 % and 1.5 % reported. Strategy: v2 top 5 at 07:00 PT, ATM ~7 DTE (profile A)
+and delta 0.35, IV < HV, VWAP stop + hold while the 5-min trend fires (-40 % catastrophe). Costs = the user's model: entry at mid + 1/4 spread, exits at the bid except +15 % target fills
+at the limit; spreads 5 / 6.5 / 8 % (10 % market both ways as stress). Compare all days vs gap days skipped (and the gap days alone), fit / CHECK, per year.
+Pass for adopting the skip: avg per trade on the kept days > all-days avg in fit AND CHECK, and the gap-day trades' avg < 0 in both, at the 8 % spread. (Stock-direction evidence that
+prompted it -- v2 TOP5 on the 61 SPY-gap days: right 28 % / wrong 36 % -- was already seen, so this option test is the deciding one.)
