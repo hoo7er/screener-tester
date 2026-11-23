@@ -1472,3 +1472,5 @@ v2 picks, IV < HV, ATM, 5 % spread. Profile A (~7 DTE), VWAP stop + hold: 88.5 %
 Held overnight: 102 of 1,263 (8 %). Up at the day-0 close (n 23): +10.1 % marked at the close -> +8.0 % final; down at the close (n 79): -6.9 % -> -16.0 % final.
 Overnight option change when the stock moved < 0.25 % overnight (decay + IV): A median -11 % per night (n 18, noisy), B (~21 DTE) median -2.2 % (n 36).
 Flat by 12:45 PT day 0: A -5.5 -> -5.0 (CHECK -3.9 -> -3.5); B -6.1 -> -4.7. (Without the VWAP stop, earlier loss_focus: T15 flat day 0 -5.7 vs -8.3 held.)
+**Amendment (2026-11-23 PT, user request, before the first paper-trade day):** the paper trader closes every open position at 12:45 PT the SAME day (no overnight holds; the
+theta / overnight anatomy above showed same-day exits better on 7-DTE). A position left open by a Colab disconnect is sold at the next run's first check and labelled as such.

@@ -5,8 +5,8 @@
 #   07:00 PT  v2 top-5 picks (15-min / 1H / 5-min bars from Schwab, same rules as the research), contracts ATM + delta ~0.30 (0.20-0.35), ~7 DTE
 #   entry     only if option spread <= 8 % and IV < HV20; paper fill = mid + 1/4 of the spread (below the ask)
 #   exits     every 5 min: VWAP stop (5-min close on the wrong side of session VWAP), -40 % catastrophe, +15 % -> hold while the 5-min
-#             momentum is still strong (aqua CALL / red PUT), sell when it fades or falls back to +16 %; time stop day 2 at 12:45 PT. Sells at the bid.
-# Open positions carry over: run the cell again the next trading day and it resumes them. Set TEST_MODE = True to see today's picks and contracts once (no positions).
+#             momentum is still strong (aqua CALL / red PUT), sell when it fades or falls back to +16 %; everything still open is sold at 12:45 PT the same day (no overnight holds). Sells at the bid.
+# If Colab disconnects and a position is left open, the next run sells it at the first check. Set TEST_MODE = True to see today's picks and contracts once (no positions).
 TEST_MODE = False
 import os, sys, json, time, subprocess, datetime as dt
 import numpy as np, pandas as pd
@@ -174,8 +174,8 @@ def check(now):
             if not bid and not ask: continue
             ql.append(dict(pt=now.strftime('%H:%M'), symbol=p['symbol'], bid=bid, ask=ask, mark=q.get('mark'), stock=float(last.close), vwap=round(vwap, 4), mcol=last.mcol))
             s = 1 if p['side'] == 'CALL' else -1; e0 = p['entry_px']; strong = last.mcol == ('aqua' if s > 0 else 'red')
-            bd = np.busday_count(pd.Timestamp(p['day']).date(), now.date())
-            if bd >= 2 and now.time() >= dt.time(12, 45): close_trade(p, bid, 'time stop', now); continue
+            if p['day'] != str(now.date()): close_trade(p, bid, 'left open overnight (Colab missed the 12:45 close)', now); continue
+            if now.time() >= dt.time(12, 45): close_trade(p, bid, 'same-day close 12:45 PT', now); continue
             if bid <= 0.6 * e0: close_trade(p, bid, 'catastrophe -40%', now); continue
             if p['held']:
                 if not strong: close_trade(p, bid, '5m trend faded after +15%', now); continue
