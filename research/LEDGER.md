@@ -1342,3 +1342,7 @@ Two replacements for v2's step 4 (everything else as v2):
   Both can be true at once (direction-neutral when the stock is near its open).
 Primary family: {v5, v6} x {>= 4 of 5, = 5 of 5} x {TOP5, ALL} x {P1, P2} = 16, BH over the 16; same pass rule. Reference: v2 >= 4 of 5, OLD.
 A clear winner over v2 in fit AND CHECK becomes a separate forward hypothesis (H15); v2 / H13 / H14 stay frozen.
+
+### Result -- CHECKLIST v5 (relative strength) / v6 (not extended): 0 of 16 pass (min q 0.74); both worse than v2
+TOP5 P1 edge (all / fit / CHECK): v5 >= 4 +0.4 / +1.4 / -1.6; v5 = 5 +0.4 / +0.6 / 0.0; v6 >= 4 +1.5 / +1.3 / +1.9; v6 = 5 +2.4 / +3.3 / +0.8. v2 +2.7 / +3.0 / +2.0.
+TOP5 P2: v5 +1.3 / +3.0; v6 +3.2 / +4.0; v2 +3.8. ALL setups ~0. Step-4 replacements (5-min ribbon, VWAP, relative strength, not extended) all lose to the 15-min ribbon; no H15. Step 4 stays as in v2.
