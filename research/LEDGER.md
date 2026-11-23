@@ -1295,3 +1295,14 @@ TOP5 P1 edge (all / fit / CHECK): v2 +2.7 / +3.0 / +2.0. Double step 3 +3.2 / +3
 double 6 +1.4 / +1.1 / +2.0. Leave-one-out (>= 3 of 4): without step 3 -0.7 (fit -1.4, CHECK +0.7); without 5 +0.9; without 2 +2.1; without 4 +2.5; without 6 +2.9 (P2 CHECK +1.4).
 v2 top-5 picks with 4 of 5, P1 edge by missing step: step 3 missing (n 799) -1.9; step 6 missing (685) +6.0; step 5 missing (161) +7.6; step 4 missing (113) +7.6; step 2 (30) n too small; 5 of 5 (1,541) +2.7.
 Reading: the edge comes from step 3 (1H momentum fading); step 5 adds a little; steps 2, 4, 6 add ~nothing to direction. Doubling step 3 is the best weighting but its CHECK gain over v2 is ~0.
+
+## Pre-registration 2026-11-23 (PT) -- FORWARD H13 / H14: the user's checklist v2, live (script `checklist_v2_fwd.py`; frozen; qualifying days 2026-11-24 onward)
+Source: the repo's live 15-min bars (origin/main data/bars), scored by the daily research run. Top 5 at the 07:00 PT bar (setups, then score, then opp, max 2 per sector, gap <= 1 ATR).
+- H13: v2 >= 4 of 5 (step 2 = 1H price at/above or at/below the ribbon; step 3 = 1H momentum fading, yellow CALL / blue PUT; step 4 = 15-min ribbon; step 5 = 15-min momentum aqua / red;
+  step 6 = squeeze on the 15-MIN chart, because data/bars has no 5-min bars; history: TOP5 P1 +2.7, CHECK +3.4).
+- H14: same with step 3 counted double, setup >= 5 of 6.
+- H13b: the exact v2 (5-min squeeze) whenever a fresh 5-min stock export exists in Drive (`bars_5min/stock5_*`), reported only.
+Scoring: frozen P1 (+/-1.5 % within 16 fifteen-min bars, same session) and P2 (+/-2 % through the next close) vs all tickers same side / day / hour, with Wilson intervals.
+Decision rule: no conclusion before 60 forward days. At 60 days: H13 / H14 confirmed only if P1 edge > 0 with a day-clustered sign-flip p < 0.025 (Bonferroni for 2) AND P2 edge > 0; then (and only then)
+an option-price test on the forward picks. Sanity run on 2026-10-01 to 11-20 (live bars; NOT forward evidence -- these days are inside the historical CHECK period already seen):
+H13 37 days, P1 right 33.5 % / wrong 25.9 %, edge +8.0; H14 +10.2.
