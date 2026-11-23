@@ -3,7 +3,7 @@
 # Run it in the SAME notebook as your Schwab login, AFTER the login cell (and after the morning snapshot cell, if you use it -- Colab runs them one after another).
 # Start any time before 07:00 AM PT on a trading day and leave the tab open until it prints 'session done' (~1:05 PM PT).
 #   07:00 PT  v2 top-5 picks (15-min / 1H / 5-min bars from Schwab, same rules as the research), contracts ATM + delta ~0.30 (0.20-0.35), ~7 DTE
-#   entry     only if option spread <= 8 % and IV < HV20; paper fill = mid + 1/4 of the spread (below the ask)
+#   entry     no entries on days SPY opens >= 1 % away from its prior close; only if option spread <= 8 % and IV < HV20; paper fill = mid + 1/4 of the spread (below the ask)
 #   exits     every 5 min: VWAP stop (5-min close on the wrong side of session VWAP), -40 % catastrophe, +15 % -> hold while the 5-min
 #             momentum is still strong (aqua CALL / red PUT), sell when it fades or falls back to +16 %; everything still open is sold at 12:45 PT the same day (no overnight holds). Sells at the bid.
 # If Colab disconnects and a position is left open, the next run sells it at the first check. Set TEST_MODE = True to see today's picks and contracts once (no positions).
@@ -315,8 +315,14 @@ today = dt.datetime.now(PT).date()
 if dt.date.weekday(today) >= 5: raise SystemExit('weekend -- nothing to do')
 print('Schwab client:', LIB, '| open positions carried over:', sum(p['status'] == 'open' for p in pos))
 PICKS = f'{OUT}/picks_{today}.csv'
+SPY_GAP_SKIP = 1.0      # sit out the day when SPY opens >= 1 % above or below its prior close (research: worse on those days)
+def spy_gap():
+    q = (q_quotes(['SPY']).get('SPY') or {}).get('quote', {})
+    o, pc = q.get('openPrice'), q.get('closePrice')
+    return (o / pc - 1) * 100 if o and pc else float('nan')
 def do_picks():
-    P = v2_picks(today); rows = []
+    P = v2_picks(today); rows = []; g = spy_gap(); sit_out = g == g and abs(g) >= SPY_GAP_SKIP
+    print(f'SPY opening gap {g:+.2f}%', '-> SIT-OUT DAY (no paper entries)' if sit_out else '', flush=True)
     print('v2 top 5:', [] if P.empty else list(zip(P.ticker, P.side)), flush=True)
     for r in (P.itertuples() if not P.empty else []):
         hv = hv20(r.ticker)
@@ -325,6 +331,7 @@ def do_picks():
             spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
             ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
             why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
+            if ok and sit_out: ok, why = False, f'SPY gap day ({g:+.2f}%)'
             rec = dict(day=str(today), ticker=r.ticker, side=r.side, chk=r.chk, kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta,
                        bid=bid, ask=ask, spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why,
                        entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'))

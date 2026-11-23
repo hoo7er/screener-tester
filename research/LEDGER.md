@@ -1490,3 +1490,11 @@ and delta 0.35, IV < HV, VWAP stop + hold while the 5-min trend fires (-40 % cat
 at the limit; spreads 5 / 6.5 / 8 % (10 % market both ways as stress). Compare all days vs gap days skipped (and the gap days alone), fit / CHECK, per year.
 Pass for adopting the skip: avg per trade on the kept days > all-days avg in fit AND CHECK, and the gap-day trades' avg < 0 in both, at the 8 % spread. (Stock-direction evidence that
 prompted it -- v2 TOP5 on the 61 SPY-gap days: right 28 % / wrong 36 % -- was already seen, so this option test is the deciding one.)
+
+### Result -- SIT OUT SPY-GAP DAYS: adoption rule met for the ~7-DTE ATM setup (still negative overall)
+v2 + VWAP/hold, user cost model, 8 % spread, profile A ATM: all days -6.2 % per trade (fit -7.1 / CHECK -4.7); gap days skipped (>= 1 %) -5.8 (-6.7 / -4.1); the gap days alone
+(96 trades, 49 days) -12.1 (-12.8 / -11.0; 2024 -23.7, 2025 -8.6, 2026 -11.0), win 24 % vs 32.6 %. Same at 5 % / 6.5 % / 10 %. Delta 0.35: kept -6.3 vs all -6.5 (fit tie, CHECK -6.4 vs -6.8);
+~21 DTE (B): gap days are NOT worse (-4.9 vs -6.9) -> rule does not apply there. 0.75 % threshold similar (kept CHECK -3.5), 1.5 % catches too few days.
+Pre-registered adoption criteria met for A ATM (kept > all in fit and CHECK, gap-day avg < 0 in both). Small sample (96 gap-day trades); improvement ~0.4-0.6 pt per trade, not
+significance-tested. Applied to the paper trader (no entries when SPY opens >= 1 % from its prior close; picks still logged with the reason) before its first live day.
+H13 / H14 unchanged (they score every day); the forward report can split gap vs non-gap days descriptively.
