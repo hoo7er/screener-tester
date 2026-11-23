@@ -1289,3 +1289,9 @@ Base = v2 (steps 2n, 3n, 4 = 15-min ribbon, 5, 6 = 5-min squeeze). Weighted vari
 the top-5 ranking uses the weighted score. Primary family: double step {2, 3, 4, 5, 6} x TOP5 x {P1, P2} = 10, BH over the 10; same pass rule.
 Reported (not in the family): the same on ALL setups; leave-one-out (v2 without step i, >= 3 of 4); and for the v2 top-5 picks with 4 of 5, the P1 / P2 edge by WHICH step was missing.
 Reference: v2 >= 4 of 5. Caution: the history has been seen in many tests; any pass still needs the forward test.
+
+### Result -- STEP WEIGHTS on v2: 0 of 10 pass (min q 0.57); step 3 is the step that matters
+TOP5 P1 edge (all / fit / CHECK): v2 +2.7 / +3.0 / +2.0. Double step 3 +3.2 / +3.8 / +2.1 (P2 +4.6); double 2 +2.8 / +3.4 / +1.5; double 4 +2.2 / +2.8 / +1.2; double 5 +2.5 / +3.0 / +1.4;
+double 6 +1.4 / +1.1 / +2.0. Leave-one-out (>= 3 of 4): without step 3 -0.7 (fit -1.4, CHECK +0.7); without 5 +0.9; without 2 +2.1; without 4 +2.5; without 6 +2.9 (P2 CHECK +1.4).
+v2 top-5 picks with 4 of 5, P1 edge by missing step: step 3 missing (n 799) -1.9; step 6 missing (685) +6.0; step 5 missing (161) +7.6; step 4 missing (113) +7.6; step 2 (30) n too small; 5 of 5 (1,541) +2.7.
+Reading: the edge comes from step 3 (1H momentum fading); step 5 adds a little; steps 2, 4, 6 add ~nothing to direction. Doubling step 3 is the best weighting but its CHECK gain over v2 is ~0.
