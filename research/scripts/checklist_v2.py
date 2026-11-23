@@ -77,6 +77,15 @@ PRIM = {'V2 >=4 of 5', 'V2 =5 of 5'}
 if MODE == 'v3':
     VAR = {'OLD (live, >=5 of 6)': (OLDK, 5, 6, '15m'), 'V2 >=4 of 5 (ref)': (V2, 4, 5, '5m'), 'V3 >=4 of 5': (V3, 4, 5, '5m'), 'V3 =5 of 5': (V3, 5, 5, '5m')}
     PRIM = {'V3 >=4 of 5', 'V3 =5 of 5'}
+if MODE == 'w':
+    VAR = {'V2 >=4 of 5 (ref)': (V2, 4, 5, '5m')}
+    for st_, q in [(2, '2n'), (3, '3n'), (4, '4'), (5, '5')]:
+        VAR[f'double step {st_}'] = ([x + '*2' if x == q else x for x in V2], 5, 6, '5m')
+    VAR['double step 6'] = (V2, 5, 6, '5m*2')
+    for st_, q in [(2, '2n'), (3, '3n'), (4, '4'), (5, '5')]:
+        VAR[f'without step {st_} (>=3 of 4)'] = ([x for x in V2 if x != q], 3, 4, '5m')
+    VAR['without step 6 (>=3 of 4)'] = (V2, 3, 4, None)
+    PRIM = {f'double step {i}' for i in range(2, 7)}
 comp = X.sq.map({'orange': 25, 'red': 20, 'black': 10}).fillna(0).values
 real = X.fired.notna() & (X.tight >= core.MIN_TIGHT_BARS); fw = core.FIRE_WINDOW
 fire = np.where(~real, 0, np.where(X.fired <= fw // 2, 25, np.where(X.fired <= fw, 20, np.where(X.fired <= 2 * fw, 10, 0))))
@@ -87,7 +96,10 @@ def sflip(dd):
     s = rng.choice([-1.0, 1.0], size=(20000, len(dd))); return (1 + ((s * dd).mean(1) >= dd.mean()).sum()) / 20001
 rows = []; picks_all = []
 for vn, (ks, thr, nck, frk) in VAR.items():
-    fr = FR[frk]; c = sum(k['c' + q] for q in ks) + fr; p = sum(k['p' + q] for q in ks) + fr
+    wq = lambda q: (q.split('*')[0], int(q.split('*')[1]) if '*' in q else 1)
+    if frk is None: fr = 0 * FR['5m']
+    else: fk, fw6 = wq(frk); fr = FR[fk] * fw6
+    c = sum(wq(q)[1] * k['c' + wq(q)[0]] for q in ks) + fr; p = sum(wq(q)[1] * k['p' + wq(q)[0]] for q in ks) + fr
     call, put = (c >= thr) & (c > p), (p >= thr) & (p > c)
     Y = X.assign(side=np.where(call, 'CALL', np.where(put, 'PUT', None)), chk=np.where(call, c, p))
     dirn = np.where(call, 1, -1); e = dirn * (X.close / X.sma20 - 1) * 100
@@ -104,6 +116,12 @@ for vn, (ks, thr, nck, frk) in VAR.items():
             cnt[s_] = cnt.get(s_, 0) + 1; keep.append(idx)
             if len(keep) and sum(cnt.values()) == 5: break
     T5 = Y.loc[keep]
+    if MODE == 'w' and vn.startswith('V2'):
+        cs = T5.side.values == 'CALL'; miss = {}
+        for st_, q in [(2, '2n'), (3, '3n'), (4, '4'), (5, '5')]: miss[st_] = np.where(cs, k['c' + q].loc[T5.index], k['p' + q].loc[T5.index]) == 0
+        miss[6] = FR['5m'].loc[T5.index].values == 0
+        MS = T5[['ticker', 'end', 'side']].copy(); MS['missing'] = 'none (5 of 5)'
+        for st_, mm_ in miss.items(): MS.loc[mm_, 'missing'] = f'step {st_}'
     AL = Y[(Y.mins >= 600) & (Y.mins <= 780)].sort_values('end').drop_duplicates(['ticker', 'date', 'side'])
     for sel, Z in [('TOP5', T5), ('ALL', AL)]:
         Z = Z[['ticker', 'end', 'side']].merge(PB, on=['ticker', 'end', 'side'], how='inner').join(BASE, on=['date', 'side', 'hour'], rsuffix='_b')
@@ -122,6 +140,11 @@ for vn, (ks, thr, nck, frk) in VAR.items():
 R = pd.DataFrame(rows); pm = R.primary.values; pv = R.loc[pm, 'p_chk'].fillna(1).values; o = np.argsort(pv); q = np.empty(len(pv))
 q[o] = np.minimum.accumulate((pv[o] * len(pv) / np.arange(1, len(pv) + 1))[::-1])[::-1]; R.loc[pm, 'q_bh'] = np.minimum(q, 1)
 R['passes'] = pm & (R.edge_fit > 0) & (R.edge_chk > 0) & (R.n_chk >= 100) & (R.days_chk >= 30) & (R.q_bh < 0.10)
+if MODE == 'w':
+    Z = MS.merge(PB, on=['ticker', 'end', 'side'], how='inner').join(BASE, on=['date', 'side', 'hour'], rsuffix='_b')
+    MT = Z.groupby('missing').apply(lambda z: pd.Series({'n': len(z), 'right1': 100 * z.R1.mean(), 'wrong1': 100 * z.W1.mean(), 'P1_edge': ((z.P1 - z.P1_b) * 100).mean(),
+        'P1_edge_fit': ((z.P1 - z.P1_b) * 100)[z.date < CUT].mean(), 'P1_edge_chk': ((z.P1 - z.P1_b) * 100)[z.date >= CUT].mean(), 'P2_edge': ((z.P2 - z.P2_b) * 100).mean()}))
+    MT.to_csv(f'{OUT}/checklist_w_missing.csv'); print(MT.round(2).to_string())
 R.to_csv(f'{OUT}/checklist_{MODE}.csv', index=False); pd.concat(picks_all).to_csv(f'{OUT}/checklist_{MODE}_picks.csv.gz', index=False)
 pd.set_option('display.width', 260)
 print(R[['variant', 'selection', 'score', 'calls_pct', 'n_all', 'days_all', 'right_all', 'wrong_all', 'edge_all', 'edge_fit', 'edge_chk', 'n_chk', 'days_chk', 'p_chk', 'q_bh', 'passes',

@@ -1283,3 +1283,9 @@ Caution: the fit / CHECK history has been seen in many tests; a pass would still
 ### Result -- CHECKLIST v3 (step 4 on 5-min ribbon): 0 of 8 pass; worse than v2
 TOP5 P1: V3 >= 4 edge +1.3 (fit +2.9, CHECK -2.0, p 0.76); V3 = 5: +1.9 (fit +3.1, CHECK -0.6). TOP5 P2: V3 >= 4 +1.8 (CHECK -0.5); V3 = 5 +4.1 (CHECK +1.5). ALL setups: -0.9 to +0.7.
 v2 (15-min ribbon) stays better: TOP5 P1 CHECK +2.0, P2 CHECK +4.3. Min q 0.93. The 5-min ribbon adds noise; keep step 4 on 15-min.
+
+## Pre-registration 2026-11-23 (PT) -- STEP WEIGHTS on checklist v2 (user: "which step has more weight"; BEFORE any result; script `checklist_v2.py`, mode w)
+Base = v2 (steps 2n, 3n, 4 = 15-min ribbon, 5, 6 = 5-min squeeze). Weighted variants: one step at a time counts DOUBLE (max 6 points), setup = >= 5 points and more than the other side;
+the top-5 ranking uses the weighted score. Primary family: double step {2, 3, 4, 5, 6} x TOP5 x {P1, P2} = 10, BH over the 10; same pass rule.
+Reported (not in the family): the same on ALL setups; leave-one-out (v2 without step i, >= 3 of 4); and for the v2 top-5 picks with 4 of 5, the P1 / P2 edge by WHICH step was missing.
+Reference: v2 >= 4 of 5. Caution: the history has been seen in many tests; any pass still needs the forward test.
