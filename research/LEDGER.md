@@ -1357,3 +1357,17 @@ Profile A ATM (~7 DTE), v2 picks, 5 % spread (all / fit / CHECK), vs OLD-checkli
 v2 beats the OLD picks in CHECK on most exits (A: +1 to +3.6 points per trade) -- the direction edge shows up in option P&L, but it is ~2-3 points against ~8-10 points of cost + decay.
 v2 is not better than OLD in the fit period (OLD had a strong 2024). Profile B delta 0.35 looks positive in fit (+14 %) only because of 2024 (+55 %, a few huge winners) and is -9 % in CHECK: rejected.
 Verdict: no option rule is profitable for v2 picks; H13 / H14 forward tracking continues on stock direction only.
+
+## Pre-registration 2026-11-23 (PT) -- SMARTER VWAP STOPS: keep the loss cut, avoid shake-outs (user; BEFORE any result; script `vwap_smart.py`)
+Data: the checklist v2 option export (v2 / v2 step 3 x2 picks primary; OLD picks reference), IV < HV, entry E0, profiles A / B, contracts ATM / d35, 5 % and 10 % spread.
+Stops act at the open of the option bar after the 5-min stock bar that triggers them; every rule keeps a -40 % option catastrophe stop.
+- R0 base: one 5-min close on the wrong side of session VWAP (reference = the VWAP stop already tested).
+- R1 confirm: 2 consecutive 5-min closes on the wrong side.  R3 reclaim grace: 3 consecutive (= one extra bar to reclaim after R1's second bar; on 5-min closes "one bar to reclaim" is R1).
+- R2 buffer: close beyond VWAP by > 0.1 x daily ATR10.  R4 band: close beyond VWAP -/+ 1 volume-weighted std (session).  R5 grace: R0 ignored in the first 15 min after entry.
+- R6 15-min momentum filter: R0 ignored while the 15-min squeeze momentum still has the trade's sign (aqua/blue for CALL, red/yellow for PUT).
+- R7 volume filter: R0 ignored when the breaking bar's volume < its 20-bar average.  R8 structure filter: R0 ignored while price is still above the session opening-range (first 30 min) low (CALL; mirrored for PUT).
+Targets: plain T15, and T15 + hold while the 5-min trend fires with a +16 floor (user rule) -> 9 rules x 2 targets.
+Analysis per rule: win %, avg win, avg loss, loss percentiles, avg per trade (fit / CHECK / per year / 10 % spread), vs R0 and vs the OLD picks; and SHAKE-OUTS: of the trades R0 stops out,
+the share whose option later reaches +15 % before the time stop; per rule: R0 stop-outs it keeps, how many of those end as winners vs worse than the R0 exit.
+Pass: avg per trade > 0 at 5 % and 10 % in fit and CHECK, CHECK n >= 100 / 30 days, beats OLD picks same days, BH q < 0.10 over the primary family (v2 / v2 x2 x 9 rules x 2 targets x 4 = 144).
+Descriptive improvement flag: avg loss within 3 points of R0 AND avg per trade above R0 in both fit and CHECK.
