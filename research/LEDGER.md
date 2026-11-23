@@ -1241,3 +1241,14 @@ Script `atr_stops.py`; results `research/results/atr_stops.csv`. ATM, T15, no ca
 - 5-min ATR x2 (1.1 %): -22.3 / -7.1; chandelier 0.5 ATR -29.3 / -7.2; session / opening-range low (2.0 %) -34.7 / -8.2; prior-day low (3.4 %) -48.9 / -8.5; 1h swing low -32.8 / -7.8.
 - Reference VWAP stop -14.9 / -5.9 is still the best loss cutter. No losing overnight lowers the avg loss further on every stop (mean -37.5 -> -25.2).
 - With the trail-10 target, wide ATR stops (1-1.5 ATR) give +2.5-4.4 % in fit but -2 to -4 % in CHECK and lose to control (-10). 159 variants improve loss and avg in both periods; all negative. Min q 1.0.
+
+## Pre-registration 2026-11-23 (PT) -- CHECKLIST v2 (user edit of the direction checklist; BEFORE any result; script `checklist_v2.py`)
+User edit of `score_panel`: (1) remove "1H ribbon colour"; (2) 1H price vs ribbon: CALL if price is AT or ABOVE the ribbon (pxv_1h above or inside), PUT if AT or BELOW (below or inside);
+(3) 1H momentum: PUT point if 1H squeeze momentum is positive and falling (blue bars), CALL point if negative and rising (yellow bars). Checks 4-6 unchanged (15m ribbon, 15m momentum
+aqua/red, fresh squeeze). v2 has 5 checks. Variants: OLD (6 checks, >= 5, as live), V2 >= 4 of 5 (primary), V2 = 5 of 5 (primary), and one-change-at-a-time ablations: remove (1) only (>= 4 of 5),
+replace (2) only (>= 5 of 6), replace (3) only (>= 5 of 6). Setup = threshold met and more points than the other side.
+Panels rebuilt from the 5-min SIP bars (15m and 1H via tester/core, closed bars only, full history), gap filter gap_atr <= 1.0 as live.
+Selections: TOP5 = the dashboard rule at the 07:00 PT bar (setups, then checklist, then opp with checklist/ncheck, max 2 per sector from data/sectors.csv); ALL = first setup bar per ticker / day / side
+between 07:00 and 10:00 PT. Scoring: frozen P1 (+/-1.5 % within 4 h, same session, right-first vs wrong-first) and P2 (+/-2 % through the next close), vs all tickers same direction same day same hour.
+Primary family: {V2 >= 4, V2 = 5} x {TOP5, ALL} x {P1, P2} = 8; pass = edge vs baseline > 0 fit and CHECK, CHECK n >= 100 / 30 days, day-clustered sign-flip p, BH < 0.10.
+Stock direction only; option returns for new picks need a new Colab export (contracts not yet downloaded).
