@@ -1,12 +1,12 @@
 """Forward test of the user's checklist v2 (H13) and v2 with step 3 doubled (H14), from the repo's live 15-min bars (data/bars).
-Frozen 2026-11-23 PT. Qualifying days: 2026-11-24 onward. Step 6 uses the 15-MIN squeeze here (data/bars has no 5-min bars); the exact v2 (5-min squeeze)
+Frozen 2026-11-23 PT. Qualifying days: 2026-11-23 onward. Step 6 uses the 15-MIN squeeze here (data/bars has no 5-min bars); the exact v2 (5-min squeeze)
 is scored separately when new 5-min stock bars exist (pass a bars_5min dir as the 4th argument).
 Usage: python -I checklist_v2_fwd.py <repo_root> <data_dir with bars/> <out_csv> [bars_5min_dir]"""
 import sys, glob, numpy as np, pandas as pd
 REPO, D, OUT = sys.argv[1:4]; B5 = sys.argv[4] if len(sys.argv) > 4 else None
 sys.path.insert(0, REPO)
 import tester.core as core
-NY = 'America/New_York'; START = '2026-11-24'; FAR = pd.Timestamp('2030-01-01', tz=NY); rng = np.random.default_rng(1124)
+NY = 'America/New_York'; START = '2026-11-23'; FAR = pd.Timestamp('2030-01-01', tz=NY); rng = np.random.default_rng(1124)
 SEC = pd.read_csv(f'{REPO}/data/sectors.csv').set_index('ticker').sector.to_dict()
 rb = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(f'{D}/bars/*.csv.gz'))], ignore_index=True)
 rb['ts'] = pd.to_datetime(rb.time, utc=True).dt.tz_convert(NY); rb = rb.sort_values(['ticker', 'ts']).drop_duplicates(['ticker', 'ts'])

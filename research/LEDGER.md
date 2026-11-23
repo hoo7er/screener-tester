@@ -1306,3 +1306,5 @@ Scoring: frozen P1 (+/-1.5 % within 16 fifteen-min bars, same session) and P2 (+
 Decision rule: no conclusion before 60 forward days. At 60 days: H13 / H14 confirmed only if P1 edge > 0 with a day-clustered sign-flip p < 0.025 (Bonferroni for 2) AND P2 edge > 0; then (and only then)
 an option-price test on the forward picks. Sanity run on 2026-10-01 to 11-20 (live bars; NOT forward evidence -- these days are inside the historical CHECK period already seen):
 H13 37 days, P1 right 33.5 % / wrong 25.9 %, edge +8.0; H14 +10.2.
+**Amendment (2026-11-23 08:06 PT, user request):** H13 / H14 qualifying days start 2026-11-23 (today). Rules were frozen at 08:04 PT; today's 07:00 PT picks' outcomes (P1 window to 11:00 PT,
+P2 to the next close) were unknown and no 2026-11-23 bars had been stored or seen, so today is out-of-sample. Nothing else changes.
