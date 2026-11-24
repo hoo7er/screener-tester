@@ -1,9 +1,9 @@
 # Colab cell: PAPER TRADER for the checklist v2 strategy with REAL Schwab quotes -> Drive screener_results/paper/
-# Places NO orders. It only records what the strategy would have done, with the real bid / ask at every step.
+# Places NO orders. It records what the strategy would have done, with the real bid / ask at every step, under 6 rule sets at once (P0 = main; P1-P5 each change one parameter).
 # Run it in the SAME notebook as your Schwab login, AFTER the login cell (and after the morning snapshot cell, if you use it -- Colab runs them one after another).
 # Start any time before 07:00 AM PT on a trading day and leave the tab open until it prints 'session done' (~1:05 PM PT).
 #   07:00 PT  v2 top-5 picks (15-min / 1H / 5-min bars from Schwab, same rules as the research), contracts ATM + delta ~0.30 (0.20-0.35), ~7 DTE
-#   entry     no entries on days SPY opens >= 1 % away from its prior close; only if option spread <= 8 % and IV < HV20; paper fill = mid + 1/4 of the spread (below the ask)
+#   entry     only if option spread <= 8 % and IV < HV20 (P0 also sits out days SPY opens >= 1 % from its prior close); paper fill = mid + 1/4 of the spread (below the ask)
 #   exits     every 5 min: VWAP stop (5-min close on the wrong side of session VWAP), -40 % catastrophe, +15 % -> hold while the 5-min
 #             momentum is still strong (aqua CALL / red PUT), sell when it fades or falls back to +16 %; everything still open is sold at 12:45 PT the same day (no overnight holds). Sells at the bid.
 # If Colab disconnects and a position is left open, the next run sells it at the first check. Set TEST_MODE = True to see today's picks and contracts once (no positions).
@@ -299,44 +299,67 @@ def pick_contracts(tk, side, spot, today):
     otm = C[(C.adelta >= 0.20) & (C.adelta <= 0.35)]; otm = otm.iloc[(otm.adelta - 0.30).abs().argsort()[:1]] if len(otm) else otm
     return [('ATM', atm.iloc[0])] + ([('d30', otm.iloc[0])] if len(otm) else [])
 
-# ---------- state ----------
+# ---------- parameter test bench: every taken contract is followed by ALL these rule sets at once, on the same real quotes ----------
+# P0 is the main strategy; the others each change ONE thing, so differences show which parameter matters. Frozen 2026-11-24 PT.
+VARIANTS = {
+    'P0 main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days': dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40),
+    'P1 = P0 but also trades SPY-gap days':                                        dict(stop='vwap', hold=True, sameday=True, gapskip=False, cat=40),
+    'P2 = P0 but fixed +15% target (no hold)':                                     dict(stop='vwap', hold=False, sameday=True, gapskip=True, cat=40),
+    'P3 = P0 but 0.25 x ATR10 stock stop instead of VWAP':                         dict(stop='atr', hold=True, sameday=True, gapskip=True, cat=40),
+    'P4 = P0 but holds overnight (time stop day 2 12:45)':                         dict(stop='vwap', hold=True, sameday=False, gapskip=True, cat=40),
+    'P5 original rule: +15% target / -20% option stop, day-2 time stop':           dict(stop='none', hold=False, sameday=False, gapskip=False, cat=20),
+}
 POS = f'{OUT}/positions.json'; TRADES = f'{OUT}/trades.csv'
 pos = json.load(open(POS)) if os.path.exists(POS) else []
+for p in pos:                                   # positions saved by the older single-rule version
+    if 'vars' not in p: p['vars'] = {} if p.get('status') != 'open' else {list(VARIANTS)[0]: dict(status='open', held=False)}
 def save(): json.dump(pos, open(POS, 'w'), default=str)
-def close_trade(p, px, why, now):
-    p.update(status='closed', exit_px=px, exit_pt=now.strftime('%Y-%m-%d %H:%M PT'), exit_reason=why, ret_pct=round((px / p['entry_px'] - 1) * 100, 2))
-    pd.DataFrame([p]).to_csv(TRADES, mode='a', header=not os.path.exists(TRADES), index=False)
-    print('EXIT', p['ticker'], p['side'], p['kind'], why, f"{p['ret_pct']:+.1f}%", flush=True)
+def close_var(p, vn, px, why, now):
+    v = p['vars'][vn]; v.update(status='closed', exit_px=px, exit_pt=now.strftime('%Y-%m-%d %H:%M PT'), exit_reason=why, ret_pct=round((px / p['entry_px'] - 1) * 100, 2))
+    row = {k: p[k] for k in ('day', 'ticker', 'side', 'chk', 'kind', 'symbol', 'exp', 'strike', 'delta', 'bid', 'ask', 'spread_pct', 'iv', 'hv20', 'entry_px', 'entry_pt', 'spy_gap')}
+    row.update(variant=vn, exit_px=px, exit_pt=v['exit_pt'], exit_reason=why, ret_pct=v['ret_pct'])
+    pd.DataFrame([row]).to_csv(TRADES, mode='a', header=not os.path.exists(TRADES), index=False)
+    print('EXIT', vn[:2], p['ticker'], p['side'], p['kind'], why, f"{v['ret_pct']:+.1f}%", flush=True)
+    if all(x['status'] == 'closed' for x in p['vars'].values()): p['status'] = 'closed'
 def sleep_until(t):
     w = (t - dt.datetime.now(PT)).total_seconds()
     if w > 0: time.sleep(w)
+def atr10(tk):
+    d5 = q_hist5(tk, 25)
+    if d5 is None: return np.nan
+    dd = d5.groupby(d5.index.date).agg(h=('High', 'max'), l=('Low', 'min'), c=('Close', 'last')); pc = dd.c.shift(1)
+    tr = pd.concat([dd.h - dd.l, (dd.h - pc).abs(), (dd.l - pc).abs()], axis=1).max(axis=1)
+    return float(tr.iloc[:-1].tail(10).mean()) if len(tr) > 11 else np.nan
 
 today = dt.datetime.now(PT).date()
 if dt.date.weekday(today) >= 5: raise SystemExit('weekend -- nothing to do')
-print('Schwab client:', LIB, '| open positions carried over:', sum(p['status'] == 'open' for p in pos))
+print('Schwab client:', LIB, '| open positions carried over:', sum(p['status'] == 'open' for p in pos), '| rule sets:', len(VARIANTS))
 PICKS = f'{OUT}/picks_{today}.csv'
-SPY_GAP_SKIP = 1.0      # sit out the day when SPY opens >= 1 % above or below its prior close (research: worse on those days)
+SPY_GAP_SKIP = 1.0      # P0 sits out days when SPY opens >= 1 % above or below its prior close (research: worse on those days)
 def spy_gap():
     q = (q_quotes(['SPY']).get('SPY') or {}).get('quote', {})
     o, pc = q.get('openPrice'), q.get('closePrice')
     return (o / pc - 1) * 100 if o and pc else float('nan')
 def do_picks():
-    P = v2_picks(today); rows = []; g = spy_gap(); sit_out = g == g and abs(g) >= SPY_GAP_SKIP
-    print(f'SPY opening gap {g:+.2f}%', '-> SIT-OUT DAY (no paper entries)' if sit_out else '', flush=True)
+    P = v2_picks(today); rows = []; g = spy_gap(); gapday = g == g and abs(g) >= SPY_GAP_SKIP
+    print(f'SPY opening gap {g:+.2f}%', '-> SPY-gap day: only the rule sets that trade gap days (P1, P5) enter' if gapday else '', flush=True)
     print('v2 top 5:', [] if P.empty else list(zip(P.ticker, P.side)), flush=True)
     for r in (P.itertuples() if not P.empty else []):
-        hv = hv20(r.ticker)
+        hv = hv20(r.ticker); a10 = atr10(r.ticker)
         for kind, o in pick_contracts(r.ticker, r.side, r.close, today):
             bid, ask = o.bid or 0, o.ask or 0; mid = (bid + ask) / 2 if ask else np.nan
             spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
             ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
             why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
-            if ok and sit_out: ok, why = False, f'SPY gap day ({g:+.2f}%)'
+            vars_ = {vn: dict(status='open', held=False) for vn, cfg in VARIANTS.items() if not (gapday and cfg['gapskip'])} if ok else {}
+            if ok and not vars_: ok, why = False, f'SPY gap day ({g:+.2f}%)'
+            elif ok and gapday: why = f'taken by {", ".join(v[:2] for v in vars_)} only (SPY gap day {g:+.2f}%)'
             rec = dict(day=str(today), ticker=r.ticker, side=r.side, chk=r.chk, kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta,
-                       bid=bid, ask=ask, spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why,
-                       entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'))
+                       bid=bid, ask=ask, spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why, spy_gap=round(g, 3) if g == g else None,
+                       entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
+                       stock_entry=float(r.close), atr10=a10)
             rows.append(rec); print(r.ticker, r.side, kind, o.symbol, f'bid {bid} ask {ask} spread {spr:.1f}% IV {iv:.2f} HV {hv:.2f} ->', why, flush=True)
-            if ok and not TEST_MODE: pos.append(dict(rec, status='open', held=False))
+            if ok and not TEST_MODE: pos.append(dict(rec, status='open', vars=vars_))
     pd.DataFrame(rows).to_csv(PICKS, index=False); save()
 if TEST_MODE:
     do_picks(); raise SystemExit('TEST_MODE: picks and contracts shown above (saved to paper/test/), no positions opened.')
@@ -350,24 +373,33 @@ def check(now):
         if d5 is None: continue
         a5 = core.build_tf(d5, 5, FAR); td = d5[d5.index.date == now.astimezone(ET).date()]
         if a5 is None or td.empty: continue
-        tp = (td.High + td.Low + td.Close) / 3; vwap = float((tp * td.Volume).sum() / max(td.Volume.sum(), 1)); last = a5.iloc[-1]
+        tp = (td.High + td.Low + td.Close) / 3; vwap = float((tp * td.Volume).sum() / max(td.Volume.sum(), 1)); last = a5.iloc[-1]; lo5, hi5 = float(td.Low.iloc[-1]), float(td.High.iloc[-1])
         for p in [p for p in op if p['ticker'] == tk]:
             q = (qs.get(p['symbol']) or {}).get('quote', {}); bid, ask = q.get('bidPrice'), q.get('askPrice')
             if not bid and not ask: continue
             ql.append(dict(pt=now.strftime('%H:%M'), symbol=p['symbol'], bid=bid, ask=ask, mark=q.get('mark'), stock=float(last.close), vwap=round(vwap, 4), mcol=last.mcol))
             s = 1 if p['side'] == 'CALL' else -1; e0 = p['entry_px']; strong = last.mcol == ('aqua' if s > 0 else 'red')
-            if p['day'] != str(now.date()): close_trade(p, bid, 'left open overnight (Colab missed the 12:45 close)', now); continue
-            if now.time() >= dt.time(12, 45): close_trade(p, bid, 'same-day close 12:45 PT', now); continue
-            if bid <= 0.6 * e0: close_trade(p, bid, 'catastrophe -40%', now); continue
-            if p['held']:
-                if not strong: close_trade(p, bid, '5m trend faded after +15%', now); continue
-                if bid <= 1.16 * e0: close_trade(p, bid, 'floor +16%', now); continue
-            else:
-                if p['day'] == str(now.date()) and now.time() < dt.time(7, 5): continue      # no exit before the first bar after entry
-                if s * (float(last.close) - vwap) < 0: close_trade(p, bid, 'VWAP stop', now); continue
+            bd = int(np.busday_count(pd.Timestamp(p['day']).date(), now.date())); first_bar = p['day'] == str(now.date()) and now.time() < dt.time(7, 5)
+            for vn, v in p['vars'].items():
+                if v['status'] != 'open': continue
+                cfg = VARIANTS.get(vn, list(VARIANTS.values())[0])
+                if cfg['sameday']:
+                    if bd > 0: close_var(p, vn, bid, 'left open overnight (Colab missed the 12:45 close)', now); continue
+                    if now.time() >= dt.time(12, 45): close_var(p, vn, bid, 'same-day close 12:45 PT', now); continue
+                elif bd >= 2 and now.time() >= dt.time(12, 45): close_var(p, vn, bid, 'time stop day 2', now); continue
+                if bid <= (1 - cfg['cat'] / 100) * e0: close_var(p, vn, bid, f"option stop -{cfg['cat']}%", now); continue
+                if v['held']:
+                    if not strong: close_var(p, vn, bid, '5m trend faded after +15%', now); continue
+                    if bid <= 1.16 * e0: close_var(p, vn, bid, 'floor +16%', now); continue
+                    continue
+                if first_bar: continue
+                if cfg['stop'] == 'vwap' and s * (float(last.close) - vwap) < 0: close_var(p, vn, bid, 'VWAP stop', now); continue
+                if cfg['stop'] == 'atr' and p.get('atr10') == p.get('atr10') and p.get('atr10'):
+                    lvl = p['stock_entry'] - s * 0.25 * p['atr10']
+                    if (s > 0 and lo5 <= lvl) or (s < 0 and hi5 >= lvl): close_var(p, vn, bid, '0.25 x ATR10 stock stop', now); continue
                 if bid >= 1.15 * e0:
-                    if strong: p['held'] = True; print('HOLD', p['ticker'], p['kind'], '+15% reached, 5-min trend still firing', flush=True)
-                    else: close_trade(p, round(1.15 * e0, 4), 'target +15%', now); continue
+                    if cfg['hold'] and strong: v['held'] = True; print('HOLD', vn[:2], p['ticker'], p['kind'], '+15% reached, 5-min trend still firing', flush=True)
+                    else: close_var(p, vn, round(1.15 * e0, 4), 'target +15%', now)
     if ql: pd.DataFrame(ql).to_csv(QLOG, mode='a', header=not os.path.exists(QLOG), index=False)
     save()
 

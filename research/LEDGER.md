@@ -1505,3 +1505,13 @@ Highest win rate: A ATM 1.0 x ATR10 stock stop 65.2 % (avg win +15.9, avg loss -
 (fit +26.7, CHECK -2.9, -5.5 without the top 1 % of trades; one month +20,836 from a few lottery trades). Best balance: paper-trader rules (A ATM VWAP + hold + flat 12:45 + skip SPY-gap days)
 win 33.9 %, +18.5 / -16.1, avg -4.4 (CHECK -2.6), 6 / 33 months positive; 0.25 x ATR10 + hold: 45.4 %, +20.0 / -25.4, -4.8, 4 / 33. No exit is positive month after month.
 Break-even needs win % > |avg loss| / (avg win + |avg loss|): ~46 % at +18.5 / -16.1.
+
+## Registration 2026-11-24 (PT) -- PAPER TEST BENCH: 6 rule sets on the same live picks and quotes (user: "constant testing"; frozen before its first live day)
+The Colab paper trader now follows every taken contract (v2 top 5 at 07:00 PT, ATM + delta ~0.30, spread <= 8 %, IV < HV20, entry mid + 1/4 spread) under 6 rule sets at once,
+exits at the real bid (targets at the limit):
+P0 main = VWAP stop + hold while the 5-min trend fires (floor +16) + sell by 12:45 PT same day + skip SPY-gap days (>= 1 %), -40 % catastrophe.
+P1 = P0 trading SPY-gap days too. P2 = P0 with a fixed +15 % target (no hold). P3 = P0 with a 0.25 x ATR10 stock stop instead of VWAP. P4 = P0 holding overnight (time stop day 2 12:45).
+P5 = the original rule (+15 % target / -20 % option stop / day-2 time stop, trades gap days).
+Each P1-P5 changes ONE parameter vs P0, on identical entries, so differences are paired by trade. Decision only at >= 60 trading days with real trades: for each P1-P5 vs P0,
+mean paired difference per trade (day-clustered sign-flip), BH over the 5 comparisons, q < 0.10; plus P0's own average after real costs. Until then descriptive only.
+New rule sets (from the weekly improvement agent or the user) may be ADDED later with their own start date; existing ones are never changed.
