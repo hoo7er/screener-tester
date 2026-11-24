@@ -1533,3 +1533,5 @@ P0, ~7 DTE, 8 % spread, ATM (1,167 trades): no limit -5.6 % per trade (fit -6.44
 worst month -536, worst day -56 (unchanged), triggered on 34 of ~525 days; the 45 trades it closed were at -18.7 % on average vs -23.3 % without the limit (33 % of them would have
 recovered). -30 %: 6 days, ~no change; -40 %: never triggers. Delta 0.35: -20 % improves fit (-5.85 -> -5.70) and the worst month (-732 -> -683), CHECK unchanged (-6.34).
 Adoption criteria technically met for ATM -20 % (CHECK better by 0.005 pt only) -- effectively neutral on profit, a modest cut of the worst months. 3 / 33 months positive either way.
+**Addition (2026-11-24 PT, user request, before the first paper-trade day):** P7 = P0 + a daily loss limit: every 5 minutes, today's P7 contracts (closed at their result, open ones
+marked at the bid, equal weight) are averaged; at -20 % all open P7 contracts are sold at the bid. Same entries as P0 (paired); evaluated like P1-P5 vs P0 at >= 60 trading days.

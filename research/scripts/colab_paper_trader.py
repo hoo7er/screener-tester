@@ -1,6 +1,6 @@
 # Colab cell: PAPER TRADER for the checklist v2 strategy with REAL Schwab quotes -> Drive screener_results/paper/
 # Places NO orders. It records what the strategy would have done, with the real bid / ask at every step, under 6 rule sets at once (P0 = main; P1-P5 each change one parameter),
-# plus P6: a separate 'late scan' stream that re-checks v2 every 15 min from 07:15 to 09:30 PT and enters up to 2 NEW setups per scan.
+# P7 = P0 with a -20 % daily loss limit, plus P6: a separate 'late scan' stream that re-checks v2 every 15 min from 07:15 to 09:30 PT and enters up to 2 NEW setups per scan.
 # Run it in the SAME notebook as your Schwab login, AFTER the login cell (and after the morning snapshot cell, if you use it -- Colab runs them one after another).
 # Start before 07:00 AM PT on a trading day (entries are only made between 07:00 and 07:15 PT) and leave the tab open until it prints 'session done' (~1:05 PM PT).
 #   07:00 PT  v2 top-5 picks (15-min / 1H / 5-min bars from Schwab, same rules as the research), contracts ATM + delta ~0.30 (0.20-0.35), ~7 DTE
@@ -318,6 +318,7 @@ VARIANTS = {
     'P4 = P0 but holds overnight (time stop day 2 12:45)':                         dict(stop='vwap', hold=True, sameday=False, gapskip=True, cat=40),
     'P5 original rule: +15% target / -20% option stop, day-2 time stop':           dict(stop='none', hold=False, sameday=False, gapskip=False, cat=20),
     'P6 late scan: new v2 setups 07:15-09:30 PT, P0 exits':                      dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, late=True),
+    'P7 = P0 + daily loss limit: sell everything when the day is down 20%':        dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, daylimit=20),
 }
 LATE = [k for k, v in VARIANTS.items() if v.get('late')][0]
 POS = f'{OUT}/positions.json'; TRADES = f'{OUT}/trades.csv'
@@ -414,6 +415,19 @@ def check(now):
                 if bid >= 1.15 * e0:
                     if cfg['hold'] and strong: v['held'] = True; print('HOLD', vn[:2], p['ticker'], p['kind'], '+15% reached, 5-min trend still firing', flush=True)
                     else: close_var(p, vn, round(1.15 * e0, 4), 'target +15%', now)
+    # daily loss limit (P7): today's P7 contracts, closed ones at their result, open ones marked at the bid, equal weight
+    for vn, cfg in VARIANTS.items():
+        if not cfg.get('daylimit'): continue
+        todays = [p for p in pos if p['day'] == str(now.date()) and vn in p.get('vars', {})]
+        vals, opn = [], []
+        for p in todays:
+            v = p['vars'][vn]
+            if v['status'] == 'closed': vals.append(v['ret_pct']); continue
+            bid = ((qs.get(p['symbol']) or {}).get('quote', {}) or {}).get('bidPrice')
+            if bid: vals.append((bid / p['entry_px'] - 1) * 100); opn.append((p, bid))
+        if opn and vals and np.mean(vals) <= -cfg['daylimit']:
+            print(f'DAILY LOSS LIMIT hit for {vn[:2]}: day at {np.mean(vals):.1f}% -> selling {len(opn)} open contract(s)', flush=True)
+            for p, bid in opn: close_var(p, vn, bid, f"daily loss limit -{cfg['daylimit']}%", now)
     if ql: pd.DataFrame(ql).to_csv(QLOG, mode='a', header=not os.path.exists(QLOG), index=False)
     save()
 
