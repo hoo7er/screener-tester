@@ -1519,3 +1519,11 @@ New rule sets (from the weekly improvement agent or the user) may be ADDED later
 re-run and up to 2 NEW top setups (tickers not already picked that day) are paper-entered with the same contract, spread <= 8 %, IV < HV, SPY-gap-day and P0 exit rules.
 Not paired with P0-P5 (different trades); evaluated at >= 60 trading days on its own average / monthly net after real costs, and vs P0 per day. History context: all v2 setups
 07:00-10:00 PT had no direction edge (TOP5 07:00 +2.7 vs ALL -0.4), so P6 is expected to be weaker; it is tracked because late movers are not covered by P0.
+
+## Pre-registration 2026-11-24 (PT) -- DAILY LOSS LIMIT on the P0 strategy (user; BEFORE any result; script `daily_loss_limit.py`)
+Strategy P0: v2 top 5 at 07:00 PT, IV < HV, VWAP stop + hold while the 5-min trend fires + sell by 12:45 PT + skip SPY-gap days (>= 1 %), -40 % catastrophe; contracts ATM (primary)
+and delta 0.35, ~7 DTE. User cost model (entry mid + 1/4 spread, exits at the bid, +15 % target at the limit), 6.5 % and 8 % spread. Equal premium per trade.
+Limit: every 5 minutes, day P&L = realized + open positions marked at the bid, as % of the day's total premium; when it reaches -L %, all open positions are sold at that mark
+(no further entries exist in P0). L in {20, 30, 40} %; reference = no limit.
+Adoption (descriptive, not a profitability pass): average per trade AND monthly net better than no limit in fit AND CHECK at 8 %, worst day and worst month not worse. Also reported: days
+the limit triggers, what those trades would have done without it (recoveries vs further losses).
