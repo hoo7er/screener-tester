@@ -11,6 +11,12 @@ Purpose: look for ways to improve the user's live trades (entries, contract choi
 - Google Drive read-only. Never opens credential files (*token*, *secret*, *key*). Never prints or stores API keys.
 - An idea that passes here is only a CANDIDATE: it becomes a new forward hypothesis only if the user asks.
 
+## Goal and insight duty (user, 2026-11-24)
+Goal: increase NET PROFIT per month of the user's trades (after the user's real costs), not win rate or average alone. Each run the agent must also produce INSIGHTS and NEW IDEAS.
+It MAY READ the live paper test bench (Drive screener_results/paper/: picks, trades per rule set P0-P5, quotes) and the forward tallies in LEDGER.md to SPOT patterns
+(e.g. which exit reason loses most, which tickers / times / spreads hurt), but it NEVER tests, tunes or scores a rule on those forward days: every idea is tested on history
+before 2026-11-23 only. An idea that passes there is PROPOSED to the user as a new paper rule set (P6, P7, ...); it is added only if the user approves.
+
 ## Starting point (from research/LEDGER.md, 2026-11-23)
 Best entry: checklist v2 top 5 at 07:00 PT (direction edge ~+2-3 points, not significant). Best exit: VWAP stop + hold while the 5-min trend fires
 (-5.5 % per trade at a 5 % spread on 7-DTE ATM, CHECK -3.9 %). Real entry spreads ~10 %. Nothing is profitable after costs yet.
