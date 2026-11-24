@@ -92,6 +92,9 @@ def vs_random(y, mask):
 rows = []
 for lab, delay in [('07:00 PT', 0), ('08:00 PT', 4), ('09:00 PT', 8)]:
     R = score(delay)
+    tag = lab[:2]  # per-signal export for the winners catalog (additive; scoring unchanged)
+    sig[f'p1_r_{tag}'] = R[:, 3]; sig[f'p1_w_{tag}'] = R[:, 4]; sig[f'p2_r_{tag}'] = R[:, 6]; sig[f'p2_w_{tag}'] = R[:, 7]
+    if delay == 0: sig['moved_at_signal'] = R[:, 1]
     for part in ['qualifying (after 2026-11-18)', 'pre-start (2026-11-13..18)']:
         for subset in ['all', 'H7 (<= +0.5% open->signal)', 'H8 (1H orange/red)']:
             base = (sig.qual if part.startswith('qual') else ~sig.qual).values.copy()

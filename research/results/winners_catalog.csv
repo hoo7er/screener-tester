@@ -1,0 +1,29 @@
+date,category,stream,n,P1_right,P1_wrong,P1_net_per_signal,P2_scored,P2_pending,P2_right,P2_wrong,P2_net_per_signal,picks,mean_ret_pct,win_pct,day_winner
+2026-11-19,direction,H7 top5 not moved > +0.5 %,2,0.0,2.0,-1.0,2.0,0.0,0.0,2.0,-1.0,KLAC-C HOOD-C,,,False
+2026-11-19,direction,H8 top5 1H orange/red,2,0.0,2.0,-1.0,2.0,0.0,0.0,2.0,-1.0,KLAC-C INTC-C,,,False
+2026-11-19,direction,OLD top5 (all),5,2.0,3.0,-0.2,5.0,0.0,2.0,3.0,-0.2,RKLB-P KLAC-C INTC-C HOOD-C BKNG-P,,,True
+2026-11-19,direction,random same-side control,5,1.0,4.0,-0.6,5.0,0.0,1.0,4.0,-0.6,LRCX-C CSCO-C BKNG-C NFLX-C C-P,,,False
+2026-11-20,direction,H10 V2 all tickers,2,2.0,0.0,1.0,2.0,0.0,1.0,1.0,0.0,IBM-C NOW-C,,,True
+2026-11-20,direction,H7 top5 not moved > +0.5 %,2,1.0,0.0,0.5,2.0,0.0,1.0,1.0,0.0,MCD-C COIN-P,,,False
+2026-11-20,direction,H8 top5 1H orange/red,1,0.0,1.0,-1.0,1.0,0.0,0.0,1.0,-1.0,MRNA-C,,,False
+2026-11-20,direction,OLD top5 (all),5,2.0,1.0,0.2,5.0,0.0,2.0,3.0,-0.2,ANET-P ACN-C MCD-C COIN-P MRNA-C,,,False
+2026-11-20,direction,random same-side control,5,3.0,0.0,0.6,5.0,0.0,4.0,0.0,0.8,MRK-P NFLX-P GILD-P CRWV-P CSCO-P,,,False
+2026-11-23,direction,H10 V2 all tickers,3,1.0,1.0,0.0,3.0,0.0,3.0,0.0,1.0,CRWD-P GLW-C HPE-P,,,True
+2026-11-23,direction,H13 checklist v2 (>= 4 of 5),4,0.0,1.0,-0.25,4.0,0.0,2.0,1.0,0.25,CRWD-P TJX-P MRK-C XOM-P,,,False
+2026-11-23,direction,H14 v2 step 3 x2 (>= 5 of 6),1,0.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,MRK-C,,,True
+2026-11-23,direction,H7 top5 not moved > +0.5 %,2,0.0,1.0,-0.5,2.0,0.0,0.0,1.0,-0.5,XOM-P NKE-P,,,False
+2026-11-23,direction,H8 top5 1H orange/red,2,0.0,0.0,0.0,2.0,0.0,0.0,1.0,-0.5,TJX-P XOM-P,,,True
+2026-11-23,direction,OLD top5 (all),5,0.0,2.0,-0.4,5.0,0.0,1.0,3.0,-0.4,TJX-P CRWD-P XOM-P NKE-P NFLX-P,,,False
+2026-11-23,direction,random same-side control,5,0.0,2.0,-0.4,5.0,0.0,0.0,2.0,-0.4,UBER-P NOW-P XOM-C IBM-P ADBE-P,,,False
+2026-11-24,direction,H10 V2 all tickers,2,0.0,0.0,0.0,0.0,2.0,0.0,0.0,,INTC-P NFLX-C,,,False
+2026-11-24,direction,H13 checklist v2 (>= 4 of 5),5,3.0,1.0,0.4,0.0,5.0,0.0,0.0,,NKE-C MRNA-C ANET-P ACN-C BA-C,,,True
+2026-11-24,direction,H14 v2 step 3 x2 (>= 5 of 6),4,1.0,2.0,-0.25,0.0,4.0,0.0,0.0,,NKE-C BKNG-C MS-C NFLX-C,,,False
+2026-11-24,direction,H7 top5 not moved > +0.5 %,1,0.0,0.0,0.0,0.0,1.0,0.0,0.0,,MCD-C,,,False
+2026-11-24,direction,H8 top5 1H orange/red,2,0.0,0.0,0.0,0.0,2.0,0.0,0.0,,CRM-C ADBE-C,,,False
+2026-11-24,direction,OLD top5 (all),5,1.0,1.0,0.0,0.0,5.0,0.0,0.0,,CRM-C ADBE-C MCD-C MRNA-C BA-C,,,False
+2026-11-24,direction,random same-side control,5,0.0,4.0,-0.8,0.0,5.0,0.0,0.0,,INTC-C RKLB-C APH-C ACN-P MSTR-C,,,False
+2026-11-24,paper option P&L,paper P0,2,,,,,,,,,RKLB-ATM RKLB-d30,-2.445,0.0,False
+2026-11-24,paper option P&L,paper P1,2,,,,,,,,,RKLB-ATM RKLB-d30,-2.445,0.0,False
+2026-11-24,paper option P&L,paper P2,2,,,,,,,,,RKLB-ATM RKLB-d30,-2.445,0.0,False
+2026-11-24,paper option P&L,paper P3,2,,,,,,,,,RKLB-ATM RKLB-d30,12.184999999999999,100.0,True
+2026-11-24,paper option P&L,paper P4,2,,,,,,,,,RKLB-ATM RKLB-d30,-2.445,0.0,False

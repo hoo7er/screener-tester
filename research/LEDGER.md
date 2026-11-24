@@ -1581,3 +1581,12 @@ No new bars, SPY or 5-min stock export. The Schwab credential file in `screener_
 
 **Next:** keep the daily tally (Nov 25 scores Nov 24's P2 and H13/H14 day 3). H9 / H11 still need a SPY export covering Nov 20+. No PR (nothing passes).
 Files: `research/results/2026-11-24_1426_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`.
+
+## Registration 2026-11-24 (PT) -- WINNERS CATALOG, day by day (user request; descriptive only, script `daily_winners.py`)
+Each daily run now rebuilds `research/WINNERS.md` (leaderboard + day-by-day table) and `research/results/winners_catalog.csv` from all forward days:
+direction streams (OLD top5 all / H7 / H8, random same-side control, H13, H14, H10) scored as (P1 right-first - wrong-first) / n at the 07:00 PT entry, P2 the same where
+complete; paper-trader rule sets (P0..P7) as mean option return % at real bid/ask (`research/data/paper_trades.csv` = read-only copy of Drive `paper/trades.csv`).
+Day winner = best score in its category (ties share). This is a scoreboard, NOT a test: daily winners on 1-5 signals are mostly noise, nothing is adopted from it,
+no frozen rule changes, and the pre-registered 60-day decisions remain the only verdicts. `top5_fwd_h8.py` now also writes per-signal P1/P2 outcomes to its
+`_signals.csv` (additive; summary output verified identical). First build (4 forward days): days won H10 2, H13 1, H14 1, H8 1, OLD top5 1, random 0; P1 net per signal
+H10 +0.29 (n 7), H13 +0.11 (n 9), OLD top5 -0.10 (n 20), random -0.30 (n 20). Paper (1 day): P3 +12.2 %, P0/P1/P2/P4 -2.4 %.
