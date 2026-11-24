@@ -1498,3 +1498,10 @@ v2 + VWAP/hold, user cost model, 8 % spread, profile A ATM: all days -6.2 % per 
 Pre-registered adoption criteria met for A ATM (kept > all in fit and CHECK, gap-day avg < 0 in both). Small sample (96 gap-day trades); improvement ~0.4-0.6 pt per trade, not
 significance-tested. Applied to the paper trader (no entries when SPY opens >= 1 % from its prior close; picks still logged with the reason) before its first live day.
 H13 / H14 unchanged (they score every day); the forward report can split gap vs non-gap days descriptively.
+
+## Descriptive 2026-11-24 (PT) -- WIN RATE vs AVERAGE vs MONTHLY NET for the main exits (script `monthly_sweetspot.py`, results `research/results/monthly_sweetspot*.csv`)
+v2 picks, IV < HV, user cost model (entry mid + 1/4 spread, exits at the bid, +15 % target at the limit), 6.5 % spread; months = 33 (2024-03 .. 2026-11); monthly = sum of trade returns.
+Highest win rate: A ATM 1.0 x ATR10 stock stop 65.2 % (avg win +15.9, avg loss -57.6, avg -9.7, 4 / 33 months positive). Highest average: B d35 trail 10, no stop +16.6 % per trade
+(fit +26.7, CHECK -2.9, -5.5 without the top 1 % of trades; one month +20,836 from a few lottery trades). Best balance: paper-trader rules (A ATM VWAP + hold + flat 12:45 + skip SPY-gap days)
+win 33.9 %, +18.5 / -16.1, avg -4.4 (CHECK -2.6), 6 / 33 months positive; 0.25 x ATR10 + hold: 45.4 %, +20.0 / -25.4, -4.8, 4 / 33. No exit is positive month after month.
+Break-even needs win % > |avg loss| / (avg win + |avg loss|): ~46 % at +18.5 / -16.1.
