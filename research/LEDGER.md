@@ -1515,3 +1515,7 @@ P5 = the original rule (+15 % target / -20 % option stop / day-2 time stop, trad
 Each P1-P5 changes ONE parameter vs P0, on identical entries, so differences are paired by trade. Decision only at >= 60 trading days with real trades: for each P1-P5 vs P0,
 mean paired difference per trade (day-clustered sign-flip), BH over the 5 comparisons, q < 0.10; plus P0's own average after real costs. Until then descriptive only.
 New rule sets (from the weekly improvement agent or the user) may be ADDED later with their own start date; existing ones are never changed.
+**Addition (2026-11-24 PT, user request, before the first paper-trade day):** P6 "late scan" = a SEPARATE entry stream: at each 15-min bar close from 07:15 to 09:30 PT the v2 checklist is
+re-run and up to 2 NEW top setups (tickers not already picked that day) are paper-entered with the same contract, spread <= 8 %, IV < HV, SPY-gap-day and P0 exit rules.
+Not paired with P0-P5 (different trades); evaluated at >= 60 trading days on its own average / monthly net after real costs, and vs P0 per day. History context: all v2 setups
+07:00-10:00 PT had no direction edge (TOP5 07:00 +2.7 vs ALL -0.4), so P6 is expected to be weaker; it is tracked because late movers are not covered by P0.
