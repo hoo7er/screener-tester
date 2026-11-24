@@ -1535,3 +1535,49 @@ recovered). -30 %: 6 days, ~no change; -40 %: never triggers. Delta 0.35: -20 % 
 Adoption criteria technically met for ATM -20 % (CHECK better by 0.005 pt only) -- effectively neutral on profit, a modest cut of the worst months. 3 / 33 months positive either way.
 **Addition (2026-11-24 PT, user request, before the first paper-trade day):** P7 = P0 + a daily loss limit: every 5 minutes, today's P7 contracts (closed at their result, open ones
 marked at the bid, equal weight) are averaged; at -20 % all open P7 contracts are sold at the bid. Same entries as P0 (paired); evaluated like P1-P5 vs P0 at >= 60 trading days.
+
+## Run 2026-11-24 14:26 PT (daily forward run; scripts `top5_fwd_h8.py`, `h10_h11_fwd.py`, `fwd_tally.py`, `schwab_spreads.py`, `checklist_v2_fwd.py`)
+
+**Top-5 direction, forward (frozen; qualifying = after 2026-11-18): 4 days (Nov 19, 20, 23, 24), 20 signals -- too early, no conclusion.** P2: 15 scored, Nov 24 pending.
+| entry | subset | n | open -> entry (top5 / random) | P1 right / wrong first [Wilson 95 % of right] | random right / wrong | P2 right / wrong (n) | random P2 right / wrong |
+|---|---|---|---|---|---|---|---|
+| 07:00 PT | all | 20 | +1.8 / -0.9 % | 25.0 / 35.0 % [11-47] | 20.0 / 50.0 % | 33 / 60 % (15) | 33 / 40 % |
+| 08:00 PT | all | 20 | +1.9 / -1.5 % | 25.0 / 35.0 % [11-47] | 40.0 / 20.0 % | 27 / 60 % (15) | 40 / 33 % |
+| 09:00 PT | all | 20 | +1.6 / -1.4 % | 25.0 / 30.0 % [11-47] | 45.0 / 20.0 % | 33 / 53 % (15) | 33 / 33 % |
+| 07:00 PT | H7 (not moved > +0.5 %) | 7 | -0.7 % | 14.3 / 42.9 % [3-51] | 17.6 / 52.9 % | 17 / 67 % (6) | 33 / 50 % |
+| 07:00 PT | H8 (1H orange/red) | 7 | +2.3 % | 0 / 42.9 % [0-35] | 14.3 / 28.6 % | 0 / 80 % (5) | 14 / 43 % |
+Nov 24 alone (OLD live top 5, all CALLs: CRM, ADBE, MCD, MRNA, BA): 07:00 PT 1 right / 1 wrong first of 5 (random same-side 0 / 4). Lateness persists (+1.8 % their way by 07:00 PT vs random -0.9 %).
+
+**H13 / H14 (checklist v2 forward; qualifying from 2026-11-23): 2 forward days -- too early, no conclusion (decision at 60 days).**
+H13 (>= 4 of 5): 9 picks; P1 right 33.3 % [12-65] / wrong 22.2 %, edge vs baseline +14.9 pt (p n/a, 2 days); P2 edge +18.1 (n 4, Nov 24 pending).
+Nov 24 H13 picks: NKE CALL (right), MRNA CALL (wrong), ANET PUT (right), ACN CALL, BA CALL (right) = 3 right / 1 wrong of 5.
+H14 (step 3 x2, >= 5 of 6): 5 picks; P1 right 20 % [4-62] / wrong 40 %, edge -4.3 pt; P2 n 1. Nov 24: NKE right, BKNG and MS wrong, NFLX neither.
+Same 2 days OLD live top 5: 1 right / 3 wrong first of 10. H13b not run (no 5-min stock export newer than 2026-11-19).
+
+**H10 (V2, all tickers; >= 100 triggers / 30 days):** 7 triggers, 3 days; P1 42.9 / 14.3 % [16-75] vs base 30.3 / 30.3 %; P2 5 scored (80 / 20 %). Too early, no conclusion.
+**H11:** 0 scorable (no SPY export after Nov 19). Stock-side candidates pending SPY: 3 V2, 51 VT (VT P1 41 / 28 %).
+**H9:** waiting for a fresh SPY export (newest `premarket/index_bars_*` still ends Nov 19). 0 qualifying days.
+**H1 / H2 / H4 / H5:** 486 forward rows after 2026-11-18 (4 days), no forward option prices -> not testable.
+
+**Forward tally** (`fwd_tally.py`): 8 forward days (Nov 13-24), 969 rows. `control_random` +0.03 ATR (win 45 %, n 40); screener_top5 -0.02 ATR (win 46 %, n 35, -0.05 vs control);
+only `dot_fire_after_hot` (+0.003) and `dot_fire_after_black` (n 9) are above control. Live vs replay: 1 overlap day, matched rows identical.
+
+**Real spreads (cumulative).**
+- Schwab Cell-48 logger (`schwab_quotes/`): Nov 19 + Nov 24 files = 2 days, 3,120 quotes, 10 tickers (Nov 24: ADBE, BA, DIS, QCOM, VRT from 06:30 PT on). Median / p75 / p90:
+  A ATM 8.8 / 12.5 / 18.2, A ~0.26 delta 12.6 / 16.4 / 22.0, B ATM 6.1 / 9.3 / 12.8, B ~0.26 delta 9.7 / 12.7 / 18.6. Zero-bid 0 %. Share <= 5 %: A ATM 4 %, B ATM 30 %, delta < 1 %.
+  By PT slot (all kinds, median / p90): 06:30-07:30 14.2 / 31.8 (Nov 24 only); 07:30-09:00 11.1 / 18.9; 09:00-11:00 9.1 / 17.7; 11:00-13:00 8.1 / 15.5. Widest: TXN 16.5, MS 15.7, DIS 15.4 %.
+- data/quotes (screener entries, Nov 18-24, 5 days, ~1,570 quotes, 49 tickers): entry median A 10.7 % / B 10.0 % (p75 18.9 / 18.4, p90 36 / 29); +1 h A 8.8 / B 7.4; next day A 11.4 / B 10.7.
+  By PT slot (A / B median): 06:30-07:30 11.8 / 12.6 (p90 46 / 33); 07:30-09:00 10.5 / 8.6; 09:00-11:00 8.6 / 7.2; 11:00-13:00 10.7 / 10.5 (n 18). Zero-bid 0 %.
+  Widest tickers (median): TJX 34.5, KLAC 33.4, MRK 31.2, BKNG 27.0, ABBV 26.5, GILD 25.5 %. Joined to forward entries: A 9.8 % (n 86), B 10.0 % (n 88).
+  Drive tradability logs (updated today, 5 days): ATM A 6.9 / B 6.8 %, delta A 13.3 / B 12.0 %.
+- Paper trader (first live day, descriptive): 1 entry, RKLB PUT at 10:25 PT (ATM spread 2.2 %, d30 4.4 %; logged spreads ATM median 3.2 %, d30 6.5 % through 12:50 PT); SPY gap -0.99 % (below the 1 % skip).
+  P0/P1/P2/P4 VWAP-stopped at the entry bar (ATM -1.6 %, d30 -3.3 %); P3 (ATR stop) held to 12:45 PT: +12.1 / +12.3 %. P5-P7 rows not in `trades.csv`. One day = anecdote.
+- Implication: medians stay ~9-12 % at the screener's ~7-DTE and delta entries (= the 10 % stress cost, ~2x the 5 % base); ~21-DTE ATM ~6 %; the first hour is worst. Still 2 Schwab days / 5 quote days.
+
+**New data check.** New since the last run in `screener_results`: the user's own Colab analyses `cell50_*` (5-min stock / option bar pickles 123 / 86 MB, scenario tables: best A combo -2.8 % per trade after costs,
+PROFITABLE = False everywhere), `multi_direction49_tests` (no WORKS), `multi_ivrv51_tests` (B low IV/RV filters "WORKS" on a difference, but every average is negative), `multi_spread49`, `multi_daily_limit49`;
+these cover the same 2024-2026 history already tested -> re-mining, no new test registered. Also `morning_2026-11-24`, `paper/` files, today's Schwab quote file, updated tradability logs (used above).
+No new bars, SPY or 5-min stock export. The Schwab credential file in `screener_results` was not opened.
+
+**Next:** keep the daily tally (Nov 25 scores Nov 24's P2 and H13/H14 day 3). H9 / H11 still need a SPY export covering Nov 20+. No PR (nothing passes).
+Files: `research/results/2026-11-24_1426_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`.
