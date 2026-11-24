@@ -1,7 +1,7 @@
 # Colab cell: PAPER TRADER for the checklist v2 strategy with REAL Schwab quotes -> Drive screener_results/paper/
 # Places NO orders. It records what the strategy would have done, with the real bid / ask at every step, under 6 rule sets at once (P0 = main; P1-P5 each change one parameter).
 # Run it in the SAME notebook as your Schwab login, AFTER the login cell (and after the morning snapshot cell, if you use it -- Colab runs them one after another).
-# Start any time before 07:00 AM PT on a trading day and leave the tab open until it prints 'session done' (~1:05 PM PT).
+# Start before 07:00 AM PT on a trading day (entries are only made between 07:00 and 07:15 PT) and leave the tab open until it prints 'session done' (~1:05 PM PT).
 #   07:00 PT  v2 top-5 picks (15-min / 1H / 5-min bars from Schwab, same rules as the research), contracts ATM + delta ~0.30 (0.20-0.35), ~7 DTE
 #   entry     only if option spread <= 8 % and IV < HV20 (P0 also sits out days SPY opens >= 1 % from its prior close); paper fill = mid + 1/4 of the spread (below the ask)
 #   exits     every 5 min: VWAP stop (5-min close on the wrong side of session VWAP), -40 % catastrophe, +15 % -> hold while the 5-min
@@ -342,6 +342,8 @@ def spy_gap():
     return (o / pc - 1) * 100 if o and pc else float('nan')
 def do_picks():
     P = v2_picks(today); rows = []; g = spy_gap(); gapday = g == g and abs(g) >= SPY_GAP_SKIP
+    late = (not TEST_MODE) and dt.datetime.now(PT).time() > dt.time(7, 15)          # entries only at the 07:00 PT signal (+15 min grace)
+    if late: print('Started after 07:15 PT: picks are shown and logged, but NOT entered (the tested strategy enters at 07:00 PT).', flush=True)
     print(f'SPY opening gap {g:+.2f}%', '-> SPY-gap day: only the rule sets that trade gap days (P1, P5) enter' if gapday else '', flush=True)
     print('v2 top 5:', [] if P.empty else list(zip(P.ticker, P.side)), flush=True)
     for r in (P.itertuples() if not P.empty else []):
@@ -352,6 +354,7 @@ def do_picks():
             ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
             why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
             vars_ = {vn: dict(status='open', held=False) for vn, cfg in VARIANTS.items() if not (gapday and cfg['gapskip'])} if ok else {}
+            if ok and late: ok, why, vars_ = False, 'started too late (after 07:15 PT), not entered', {}
             if ok and not vars_: ok, why = False, f'SPY gap day ({g:+.2f}%)'
             elif ok and gapday: why = f'taken by {", ".join(v[:2] for v in vars_)} only (SPY gap day {g:+.2f}%)'
             rec = dict(day=str(today), ticker=r.ticker, side=r.side, chk=r.chk, kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta,
