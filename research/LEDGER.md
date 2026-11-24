@@ -1527,3 +1527,9 @@ Limit: every 5 minutes, day P&L = realized + open positions marked at the bid, a
 (no further entries exist in P0). L in {20, 30, 40} %; reference = no limit.
 Adoption (descriptive, not a profitability pass): average per trade AND monthly net better than no limit in fit AND CHECK at 8 %, worst day and worst month not worse. Also reported: days
 the limit triggers, what those trades would have done without it (recoveries vs further losses).
+
+### Result -- DAILY LOSS LIMIT: tiny help at -20 %, nothing at -30 / -40 % (the VWAP stop already does the work)
+P0, ~7 DTE, 8 % spread, ATM (1,167 trades): no limit -5.6 % per trade (fit -6.44 / CHECK -3.945), worst month -558, worst day -56 %; -20 % limit: -5.4 (fit -6.17 / CHECK -3.940),
+worst month -536, worst day -56 (unchanged), triggered on 34 of ~525 days; the 45 trades it closed were at -18.7 % on average vs -23.3 % without the limit (33 % of them would have
+recovered). -30 %: 6 days, ~no change; -40 %: never triggers. Delta 0.35: -20 % improves fit (-5.85 -> -5.70) and the worst month (-732 -> -683), CHECK unchanged (-6.34).
+Adoption criteria technically met for ATM -20 % (CHECK better by 0.005 pt only) -- effectively neutral on profit, a modest cut of the worst months. 3 / 33 months positive either way.
