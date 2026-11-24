@@ -11,6 +11,19 @@ THIN = 30              # fewer trades than this = too thin to judge
 FLIP_ITER = 4000
 
 
+CONTROLS = ("control_random", "control_random_hiatr", "control_random_liquid_volatile")
+
+
+def control_for(variant):
+    """The random control a tester is compared with: random picks in the same pool of stocks."""
+    v = str(variant)
+    if v.endswith("_hiatr"):
+        return "control_random_hiatr"
+    if v.endswith("_liquid_volatile"):
+        return "control_random_liquid_volatile"
+    return "control_random"
+
+
 def load_trades(trades_dir):
     files = sorted(glob.glob(str(Path(trades_dir) / "*.csv")))
     frames = [pd.read_csv(f) for f in files if Path(f).stat().st_size > 20]
@@ -57,9 +70,8 @@ def summarize(df):
                          mfe=g.mfe_atr.mean(), mae=g.mae_atr.mean(), bars_held=g.bars_held.mean(),
                          p_luck=flip_p(daily)))
     s = pd.DataFrame(rows)
-    ctrl = s[s.variant == "control_random"].set_index("kind").avg_atr
-    ctrl_hi = s[s.variant == "control_random_hiatr"].set_index("kind").avg_atr      # control for the *_hiatr testers
-    s["vs_control"] = s.apply(lambda r: r.avg_atr - (ctrl_hi if r.variant.endswith("_hiatr") else ctrl).get(r.kind, np.nan), axis=1)
+    ctrls = {n: s[s.variant == n].set_index("kind").avg_atr for n in CONTROLS}      # one control per pool of stocks
+    s["vs_control"] = s.apply(lambda r: r.avg_atr - ctrls[control_for(r.variant)].get(r.kind, np.nan), axis=1)
     return s
 
 
@@ -77,7 +89,7 @@ def md(df, floatfmt=2):
 
 
 def verdict(r):
-    if r.variant in ("control_random", "control_random_hiatr"):
+    if r.variant in CONTROLS:
         return "control"
     if r.n < THIN or r.days < 8:
         return "too thin"
@@ -120,7 +132,7 @@ def summarize_plan(P):
     daily = done_all.groupby(["kind", "variant", "profile", "date"]).ret_pct.mean()
     vs, pl = [], []
     for r in s.itertuples():
-        ctrl = "control_random_hiatr" if str(r.variant).endswith("_hiatr") else "control_random"
+        ctrl = control_for(r.variant)
         if r.n == 0:
             vs.append(np.nan); pl.append(np.nan); continue
         try:
@@ -132,13 +144,13 @@ def summarize_plan(P):
         diff = (mine.loc[both] - ref.loc[both]).values
         vs.append(float(done_all[(done_all.kind == r.kind) & (done_all.variant == r.variant) & (done_all.profile == r.profile)].ret_pct.mean()
                         - done_all[(done_all.kind == r.kind) & (done_all.variant == ctrl) & (done_all.profile == r.profile)].ret_pct.mean()))
-        pl.append(flip_p(diff) if r.variant not in ("control_random", "control_random_hiatr") else np.nan)
+        pl.append(flip_p(diff) if r.variant not in CONTROLS else np.nan)
     s["vs_control"], s["p_luck"] = vs, pl
     return s
 
 
 def plan_verdict(r):
-    if r.variant in ("control_random", "control_random_hiatr"):
+    if r.variant in CONTROLS:
         return "control"
     if r.n < THIN or r.days < 8:
         return "too thin"
