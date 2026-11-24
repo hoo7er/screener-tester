@@ -37,5 +37,9 @@ Pass needs > 0 at the 8 % spread with the under-ask entry, in fit AND CHECK.
   and ranking that weights ATR rank more than the current 10 %. Example that prompted it: on 2026-11-23 the v2 top 5 were TJX / MRK / XOM (ATR 2.8-3.5 % vs universe median 6.8 %) + CRWD.
 - Market-gap days: on 2026-11-23, 30 of 49 tickers gapped > 1 ATR and were skipped by the gap filter, leaving only 4 setups (3 puts on a +5 % SPY day). Test: when SPY gaps >= 1 %,
   (a) skip the day, (b) relax the per-ticker gap filter to the stock's gap minus SPY's gap, (c) no trades against SPY's gap direction. History only.
+- Liquid-only universe / liquidity-aware top 5 (user, 2026-11-24, 'MRK / TJX / XOM are not volatile'): real screener quotes Nov 18-23 (data/quotes, ~7 DTE ATM): median spread
+  MRK 35.5 %, TJX 37.6 %, GILD 38.1 %, KLAC 41.1 %, ABBV 27.5 % with ~10-30 contracts / day and last trade 37-67+ min old; NVDA 2.1 %, MSTR 2.4 %, NFLX 3.9 %, PLTR 4.6 %, XOM 7.5 %.
+  Test: rank the v2 top 5 only among tickers whose option liquidity proxy (historical 5-min option volume / trade count at entry from the Alpaca bars) is in the liquid half, and/or
+  ATR10 % >= the universe median; compare monthly net vs P0.
 
 ## Log
