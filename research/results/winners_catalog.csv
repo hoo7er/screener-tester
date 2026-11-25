@@ -4,26 +4,44 @@ date,category,stream,n,P1_right,P1_wrong,P1_net_per_signal,P2_scored,P2_pending,
 2026-11-19,direction,OLD top5 (all),5,2.0,3.0,-0.2,5.0,0.0,2.0,3.0,-0.2,RKLB-P KLAC-C INTC-C HOOD-C BKNG-P,,,True
 2026-11-19,direction,random same-side control,5,1.0,4.0,-0.6,5.0,0.0,1.0,4.0,-0.6,LRCX-C CSCO-C BKNG-C NFLX-C C-P,,,False
 2026-11-20,direction,H10 V2 all tickers,2,2.0,0.0,1.0,2.0,0.0,1.0,1.0,0.0,IBM-C NOW-C,,,True
+2026-11-20,direction,H11 GV-B M1 + VT,3,0.0,3.0,-1.0,3.0,0.0,3.0,0.0,1.0,ARM-P MRVL-P SPCX-P,,,False
 2026-11-20,direction,H7 top5 not moved > +0.5 %,2,1.0,0.0,0.5,2.0,0.0,1.0,1.0,0.0,MCD-C COIN-P,,,False
 2026-11-20,direction,H8 top5 1H orange/red,1,0.0,1.0,-1.0,1.0,0.0,0.0,1.0,-1.0,MRNA-C,,,False
+2026-11-20,direction,H9 SPY against the gap (+/-0.5 %),1,1.0,0.0,1.0,0.0,1.0,0.0,0.0,,SPY-L gap -0.31% 13:00 -3.19%,,,True
 2026-11-20,direction,OLD top5 (all),5,2.0,1.0,0.2,5.0,0.0,2.0,3.0,-0.2,ANET-P ACN-C MCD-C COIN-P MRNA-C,,,False
 2026-11-20,direction,random same-side control,5,3.0,0.0,0.6,5.0,0.0,4.0,0.0,0.8,MRK-P NFLX-P GILD-P CRWV-P CSCO-P,,,False
-2026-11-23,direction,H10 V2 all tickers,3,1.0,1.0,0.0,3.0,0.0,3.0,0.0,1.0,CRWD-P GLW-C HPE-P,,,True
+2026-11-23,direction,H10 V2 all tickers,3,1.0,1.0,0.0,3.0,0.0,3.0,0.0,1.0,CRWD-P GLW-C HPE-P,,,False
+2026-11-23,direction,H11 GV-A M1 + V2,1,0.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,GLW-C,,,False
+2026-11-23,direction,H11 GV-B M1 + VT,36,18.0,4.0,0.3888888888888889,36.0,0.0,27.0,6.0,0.5833333333333334,AMZN-C ANET-C APH-C ARM-C BA-C BE-C BKNG-C C-C COHR-C COIN-C CRWV-C CSCO-C GLW-C GOOG-C HOOD-C HPE-C IBM-C INTC-C KLAC-C LRCX-C MRNA-C MRVL-C MS-C NBIS-C NFLX-C NOW-C NVDA-C NXPI-C ORCL-C PLTR-C QCOM-C RKLB-C SHOP-C SMCI-C UBER-C VRT-C,,,False
 2026-11-23,direction,H13 checklist v2 (>= 4 of 5),4,0.0,1.0,-0.25,4.0,0.0,2.0,1.0,0.25,CRWD-P TJX-P MRK-C XOM-P,,,False
-2026-11-23,direction,H14 v2 step 3 x2 (>= 5 of 6),1,0.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,MRK-C,,,True
+2026-11-23,direction,H13b checklist v2 exact (5m squeeze),2,0.0,0.0,0.0,2.0,0.0,0.0,1.0,-0.5,TJX-P XOM-P,,,False
+2026-11-23,direction,H14 v2 step 3 x2 (>= 5 of 6),1,0.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,MRK-C,,,False
 2026-11-23,direction,H7 top5 not moved > +0.5 %,2,0.0,1.0,-0.5,2.0,0.0,0.0,1.0,-0.5,XOM-P NKE-P,,,False
-2026-11-23,direction,H8 top5 1H orange/red,2,0.0,0.0,0.0,2.0,0.0,0.0,1.0,-0.5,TJX-P XOM-P,,,True
+2026-11-23,direction,H8 top5 1H orange/red,2,0.0,0.0,0.0,2.0,0.0,0.0,1.0,-0.5,TJX-P XOM-P,,,False
+2026-11-23,direction,H9 SPY against the gap (+/-0.5 %),1,1.0,0.0,1.0,0.0,1.0,0.0,0.0,,SPY-S gap +4.86% 13:00 +0.27%,,,True
 2026-11-23,direction,OLD top5 (all),5,0.0,2.0,-0.4,5.0,0.0,1.0,3.0,-0.4,TJX-P CRWD-P XOM-P NKE-P NFLX-P,,,False
 2026-11-23,direction,random same-side control,5,0.0,2.0,-0.4,5.0,0.0,0.0,2.0,-0.4,UBER-P NOW-P XOM-C IBM-P ADBE-P,,,False
-2026-11-24,direction,H10 V2 all tickers,2,0.0,0.0,0.0,0.0,2.0,0.0,0.0,,INTC-P NFLX-C,,,False
-2026-11-24,direction,H13 checklist v2 (>= 4 of 5),5,3.0,1.0,0.4,0.0,5.0,0.0,0.0,,NKE-C MRNA-C ANET-P ACN-C BA-C,,,True
-2026-11-24,direction,H14 v2 step 3 x2 (>= 5 of 6),4,1.0,2.0,-0.25,0.0,4.0,0.0,0.0,,NKE-C BKNG-C MS-C NFLX-C,,,False
-2026-11-24,direction,H7 top5 not moved > +0.5 %,1,0.0,0.0,0.0,0.0,1.0,0.0,0.0,,MCD-C,,,False
-2026-11-24,direction,H8 top5 1H orange/red,2,0.0,0.0,0.0,0.0,2.0,0.0,0.0,,CRM-C ADBE-C,,,False
-2026-11-24,direction,OLD top5 (all),5,1.0,1.0,0.0,0.0,5.0,0.0,0.0,,CRM-C ADBE-C MCD-C MRNA-C BA-C,,,False
-2026-11-24,direction,random same-side control,5,0.0,4.0,-0.8,0.0,5.0,0.0,0.0,,INTC-C RKLB-C APH-C ACN-P MSTR-C,,,False
+2026-11-24,direction,H10 V2 all tickers,2,0.0,0.0,0.0,2.0,0.0,1.0,1.0,0.0,INTC-P NFLX-C,,,False
+2026-11-24,direction,H11 GV-A M1 + V2,1,0.0,0.0,0.0,1.0,0.0,0.0,1.0,-1.0,INTC-P,,,False
+2026-11-24,direction,H11 GV-B M1 + VT,9,2.0,7.0,-0.5555555555555556,9.0,0.0,0.0,9.0,-1.0,ARM-P HPE-P INTC-P KLAC-P LRCX-P NVDA-P NXPI-P QCOM-P SMCI-P,,,False
+2026-11-24,direction,H13 checklist v2 (>= 4 of 5),5,3.0,1.0,0.4,5.0,0.0,3.0,2.0,0.2,NKE-C MRNA-C ANET-P ACN-C BA-C,,,False
+2026-11-24,direction,H13b checklist v2 exact (5m squeeze),5,2.0,0.0,0.4,5.0,0.0,3.0,2.0,0.2,NFLX-C ACN-C CRM-C NKE-C RKLB-P,,,False
+2026-11-24,direction,H14 v2 step 3 x2 (>= 5 of 6),4,1.0,2.0,-0.25,4.0,0.0,1.0,3.0,-0.5,NKE-C BKNG-C MS-C NFLX-C,,,False
+2026-11-24,direction,H7 top5 not moved > +0.5 %,1,0.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,MCD-C,,,False
+2026-11-24,direction,H8 top5 1H orange/red,2,0.0,0.0,0.0,2.0,0.0,0.0,2.0,-1.0,CRM-C ADBE-C,,,False
+2026-11-24,direction,H9 SPY against the gap (+/-0.5 %),1,1.0,0.0,1.0,0.0,1.0,0.0,0.0,,SPY-L gap -1.00% 13:00 +0.51%,,,True
+2026-11-24,direction,OLD top5 (all),5,1.0,1.0,0.0,5.0,0.0,1.0,4.0,-0.6,CRM-C ADBE-C MCD-C MRNA-C BA-C,,,False
+2026-11-24,direction,random same-side control,5,0.0,4.0,-0.8,5.0,0.0,0.0,5.0,-1.0,INTC-C RKLB-C APH-C ACN-P MSTR-C,,,False
 2026-11-24,paper option P&L,paper P0,2,,,,,,,,,RKLB-ATM RKLB-d30,-2.445,0.0,False
 2026-11-24,paper option P&L,paper P1,2,,,,,,,,,RKLB-ATM RKLB-d30,-2.445,0.0,False
 2026-11-24,paper option P&L,paper P2,2,,,,,,,,,RKLB-ATM RKLB-d30,-2.445,0.0,False
 2026-11-24,paper option P&L,paper P3,2,,,,,,,,,RKLB-ATM RKLB-d30,12.184999999999999,100.0,True
 2026-11-24,paper option P&L,paper P4,2,,,,,,,,,RKLB-ATM RKLB-d30,-2.445,0.0,False
+2026-11-25,direction,H11 GV-B M1 + VT,32,31.0,1.0,0.9375,0.0,32.0,0.0,0.0,,AMZN-P ANET-P APH-P ARM-P BE-P C-P COHR-P COIN-P CRWD-P CRWV-P CSCO-P GLW-P GOOG-P HOOD-P HPE-P INTC-P KLAC-P LRCX-P MRVL-P MS-P MSTR-P NBIS-P NFLX-P NVDA-P NXPI-P ORCL-P PLTR-P QCOM-P SHOP-P SMCI-P SPCX-P VRT-P,,,False
+2026-11-25,direction,H13 checklist v2 (>= 4 of 5),5,3.0,1.0,0.4,0.0,5.0,0.0,0.0,,COHR-P CRWV-P BE-P XOM-C MCD-P,,,False
+2026-11-25,direction,H13b checklist v2 exact (5m squeeze),5,3.0,1.0,0.4,0.0,5.0,0.0,0.0,,COHR-P CRWV-P BE-P XOM-C MCD-P,,,False
+2026-11-25,direction,H14 v2 step 3 x2 (>= 5 of 6),3,3.0,0.0,1.0,0.0,3.0,0.0,0.0,,COHR-P CRWV-P BE-P,,,True
+2026-11-25,direction,H7 top5 not moved > +0.5 %,5,5.0,0.0,1.0,0.0,5.0,0.0,0.0,,NBIS-P ANET-P SPCX-P PLTR-P NFLX-P,,,True
+2026-11-25,direction,H9 SPY against the gap (+/-0.5 %),1,0.0,1.0,-1.0,0.0,1.0,0.0,0.0,,SPY-L gap -2.17% 13:00 +1.93%,,,False
+2026-11-25,direction,OLD top5 (all),5,5.0,0.0,1.0,0.0,5.0,0.0,0.0,,NBIS-P ANET-P SPCX-P PLTR-P NFLX-P,,,True
+2026-11-25,direction,random same-side control,5,3.0,1.0,0.4,0.0,5.0,0.0,0.0,,ACN-C MRK-C NXPI-P C-P SMCI-P,,,False

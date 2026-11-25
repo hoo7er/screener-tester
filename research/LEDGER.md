@@ -1669,3 +1669,55 @@ extend the 5-min stock history -- cell `colab_schwab_5min_pull.py`. Stage B runs
 Schwab 5-min bars start 2026-03-10 for 48 of the 49 core tickers and SPY / QQQ; SPCX starts 2026-06-12 (later listing). "First day EVERY ticker has bars" would have dropped
 Mar-Jun for everyone, so the PERIOD now starts at the date MOST tickers have bars (median first bar, ~2026-03-10); a ticker with a later first bar enters on its own first bar
 (and only after enough history for its indicators). Period end 2026-11-20 unchanged; FIT / CHECK = first 2/3 / last 1/3 of trading days.
+
+## Run 2026-11-25 14:29 PT (daily forward run; scripts `top5_fwd_h8.py`, `h10_h11_fwd.py`, `h9_fwd.py` (new, frozen H9 rule text), `fwd_tally.py`, `schwab_spreads.py`, `checklist_v2_fwd.py`, `daily_winners.py`)
+**Stage B data / run status: exports NOT complete -> Stage B not run.** Schwab: core-49 + SPY / QQQ month files `schwab5_/15_/30_` 2026-03..11 + `schwab_daily` present (coverage 48 tickers from 2026-03-10, SPCX 2026-06-12),
+but the Amendment-3 pull of the 100 extra names was still writing `_parts/` at 14:24 PT (month files not rebuilt yet). Option panel (`option_panel/`, Alpaca = the one non-Schwab input): months 2026-06..10 only,
+dates 2026-06-12..11-24, 49 tickers, contracts found 97.5 % -- missing 2026-03-10..06-11 (Amendment 4 start) and the 100 extra names. B2 not run. Nothing of Stage B was computed.
+
+**Top-5 direction, forward (frozen; qualifying = after 2026-11-18): 5 days (Nov 19-25), 25 signals -- too early, no conclusion.** P2: 20 scored (Nov 25 pending).
+| entry | subset | n | open -> entry (top5 / random) | P1 right / wrong first [Wilson 95 % of right] | random right / wrong | P2 right / wrong (n) | random P2 right / wrong |
+|---|---|---|---|---|---|---|---|
+| 07:00 PT | all | 25 | +1.4 / -1.0 % | 40.0 / 28.0 % [23-59] | 28.0 / 44.0 % | 30 / 65 % (20) | 25 / 55 % |
+| 08:00 PT | all | 25 | +1.9 / -1.2 % | 24.0 / 44.0 % [12-43] | 36.0 / 28.0 % | 35 / 55 % (20) | 40 / 40 % |
+| 09:00 PT | all | 25 | +1.4 / -1.2 % | 20.0 / 44.0 % [9-39] | 44.0 / 28.0 % | 25 / 55 % (20) | 35 / 40 % |
+| 07:00 PT | H7 (not moved > +0.5 %) | 12 | -0.5 % | 50.0 / 25.0 % [25-75] | 23.8 / 47.6 % | 29 / 57 % (7) | 24 / 65 % |
+| 07:00 PT | H8 (1H orange/red) | 7 | +2.3 % | 0 / 42.9 % [0-35] | 14.3 / 28.6 % | 0 / 86 % (7) | 14 / 43 % |
+Nov 25 alone (OLD live top 5, all PUTs: NBIS, ANET, SPCX, PLTR, NFLX; all 5 in H7, none H8): 07:00 PT 5 right / 0 wrong first (random same-side 3 / 1) -- one strong down morning, not evidence.
+Nov 24's P2 now scored: 1 right (MCD) / 4 wrong. At 08:00 / 09:00 PT entries the top 5 is still behind random (right-first 24 / 20 % vs 36 / 44 %).
+
+**H13 / H14 (checklist v2 forward; qualifying from 2026-11-23): 3 forward days -- too early, no conclusion (decision at 60 days).**
+H13 (>= 4 of 5): 14 picks; P1 right 42.9 % [21-67] / wrong 21.4 %, edge vs baseline +27.7 pt (p n/a, 3 days); P2 edge +28.3 (n 9).
+H14 (step 3 x2, >= 5 of 6): 8 picks; P1 right 50.0 % [22-78] / wrong 25.0 %, edge +41.5 pt; P2 edge +4.8 (n 5).
+H13b (exact v2, 5-min squeeze; first run, Schwab 5-min bars copied as stock5 schema): 12 picks; P1 right 41.7 % [19-68] / wrong 8.3 %, edge +40.6 pt; P2 edge +7.9 (n 7).
+Nov 25 H13 picks: COHR, CRWV, BE PUT (right), XOM CALL (neither), MCD PUT (wrong) = 3 / 1; H14 = COHR, CRWV, BE (3 / 0). Same 3 days OLD live top 5: 6 right / 2 wrong first of 15.
+
+**H9 (SPY against the gap; >= 60 days; first scoring, Schwab SPY 5-min bars grouped to 15-min):** 4 qualifying days (Nov 20 / 23 / 24 / 25: gaps -0.31 / +4.86 / -1.00 / -2.17 %), right-first 3 / wrong-first 1;
+13:00 PT close vs open, signed: -3.20 / +0.27 / +0.51 / +1.93 % (mean -0.12 %). Too early, no conclusion.
+**H10 (V2, all tickers; >= 100 / 30 days):** 7 triggers, 3 days (none Nov 25); P1 42.9 / 14.3 % [16-75] vs base 33.3 / 33.3 %; P2 71 / 29 % (7). Too early, no conclusion.
+**H11 (now scorable with the Schwab SPY bars):** GV-A (M1 + V2) 2 triggers, 0 / 0; GV-B (M1 + VT) 80 triggers / 4 days, P1 63.8 / 18.8 % [53-73] but -20.3 pt vs the same-day same-side baseline
+(32 of the 80 are Nov 25 PUTs on a gap-down morning -- one market move, heavily clustered); P2 62.5 / 31.2 % (48). Too early, no conclusion.
+**H1 / H2 / H4 / H5:** 605 forward rows after 2026-11-18 (5 days), no forward option prices -> not testable.
+
+**Forward tally** (`fwd_tally.py`): 9 forward days (Nov 13-25), 1,088 rows. `control_random` +0.04 ATR (win 47 %, n 45); screener_top5 -0.01 ATR (win 48 %, n 40, -0.05 vs control);
+only `dot_fire_after_black` (n 10, +0.15) is above control. Live vs replay: 1 overlap day, matched rows identical.
+
+**Real spreads (cumulative).**
+- Schwab Cell-48 logger: no new file today (still Nov 19 + Nov 24 = 2 days, 3,120 quotes, 10 tickers). Median / p75 / p90: A ATM 8.8 / 12.5 / 18.2, A ~0.26 delta 12.6 / 16.4 / 22.0,
+  B ATM 6.1 / 9.3 / 12.8, B delta 9.7 / 12.7 / 18.6 %. Zero-bid 0 %. By PT slot (all kinds, median / p90): 06:30-07:30 14.2 / 31.8; 07:30-09:00 11.1 / 18.9; 09:00-11:00 9.1 / 17.7; 11:00-13:00 8.1 / 15.5. Widest: TXN 16.5, MS 15.7, DIS 15.4 %.
+- data/quotes (screener entries, 6 days to Nov 25, ~690 entry quotes, 49 tickers): entry median A 10.6 % / B 9.5 % (p75 19.6 / 17.7, p90 36 / 29); +1 h A 8.8 / B 7.1; next day A 10.7 / B 9.0.
+  By PT slot (A / B median): 06:30-07:30 10.9 / 11.0 (p90 42 / 30); 07:30-09:00 10.5 / 8.5; 09:00-11:00 8.7 / 6.6; 11:00-13:00 8.8 / 7.4 (n 25). Zero-bid 0 %. Joined to forward entries: A 9.7 % (n 107), B 9.8 % (n 109).
+  Drive tradability logs (not updated since Nov 24, 5 days): ATM A 6.9 / B 6.8 %, delta A 13.3 / B 12.0 %.
+- Paper trader: `paper/trades.csv` unchanged since Nov 24 (no Nov 25 trades; only `paper/test/` wrote today, ignored).
+- Implication: unchanged -- ~9-11 % at the screener's ~7-DTE / delta entries (= the 10 % stress, ~2x the 5 % base); ~21-DTE ATM ~6 %; the first hour is worst. Still few days.
+
+**Day winners (descriptive only, `research/WINNERS.md`):** Nov 25 direction: OLD top 5 = H7 (5 / 0, +1.00) and H14 (3 / 0, +1.00); H13 / H13b 3 / 1; random 3 / 1; H9 0 / 1. No paper rows today.
+Bookkeeping fix in `daily_winners.py`: H13b was being merged into H13 (rows doubled on Nov 24 / 25); now its own stream; H9 and H11 GV-A / GV-B added as streams. No rule changed.
+Leaderboard so far (P1 net per signal): H11 GV-B +0.45 (n 80), H9 +0.50 (n 4), H13b +0.33 (12), H10 +0.29 (7), H14 +0.25 (8), H7 +0.25 (12), H13 +0.21 (14), OLD top5 +0.12 (25), random -0.16 (25), H8 -0.43 (7).
+
+**New data check.** New in `screener_results` since the last run: the Stage B exports (own registered test, not used here); the user's own Colab analyses `cell56_band_exit_*`, `cell57_stop_*`, `cell58_limit_*`
+(limit / stop-limit orders: help vs market orders, but every after-cost average is still negative, e.g. best A -1.3 % per trade), `multi_rsibands52-55_*`, refreshed `multi_*` tables, `top5_history.csv`, `morning_2026-11-25`,
+`paper/test/` files -- all on the same 2024-2026 history -> re-mining, no new test registered. The Schwab credential file was not opened.
+
+**Next:** Stage B runs once the 100-name Schwab pull finishes and the option panel is re-run for 2026-03-10..2026-11-20 on all ~149 names (then: write `grid_g5.py`, slice test, run, B2). Keep the daily tally.
+No PR (nothing passes). Files: `research/results/2026-11-25_1429_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`, `research/WINNERS.md`.

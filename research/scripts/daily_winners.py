@@ -9,9 +9,10 @@ Rebuilt from scratch every run from all forward days (so P2 results that complet
   paper trader trades.csv (optional)  -> P0..Pn option P&L per day (real Schwab bid/ask), separate category
 Direction score per day = P1 right-first count - wrong-first count, divided by n (net per signal, -1..+1); P2 the same where scored.
 Winner of the day = highest P1 net per signal among direction streams with n >= 1 (ties all win). Paper winner = highest mean ret_pct.
-Usage: python -I daily_winners.py <top5_signals.csv> <checklist_v2_fwd.csv> <h10h11_triggers.csv> <out_catalog.csv> <out_md> [paper_trades.csv]"""
+Usage: python -I daily_winners.py <top5_signals.csv> <checklist_v2_fwd.csv> <h10h11_triggers.csv> <out_catalog.csv> <out_md> [paper_trades.csv] [h9_fwd.csv]
+Added 2026-11-25: H13b (exact v2, 5-min squeeze) as its own stream (was merged into H13), H11 GV-A / GV-B (M1 rows of the h10_h11 triggers), H9 (h9_fwd.py csv)."""
 import sys, os, numpy as np, pandas as pd
-T5, CK, H10, OUT, MD = sys.argv[1:6]; PAPER = sys.argv[6] if len(sys.argv) > 6 else None
+T5, CK, H10, OUT, MD = sys.argv[1:6]; PAPER = sys.argv[6] if len(sys.argv) > 6 else None; H9 = sys.argv[7] if len(sys.argv) > 7 else None
 START = '2026-11-18'; rows = []
 
 def add(date, stream, cat, r1, w1, r2=None, w2=None, extra=None):
@@ -35,7 +36,8 @@ for dt, g in s.groupby('date'):
                        dict(picks=' '.join(f'{a}-{b[0]}' for a, b in zip(x.ticker, x.side))))
 c = pd.read_csv(CK)
 for (rule, dt), g in c.groupby(['rule', 'date']):
-    nm = 'H13 checklist v2 (>= 4 of 5)' if rule.startswith('H13') else 'H14 v2 step 3 x2 (>= 5 of 6)'
+    nm = ('H13b checklist v2 exact (5m squeeze)' if rule.startswith('H13b') else 'H13 checklist v2 (>= 4 of 5)' if rule.startswith('H13')
+          else 'H14 v2 step 3 x2 (>= 5 of 6)')
     p2 = g.P2.values.astype(float)
     add(dt, nm, 'direction', g.R1.values, g.W1.values, np.where(np.isnan(p2), np.nan, p2 > 0), np.where(np.isnan(p2), np.nan, p2 < 0),
         dict(picks=' '.join(f'{a}-{b[0]}' for a, b in zip(g.ticker, g.side))))
@@ -44,6 +46,18 @@ if os.path.exists(H10):
     for dt, g in h.groupby('date'):
         add(dt, 'H10 V2 all tickers', 'direction', g.P1_r.values, g.P1_w.values, g.P2_r.values, g.P2_w.values,
             dict(picks=' '.join(f'{a}-{b[0]}' for a, b in zip(g.ticker, g.side))))
+    h = pd.read_csv(H10)
+    if 'M1' in h.columns:
+        for tag, nm in [('V2', 'H11 GV-A M1 + V2'), ('VT', 'H11 GV-B M1 + VT')]:
+            hh = h[h.M1.astype(str).eq('True') & h.tags.astype(str).str.contains(tag)]
+            for dt, g in hh.groupby('date'):
+                add(dt, nm, 'direction', g.P1_r.values, g.P1_w.values, g.P2_r.values, g.P2_w.values,
+                    dict(picks=' '.join(f'{a}-{b[0]}' for a, b in zip(g.ticker, g.side))))
+if H9 and os.path.exists(H9):
+    h9 = pd.read_csv(H9); h9 = h9[h9.qualifies.astype(str).eq('True') & h9.P1_r.notna()]
+    for r in h9.itertuples():
+        add(r.date, 'H9 SPY against the gap (+/-0.5 %)', 'direction', np.array([r.P1_r]), np.array([r.P1_w]), np.array([np.nan]), np.array([np.nan]),
+            dict(picks=f'SPY-{r.side[0]} gap {r.gap_pct:+.2f}% 13:00 {r.close1300_signed_pct:+.2f}%'))
 if PAPER and os.path.exists(PAPER):
     p = pd.read_csv(PAPER); p['rs'] = p.variant.astype(str).str.split(' ').str[0]
     for (dt, rs), g in p.groupby(['day', 'rs']):
