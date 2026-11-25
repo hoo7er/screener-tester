@@ -1645,3 +1645,14 @@ the paper bench (one rule set per survivor, >= 60 trading days) -- the forward r
 **Data needed:** (1) a universal 5-min OPTION panel (all 49 tickers, every day, ATM + delta 0.30 calls and puts, ~7 and ~21 DTE, Alpaca) because the existing option exports only cover
 contracts the old picks chose -- cell `colab_option_panel_export.py`; (2) the user's fresh Schwab 5-min stock pull (~9 months incl. SPY / QQQ) for the vendor cross-check B2 and to
 extend the 5-min stock history -- cell `colab_schwab_5min_pull.py`. Stage B runs when both exist.
+
+### Amendment 2 (2026-11-25 PT) to Stage B / G5 -- user: "only go as far back as we are allowed on Charles Schwab, about 9 months ... use all the timeframes from them ... for transparency" (BEFORE any Stage B computation)
+- STOCK DATA = Schwab only: 5-min, 15-min and 30-min bars as Schwab serves them (regular session), 1H built from Schwab 30-min bars (Schwab has no 1H frequency), daily from Schwab daily bars.
+  No Alpaca / SIP stock bars in G5. Cell `colab_schwab_5min_pull.py` saves them to Drive `screener_results/bars_5min_schwab/`; the saved files are the frozen dataset (Schwab's window rolls).
+- PERIOD = the first day every ticker has Schwab 5-min bars .. 2026-11-20 (about 2026-02 .. 2026-11, ~180 trading days); forward days (>= 2026-11-23) stay excluded.
+  FIT = first 2/3 of those trading days, CHECK = last 1/3 (~60 days). All other G5 rules unchanged (FIT n >= 150 / 40 days, 25 opened on CHECK, CHECK n >= 100 / 30 days, BH q < 0.10, permutation null).
+- OPTION PRICES: Schwab has no option price history, so the option panel stays Alpaca 5-min bars (`colab_option_panel_export.py`), now restricted to the same Schwab window.
+  This is the one non-Schwab input and is stated in every result.
+- B2 becomes: Schwab vs the older Alpaca/SIP stock5 bars on overlapping days (P1 agreement >= 95 %) -- a data check only.
+- Honesty notes: ~180 days is a short sample for thousands of variants -- expect more luck at the top of the grid, which the permutation null measures; the window overlaps
+  the CHECK period of earlier tests.

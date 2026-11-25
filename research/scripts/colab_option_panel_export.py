@@ -1,12 +1,12 @@
 # Colab cell: UNIVERSAL 5-MIN OPTION PANEL for the grand grid G5 -> Drive screener_results/option_panel/
 # Run in the "premarket export" notebook (Colab Secrets ALPACA_KEY / ALPACA_SECRET, same as the v2-pick export). Nothing here prints or saves any key.
-# For EVERY ticker and EVERY trading day since 2024-03-01 it picks, at that day's open:
+# For EVERY ticker and EVERY trading day of the Schwab 5-min window (~9 months; Schwab has no option history, so option prices come from Alpaca) it picks, at that day's open:
 #   profile A (first Friday >= 4 days out): ATM call, ATM put, delta ~0.30 call, delta ~0.30 put
 #   profile B (Friday nearest 21 days out): ATM call, ATM put
 # (delta strike from Black-Scholes with HV20 as the volatility, as in the earlier delta export), then saves each contract's 5-min bars
 # from the day's open to the NEXT trading day's close (enough for same-day and day-2 exits).
 # Output: panel_contracts.csv (date, ticker, profile, kind, side, target_strike, symbol, strike, expiry) + optpanel_YYYY-MM.csv.gz (bars).
-# Resume-safe: re-running skips finished months and reuses the chain cache. Expect several hours; you can stop and re-run any time.
+# Resume-safe: re-running skips finished months and reuses the chain cache. Expect ~1-3 hours; you can stop and re-run any time.
 !pip -q install alpaca-py scipy
 import os, time, math, pandas as pd, numpy as np
 from scipy.stats import norm
@@ -26,7 +26,10 @@ tc = TradingClient(KEY, SEC, paper=True); oc = OptionHistoricalDataClient(KEY, S
 NY = 'America/New_York'; TF5 = TimeFrame(5, TimeFrameUnit.Minute)
 TICKERS = ('NVDA SPCX AMZN INTC GOOG MRNA PLTR ORCL MRVL BE MSTR CRM CRWV NBIS LRCX NFLX XOM CRWD QCOM CSCO COHR KLAC HOOD NOW ACN MCD MRK ABBV BA SHOP '
            'ANET IBM VRT NKE UBER COIN BKNG RKLB C ADBE SMCI GLW MS TJX NXPI APH ARM GILD HPE').split()
-START = pd.Timestamp('2024-03-01', tz=NY); END = pd.Timestamp.now(tz=NY).normalize() - pd.Timedelta(days=1)
+# Only the Schwab stock window (user 2026-11-25): start at the first day every ticker has Schwab 5-min bars (coverage file written by colab_schwab_5min_pull.py (run that cell first).
+_cov = '/content/drive/MyDrive/screener_results/bars_5min_schwab/schwab5_coverage.csv'
+START = pd.Timestamp(pd.read_csv(_cov).first_bar_pt.dropna().max() if os.path.exists(_cov) else '2026-02-01', tz=NY); print('option panel from', START.date())
+END = pd.Timestamp.now(tz=NY).normalize() - pd.Timedelta(days=1)
 
 # 1) daily stock bars -> open and HV20 per ticker / day
 dfile = f'{OUT}/stock_daily.csv'
