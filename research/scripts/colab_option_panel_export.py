@@ -6,7 +6,7 @@
 # (delta strike from Black-Scholes with HV20 as the volatility, as in the earlier delta export), then saves each contract's 5-min bars
 # from the day's open to the NEXT trading day's close (enough for same-day and day-2 exits).
 # Output: panel_contracts.csv (date, ticker, profile, kind, side, target_strike, symbol, strike, expiry) + optpanel_YYYY-MM.csv.gz (bars).
-# Resume-safe: re-running skips finished months and reuses the chain cache. Expect ~1-3 hours; you can stop and re-run any time.
+# Resume-safe: re-running skips finished months and reuses the chain cache. Expect ~2-5 hours for ~150 tickers; you can stop and re-run any time.
 !pip -q install alpaca-py scipy
 import os, time, math, pandas as pd, numpy as np
 from scipy.stats import norm
@@ -24,8 +24,10 @@ OUT = '/content/drive/MyDrive/screener_results/option_panel'; os.makedirs(OUT, e
 KEY, SEC = userdata.get('ALPACA_KEY'), userdata.get('ALPACA_SECRET')
 tc = TradingClient(KEY, SEC, paper=True); oc = OptionHistoricalDataClient(KEY, SEC); sc = StockHistoricalDataClient(KEY, SEC)
 NY = 'America/New_York'; TF5 = TimeFrame(5, TimeFrameUnit.Minute)
-TICKERS = ('NVDA SPCX AMZN INTC GOOG MRNA PLTR ORCL MRVL BE MSTR CRM CRWV NBIS LRCX NFLX XOM CRWD QCOM CSCO COHR KLAC HOOD NOW ACN MCD MRK ABBV BA SHOP '
-           'ANET IBM VRT NKE UBER COIN BKNG RKLB C ADBE SMCI GLW MS TJX NXPI APH ARM GILD HPE').split()
+_uni = '/content/drive/MyDrive/screener_results/bars_5min_schwab/universe_g5.csv'   # written by colab_schwab_5min_pull.py (49 + 100 extra)
+TICKERS = pd.read_csv(_uni).ticker.tolist() if os.path.exists(_uni) else ('NVDA SPCX AMZN INTC GOOG MRNA PLTR ORCL MRVL BE MSTR CRM CRWV NBIS LRCX NFLX XOM CRWD QCOM CSCO '
+           'COHR KLAC HOOD NOW ACN MCD MRK ABBV BA SHOP ANET IBM VRT NKE UBER COIN BKNG RKLB C ADBE SMCI GLW MS TJX NXPI APH ARM GILD HPE').split()
+print('option panel tickers:', len(TICKERS))
 # Only the Schwab stock window (user 2026-11-25): start at the first day every ticker has Schwab 5-min bars (coverage file written by colab_schwab_5min_pull.py (run that cell first).
 _cov = '/content/drive/MyDrive/screener_results/bars_5min_schwab/schwab5_coverage.csv'
 START = pd.Timestamp(pd.read_csv(_cov).first_bar_pt.dropna().max() if os.path.exists(_cov) else '2026-02-01', tz=NY); print('option panel from', START.date())
@@ -33,7 +35,9 @@ END = pd.Timestamp.now(tz=NY).normalize() - pd.Timedelta(days=1)
 
 # 1) daily stock bars -> open and HV20 per ticker / day
 dfile = f'{OUT}/stock_daily.csv'
-if os.path.exists(dfile): dl = pd.read_csv(dfile)
+_sd = '/content/drive/MyDrive/screener_results/bars_5min_schwab/schwab_daily.csv.gz'   # Schwab daily bars (preferred: same source as the stock data)
+if os.path.exists(_sd): dl = pd.read_csv(_sd).rename(columns={'ticker': 'symbol'}); print('daily bars from Schwab')
+elif os.path.exists(dfile): dl = pd.read_csv(dfile)
 else:
     r = sc.get_stock_bars(StockBarsRequest(symbol_or_symbols=TICKERS, timeframe=TimeFrame.Day, start=START - pd.Timedelta(days=60), end=END))
     dl = r.df.reset_index(); dl['date'] = pd.to_datetime(dl.timestamp, utc=True).dt.tz_convert(NY).dt.strftime('%Y-%m-%d'); dl.to_csv(dfile, index=False)

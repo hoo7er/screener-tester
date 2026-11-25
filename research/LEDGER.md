@@ -1656,3 +1656,11 @@ extend the 5-min stock history -- cell `colab_schwab_5min_pull.py`. Stage B runs
 - B2 becomes: Schwab vs the older Alpaca/SIP stock5 bars on overlapping days (P1 agreement >= 95 %) -- a data check only.
 - Honesty notes: ~180 days is a short sample for thousands of variants -- expect more luck at the top of the grid, which the permutation null measures; the window overlaps
   the CHECK period of earlier tests.
+
+### Amendment 3 (2026-11-25 PT) to Stage B / G5 -- user: "more tickers for more variety", choice "49 + most-liquid options (~150)" (BEFORE any Stage B computation)
+- UNIVERSE = the 49 live tickers + 100 extra names chosen by a fixed RULE (no hand-picking): from a candidate pool of ~200 large / high option-volume US stocks (S&P 100 + large Nasdaq and
+  popular optionable names, listed in `colab_schwab_5min_pull.py`), the 100 with the highest median daily dollar volume (Schwab daily close x volume) over the 60 trading days BEFORE the
+  window start, price >= $10, >= 60 days of history. Saved as Drive `bars_5min_schwab/universe_g5.csv` (group core49 / extra100). SPY / QQQ are index references only.
+- Every G5 result is reported for ALL ~149 names AND for the core 49 alone (the live screener scans only the 49; a winner that needs the extra names would need the live scan widened -- the user's call).
+- Strike targets for the option panel use Schwab daily opens / HV20 (Alpaca only for option prices). Caveat: the candidate pool was written in 2026-11, so it leans toward names that are big today
+  (survivorship bias); the dollar-volume rule only uses data from before the window.
