@@ -28,9 +28,10 @@ _uni = '/content/drive/MyDrive/screener_results/bars_5min_schwab/universe_g5.csv
 TICKERS = pd.read_csv(_uni).ticker.tolist() if os.path.exists(_uni) else ('NVDA SPCX AMZN INTC GOOG MRNA PLTR ORCL MRVL BE MSTR CRM CRWV NBIS LRCX NFLX XOM CRWD QCOM CSCO '
            'COHR KLAC HOOD NOW ACN MCD MRK ABBV BA SHOP ANET IBM VRT NKE UBER COIN BKNG RKLB C ADBE SMCI GLW MS TJX NXPI APH ARM GILD HPE').split()
 print('option panel tickers:', len(TICKERS))
-# Only the Schwab stock window (user 2026-11-25): start at the first day every ticker has Schwab 5-min bars (coverage file written by colab_schwab_5min_pull.py (run that cell first).
+# Only the Schwab stock window (user 2026-11-25): start at the first day most tickers have Schwab 5-min bars (coverage file written by colab_schwab_5min_pull.py -- run that cell first).
 _cov = '/content/drive/MyDrive/screener_results/bars_5min_schwab/schwab5_coverage.csv'
-START = pd.Timestamp(pd.read_csv(_cov).first_bar_pt.dropna().max() if os.path.exists(_cov) else '2026-02-01', tz=NY); print('option panel from', START.date())
+_fb = pd.read_csv(_cov).first_bar_pt.dropna().sort_values().tolist() if os.path.exists(_cov) else ['2026-02-01']
+START = pd.Timestamp(_fb[len(_fb) // 2], tz=NY)   # the date most tickers start (a late-listed ticker like SPCX simply has fewer days); print('option panel from', START.date())
 END = pd.Timestamp.now(tz=NY).normalize() - pd.Timedelta(days=1)
 
 # 1) daily stock bars -> open and HV20 per ticker / day

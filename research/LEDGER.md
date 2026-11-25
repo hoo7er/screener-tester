@@ -1664,3 +1664,8 @@ extend the 5-min stock history -- cell `colab_schwab_5min_pull.py`. Stage B runs
 - Every G5 result is reported for ALL ~149 names AND for the core 49 alone (the live screener scans only the 49; a winner that needs the extra names would need the live scan widened -- the user's call).
 - Strike targets for the option panel use Schwab daily opens / HV20 (Alpaca only for option prices). Caveat: the candidate pool was written in 2026-11, so it leans toward names that are big today
   (survivorship bias); the dollar-volume rule only uses data from before the window.
+
+### Amendment 4 (2026-11-25 PT) to Stage B / G5 -- period start (BEFORE any Stage B computation; found while checking the first data pull)
+Schwab 5-min bars start 2026-03-10 for 48 of the 49 core tickers and SPY / QQQ; SPCX starts 2026-06-12 (later listing). "First day EVERY ticker has bars" would have dropped
+Mar-Jun for everyone, so the PERIOD now starts at the date MOST tickers have bars (median first bar, ~2026-03-10); a ticker with a later first bar enters on its own first bar
+(and only after enough history for its indicators). Period end 2026-11-20 unchanged; FIT / CHECK = first 2/3 / last 1/3 of trading days.
