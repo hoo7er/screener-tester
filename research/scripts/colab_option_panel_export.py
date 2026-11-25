@@ -31,7 +31,8 @@ print('option panel tickers:', len(TICKERS))
 # Only the Schwab stock window (user 2026-11-25): start at the first day most tickers have Schwab 5-min bars (coverage file written by colab_schwab_5min_pull.py -- run that cell first).
 _cov = '/content/drive/MyDrive/screener_results/bars_5min_schwab/schwab5_coverage.csv'
 _fb = pd.read_csv(_cov).first_bar_pt.dropna().sort_values().tolist() if os.path.exists(_cov) else ['2026-02-01']
-START = pd.Timestamp(_fb[len(_fb) // 2], tz=NY)   # the date most tickers start (a late-listed ticker like SPCX simply has fewer days); print('option panel from', START.date())
+START = pd.Timestamp(_fb[len(_fb) // 2], tz=NY)   # the date most tickers start (a late-listed ticker like SPCX simply has fewer days)
+print('option panel from', START.date())
 END = pd.Timestamp.now(tz=NY).normalize() - pd.Timedelta(days=1)
 
 # 1) daily stock bars -> open and HV20 per ticker / day
