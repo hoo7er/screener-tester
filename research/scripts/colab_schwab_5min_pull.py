@@ -104,7 +104,9 @@ for freq in (5, 15, 30):
 
 # --- assemble month files (same columns as the stock5 files) + coverage ---
 done_months = {f[8:15] for f in os.listdir(OUT) if f.startswith('schwab5_')}
-keep_old = sorted(done_months)[:-2]          # on later monthly re-runs, refresh only the last 2 saved months
+mark_f = f'{OUT}/_months_universe.txt'      # which universe the saved month files hold (older 49-ticker files have no marker -> rewritten)
+same_uni = os.path.exists(mark_f) and open(mark_f).read() == str(len(TICKERS))
+keep_old = sorted(done_months)[:-2] if same_uni else []   # on later monthly re-runs, refresh only the last 2 saved months
 for freq in (5, 15, 30):
     x = pd.concat([pd.read_csv(f) for f in glob.glob(f'{PARTS}/{freq}_*.csv.gz')], ignore_index=True).dropna(subset=['datetime'])
     x = x.drop_duplicates(['ticker', 'datetime'])
@@ -119,4 +121,5 @@ for freq in (5, 15, 30):
         if m in keep_old: continue
         g.drop(columns='month').sort_values(['ticker', 'timestamp']).to_csv(f'{OUT}/schwab{freq}_{m}.csv.gz', index=False)
     print('saved', freq, '-min bars:', len(x), flush=True)
+open(mark_f, 'w').write(str(len(TICKERS)))
 print('all done:', len(TICKERS), 'tickers')

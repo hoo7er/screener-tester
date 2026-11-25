@@ -66,15 +66,20 @@ def targets():
 
 # 2) listed contracts (chain cache per ticker) -> nearest strike to each target
 ck = f'{OUT}/panel_contracts.csv'
-if os.path.exists(ck): picked = pd.read_csv(ck)
-else:
+picked = pd.read_csv(ck) if os.path.exists(ck) else None
+if picked is not None and not (set(TICKERS) <= set(picked.ticker) and picked.date.max() >= days[-1]):
+    print('panel_contracts.csv is from an older / smaller run -> rebuilding it (cached chains are reused)')
+    os.replace(ck, f'{OUT}/panel_contracts_old.csv'); picked = None
+if picked is None:
     tg = targets(); os.makedirs(f'{OUT}/chains', exist_ok=True); out = []
     for i, (tk, g) in enumerate(tg.groupby('ticker')):
         cf = f'{OUT}/chains/{tk}.csv'
-        if os.path.exists(cf): ch = pd.read_csv(cf)
-        else:
+        ch = pd.read_csv(cf) if os.path.exists(cf) else pd.DataFrame(columns=['expiry', 'side', 'symbol', 'strike', 'listed_expiry'])
+        have = set(zip(ch.expiry.astype(str), ch.side.astype(str)))
+        need = [(k, h) for k, h in g.groupby(['expiry', 'side']) if (str(k[0]), str(k[1])) not in have]   # only expiries not cached yet
+        if need:
             lst = []
-            for (exp, side), h in g.groupby(['expiry', 'side']):
+            for (exp, side), h in need:
                 lo, hi = h.target_strike.min() * 0.85, h.target_strike.max() * 1.15; e0 = pd.Timestamp(exp)
                 for alt in (e0, e0 - pd.Timedelta(days=1), e0 + pd.Timedelta(days=7)):
                     got = []
@@ -92,7 +97,7 @@ else:
                             if not tok: break
                         time.sleep(0.15)
                     if got: lst += got; break
-            ch = pd.DataFrame(lst, columns=['expiry', 'side', 'symbol', 'strike', 'listed_expiry']); ch.to_csv(cf, index=False)
+            ch = pd.concat([ch, pd.DataFrame(lst, columns=['expiry', 'side', 'symbol', 'strike', 'listed_expiry'])], ignore_index=True); ch.to_csv(cf, index=False)
         m = g.merge(ch, on=['expiry', 'side'], how='left'); m['dist'] = (m.strike - m.target_strike).abs()
         m = m.sort_values('dist').drop_duplicates(['date', 'ticker', 'profile', 'kind', 'side']).drop(columns='dist')
         out.append(m); print(f'chains {i + 1}/{tg.ticker.nunique()} {tk}', time.strftime('%H:%M:%S'), flush=True)
@@ -102,8 +107,8 @@ print('contracts found', picked.symbol.notna().sum(), 'of', len(picked))
 # 3) 5-min bars, day open -> next trading day close, one file per month
 picked = picked.dropna(subset=['symbol']); picked['month'] = picked.date.str[:7]
 for month, cm in picked.groupby('month'):
-    f = f'{OUT}/optpanel_{month}.csv.gz'
-    if os.path.exists(f) and month < END.strftime('%Y-%m'): continue   # finished months are skipped; the current month is always refreshed
+    f = f'{OUT}/optpanel_{month}.csv.gz'; sigf = f'{OUT}/optpanel_{month}.sig'; sig = f'{cm.symbol.nunique()}|{cm.date.max()}'
+    if os.path.exists(f) and os.path.exists(sigf) and open(sigf).read() == sig: continue   # month already saved for exactly these contracts
     parts = []
     for d, g in cm.groupby('date'):
         n = nxt.get(d) or d
@@ -121,5 +126,5 @@ for month, cm in picked.groupby('month'):
     if parts:
         df = pd.concat(parts, ignore_index=True).drop_duplicates(['entry_date', 'symbol', 'timestamp'])
         et = pd.to_datetime(df.timestamp, utc=True).dt.tz_convert(NY); mm = et.dt.hour * 60 + et.dt.minute
-        df[(mm >= 570) & (mm < 960)].to_csv(f, index=False); print('options', month, len(df), 'rows', time.strftime('%H:%M:%S'), flush=True)
+        df[(mm >= 570) & (mm < 960)].to_csv(f, index=False); open(sigf, 'w').write(sig); print('options', month, len(df), 'rows', time.strftime('%H:%M:%S'), flush=True)
 print('done:', len([x for x in os.listdir(OUT) if x.startswith('optpanel_')]), 'month files in', OUT)
