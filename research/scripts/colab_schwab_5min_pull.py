@@ -4,7 +4,7 @@
 # Schwab keeps only ~9 months of 5-min bars (rolling), so re-run this cell about once a month to keep the archive growing:
 # months already saved are kept and only the last 2 months are refreshed. Nothing here prints or saves any key or token.
 # Same columns as the existing stock5 files: timestamp (UTC), ticker, open, high, low, close, volume. Regular session only (06:30-13:00 PT).
-# Universe: your 49 + 100 extra names chosen by pre-window dollar volume (see POOL below); SPY / QQQ as index references. Takes ~1-1.5 hours.
+# Universe: your 49 + 100 extra names chosen by pre-window dollar volume (see POOL below); SPY / QQQ as index references. Takes ~1-1.5 hours; if it is cut, re-run it and it picks up where it stopped.
 import os, time, datetime as dt
 import pandas as pd
 from zoneinfo import ZoneInfo
@@ -47,77 +47,76 @@ def bars(sym, st, en, freq):
     return r.json().get('candles', []) if r.status_code == 200 else None
 def five_min(sym, st, en): return bars(sym, st, en, 5)
 
-# --- universe selection from Schwab DAILY bars (also saved as schwab_daily.csv.gz) ---
-drow = []
-for i, tk in enumerate(dict.fromkeys(CORE + POOL + ['SPY', 'QQQ'])):
-    try: c = bars(tk, START - dt.timedelta(days=150), END, 'D')
-    except Exception as ex: c = None; print('skip daily', tk, str(ex)[:60])
-    if c: drow.append(pd.DataFrame(c).assign(ticker=tk))
-    time.sleep(0.6)
-    if i % 50 == 0: print('daily', i, flush=True)
-dd = pd.concat(drow, ignore_index=True).drop_duplicates(['ticker', 'datetime'])
-dd['date'] = pd.to_datetime(dd.datetime, unit='ms', utc=True).dt.tz_convert(ET).dt.strftime('%Y-%m-%d')
-pre = dd[dd.date < START.strftime('%Y-%m-%d')].sort_values('date').groupby('ticker').tail(60)
-st_ = pre.assign(dv=pre.close * pre.volume).groupby('ticker').agg(days=('date', 'size'), px=('close', 'median'), dv=('dv', 'median'))
-ok = st_[(st_.days >= 60) & (st_.px >= 10) & ~st_.index.isin(CORE + ['SPY', 'QQQ'])].sort_values('dv', ascending=False)
-EXTRA = list(ok.index[:100])
-uni = pd.DataFrame({'ticker': CORE + EXTRA, 'group': ['core49'] * len(CORE) + ['extra100'] * len(EXTRA)})
-uni = uni.merge(st_.reset_index(), on='ticker', how='left'); uni.to_csv(f'{OUT}/universe_g5.csv', index=False)
-print('universe:', len(CORE), 'core +', len(EXTRA), 'extra (by pre-window dollar volume)')
-TICKERS = CORE + EXTRA + ['SPY', 'QQQ']
-dd = dd[dd.ticker.isin(TICKERS)]
-dd[['date', 'ticker', 'open', 'high', 'low', 'close', 'volume']].to_csv(f'{OUT}/schwab_daily.csv.gz', index=False)
+# --- RESUME: every ticker / timeframe is saved to Drive as soon as it is downloaded (folder _parts). If the run is cut, just re-run this cell
+# (after the login cell): finished pieces are skipped. A run older than 3 days starts fresh (Schwab's window has moved on).
+import json, glob, shutil
+PARTS = f'{OUT}/_parts'; meta_f = f'{PARTS}/run.json'
+meta = json.load(open(meta_f)) if os.path.exists(meta_f) else None
+if meta and (END - dt.datetime.fromisoformat(meta['created'])).days <= 3:
+    START, END = dt.datetime.fromisoformat(meta['start']), dt.datetime.fromisoformat(meta['end']); print('RESUMING run from', meta['created'][:16])
+else:
+    shutil.rmtree(PARTS, ignore_errors=True); os.makedirs(PARTS)
+    json.dump({'start': START.isoformat(), 'end': END.isoformat(), 'created': END.isoformat()}, open(meta_f, 'w')); print('new run')
 
+# --- universe selection from Schwab DAILY bars (frozen once written: universe_g5.csv is never recomputed) ---
+daily_f = f'{PARTS}/daily.csv.gz'
+if os.path.exists(daily_f): dd = pd.read_csv(daily_f)
+else:
+    drow = []
+    for i, tk in enumerate(dict.fromkeys(CORE + POOL + ['SPY', 'QQQ'])):
+        try: c = bars(tk, START - dt.timedelta(days=150), END, 'D')
+        except Exception as ex: c = None; print('skip daily', tk, str(ex)[:60])
+        if c: drow.append(pd.DataFrame(c).assign(ticker=tk))
+        time.sleep(0.6)
+        if i % 50 == 0: print('daily', i, flush=True)
+    dd = pd.concat(drow, ignore_index=True).drop_duplicates(['ticker', 'datetime'])
+    dd['date'] = pd.to_datetime(dd.datetime, unit='ms', utc=True).dt.tz_convert(ET).dt.strftime('%Y-%m-%d'); dd.to_csv(daily_f, index=False)
+uni_f = f'{OUT}/universe_g5.csv'
+if os.path.exists(uni_f):
+    uni = pd.read_csv(uni_f); print('universe (frozen):', len(uni), 'tickers')
+else:
+    pre = dd[dd.date < START.strftime('%Y-%m-%d')].sort_values('date').groupby('ticker').tail(60)
+    st_ = pre.assign(dv=pre.close * pre.volume).groupby('ticker').agg(days=('date', 'size'), px=('close', 'median'), dv=('dv', 'median'))
+    ok = st_[(st_.days >= 60) & (st_.px >= 10) & ~st_.index.isin(CORE + ['SPY', 'QQQ'])].sort_values('dv', ascending=False)
+    EXTRA = list(ok.index[:100])
+    uni = pd.DataFrame({'ticker': CORE + EXTRA, 'group': ['core49'] * len(CORE) + ['extra100'] * len(EXTRA)})
+    uni = uni.merge(st_.reset_index(), on='ticker', how='left'); uni.to_csv(uni_f, index=False)
+    print('universe:', len(CORE), 'core +', len(EXTRA), 'extra (by pre-window dollar volume)')
+TICKERS = uni.ticker.tolist() + ['SPY', 'QQQ']
+dd[dd.ticker.isin(TICKERS)][['date', 'ticker', 'open', 'high', 'low', 'close', 'volume']].to_csv(f'{OUT}/schwab_daily.csv.gz', index=False)
+
+# --- 5 / 15 / 30-min bars, one piece per ticker and timeframe ---
+for freq in (5, 15, 30):
+    for i, tk in enumerate(TICKERS):
+        pf = f'{PARTS}/{freq}_{tk}.csv.gz'
+        if os.path.exists(pf): continue
+        got, st = [], START
+        while st < END:                      # 30-day chunks (safe size per request)
+            en = min(st + dt.timedelta(days=30), END); c = None
+            for attempt in range(3):
+                try: c = bars(tk, st, en, freq); break
+                except Exception as ex: print('retry', tk, freq, str(ex)[:60]); time.sleep(3)
+            if c: got.append(pd.DataFrame(c))
+            st = en; time.sleep(0.6)           # stay well under Schwab's ~120 requests / minute
+        x = pd.concat(got, ignore_index=True) if got else pd.DataFrame(columns=['datetime', 'open', 'high', 'low', 'close', 'volume'])
+        x.assign(ticker=tk).to_csv(pf, index=False)
+        if i % 10 == 0: print(f'{freq}-min {i + 1}/{len(TICKERS)} {tk}', time.strftime('%H:%M'), flush=True)
+
+# --- assemble month files (same columns as the stock5 files) + coverage ---
 done_months = {f[8:15] for f in os.listdir(OUT) if f.startswith('schwab5_')}
-keep_old = sorted(done_months)[:-2]          # refresh only the last 2 saved months
-rows, first_bar = [], {}
-for i, tk in enumerate(TICKERS):
-    st = START
-    while st < END:                          # 30-day chunks (safe size per request)
-        en = min(st + dt.timedelta(days=30), END)
-        c = None
-        for attempt in range(3):
-            try:
-                c = five_min(tk, st, en); break
-            except Exception as ex:
-                print('retry', tk, str(ex)[:60]); time.sleep(3)
-        if c:
-            df = pd.DataFrame(c); df['ticker'] = tk; rows.append(df)
-            first_bar[tk] = min(first_bar.get(tk, 10**15), int(df.datetime.min()))
-        st = en; time.sleep(0.6)               # stay well under Schwab's ~120 requests / minute
-    print(f'{i + 1}/{len(TICKERS)} {tk}', flush=True)
-
-b = pd.concat(rows, ignore_index=True).drop_duplicates(['ticker', 'datetime'])
-b['timestamp'] = pd.to_datetime(b.datetime, unit='ms', utc=True)
-et = b.timestamp.dt.tz_convert(ET); mm = et.dt.hour * 60 + et.dt.minute
-b = b[(mm >= 570) & (mm < 960)]
-b = b[['timestamp', 'ticker', 'open', 'high', 'low', 'close', 'volume']]
-b['month'] = b.timestamp.dt.tz_convert(ET).dt.strftime('%Y-%m')
-for m, g in b.groupby('month'):
-    if m in keep_old: continue
-    g.drop(columns='month').sort_values(['ticker', 'timestamp']).to_csv(f'{OUT}/schwab5_{m}.csv.gz', index=False)
-    print('saved', m, len(g), 'bars')
-fb = pd.Series(first_bar).map(lambda x: pd.Timestamp(x, unit='ms', tz='UTC').tz_convert('America/Los_Angeles').strftime('%Y-%m-%d'))
-print('earliest 5-min bar Schwab returned (PT date): SPY', fb.get('SPY'), '| median ticker', fb.sort_values().iloc[len(fb) // 2])
-pd.DataFrame({'ticker': fb.index, 'first_bar_pt': fb.values}).to_csv(f'{OUT}/schwab5_coverage.csv', index=False)
-
-# 15-min and 30-min bars (same window)
-for freq in (15, 30):
-    rows = []
-    for tk in TICKERS:
-        st = START
-        while st < END:
-            en = min(st + dt.timedelta(days=30), END)
-            try: c = bars(tk, st, en, freq)
-            except Exception as ex: c = None; print('skip', tk, freq, str(ex)[:60]); time.sleep(3)
-            if c: rows.append(pd.DataFrame(c).assign(ticker=tk))
-            st = en; time.sleep(0.6)
-    x = pd.concat(rows, ignore_index=True).drop_duplicates(['ticker', 'datetime'])
-    x['timestamp'] = pd.to_datetime(x.datetime, unit='ms', utc=True); et = x.timestamp.dt.tz_convert(ET); mm = et.dt.hour * 60 + et.dt.minute
-    x = x[(mm >= 570) & (mm < 960)][['timestamp', 'ticker', 'open', 'high', 'low', 'close', 'volume']]
-    x['month'] = x.timestamp.dt.tz_convert(ET).dt.strftime('%Y-%m')
+keep_old = sorted(done_months)[:-2]          # on later monthly re-runs, refresh only the last 2 saved months
+for freq in (5, 15, 30):
+    x = pd.concat([pd.read_csv(f) for f in glob.glob(f'{PARTS}/{freq}_*.csv.gz')], ignore_index=True).dropna(subset=['datetime'])
+    x = x.drop_duplicates(['ticker', 'datetime'])
+    x['timestamp'] = pd.to_datetime(x.datetime.astype('int64'), unit='ms', utc=True); et = x.timestamp.dt.tz_convert(ET); mm = et.dt.hour * 60 + et.dt.minute
+    x = x[(mm >= 570) & (mm < 960)]
+    if freq == 5:
+        fb = x.groupby('ticker').timestamp.min().dt.tz_convert('America/Los_Angeles').dt.strftime('%Y-%m-%d')
+        pd.DataFrame({'ticker': fb.index, 'first_bar_pt': fb.values}).to_csv(f'{OUT}/schwab5_coverage.csv', index=False)
+        print('earliest 5-min bar (PT date): SPY', fb.get('SPY'), '| latest-starting ticker', fb.max())
+    x = x[['timestamp', 'ticker', 'open', 'high', 'low', 'close', 'volume']]; x['month'] = x.timestamp.dt.tz_convert(ET).dt.strftime('%Y-%m')
     for m, g in x.groupby('month'):
         if m in keep_old: continue
         g.drop(columns='month').sort_values(['ticker', 'timestamp']).to_csv(f'{OUT}/schwab{freq}_{m}.csv.gz', index=False)
-    print('saved', freq, 'min bars', len(x), flush=True)
+    print('saved', freq, '-min bars:', len(x), flush=True)
 print('all done:', len(TICKERS), 'tickers')

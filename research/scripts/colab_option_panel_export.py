@@ -103,7 +103,7 @@ print('contracts found', picked.symbol.notna().sum(), 'of', len(picked))
 picked = picked.dropna(subset=['symbol']); picked['month'] = picked.date.str[:7]
 for month, cm in picked.groupby('month'):
     f = f'{OUT}/optpanel_{month}.csv.gz'
-    if os.path.exists(f) or month >= END.strftime('%Y-%m'): continue   # the current month is written once it is complete
+    if os.path.exists(f) and month < END.strftime('%Y-%m'): continue   # finished months are skipped; the current month is always refreshed
     parts = []
     for d, g in cm.groupby('date'):
         n = nxt.get(d) or d
