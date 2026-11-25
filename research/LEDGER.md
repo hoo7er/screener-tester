@@ -1590,3 +1590,25 @@ Day winner = best score in its category (ties share). This is a scoreboard, NOT 
 no frozen rule changes, and the pre-registered 60-day decisions remain the only verdicts. `top5_fwd_h8.py` now also writes per-signal P1/P2 outcomes to its
 `_signals.csv` (additive; summary output verified identical). First build (4 forward days): days won H10 2, H13 1, H14 1, H8 1, OLD top5 1, random 0; P1 net per signal
 H10 +0.29 (n 7), H13 +0.11 (n 9), OLD top5 -0.10 (n 20), random -0.30 (n 20). Paper (1 day): P3 +12.2 %, P0/P1/P2/P4 -2.4 %.
+
+## Pre-registration 2026-11-25 (PT) -- ULTIMATE TEST of the research agent (user request; BEFORE any computation; stages A, B, C)
+**Stage A -- AUDIT of the agent's daily pipeline (no outcomes are optimised; pass = all checks exact).**
+A1 independent re-scoring: a separate implementation (`audit_independent.py`, written without reusing the scoring code) recomputes P1 / P2 right-first / wrong-first for every forward
+top-5 and random-control signal from raw data/bars; must match `top5_fwd_h8.py` per signal 100 % (pending = pending).
+A2 planted signals: synthetic ticker(s) with hand-built bar paths of known outcome (right-first, wrong-first, neither, both in one bar = neither, P2 next-day, incomplete = pending),
+injected into a COPY of the forward data; both implementations must return exactly the planted answers.
+A3 look-ahead: re-run `checklist_v2_fwd.py` (H13 / H14 picks) and the H8 1H-squeeze state with all bars after each day's 07:00 PT signal removed; picks and states must be identical.
+Any mismatch is reported and fixed in the open (old numbers kept in the ledger, corrected ones labelled).
+**Stage B -- ONE final combined strategy on history (single primary; no tuning; run by the Opus task once the inputs are in hand).**
+U1 = P0 (v2 top 5 at 07:00 PT, ~7-DTE ATM, IV < HV, VWAP stop + hold while the 5-min trend fires, sell by 12:45 PT, skip SPY-gap days >= 1 %, -40 % catastrophe)
++ the -20 % daily loss limit (P7) + LIQUIDITY: the top 5 is re-ranked among tickers whose median ATM ~7-DTE option-bar volume over the prior 20 trading days is >= that day's
+universe median (known before the open; fills up to 5). User cost model (entry mid + 1/4 spread, exits at the bid, targets at the limit). Primary = 8 % spread, ATM.
+Pass (all required): avg per trade > 0 AND monthly net > 0 at 8 % in fit (< 2025-12-30) AND CHECK (2025-12-30 .. 2026-11-20); CHECK n >= 100 trades / >= 30 days;
+>= half of CHECK months positive; beats P0 on the same days (day-clustered sign-flip p < 0.10); still > 0 without the top 1 % of trades. Reported, not part of the pass:
+delta 0.35, 5 / 6.5 % and 10 % stress, year by year. Even a pass is only a candidate: it must then hold on the paper bench (>= 60 trading days) before any claim.
+B2 vendor cross-check (data integrity, not a strategy test): v2 top-5 picks and P1 / P2 outcomes recomputed on the user's fresh Schwab 5-min pull (~9 months, about 2026-02 .. 2026-11)
+vs the existing bars on the same days; agreement of P1 outcomes must be >= 95 %. NOTE: the Schwab pull overlaps the CHECK period -- it is NOT a new holdout.
+**Stage C -- FORWARD TOURNAMENT (verdict once, at 60 qualifying forward days of H13 / H14, i.e. counted from 2026-11-23).** Streams: OLD top 5, H7, H8, H10, H13, H14 (+ H9 / H11
+once scorable) vs the random same-side control, and the paper rule sets P0-P7 (P6 alone). Direction: P1 net per signal vs random, day-clustered sign-flip, BH over all direction
+streams, q < 0.05, AND P2 net > 0. Paper: each Pn vs P0 paired (as registered 2026-11-24) and P0's own average after real costs > 0. The winners catalog is the running
+scoreboard; only this one-time verdict counts. If nothing passes, the ledger says so plainly.
