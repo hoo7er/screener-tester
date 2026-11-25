@@ -1622,3 +1622,26 @@ scoreboard; only this one-time verdict counts. If nothing passes, the ledger say
   counts) and the H8 1H-squeeze state is identical for all 40 signals (Nov 19, 20, 23, 24). No future data enters the picks.
 - Observation (not a bug): the frozen P2 stays pending until the next trading day's bars exist even if +/-2 % was already hit on the signal day; it only delays scoring.
 Results: `research/results/audit_stageA.csv`.
+
+### Amendment 2026-11-25 (PT) to Stage B -- user: "all signals for entry must use the 5-min chart", keep the 15-min if it helps, "try all the indicators and strategies separately or together ... thousands of variations ... the goal is just net profit" (BEFORE any Stage B computation; U1 above is replaced by the grand grid G5 and kept inside it as one variant)
+**Objective:** monthly NET profit after the user's cost model (entry mid + 1/4 spread, exits at the bid, targets at the limit), equal premium per trade; primary spread 8 %.
+**Grid G5 (every combination; expected ~20-40k variants):**
+- Entry TRIGGER, always on the 5-MIN chart (each alone and every pair / triple): squeeze fired after >= 4 orange/red dots; squeeze coiled (orange/red now); momentum aqua (CALL) / red (PUT);
+  momentum turning (yellow -> CALL, blue -> PUT); HMA-Kahlman ribbon colour; price vs ribbon; VWAP side; VWAP pullback-retest (V2 rule); opening-range (06:30-07:00 PT) breakout;
+  relative strength vs SPY since the open; volume >= 20-bar average; checklist v2 score >= 4 of 5 (5-min step 6).
+- CONFIRMATION filter (same indicator families, including the trigger's own): none / 15-min / 1H / 15-min AND 1H -- the 15-min is NOT dropped; the data decide whether it adds.
+- Entry time: (a) fixed 07:00 PT ranking, top 5; (b) first qualifying 5-min bar 07:00-09:30 PT, max 5 trades per day, first come first served. (User did not choose; both run.)
+- Selection: top 5 / top 3 / top 1 by opp; liquidity filter (prior-20-day option volume >= universe median) on / off; per-ticker gap filter <= 1 ATR (as live).
+- Day filter: none / skip SPY-gap days (>= 1 %).
+- Contract: ~7-DTE ATM / ~7-DTE delta 0.30 / ~21-DTE ATM; IV < HV20 on / off.
+- Exit: VWAP stop + hold while the 5-min trend fires (floor +16); T15/S20; T20/S25; trail 10 after +15; 0.25 x ATR10 stock stop + hold; each with flat 12:45 PT same day vs time stop day 2 12:45 PT; -40 % catastrophe stop always.
+**Protocol (multiple-testing safe):** discovery = FIT only (2024-03 .. 2025-12-29). Keep variants with fit n >= 150 trades / >= 40 days; select the 25 with the highest fit monthly net at 8 %
+(max 3 per entry-trigger family, so one idea cannot fill the list). Only those 25 are opened on CHECK (2025-12-30 .. 2026-11-20). PASS = CHECK avg per trade > 0 AND monthly net > 0 at 8 %,
+>= half of CHECK months positive, CHECK n >= 100 / 30 days, > 0 without the top 1 % of trades, beats the random same-side control on the same days (day-clustered sign-flip), BH over the 25, q < 0.10.
+Selection-bias check: the same pipeline is run on the random control with shuffled signal dates (200 permutations) to show what the best-of-grid looks like by luck; a pass must beat the
+95th percentile of that null in CHECK. Reported for every variant (no pass role): 5 / 6.5 / 10 % spread, win %, avg win / loss, months positive, worst month, year by year.
+**Honesty notes:** CHECK has been looked at in earlier tests, so it is no longer a clean holdout; forward days (>= 2026-11-23) are never used here. Any pass is only a candidate for
+the paper bench (one rule set per survivor, >= 60 trading days) -- the forward result is the real test. Earlier grids (~2.6M variations, 89,500 in the MTF grid) found no survivor.
+**Data needed:** (1) a universal 5-min OPTION panel (all 49 tickers, every day, ATM + delta 0.30 calls and puts, ~7 and ~21 DTE, Alpaca) because the existing option exports only cover
+contracts the old picks chose -- cell `colab_option_panel_export.py`; (2) the user's fresh Schwab 5-min stock pull (~9 months incl. SPY / QQQ) for the vendor cross-check B2 and to
+extend the 5-min stock history -- cell `colab_schwab_5min_pull.py`. Stage B runs when both exist.
