@@ -1,0 +1,10 @@
+check,date,n,identical,n_truncated
+"A1 independent re-score (P1/P2 r/w per signal, 4 cols)",2026-11-19..24,40,40,
+A2 planted ZZZA-ZZZG frozen top5_fwd_h8,2026-11-23..24,7,7,
+A2 planted ZZZA-ZZZG audit_independent,2026-11-23..24,7,7,
+A3b h1_sq,2026-11-19,10,10,
+A3b h1_sq,2026-11-20,10,10,
+A3b h1_sq,2026-11-23,10,10,
+A3a H13/H14 picks,2026-11-23,5,5,5.0
+A3b h1_sq,2026-11-24,10,10,
+A3a H13/H14 picks,2026-11-24,9,9,9.0

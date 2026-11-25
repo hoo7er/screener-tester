@@ -1612,3 +1612,13 @@ vs the existing bars on the same days; agreement of P1 outcomes must be >= 95 %.
 once scorable) vs the random same-side control, and the paper rule sets P0-P7 (P6 alone). Direction: P1 net per signal vs random, day-clustered sign-flip, BH over all direction
 streams, q < 0.05, AND P2 net > 0. Paper: each Pn vs P0 paired (as registered 2026-11-24) and P0's own average after real costs > 0. The winners catalog is the running
 scoreboard; only this one-time verdict counts. If nothing passes, the ledger says so plainly.
+
+### Result 2026-11-25 (PT) -- Stage A audit of the daily pipeline: all checks PASS (no bug found)
+- A1 independent re-scoring (`audit_independent.py`, written from the rule text): 40 of 40 forward top-5 / random-control signals (Nov 19-24) identical to `top5_fwd_h8.py`
+  on all four outcomes (P1 right / wrong, P2 right / wrong, pending = pending).
+- A2 planted signals (7 synthetic tickers ZZZA-ZZZG, Nov 23-24: right-first, wrong-first, neither, both sides in one bar, a hit after the 16-bar window (PUT), P2 decided next day,
+  P2 pending on an incomplete next day, P1 + P2 pending on an incomplete signal day): frozen script 7 / 7 and independent script 7 / 7 exactly as planted.
+- A3 look-ahead: with every bar after each day's 07:00 PT signal bar removed (and later days dropped), the H13 / H14 picks are identical (Nov 23: 5 / 5, Nov 24: 9 / 9, incl. checklist
+  counts) and the H8 1H-squeeze state is identical for all 40 signals (Nov 19, 20, 23, 24). No future data enters the picks.
+- Observation (not a bug): the frozen P2 stays pending until the next trading day's bars exist even if +/-2 % was already hit on the signal day; it only delays scoring.
+Results: `research/results/audit_stageA.csv`.
