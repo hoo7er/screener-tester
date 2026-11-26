@@ -138,3 +138,17 @@ Why: the confirmed trades give up the early move and still get VWAP-stopped soon
 - Cost lever: real Schwab spreads at entry vs time of day show 06:30-07:30 PT is the widest slot; a later fixed entry with the same picks was tested (top5_entry_times) -- no new test unless
   real-quote data grow.
 No paper rule set proposed (nothing passed).
+
+## Pre-registration 2026-11-26 15:40 PT -- PROFIT-TARGET EXITS on P0 (user: "can you add or are you testing other profit target exits?"; BEFORE computing; script `research/improve/target_exits.py`)
+Already tested (not repeated): T5 / T8 / T10 / T12 / T15 plain, T15 + hold, half +8 / half hold (winrate_vwap, older symmetric cost model), T20/S18 and trail a10-15 on older signals without VWAP.
+Base = P0 entries and stops unchanged (v2 top 5 at 07:00 PT, A ~7 DTE, IV < HV, skip SPY-gap days, VWAP stop until the target is reached, -40 % catastrophe, sell by 12:45 PT day 0).
+ONE change per variant -- what happens at the profit target:
+- X1 T20 + hold while 5-min momentum is strong, floor +21 (as P0 with +20 instead of +15).   X2 T25 + hold, floor +26.   X3 T30 + hold, floor +31.
+- X4 plain resting limit +25 % (no hold).   X5 plain resting limit +35 %.
+- X6 scale-out: half at a +15 % limit, the other half at a +30 % limit; the open half keeps the P0 stops (VWAP stop off once the first half filled, floor +16 for it).
+- X7 trail after +15 %: floor = peak high - 10 points (instead of hold-while-firing), exit when an option bar's low touches the floor.
+- X8 stock target: sell at the next option bar's open after a 5-min stock close >= 0.5 x ATR10 (daily, prior 10 days) in the trade's direction from the entry price.
+Costs = user model: entry mid + 1/4 spread; limit-target fills (X4, X5, X6 legs, P0's plain +15 sale) pay no exit cost; every other exit sells at the bid (0.5 x spread); spreads 5 / 6.5 / 8 %, 10 % market both ways stress.
+Contract ATM primary (delta 0.35 reported). Pass (per variant): avg per trade > 0 AND summed monthly net > 0 at 5, 6.5 AND 8 % in fit AND CHECK; CHECK n >= 100 / 30 days;
+beats P0 on the SAME trades: day-clustered one-sided sign-flip on per-day mean paired differences at 8 %, BH q < 0.10 over the 8. Reported: win %, avg win / loss, months positive,
+median / worst month, years, 10 % stress, without the top 1 % of trades, exit mix.
