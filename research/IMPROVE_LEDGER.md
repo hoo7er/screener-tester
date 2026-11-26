@@ -87,3 +87,16 @@ Reported: win %, avg win, avg loss, avg per trade, months positive / total, medi
 Descriptive add-on (no pass role): P0 trades closed by the VWAP rule on the 1st / 2nd option bar after entry: count, share, avg net at 6.5 %.
 Honesty notes: CHECK has been looked at by earlier tests (not a clean holdout); S1 is motivated by a lead seen in an earlier test that used CHECK; the base is negative (-4.4 % per trade at
 6.5 %), so a day filter alone is expected to fail the profitability part -- reported plainly either way.
+
+## Pre-registration 2026-11-25 17:15 PT -- CONFIRM-THEN-ENTER on P0 (BEFORE computing it; script `research/improve/confirm_entry.py`)
+Motivation (descriptive, from the stress-filter run's P0 exit reasons, history only): 377 of 1,167 P0 trades (32 %) are closed by the VWAP rule on the first 5-min bar after entry,
+avg -10.2 % net at 6.5 % (-5.3 % before costs) = 73 % of P0's total net loss; P0 before costs is ~+0.2 % per trade. The cushion / not-extended / pullback entries in `winrate_vwap.py`
+filtered on the price AT the signal; waiting for the next bar's close was not tested.
+Rules (one change vs P0; same picks, IV < HV gate as P0 at 07:00 PT, SPY-gap skip, exits, costs):
+- C1: after the 07:00 PT signal, wait for the 07:00-07:05 PT 5-min stock bar to close. Enter at the first option bar at/after 07:05 PT ONLY if that bar closed on the trade's side of
+  session VWAP (CALL above, PUT below); otherwise no trade.
+- C2: wait for TWO bars (07:00-07:05 and 07:05-07:10 PT); enter at the first option bar at/after 07:10 PT only if both closed on the trade's side of VWAP.
+Exits from the new entry exactly as P0 (VWAP stop on stock bars closed after the entry, +15 % -> hold while 5-min strong, floor +16, -40 %, sell by 12:45 PT).
+Family = 2 (C1, C2), contract ATM primary (delta 0.35 reported). Pass = the same rule as the stress-filter pre-registration (avg per trade > 0 and summed monthly net > 0 at 5 / 6.5 / 8 %
+in fit AND CHECK; CHECK n >= 100 / 30 days; day-level paired difference vs P0 one-sided sign-flip at 8 %, BH q < 0.10). Because skipping trades of a losing strategy 'beats' it trivially,
+also reported (no pass role): per-trade change vs a null that drops the same number of random P0 trades (2,000 draws). Same reporting list as before.
