@@ -152,3 +152,16 @@ Costs = user model: entry mid + 1/4 spread; limit-target fills (X4, X5, X6 legs,
 Contract ATM primary (delta 0.35 reported). Pass (per variant): avg per trade > 0 AND summed monthly net > 0 at 5, 6.5 AND 8 % in fit AND CHECK; CHECK n >= 100 / 30 days;
 beats P0 on the SAME trades: day-clustered one-sided sign-flip on per-day mean paired differences at 8 %, BH q < 0.10 over the 8. Reported: win %, avg win / loss, months positive,
 median / worst month, years, 10 % stress, without the top 1 % of trades, exit mix.
+
+### Result 2026-11-26 (PT) -- PROFIT-TARGET EXITS X1-X8 on P0: 0 of 8 pass; best changes are +0.3 to +0.9 point per trade, all still negative
+Script `research/improve/target_exits.py`; tables `research/improve/target_exits.csv`, `target_exits_mix.csv`. Base P0 reproduces the ledger (ATM 8 %: -5.57, fit -6.44 / CHECK -3.95; 1,167 trades).
+ATM, avg per trade (fit / CHECK) at 8 %; win / avg win / avg loss at 6.5 %; months positive of 33 at 6.5 %; paired vs P0 on the same trades (fit / CHECK), p, q:
+- P0 T15 + hold: -6.44 / -3.95; 35.6 / +16.4 / -16.0; 6.
+- X1 T20 + hold: -6.19 / -3.77; 32.8 / +20.1 / -16.2; 6; +0.25 / +0.18, p 0.14.   X2 T25 + hold: -6.37 / -3.23; 7; +0.08 / +0.72, p 0.15.   X3 T30 + hold: -6.46 / -3.10; 8; -0.02 / +0.84, p 0.33.
+- X4 limit +25: -6.49 / -3.47; 6.   X5 limit +35: -6.34 / -3.09; 28.3 / +25.6 / -16.0; 10; +0.11 / +0.85, p 0.19.
+- X6 half +15 / half +30: -6.59 / -3.82; 37.5 % win (highest); 5.   X7 trail 10 after +15: -6.06 / -3.88; 4; +0.38 / +0.06.   X8 stock +0.5 ATR10: -6.64 / -3.35; 26.0 / +27.9 / -15.7; 9.
+- 5 % spread: best CHECK X3 -0.92 (fit -4.29); 10 % stress: all -7.1 to -11.4. Without the top 1 % of trades: all -6.2 to -6.8 at 8 %. Min q 0.37.
+- delta 0.35: X1 (+0.55 / +0.54, p 0.05) and X3 (+0.85 / +0.42, p 0.05) improve in both periods but stay at -5.3 to -5.5 % per trade at 8 % (q 0.37-0.40; reference only).
+Why exits cannot fix it: 58 % of trades are VWAP-stopped before reaching ANY target (avg -13.4 % at 6.5 %); a target only changes the ~40 % that survive. Higher targets
+lower the win rate about as much as they raise the average win. The lever is still entry selection (fewer first-bar VWAP stops), not the target.
+No paper rule set proposed.
