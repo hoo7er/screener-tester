@@ -32,7 +32,7 @@ print('option panel tickers:', len(TICKERS))
 _cov = '/content/drive/MyDrive/screener_results/bars_5min_schwab/schwab5_coverage.csv'
 _fb = pd.read_csv(_cov).first_bar_pt.dropna().sort_values().tolist() if os.path.exists(_cov) else ['2026-02-01']
 START = pd.Timestamp(_fb[len(_fb) // 2], tz=NY)   # the date most tickers start (a late-listed ticker like SPCX simply has fewer days)
-print('option panel from', START.date())
+print('option panel from', START.date(), '(should say 2026-03-10)')
 END = pd.Timestamp.now(tz=NY).normalize() - pd.Timedelta(days=1)
 
 # 1) daily stock bars -> open and HV20 per ticker / day
@@ -69,7 +69,7 @@ def targets():
 # 2) listed contracts (chain cache per ticker) -> nearest strike to each target
 ck = f'{OUT}/panel_contracts.csv'
 picked = pd.read_csv(ck) if os.path.exists(ck) else None
-if picked is not None and not (set(TICKERS) <= set(picked.ticker) and picked.date.max() >= days[-1]):
+if picked is not None and not (set(TICKERS) <= set(picked.ticker) and picked.date.max() >= days[-1] and picked.date.min() <= days[0]):   # also rebuild if it starts too late
     print('panel_contracts.csv is from an older / smaller run -> rebuilding it (cached chains are reused)')
     os.replace(ck, f'{OUT}/panel_contracts_old.csv'); picked = None
 if picked is None:
