@@ -100,3 +100,41 @@ Exits from the new entry exactly as P0 (VWAP stop on stock bars closed after the
 Family = 2 (C1, C2), contract ATM primary (delta 0.35 reported). Pass = the same rule as the stress-filter pre-registration (avg per trade > 0 and summed monthly net > 0 at 5 / 6.5 / 8 %
 in fit AND CHECK; CHECK n >= 100 / 30 days; day-level paired difference vs P0 one-sided sign-flip at 8 %, BH q < 0.10). Because skipping trades of a losing strategy 'beats' it trivially,
 also reported (no pass role): per-trade change vs a null that drops the same number of random P0 trades (2,000 draws). Same reporting list as before.
+
+### Result 2026-11-25 (PT) -- PRE-OPEN STRESS DAY FILTERS + SPY ALIGNMENT on P0: 0 of 5 pass; no filter picks bad days better than chance
+Script `research/improve/stress_filters.py` (loader = firewall copy `vwap_smart_fw.py`; feature panel rebuilt by `build_feat.py`); tables `research/improve/stress_filters*.csv`, `null_dayskip.csv`.
+Data dated < 2026-11-21 only. Base P0 reproduces the ledger exactly (ATM, 8 %: 1,167 trades / 525 days, -5.57 % per trade, fit -6.44 / CHECK -3.95).
+ATM, user cost model, avg per trade (fit / CHECK) at 6.5 % | 8 %; win / avg win / avg loss at 6.5 %; months positive of 33 at 6.5 %:
+- P0: -5.37 / -2.85 | -6.44 / -3.95; 35.6 / +16.4 / -16.0; 6. Worst month -486, median -152 (6.5 %).
+- F1 skip VIX9D/VIX >= 1.00 (85 days): -5.14 / -2.24 | -6.22 / -3.34; 36.4 / +16.3 / -15.8; 8.
+- F2 skip VIX up >= 10 % (45 days): -4.90 / -2.72 | -5.97 / -3.81; 5.   F3 skip VVIX >= 107.2 (fit p80; 84 days): -4.81 / -2.71 | -5.89 / -3.80; 6.
+- S1 against SPY's 06:30-07:00 move (539 trades): -6.12 / -2.31 | -7.18 / -3.40; S2 with SPY (628): -4.70 / -3.28 | -5.78 / -4.38 -> S1 / S2 flip sign between fit and CHECK (noise).
+- 10 % stress: every variant -9.4 to -10.2. Without the top 1 % of trades every variant -5.3 to -6.8 at 8 %. delta 0.35: F1 / F2 no help, F3 +0.5 pt, S1/S2 again flip.
+Pass: 0 of 5 (every average and monthly sum is negative at every spread; the paired day test has p ~0 only because skipping days of a losing strategy always 'beats' it).
+Descriptive null (drop the same number of RANDOM P0 days, 2,000 draws, change in avg per trade at 8 %): F1 fit +0.23 (null p95 +0.70, p 0.33) / CHECK +0.60 (p95 +0.61, p 0.05);
+F2 fit +0.47 (p 0.05) / CHECK +0.13 (p 0.38); F3 fit +0.56 (p 0.09) / CHECK +0.15 (p 0.41). No filter beats random day-skipping in both periods. No change recommended.
+
+### Result 2026-11-25 (PT) -- CONFIRM-THEN-ENTER (C1 / C2) on P0: 0 of 2 pass; waiting for confirmation is WORSE per trade
+(Correction: the pre-registration heading says 17:15 PT; it was committed at 16:58 PT, before any C1/C2 computation.) Script `research/improve/confirm_entry.py`, table `confirm_entry.csv`.
+Implementation bug found and fixed before reporting: v1 dropped every trade whose first option print came >= 5 min after the signal (520 of 1,167!) instead of checking the stock bars;
+v1 numbers kept in `confirm_entry_v1_bug.csv` (also negative: C1 -6.35 at 8 %). Corrected rule checks the 07:00-07:05 (C2: and 07:05-07:10) PT stock bar closes vs VWAP.
+ATM, avg per trade (fit / CHECK), 6.5 % | 8 %; gross before costs; trades:
+- P0 -5.37 / -2.85 | -6.44 / -3.95; gross +0.19; 1,167.   C1 -6.86 / -3.64 | -7.92 / -4.72; gross -1.13; 788 (win 37.2, +15.5 / -18.3, 6 / 33 months positive).
+- C2 -6.94 / -4.60 | -7.99 / -5.65; gross -1.55; 673. Random-drop null p95 at 8 %: fit -5.49 / CHECK -2.82 -> C1 / C2 are BELOW chance. delta 0.35 the same (C1 -6.41 vs -6.01).
+Why: the confirmed trades give up the early move and still get VWAP-stopped soon after (154 of 788 C1 trades on the next bar, avg -13 %); the first-bar losers are not avoidable this way.
+
+**Insights from this run (history, for the user):**
+- P0 is ~break-even BEFORE costs (+0.19 % per trade, ATM). The user's costs (4.9 points at 6.5 %, 6 points at 8 %) are the whole loss -> any fix must raise the gross edge by >= 5 points
+  or cut costs; day filters and entry delays move it by < 1 point.
+- Exit mix of P0 (ATM, 6.5 %): 32 % of trades are VWAP-stopped on the first 5-min bar after entry (avg -10.2 % net, -5.3 gross) = 73 % of the total net loss; other VWAP stops 26 % (-17.3);
+  the +15 % hold exits 23 % (+14.8) and target sells 6 % (+13.4) earn everything; flat-12:45 exits 11 % (-6.0).
+- Data caveat: 45 % of P0 history trades (520 of 1,167) have no option print in the first 5 min after the 07:00 PT signal (some hours later or the next day) -> the history fills
+  on illiquid contracts are later than a live 07:00 fill; this argues again for a liquidity gate (Stage B / U1 in LEDGER.md covers it).
+- Forward paper bench: 1 trade day, 1 contract pair -> nothing can be said; 80 % of that day's picks were blocked by IV >= HV or spread > 8 %.
+
+**Backlog update:** tested and closed: VIX term structure / VIX spike / VVIX day filters, SPY alignment at 07:00, confirm-then-enter (1 or 2 bars). Open (next runs):
+- Contract delta 0.20 / 0.27 vs ATM / 0.35 with P0 (needs a Colab export; not built yet -- next run builds the target list + cell under research/improve/).
+- Gross-edge levers only (costs are the whole loss): concentration (top 1-2 picks) and holding period remain; replacement picks only if the base turns positive.
+- Cost lever: real Schwab spreads at entry vs time of day show 06:30-07:30 PT is the widest slot; a later fixed entry with the same picks was tested (top5_entry_times) -- no new test unless
+  real-quote data grow.
+No paper rule set proposed (nothing passed).
