@@ -1,0 +1,2 @@
+days,picks_schwab,picks_old,picks_both,pick_overlap_pct,union_scored,P1_agreement_pct,P1_agreement_common_picks_pct,PASS
+163,815,815,789,93.81688466111771,841,99.76218787158146,99.74651457541192,True

@@ -220,10 +220,10 @@ def step_options():
         log('option bars', os.path.basename(f), int(m.sum()))
     # stock grids per contract-day row (side-specific signals at the PRIOR closed stock bar)
     SG = pd.read_pickle(f'{WORK}/stockgrid.pkl'); DD = pd.read_pickle(f'{WORK}/daily.pkl')
-    SC = np.full((NR, 156), np.nan, np.float32); SVW = SC.copy(); SLO = SC.copy(); SHI = SC.copy(); SMC = np.full((NR, 156), '', dtype='<U6')
+    SC = np.full((NR, 156), np.nan, np.float32); SVW = SC.copy(); SLO = SC.copy(); SHI = SC.copy(); SMC = np.zeros((NR, 156), np.int8)
     for tk, g in SG.items():
         if tk not in TI_: continue
-        byd = {d: x for d, x in g.groupby('d')}
+        g = g.assign(mcc=np.where(g.mc.values == 'aqua', 1, np.where(g.mc.values == 'red', 2, 0)).astype(np.int8)); byd = {d: x for d, x in g.groupby('d')}
         rows = np.where(ct.ticker.values == tk)[0]
         for i in rows:
             d = ct.date.iat[i]
@@ -231,12 +231,12 @@ def step_options():
                 x = byd.get(dd_)
                 if x is None: continue
                 s = x.slot.values + 78 * k; ok = (s >= 78 * k) & (s < 78 * (k + 1))
-                SC[i, s[ok]] = x.c.values[ok]; SVW[i, s[ok]] = x.vw.values[ok]; SLO[i, s[ok]] = x.l.values[ok]; SHI[i, s[ok]] = x.h.values[ok]; SMC[i, s[ok]] = x.mc.values[ok]
+                SC[i, s[ok]] = x.c.values[ok]; SVW[i, s[ok]] = x.vw.values[ok]; SLO[i, s[ok]] = x.l.values[ok]; SHI[i, s[ok]] = x.h.values[ok]; SMC[i, s[ok]] = x.mcc.values[ok]
     sgn = np.where(ct.side_i.values == 0, 1, -1)
     # signal at option slot j uses stock bar j-1 (closed before the option bar opens)
-    prevc = np.c_[np.full(NR, np.nan), SC[:, :-1]]; prevvw = np.c_[np.full(NR, np.nan), SVW[:, :-1]]; prevmc = np.c_[np.full(NR, ''), SMC[:, :-1]]
+    prevc = np.c_[np.full(NR, np.nan), SC[:, :-1]]; prevvw = np.c_[np.full(NR, np.nan), SVW[:, :-1]]; prevmc = np.c_[np.zeros(NR, np.int8), SMC[:, :-1]]
     VWW = (sgn[:, None] * (prevc - prevvw)) < 0
-    S5 = np.where(sgn[:, None] > 0, prevmc == 'aqua', prevmc == 'red')
+    S5 = np.where(sgn[:, None] > 0, prevmc == 1, prevmc == 2); del SMC, prevmc
     atr10 = np.array([DD[t].atr10.get(d, np.nan) if t in DD else np.nan for t, d in zip(ct.ticker.values, ct.date.values)])
     hv20 = np.array([DD[t].hv20.get(d, np.nan) if t in DD else np.nan for t, d in zip(ct.ticker.values, ct.date.values)])
     slots = np.arange(156); bdg = (slots >= 78).astype(int); mng = 570 + (slots % 78) * 5

@@ -1722,7 +1722,7 @@ Leaderboard so far (P1 net per signal): H11 GV-B +0.45 (n 80), H9 +0.50 (n 4), H
 **Next:** Stage B runs once the 100-name Schwab pull finishes and the option panel is re-run for 2026-03-10..2026-11-20 on all ~149 names (then: write `grid_g5.py`, slice test, run, B2). Keep the daily tally.
 No PR (nothing passes). Files: `research/results/2026-11-25_1429_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`, `research/WINNERS.md`.
 
-### Stage B implementation notes (2026-11-25 23:40 PT; written BEFORE any Stage B outcome was computed; script `research/scripts/grid_g5.py`, B2 `grid_g5_b2.py`)
+### Stage B implementation notes (2026-11-25 23:25 PT; written BEFORE any Stage B outcome was computed; script `research/scripts/grid_g5.py`, B2 `grid_g5_b2.py`)
 Inputs complete: Schwab 5 / 15 / 30-min + daily for 149 names + SPY / QQQ (150 from 2026-03-10, SPCX from 06-12); option panel (Alpaca, the one non-Schwab input) 2026-03-10..11-25, 151 names,
 9 month files. PERIOD 2026-03-10..2026-11-20 = 179 trading days; FIT = first 119 (to 2026-08-27), CHECK = last 60 (2026-08-28..11-20). The text of the pre-registration needed
 these concrete readings (fixed now, never changed after a number is seen):
