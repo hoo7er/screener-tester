@@ -1745,3 +1745,17 @@ these concrete readings (fixed now, never changed after a number is seen):
   Permutation null = 200 date permutations (within FIT and within CHECK) of every selection set's picks, the same FIT selection, statistic = the best CHECK monthly net of
   its 25; a pass must exceed the 95th percentile of that statistic. Universes: all 149 names and core 49 run as separate, complete pipelines.
 - Indicator warmup: the 1H panel needs ~9 trading days of Schwab bars, so the checklist / opp exist from 2026-03-23; earlier FIT days have no picks (rule unchanged).
+
+## Run 2026-11-26 14:40 PT (Thanksgiving, US market closed -- no new forward day; scripts `top5_fwd_h8.py`, `h10_h11_fwd.py`, `h9_fwd.py`, `checklist_v2_fwd.py`, `daily_winners.py` re-run, outputs identical to Nov 25)
+**Stage B data / run status: exports present on Drive but 2 files NOT downloadable here -> Stage B (grid G5) not run; nothing of the grid was computed.** Schwab 5 / 15 / 30-min 2026-03..11 + daily + universe_g5 (150 names)
++ coverage downloaded complete (sizes match Drive). Option panel (Alpaca, the one non-Schwab input): months 2026-03..11 present on Drive, but `optpanel_2026-10.csv.gz` (10.9 MB, CHECK period) and
+`panel_contracts.csv` (13.0 MB) exceed the Drive connector's 10 MB download limit, so contracts-found share cannot be checked and the options step cannot run. Not worked around (no reconstructed
+contract table, no partial-October run: that would not be the registered data). Needed from the user: re-save `panel_contracts.csv` gzipped (e.g. `panel_contracts_all.csv.gz`) and split
+`optpanel_2026-10.csv.gz` into two files under 10 MB (e.g. `optpanel_2026-10a` / `-10b` by entry_date); `grid_g5.py` reads `panel_contracts_*.csv.gz` and `optpanel_*.csv.gz`, so no rule changes. B2 already PASSED (Nov 25: P1 agreement 99.8 %).
+
+**Forward (all unchanged; no session today):** top-5 direction 5 days / 25 signals -- 07:00 PT P1 right 40.0 % [23-59] / wrong 28.0 % vs random 28 / 44; 08:00 24 / 44 vs 36 / 28; 09:00 20 / 44 vs 44 / 28;
+H7 (n 12) 50.0 / 25.0 %; H8 (n 7) 0 / 42.9 %. H13 3 days / 14 picks P1 42.9 / 21.4 % (edge +27.7 pt), H14 8 picks 50.0 / 25.0 % (+41.5), H13b 12 picks 41.7 / 8.3 % (+40.6). H9 4 days 3 / 1; H10 7 triggers; H11 GV-B 80 triggers (clustered).
+All too early, no conclusion. Nov 25 P2 stays pending until Nov 27 (half day) bars exist.
+**Real spreads:** no new Schwab logger, tradability or paper file since Nov 25 (Drive search: nothing modified after the last entry) -> cumulative figures as on Nov 25 (~9-11 % at ~7-DTE entries, first hour worst).
+**Day winners:** none (holiday); catalog unchanged. **New data check:** nothing new in `screener_results` -> no new test.
+**Next:** once the two files are re-saved under 10 MB: download, slice test, run `grid_g5.py` (features -> options -> grid all / core49 -> null), append the result here. No PR (nothing passes).
