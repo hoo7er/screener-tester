@@ -178,3 +178,16 @@ Protocol (multiple-testing safe): DISCOVERY on FIT only (< 2025-12-30): eligible
 4 per exit rule. ONLY those 20 are opened on CHECK. PASS = avg per trade > 0 AND summed monthly net > 0 at 5 / 6.5 / 8 % in fit AND CHECK; CHECK n >= 100 / 30 days; > 0 without the top 1 %
 of trades; beats P0 on the same days (per-day mean net of the variant minus P0's per-day mean net on the days both trade, one-sided day-clustered sign-flip at 8 %), BH q < 0.10 over the 20.
 Selection-bias report (no pass role): rank correlation of fit vs CHECK average across all eligible variants, and the share of all variants with CHECK average > 0.
+
+### Result 2026-11-26 (PT) -- COMBINATION GRID C1: 0 of 20 pass; fit rankings do not carry into CHECK (rank correlation -0.05)
+(The pre-registration heading says 16:05 PT; it was committed at 15:48 PT, before any grid computation.) Script `research/improve/combo_grid.py`; tables `combo_grid_all.csv.gz` (all 15,552 variants:
+fit n / avg and CHECK n / avg at 8 %), `combo_grid_top20.csv` (the 20 opened on CHECK + P0), `combo_grid_summary.csv`.
+- 15,552 variants, 11,430 eligible (fit n >= 150 / 40 days). Only 0.24 % of eligible variants are > 0 in FIT at 8 %, 0.77 % in CHECK. Fit-vs-CHECK rank correlation -0.05: being good in fit
+  says nothing about CHECK -> the grid is mostly noise around a negative mean.
+- The fit top 20 all share one corner: delta 0.35, NO IV gate, skip VIX9D/VIX >= 1, trade WITH SPY's 06:30-07:00 move, picks also chosen by the OLD checklist (~235 fit / ~120 CHECK trades).
+  Best fit: + X7 trail 10 after +15, flat 12:45: fit +1.6 / CHECK -5.1 % per trade at 8 % (2024 +7.8, 2025 -2.1, 2026 -5.1). Fit positives come from 2024.
+- Closest miss (#5): same corner + X3 T30 + hold + hold to day 2 12:45 + SPY-gap skip: 8 % fit +0.89 / CHECK +1.33, 6.5 % +1.96 / +2.40, 5 % +3.02 / +3.48; win 35.0 %, +38.3 / -17.4,
+  13 / 33 months positive, worst month -144; 10 % stress -2.9 (CHECK); 2025 -0.99. FAILS: -1.23 without the top 1 % of trades (a few big winners carry it) and q 0.11 (p 0.06).
+  Picked as 1 of 20 out of 11,430 with ~zero fit/CHECK correlation -> consistent with luck. Not a candidate; no paper rule set proposed.
+- P0 for reference in the same run: fit -6.44 / CHECK -3.95 at 8 % (reproduced).
+Next grid (per the updated weekly task, 2026-11-26): add delta 0.20 / 0.27 once exported, pick ranks, and new exits / entries as new dimension values.
