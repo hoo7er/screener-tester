@@ -165,3 +165,16 @@ ATM, avg per trade (fit / CHECK) at 8 %; win / avg win / avg loss at 6.5 %; mont
 Why exits cannot fix it: 58 % of trades are VWAP-stopped before reaching ANY target (avg -13.4 % at 6.5 %); a target only changes the ~40 % that survive. Higher targets
 lower the win rate about as much as they raise the average win. The lever is still entry selection (fewer first-bar VWAP stops), not the target.
 No paper rule set proposed.
+
+## Pre-registration 2026-11-26 16:05 PT -- COMBINATION GRID C1 on the v2 option data (user: "both. I want a complete variety testing on all possible combinations"; BEFORE computing; script `research/improve/combo_grid.py`)
+Every combination of the dimensions below (15,552 variants), v2 top-5 picks at 07:00 PT, profile A (~7 DTE), data dated < 2026-11-21:
+- contract {ATM, delta 0.35} x IV gate {IV < HV20, none} x SPY-gap skip (>= 1 %) {on, off} x VIX day filter {none, skip VIX9D/VIX >= 1.00, skip VVIX >= fit p80}
+  x side {all, against SPY's 06:30-07:00 PT move, with it} x conviction {all v2 picks, also picked by v2 step-3-doubled, also picked by the OLD checklist}
+  x volatility {all, hv20 >= fit-period median of the picks} x entry {at signal, C1 confirm one 5-min close on the trade's side of VWAP then enter 07:05 PT}
+  x exit {P0 T15 + hold, X1 T20 + hold, X2 T25 + hold, X3 T30 + hold, X4 limit +25, X5 limit +35, X6 half +15 / half +30, X7 trail 10 after +15, X8 stock +0.5 ATR10}
+  x timing {sell by 12:45 PT day 0, time stop day 2 12:45 PT}. VWAP stop + -40 % catastrophe as in P0. (No pick rank is stored, so 'conviction' overlap stands in for top-1/top-3.)
+Costs = user model (entry mid + 1/4 spread, limit-target fills no exit cost, all other exits at the bid); spreads 5 / 6.5 / 8 %, 10 % stress.
+Protocol (multiple-testing safe): DISCOVERY on FIT only (< 2025-12-30): eligible = fit n >= 150 trades and >= 40 days; rank by fit average per trade at 8 %; keep the top 20 with at most
+4 per exit rule. ONLY those 20 are opened on CHECK. PASS = avg per trade > 0 AND summed monthly net > 0 at 5 / 6.5 / 8 % in fit AND CHECK; CHECK n >= 100 / 30 days; > 0 without the top 1 %
+of trades; beats P0 on the same days (per-day mean net of the variant minus P0's per-day mean net on the days both trade, one-sided day-clustered sign-flip at 8 %), BH q < 0.10 over the 20.
+Selection-bias report (no pass role): rank correlation of fit vs CHECK average across all eligible variants, and the share of all variants with CHECK average > 0.
