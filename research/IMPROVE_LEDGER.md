@@ -43,3 +43,47 @@ Pass needs > 0 at the 8 % spread with the under-ask entry, in fit AND CHECK.
   ATR10 % >= the universe median; compare monthly net vs P0.
 
 ## Log
+
+### Run 2026-11-25 16:45 PT (first weekly improvement run)
+
+**Insights (before any new computation; forward data read for ideas only, never scored):**
+1. Paper bench forward sample = 1 trade day (Nov 24), 1 taken pick (RKLB PUT, ATM + d30) -> far too small to mean anything. Of the 5 picks that day, 3 were refused for IV >= HV
+   (NFLX, CRM, plus one leg each) and 2 for spread > 8 % (NKE, ACN): the entry gates removed 80 % of the picks. Entry happened at 10:25 PT, not 07:00 PT (late Colab start).
+2. The one taken PUT was entered while RKLB was ABOVE its session VWAP (46.76 vs 45.98) -> P0/P1/P2/P4 stopped out on the entry bar (ATM -1.6 %, d30 -3.3 %), i.e. paid the
+   round-trip cost for nothing; P3 (ATR stop, no VWAP rule) ended +12 %. In history the VWAP stop exits ~2/3 of trades before +5 % (winrate_vwap), so 'instant' VWAP exits are a
+   cost leak worth measuring (descriptive this run).
+3. History (LEDGER, P0 at 6.5 %): win 33.9 %, +18.5 / -16.1, -4.4 % per trade, 6 / 33 months positive; break-even needs ~46 % wins. The cost alone (0.25 x spread in + 0.5 x spread
+   out = 4.9 points at 6.5 %) is larger than the whole loss -> the strategy is roughly break-even BEFORE costs; selection that removes the worst DAYS is the cheapest lever.
+4. SPY-gap days (>= 1 %) were the worst days in history (-12.1 % per trade, win 24 %): market-wide shock days hurt the VWAP stop most. Other pre-open shock measures
+   (VIX term-structure inversion, VIX spike, VVIX) have NOT been tested on the P0 strategy (context_test only used VIX terciles / VIX change on older signals with T15/S18).
+5. Earlier lead (context_test, older 15-min signals, T15/S18 family): trades AGAINST SPY's move since the open did better (+2.5 fit / +7.7 CHECK) but equally for random control
+   trades -> a market-tag effect, never tested on the v2 top 5 with the P0 exit.
+
+**New ideas added to the backlog (rationale):**
+- VIX term-structure / fear-spike day filters for P0 (known at the prior close, i.e. before 06:30 PT): inverted VIX9D/VIX, VIX up >= 10 % the prior day, VVIX high. Rationale: like
+  SPY-gap days, stressed-market days give whipsaw moves through VWAP -> stop-outs that pay full cost. Fewer, better days raise monthly net even if per-trade edge is unchanged.
+- SPY alignment at entry for the v2 top 5 (with vs against SPY's 06:30-07:00 PT move). Rationale: insight 5.
+- Cost-leak check 'instant VWAP exits' (descriptive first): share of P0 trades closed by the VWAP rule within the first 1-2 bars and their net; if large, an entry gate 'stock on the
+  trade's side of VWAP at the entry bar' (simpler than the already-tested >= 0.1 ATR cushion) could save ~0.75 x spread on each. Cushion variants already tested -> only if the descriptive
+  check shows a gap not covered by them.
+- Replacement picks: when a top-5 pick fails IV < HV or the spread gate, take the next-ranked v2 pick (rank 6-10) passing the gates. Needs option bars for ranks 6-10 (new Colab export);
+  only worth it if the base strategy turns positive (more trades of a negative strategy lose more).
+
+## Pre-registration 2026-11-25 16:45 PT -- PRE-OPEN STRESS DAY FILTERS and SPY ALIGNMENT on P0 (BEFORE any computation; script `research/improve/stress_filters.py`)
+Base = P0 as in `daily_loss_limit.py` (no loss limit): v2 top 5 at 07:00 PT (rules contain 'v2'), profile A (~7 DTE), ATM, IV < HV20, skip SPY-gap days (|SPY open / prior close - 1| >= 1 %),
+entry first option bar at/after 07:00 PT, VWAP stop (one 5-min close on the wrong side), +15 % -> hold while 5-min momentum is strong (floor +16), -40 % catastrophe, sell by 12:45 PT day 0.
+Data: `v2_picks_5min` (Alpaca 5-min option bars), `bars_5min/stock5_*` (5-min stock incl. SPY), `context/vix_daily.csv` (Yahoo ^VIX, ^VIX9D, ^VVIX daily closes), dates < 2026-11-23 only
+(fit < 2025-12-30, CHECK 2025-12-30 .. 2026-11-20). Prior close = the last VIX row dated before the trade day.
+Variants (family of 5; each is ONE change vs P0):
+- F1 skip day if prior-close VIX9D / VIX >= 1.00 (inverted term structure).
+- F2 skip day if prior-close VIX / VIX the close before >= 1.10 (VIX up >= 10 %).
+- F3 skip day if prior-close VVIX >= its 80th percentile over FIT-period days (cut point from fit only).
+- S1 keep only picks AGAINST SPY's move from the 06:30 PT open to the close of the 06:55 PT 5-min bar (CALL when that move < 0, PUT when > 0; move = 0 -> dropped).
+- S2 keep only picks WITH that SPY move.
+Costs = user model: entry mid + 1/4 spread, exits at the bid (0.5 x spread), +15 % target sold at the limit (no exit cost); spreads 5 / 6.5 / 8 %; 10 % market both ways = stress.
+Pass (all required, per variant): at 5, 6.5 AND 8 %: average per trade > 0 AND summed monthly net > 0 in fit AND CHECK; CHECK n >= 100 trades and >= 30 days; beats P0 on the
+same days: day-level paired difference (variant day net - P0 day net, skipped days count as 0 for the variant), one-sided day-clustered sign-flip at 8 % over all days, BH q < 0.10 over the 5.
+Reported: win %, avg win, avg loss, avg per trade, months positive / total, median and worst month, year by year, 10 % stress, avg without the top 1 % of trades; plus delta 0.35 (reference only).
+Descriptive add-on (no pass role): P0 trades closed by the VWAP rule on the 1st / 2nd option bar after entry: count, share, avg net at 6.5 %.
+Honesty notes: CHECK has been looked at by earlier tests (not a clean holdout); S1 is motivated by a lead seen in an earlier test that used CHECK; the base is negative (-4.4 % per trade at
+6.5 %), so a day filter alone is expected to fail the profitability part -- reported plainly either way.
