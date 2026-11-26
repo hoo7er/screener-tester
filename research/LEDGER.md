@@ -1721,3 +1721,27 @@ Leaderboard so far (P1 net per signal): H11 GV-B +0.45 (n 80), H9 +0.50 (n 4), H
 
 **Next:** Stage B runs once the 100-name Schwab pull finishes and the option panel is re-run for 2026-03-10..2026-11-20 on all ~149 names (then: write `grid_g5.py`, slice test, run, B2). Keep the daily tally.
 No PR (nothing passes). Files: `research/results/2026-11-25_1429_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`, `research/WINNERS.md`.
+
+### Stage B implementation notes (2026-11-25 23:40 PT; written BEFORE any Stage B outcome was computed; script `research/scripts/grid_g5.py`, B2 `grid_g5_b2.py`)
+Inputs complete: Schwab 5 / 15 / 30-min + daily for 149 names + SPY / QQQ (150 from 2026-03-10, SPCX from 06-12); option panel (Alpaca, the one non-Schwab input) 2026-03-10..11-25, 151 names,
+9 month files. PERIOD 2026-03-10..2026-11-20 = 179 trading days; FIT = first 119 (to 2026-08-27), CHECK = last 60 (2026-08-28..11-20). The text of the pre-registration needed
+these concrete readings (fixed now, never changed after a number is seen):
+- Triggers (12 families, closed 5-min bars, signal bar ends 07:00..09:30 PT): squeeze fired (<= 4 bars ago after >= 4 orange/red), squeeze coiled (orange/red now), momentum aqua / red,
+  momentum turning (yellow -> CALL, blue -> PUT), ribbon colour, price vs ribbon, VWAP side, V2 pullback-retest (vwap_fib.py rule on 5-min bars, extension 0.5 x 14-day (H-L)/C %),
+  opening-range (06:30-07:00 PT) breakout side, relative strength vs SPY since the open, volume >= prior 20-bar average, checklist v2 >= 4 of 5 (5-min step 6).
+  Fired / coiled / volume have no direction: in a combo they must be true and the direction comes from the directional members (which must all agree); a combo of only
+  non-directional members takes the sign of the 5-min squeeze momentum. 12 singles + 66 pairs + 220 triples = 298 triggers.
+- Confirmation 15m / 1H = the same families on the last CLOSED 15m / 1H bar (1H from Schwab 30-min bars); V2 there = price on the trade side of VWAP; the checklist is already
+  multi-timeframe, so its confirmation is always true.
+- Ranking = v2 opp in the trade direction (checklist_v2_fwd.py formula, 5-min step 6, atr rank per day). Gap filter gap_atr <= 1 (Schwab daily ATR14 %) always.
+  Entry (a) = the 07:00 PT bar, top N by opp; (b) = each ticker's first qualifying bar 07:00-09:30 PT, then the day's first N by time (ties by opp). N in {5, 3, 1}.
+- Liquidity on = median A-ATM (call + put) option volume over the prior 20 trading days (>= 10 known) >= that day's universe median.
+- Contracts = the panel's picks at the open (A ~7 DTE ATM, A delta 0.30, B ~21 DTE ATM). Fill = first traded option bar at / after the signal bar close, same day before 12:45 PT,
+  at its open (no fill -> no trade). IV < HV20 at the fill (Black-Scholes, r 4.5 %), HV20 from Schwab daily closes.
+- Exits = checklist_v2_options.sim ported (stock signals from the last closed 5-min stock bar), -40 % catastrophe where no tighter stop; 'time stop day 2 12:45 PT' = next trading day.
+  Net = raw - 0.25 x spread - (0 if target limit fill else 0.5 x spread). Monthly net = total net % / (trading days / 21); months positive = calendar months of CHECK (4, two partial).
+- Selection: FIT n >= 150 / >= 40 days; top 25 by FIT monthly net at 8 %, max 3 per trigger combination. Random control = per CHECK trade one random ticker of the same universe,
+  same day, same entry bar, same side, same filters / contract / exit; per-day mean difference, one-sided sign-flip (10,000), BH over the 25.
+  Permutation null = 200 date permutations (within FIT and within CHECK) of every selection set's picks, the same FIT selection, statistic = the best CHECK monthly net of
+  its 25; a pass must exceed the 95th percentile of that statistic. Universes: all 149 names and core 49 run as separate, complete pipelines.
+- Indicator warmup: the 1H panel needs ~9 trading days of Schwab bars, so the checklist / opp exist from 2026-03-23; earlier FIT days have no picks (rule unchanged).
