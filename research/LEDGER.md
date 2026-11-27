@@ -1784,3 +1784,9 @@ Corrected run (`grid_g5_selected_{all,core49}.csv.gz`, FIT top 5000 `grid_g5_fit
   (all) / -4.4 % (core) at 8 %, -2.5 / -2.2 % at 5 %; U1 (+ liquidity filter) worse, -7.5 / -5.2 %. Win rate 26-33 %.
 - Honesty notes: ~180 days is short for 1.7M variants; CHECK overlaps earlier tests' CHECK. A pass would only have been a paper-bench candidate. Nothing is adopted.
 **Stage C** (forward tournament, verdict at 60 qualifying forward days from 2026-11-23) continues unchanged; the winners catalog stays a scoreboard.
+
+### Note 2026-11-26 17:20 PT -- independent replication of Stage B (uncorrected data) by the scheduled-task session: also 0 of 50 pass
+A second session ran `grid_g5.py` separately on its own Drive download (contracts from `option_panel/_split/`, without the split-mismatch fix above). It got the same as the first run above:
+311k variants met the FIT size rule; FIT top 25 carried by the same extreme prints (median FIT avg +20 % per trade, -5.4 % without the top 1 %); CHECK median -5.0 % per trade at 8 %;
+2 of 50 > 0 (q >= 0.72); below the 200-permutation null p95 (+359 / +373 vs real best +142 / -109). **PASS 0 of 25 + 0 of 25.** Agrees with the result above; nothing adopted.
+Table: `research/results/grid_g5_replication_uncorrected_selected.csv.gz`. The corrected run above stays the Stage B result of record.
