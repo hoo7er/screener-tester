@@ -1,6 +1,6 @@
 # Strategy tester summary - scored with YOUR exit plan
 
-Updated through **2026-11-25** | 37 entry days (Mon-Thu only) | 19 variants
+Updated through **2026-11-27** | 37 entry days (Mon-Thu only) | 19 variants
 
 Every hypothetical entry is followed with your plan: take profit at **+13%** on the option (resting limit), stop at **-25%** (alert, sold at the next open, less 2.5% half-spread), otherwise a time stop at the open of the 12:45 PT bar on the last day. No fixed 2-hour hold.
 
@@ -63,8 +63,8 @@ Reality check: with a +13% target and losses of -25% or worse, the break-even wi
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| time_1300-1500 | 33 | 2 | 7 | 78.79 | 62.25 | 89.32 | 79.50 | -0.47 | 12.68 | 75.76 | 24.24 | 0.00 | 0.50 |  | too thin |
-| time_1130-1300 | 34 | 1 | 7 | 67.65 | 50.84 | 80.87 | 76.75 | -5.09 | 8.06 | 67.65 | 32.35 | 0.00 | 0.41 |  | too thin |
+| time_1300-1500 | 34 | 1 | 7 | 76.47 | 60.00 | 87.56 | 79.33 | -1.87 | 11.28 | 73.53 | 26.47 | 0.00 | 0.54 |  | too thin |
+| time_1130-1300 | 35 | 0 | 7 | 65.71 | 49.15 | 79.17 | 76.37 | -5.86 | 7.29 | 65.71 | 34.29 | 0.00 | 0.46 |  | too thin |
 | time_1030-1130 | 35 | 0 | 7 | 57.14 | 40.86 | 72.02 | 76.93 | -11.15 | 2.00 | 57.14 | 42.86 | 0.00 | 0.22 |  | too thin |
 | time_0945-1030 | 33 | 0 | 7 | 42.42 | 27.24 | 59.19 | 75.51 | -17.56 | -4.41 | 42.42 | 57.58 | 0.00 | 0.19 |  | too thin |
 
@@ -139,10 +139,10 @@ Reality check: with a +13% target and losses of -25% or worse, the break-even wi
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dot_fire_after_hot | 31 | 2 | 7 | 61.29 | 43.82 | 76.27 | 73.34 | -5.87 | 1.89 | 61.29 | 38.71 | 0.00 | 0.35 |  | too thin |
-| dot_compressing_hot | 31 | 2 | 7 | 54.84 | 37.77 | 70.84 | 72.74 | -8.54 | -0.78 | 54.84 | 45.16 | 0.00 | 0.53 |  | too thin |
+| dot_fire_after_hot | 32 | 1 | 7 | 59.38 | 42.26 | 74.48 | 73.04 | -6.59 | 1.17 | 59.38 | 40.62 | 0.00 | 0.46 |  | too thin |
+| dot_compressing_hot | 32 | 1 | 7 | 56.25 | 39.33 | 71.83 | 72.74 | -7.86 | -0.10 | 56.25 | 43.75 | 0.00 | 0.60 |  | too thin |
+| dot_fire_after_black | 6 | 0 | 5 | 66.67 | 30.00 | 90.32 | 80.75 | -9.51 | -1.75 | 66.67 | 33.33 | 0.00 | 0.84 |  | too thin |
 | dot_compressing_black | 34 | 1 | 7 | 50.00 | 34.07 | 65.93 | 73.36 | -11.40 | -3.64 | 50.00 | 50.00 | 0.00 | 0.47 |  | too thin |
-| dot_fire_after_black | 5 | 1 | 4 | 60.00 | 23.07 | 88.24 | 80.75 | -14.01 | -6.25 | 60.00 | 40.00 | 0.00 | 0.63 |  | too thin |
 
 #### volatility candidate
 
@@ -154,7 +154,7 @@ Reality check: with a +13% target and losses of -25% or worse, the break-even wi
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| mom_run_1 | 31 | 2 | 7 | 70.97 | 53.41 | 83.90 | 74.12 | -1.58 | 6.18 | 70.97 | 29.03 | 0.00 | 0.59 |  | too thin |
+| mom_run_1 | 32 | 1 | 7 | 71.88 | 54.63 | 84.44 | 74.12 | -1.13 | 6.63 | 71.88 | 28.12 | 0.00 | 0.66 |  | too thin |
 | mom_run_2 | 34 | 1 | 7 | 67.65 | 50.84 | 80.87 | 72.28 | -2.17 | 5.59 | 67.65 | 32.35 | 0.00 | 0.43 |  | too thin |
 | mom_run_3plus | 34 | 1 | 7 | 50.00 | 34.07 | 65.93 | 71.34 | -9.68 | -1.92 | 50.00 | 50.00 | 0.00 | 0.43 |  | too thin |
 
@@ -162,8 +162,8 @@ Reality check: with a +13% target and losses of -25% or worse, the break-even wi
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| score_70 | 33 | 2 | 7 | 54.55 | 37.99 | 70.16 | 71.53 | -7.76 | 0.00 | 54.55 | 45.45 | 0.00 | 0.37 |  | too thin |
-| score_setup_70 | 33 | 2 | 7 | 54.55 | 37.99 | 70.16 | 71.84 | -7.98 | -0.22 | 54.55 | 45.45 | 0.00 | 0.40 |  | too thin |
+| score_70 | 34 | 1 | 7 | 55.88 | 39.45 | 71.12 | 71.53 | -7.15 | 0.61 | 55.88 | 44.12 | 0.00 | 0.45 |  | too thin |
+| score_setup_70 | 34 | 1 | 7 | 55.88 | 39.45 | 71.12 | 71.84 | -7.37 | 0.39 | 55.88 | 44.12 | 0.00 | 0.48 |  | too thin |
 | score_85 | 33 | 1 | 7 | 48.48 | 32.50 | 64.78 | 71.60 | -10.58 | -2.82 | 48.48 | 51.52 | 0.00 | 0.47 |  | too thin |
 | score_92 | 26 | 1 | 6 | 46.15 | 28.76 | 64.54 | 72.96 | -12.89 | -5.13 | 46.15 | 53.85 | 0.00 | 0.27 |  | too thin |
 
@@ -171,14 +171,14 @@ Reality check: with a +13% target and losses of -25% or worse, the break-even wi
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| screener_top5 | 32 | 3 | 7 | 56.25 | 39.33 | 71.83 | 74.21 | -9.05 | -1.29 | 56.25 | 43.75 | 0.00 | 0.36 |  | too thin |
+| screener_top5 | 33 | 2 | 7 | 57.58 | 40.81 | 72.76 | 74.21 | -8.38 | -0.62 | 57.58 | 42.42 | 0.00 | 0.44 |  | too thin |
 
 #### time of day
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| time_1300-1500 | 30 | 5 | 6 | 73.33 | 55.55 | 85.82 | 76.66 | -1.85 | 5.91 | 73.33 | 26.67 | 0.00 | 0.86 |  | too thin |
-| time_1130-1300 | 33 | 2 | 7 | 63.64 | 46.62 | 77.81 | 75.44 | -6.25 | 1.51 | 63.64 | 36.36 | 0.00 | 0.71 |  | too thin |
+| time_1300-1500 | 34 | 1 | 7 | 73.53 | 56.88 | 85.40 | 75.94 | -1.30 | 6.46 | 73.53 | 26.47 | 0.00 | 0.98 |  | too thin |
+| time_1130-1300 | 34 | 1 | 7 | 64.71 | 47.91 | 78.51 | 75.44 | -5.68 | 2.08 | 64.71 | 35.29 | 0.00 | 0.75 |  | too thin |
 | time_1030-1130 | 35 | 0 | 7 | 57.14 | 40.86 | 72.02 | 72.46 | -7.23 | 0.53 | 57.14 | 42.86 | 0.00 | 0.35 |  | too thin |
 | time_0945-1030 | 33 | 0 | 7 | 39.39 | 24.68 | 56.32 | 72.22 | -15.36 | -7.60 | 39.39 | 60.61 | 0.00 | 0.44 |  | too thin |
 
@@ -251,3 +251,4 @@ Reality check: with a +13% target and losses of -25% or worse, the break-even wi
 | 2026-11-23 | 266 | 265 | 265 | 0 |
 | 2026-11-24 | 650 | 650 | 650 | 0 |
 | 2026-11-25 | 662 | 661 | 661 | 0 |
+| 2026-11-27 | 639 | 639 | 639 | 0 |
