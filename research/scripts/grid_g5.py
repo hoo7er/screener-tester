@@ -203,6 +203,12 @@ def step_options():
     ct = ct[ct.ticker.isin(TI_)].reset_index(drop=True)
     ct['ctype'] = ct.profile.map({'A': 0, 'B': 2}) + ((ct.kind == 'd30') & (ct.profile == 'A')).astype(int)
     ct = ct[(ct.profile == 'A') | (ct.kind == 'ATM')].reset_index(drop=True)
+    # DATA FIX (2026-11-26, found after the first run): for tickers with a later stock split the panel's strike targets came from split-ADJUSTED Schwab
+    # prices while listed strikes are the real ones, so the 'nearest strike' was far from the target (CRWD, KLAC, BKNG, APH ...). Rule: a ticker-day whose
+    # picked strike is > 10 % from its target in ANY of its contracts has no valid option data -> all its contracts are dropped (no trade).
+    bad = (ct.strike / ct.target_strike - 1).abs() > 0.10; badtd = set(zip(ct.ticker[bad], ct.date[bad]))
+    keep = np.array([(t, d) not in badtd for t, d in zip(ct.ticker, ct.date)]); log('dropped split-mismatch ticker-days', len(badtd), 'contract rows', int((~keep).sum()))
+    ct = ct[keep].reset_index(drop=True)
     ct['side_i'] = (ct.side == 'PUT').astype(int); NR = len(ct); log('contract-days', NR)
     # option bars -> 156-slot grid (day 0 78 slots, next trading day 78 slots)
     O = np.full((NR, 156), np.nan, np.float32); H = O.copy(); L_ = O.copy(); C = O.copy(); VOL0 = np.zeros(NR, np.float64)

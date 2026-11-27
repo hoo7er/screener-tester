@@ -1759,3 +1759,28 @@ All too early, no conclusion. Nov 25 P2 stays pending until Nov 27 (half day) ba
 **Real spreads:** no new Schwab logger, tradability or paper file since Nov 25 (Drive search: nothing modified after the last entry) -> cumulative figures as on Nov 25 (~9-11 % at ~7-DTE entries, first hour worst).
 **Day winners:** none (holiday); catalog unchanged. **New data check:** nothing new in `screener_results` -> no new test.
 **Next:** once the two files are re-saved under 10 MB: download, slice test, run `grid_g5.py` (features -> options -> grid all / core49 -> null), append the result here. No PR (nothing passes).
+## Result 2026-11-26 16:15 PT -- Stage B grand grid G5 (under the ULTIMATE TEST pre-registration above): 0 of 25 pass (all 149 names) and 0 of 25 pass (core 49). Nothing holds.
+Data: Schwab stock bars only; **option prices = Alpaca 5-min panel (the one non-Schwab input)**. PERIOD 2026-03-10..11-20 (179 days; FIT 119 to 08-27, CHECK 60 from 08-28).
+Grid: 298 triggers x 4 confirmations x 2 entry times x 3 sizes x liquidity on/off x day filter x 3 contracts x IV on/off x 10 exits = 1,716,480 variants per universe.
+B2 vendor check (data only): **PASS**, Schwab vs Alpaca/SIP stock5 on 163 overlapping days, P1 agreement 99.8 % (pick overlap 94 %), `grid_g5_b2.csv`.
+**Data bug found and fixed in the open (after the first run's numbers were seen; old numbers kept):** for CRWD, KLAC, BKNG, APH (later stock splits) and a few days of
+SMCI / CVNA / ASTS / SNOW / ORCL, the panel's strike targets came from split-adjusted Schwab prices while listed strikes are real, so "ATM" contracts were far OTM
+(e.g. CRWD 2026-05-13: target 131, picked strike 380; a $0.01 print made one trade +7,600 % and it alone carried the top of the first-run grid). Fix rule (objective,
+independent of outcomes): a ticker-day with any contract strike > 10 % from its target has no valid option data -> no trade (248 ticker-days, 1,068 contract rows,
+0.7 %). First run (superseded, `grid_g5_run1_prefix_selected_*.csv.gz`): also 0 of 25 pass in both universes (all 25 negative in CHECK except none / one).
+Corrected run (`grid_g5_selected_{all,core49}.csv.gz`, FIT top 5000 `grid_g5_fit_top5000_*.csv.gz`, null `grid_g5_null_*.csv.gz`):
+| universe | variants meeting FIT size | FIT best monthly net @8 % | CHECK > 0 (of 25) | CHECK median avg @5 / 8 / 10 % | best CHECK monthly | null 95th pct (best of 25) | PASS |
+|---|---|---|---|---|---|---|---|
+| all 149 | 372k | +232 (avg +6.2 %, +1.1 % without top 1 %) | 8 | -4.1 / -6.3 / -7.8 % per trade | +202 (q 0.61) | +384 | **0** |
+| core 49 | 306k | +1,001 (avg +10 %, -3.7 % without top 1 %) | 1 | -3.0 / -5.3 / -6.8 % | +256 (q 0.94) | +490 | **0** |
+- The 25 FIT winners are almost all ~7-DTE delta-0.30 calls / puts with the trailing exit held to day 2 (lottery-like payoffs); their FIT edge sits in a few big trades.
+- Closest misses (each fails at least the BH q < 0.10 and the null): all-149 'coiled + price-vs-ribbon + checklist, 1H confirm, first bar, liquidity on, top 3, skip SPY-gap,
+  d30, trail, day 2': CHECK 168 trades / 57 days, +3.4 % per trade, +202 monthly, 2 of 4 months positive, +0.45 % without the top 1 %, +11.5 pt vs random (p 0.02, q 0.61);
+  core-49 'coiled + ribbon + price-vs-ribbon, 1H confirm, first bar, top 3, skip SPY-gap, d30, trail, day 2': 155 trades, +4.7 %, +256 monthly, +10.7 pt vs random (p 0.09, q 0.94).
+  Both are below the date-shuffled null's 95th percentile (+384 / +490): the best CHECK number of a real grid is what shuffled dates produce about 1 time in 4 (p 0.23).
+- Luck check: with signal dates shuffled, the grid's best FIT monthly net is larger than the real one (null median best FIT +657 vs real +232 for all 149) -- the triggers
+  carry no information beyond what random dates give a 1.7M-variant search.
+- Reference inside the grid (the original U1 / P0 rule, v2 top 5 at 07:00 PT, ATM, IV < HV, VWAP + hold, flat 12:45, skip SPY-gap days): P0 CHECK -4.7 % per trade
+  (all) / -4.4 % (core) at 8 %, -2.5 / -2.2 % at 5 %; U1 (+ liquidity filter) worse, -7.5 / -5.2 %. Win rate 26-33 %.
+- Honesty notes: ~180 days is short for 1.7M variants; CHECK overlaps earlier tests' CHECK. A pass would only have been a paper-bench candidate. Nothing is adopted.
+**Stage C** (forward tournament, verdict at 60 qualifying forward days from 2026-11-23) continues unchanged; the winners catalog stays a scoreboard.
