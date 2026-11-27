@@ -8,6 +8,7 @@ Read-only; never used for tuning. Usage: python -I h10_h11_fwd.py <main_data_dir
 import sys, glob, numpy as np, pandas as pd
 D, IX, OUT = sys.argv[1:4]
 NY = 'America/New_York'; START = '2026-11-19'; rng = np.random.default_rng(1120)
+EARLY_CLOSE = ['2026-11-27', '2026-12-24', '2027-11-26', '2027-12-24']  # NYSE early closes
 rb = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(f'{D}/bars/*.csv.gz'))], ignore_index=True)
 rb['time'] = pd.to_datetime(rb.time, utc=True)
 spy = pd.Series(dtype=float)
@@ -32,7 +33,7 @@ for tk, s in rb.groupby('ticker'):
     dO = O[first]; dC = C[last]; dH = pd.Series(H).groupby(day_idx).max().values; dL = pd.Series(L).groupby(day_idx).min().values
     atr = pd.Series((dH - dL) / dC * 100).shift(1).rolling(14).mean().values
     tp = (H + L + C) / 3; vw = pd.Series(tp * V).groupby(day_idx).cumsum().values / np.maximum(pd.Series(V).groupby(day_idx).cumsum().values, 1)
-    complete_day = (mins[last] == 945)
+    complete_day = (mins[last] == 945) | (np.isin(days, EARLY_CLOSE) & (mins[last] == 765))  # half days close 13:00 ET (added 2026-11-27, calendar fact)
     for di in range(15, nd):
         ds = days[di]
         if ds <= START: continue

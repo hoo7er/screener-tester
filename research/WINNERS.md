@@ -8,16 +8,16 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | category | stream | days | days won | n | P1 right / wrong | P1 net / signal | P2 net / signal | paper mean ret % |
 |---|---|---|---|---|---|---|---|---|
 | direction | H9 SPY against the gap (+/-0.5 %) | 4 | 3 | 4 | 3 / 1 | +0.50 |  | |
-| direction | OLD top5 (all) | 5 | 2 | 25 | 10 / 7 | +0.12 | -0.35 | |
+| direction | OLD top5 (all) | 6 | 2 | 30 | 10 / 8 | +0.07 | -0.24 | |
 | direction | H10 V2 all tickers | 3 | 1 | 7 | 3 / 1 | +0.29 | +0.43 | |
-| direction | H14 v2 step 3 x2 (>= 5 of 6) | 3 | 1 | 8 | 4 / 2 | +0.25 | -0.20 | |
-| direction | H7 top5 not moved > +0.5 % | 5 | 1 | 12 | 6 / 3 | +0.25 | -0.29 | |
+| direction | H14 v2 step 3 x2 (>= 5 of 6) | 4 | 1 | 13 | 4 / 3 | +0.08 | +0.25 | |
+| direction | H7 top5 not moved > +0.5 % | 6 | 1 | 15 | 6 / 4 | +0.13 | -0.08 | |
+| direction | random same-side control | 6 | 1 | 30 | 10 / 11 | -0.03 | -0.16 | |
 | direction | H11 GV-A M1 + V2 | 2 | 0 | 2 | 0 / 0 | +0.00 | +0.00 | |
-| direction | H11 GV-B M1 + VT | 4 | 0 | 80 | 51 / 15 | +0.45 | +0.31 | |
-| direction | H13 checklist v2 (>= 4 of 5) | 3 | 0 | 14 | 6 / 3 | +0.21 | +0.22 | |
-| direction | H13b checklist v2 exact (5m squeeze) | 3 | 0 | 12 | 5 / 1 | +0.33 | +0.00 | |
+| direction | H11 GV-B M1 + VT | 4 | 0 | 80 | 51 / 15 | +0.45 | +0.59 | |
+| direction | H13 checklist v2 (>= 4 of 5) | 4 | 0 | 19 | 6 / 4 | +0.11 | +0.29 | |
+| direction | H13b checklist v2 exact (5m squeeze) | 3 | 0 | 12 | 5 / 1 | +0.33 | +0.17 | |
 | direction | H8 top5 1H orange/red | 4 | 0 | 7 | 0 / 3 | -0.43 | -0.86 | |
-| direction | random same-side control | 5 | 0 | 25 | 7 / 11 | -0.16 | -0.30 | |
 | paper option P&L | paper P3 | 1 | 1 | 2 |  | | | +12.18 |
 | paper option P&L | paper P0 | 1 | 0 | 2 |  | | | -2.44 |
 | paper option P&L | paper P1 | 1 | 0 | 2 |  | | | -2.44 |
@@ -28,14 +28,19 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 
 | date | category | stream | n | P1 right / wrong | P1 net / signal | P2 net / signal (scored) | paper mean ret % | picks |
 |---|---|---|---|---|---|---|---|---|
-| 2026-11-25 | direction | H11 GV-B M1 + VT | 32 | 31 / 1 | +0.94 | pending | | AMZN-P ANET-P APH-P ARM-P BE-P C-P COHR-P COIN-P CRWD-P CRWV-P CSCO-P GLW-P GOOG-P HOOD-P HPE-P INTC-P KLAC-P LRCX-P MRVL-P MS-P MSTR-P NBIS-P NFLX-P NVDA-P NXPI-P ORCL-P PLTR-P QCOM-P SHOP-P SMCI-P SPCX-P VRT-P |
-| 2026-11-25 | direction | H13 checklist v2 (>= 4 of 5) | 5 | 3 / 1 | +0.40 | pending | | COHR-P CRWV-P BE-P XOM-C MCD-P |
-| 2026-11-25 | direction | H13b checklist v2 exact (5m squeeze) | 5 | 3 / 1 | +0.40 | pending | | COHR-P CRWV-P BE-P XOM-C MCD-P |
-| 2026-11-25 | direction | **H14 v2 step 3 x2 (>= 5 of 6)** | 3 | 3 / 0 | +1.00 | pending | | COHR-P CRWV-P BE-P |
-| 2026-11-25 | direction | **H7 top5 not moved > +0.5 %** | 5 | 5 / 0 | +1.00 | pending | | NBIS-P ANET-P SPCX-P PLTR-P NFLX-P |
+| 2026-11-27 | direction | H13 checklist v2 (>= 4 of 5) | 5 | 0 / 1 | -0.20 | pending | | TJX-P ACN-P ADBE-P ABBV-P GILD-P |
+| 2026-11-27 | direction | H14 v2 step 3 x2 (>= 5 of 6) | 5 | 0 / 1 | -0.20 | pending | | TJX-P ACN-P ADBE-P ABBV-P GILD-P |
+| 2026-11-27 | direction | H7 top5 not moved > +0.5 % | 3 | 0 / 1 | -0.33 | pending | | ACN-P ADBE-P GILD-P |
+| 2026-11-27 | direction | OLD top5 (all) | 5 | 0 / 1 | -0.20 | pending | | TJX-P ACN-P ADBE-P ABBV-P GILD-P |
+| 2026-11-27 | direction | **random same-side control** | 5 | 3 / 0 | +0.60 | pending | | COIN-C MRK-P KLAC-C BA-C LRCX-C |
+| 2026-11-25 | direction | H11 GV-B M1 + VT | 32 | 31 / 1 | +0.94 | +1.00 (32) | | AMZN-P ANET-P APH-P ARM-P BE-P C-P COHR-P COIN-P CRWD-P CRWV-P CSCO-P GLW-P GOOG-P HOOD-P HPE-P INTC-P KLAC-P LRCX-P MRVL-P MS-P MSTR-P NBIS-P NFLX-P NVDA-P NXPI-P ORCL-P PLTR-P QCOM-P SHOP-P SMCI-P SPCX-P VRT-P |
+| 2026-11-25 | direction | H13 checklist v2 (>= 4 of 5) | 5 | 3 / 1 | +0.40 | +0.40 (5) | | COHR-P CRWV-P BE-P XOM-C MCD-P |
+| 2026-11-25 | direction | H13b checklist v2 exact (5m squeeze) | 5 | 3 / 1 | +0.40 | +0.40 (5) | | COHR-P CRWV-P BE-P XOM-C MCD-P |
+| 2026-11-25 | direction | **H14 v2 step 3 x2 (>= 5 of 6)** | 3 | 3 / 0 | +1.00 | +1.00 (3) | | COHR-P CRWV-P BE-P |
+| 2026-11-25 | direction | **H7 top5 not moved > +0.5 %** | 5 | 5 / 0 | +1.00 | +0.20 (5) | | NBIS-P ANET-P SPCX-P PLTR-P NFLX-P |
 | 2026-11-25 | direction | H9 SPY against the gap (+/-0.5 %) | 1 | 0 / 1 | -1.00 | pending | | SPY-L gap -2.17% 13:00 +1.93% |
-| 2026-11-25 | direction | **OLD top5 (all)** | 5 | 5 / 0 | +1.00 | pending | | NBIS-P ANET-P SPCX-P PLTR-P NFLX-P |
-| 2026-11-25 | direction | random same-side control | 5 | 3 / 1 | +0.40 | pending | | ACN-C MRK-C NXPI-P C-P SMCI-P |
+| 2026-11-25 | direction | **OLD top5 (all)** | 5 | 5 / 0 | +1.00 | +0.20 (5) | | NBIS-P ANET-P SPCX-P PLTR-P NFLX-P |
+| 2026-11-25 | direction | random same-side control | 5 | 3 / 1 | +0.40 | +0.40 (5) | | ACN-C MRK-C NXPI-P C-P SMCI-P |
 | 2026-11-24 | direction | H10 V2 all tickers | 2 | 0 / 0 | +0.00 | +0.00 (2) | | INTC-P NFLX-C |
 | 2026-11-24 | direction | H11 GV-A M1 + V2 | 1 | 0 / 0 | +0.00 | -1.00 (1) | | INTC-P |
 | 2026-11-24 | direction | H11 GV-B M1 + VT | 9 | 2 / 7 | -0.56 | -1.00 (9) | | ARM-P HPE-P INTC-P KLAC-P LRCX-P NVDA-P NXPI-P QCOM-P SMCI-P |

@@ -1790,3 +1790,56 @@ A second session ran `grid_g5.py` separately on its own Drive download (contract
 311k variants met the FIT size rule; FIT top 25 carried by the same extreme prints (median FIT avg +20 % per trade, -5.4 % without the top 1 %); CHECK median -5.0 % per trade at 8 %;
 2 of 50 > 0 (q >= 0.72); below the 200-permutation null p95 (+359 / +373 vs real best +142 / -109). **PASS 0 of 25 + 0 of 25.** Agrees with the result above; nothing adopted.
 Table: `research/results/grid_g5_replication_uncorrected_selected.csv.gz`. The corrected run above stays the Stage B result of record.
+
+## Run 2026-11-27 14:27 PT (daily forward run; half day, NYSE closed 10:00 PT; scripts `top5_fwd_h8.py`, `h10_h11_fwd.py`, `h9_fwd.py`, `fwd_tally.py`, `schwab_spreads.py`, `checklist_v2_fwd.py`, `daily_winners.py`)
+**Stage B data / run status: DONE (2026-11-26 16:15 PT result of record: 0 of 25 + 0 of 25 pass; exports were complete, incl. `option_panel/_split/`). Nothing re-run; Stage C (forward, verdict at 60 qualifying days from 2026-11-23) continues.**
+**Bookkeeping fixes before scoring today (calendar / data validity only; no frozen rule, threshold or window changed):**
+(1) `top5_fwd_h8.py` and `h10_h11_fwd.py` treated 15:45 ET as every session's last bar, so on half days (13:00 ET close) the windows would stay 'pending' forever and H10 / H11 would skip the day.
+Added the NYSE early-close dates (2026-11-27, 2026-12-24, 2027-11-26, 2027-12-24; last 15-min bar 12:45 ET), so 'cut at the close' applies. Side effect: H11 GV-B's Nov 25 P2 (next day = Nov 27) is now scored.
+(2) `checklist_v2_fwd.py` H13b: the 5-min as-of merge had no tolerance, so Nov 27 (no Schwab 5-min export yet; the file ends Nov 25) got Nov 25's last 5-min squeeze state. Added a 10-minute tolerance.
+H13b Nov 27 is now pending, and its Nov 23-25 rows are unchanged (12 picks, as before).
+Nov 27 P1 windows are short (07:00 PT entry -> 12 bars to the 10:00 PT close), as the frozen 'same session' rule implies. Fewer hits are expected on that day.
+
+**Top-5 direction, forward (frozen; qualifying = after 2026-11-18): 6 days (Nov 19-27), 30 signals -- too early, no conclusion.** P2: 25 scored (Nov 27 pending).
+| entry | subset | n | open -> entry (top5 / random) | P1 right / wrong first [Wilson 95 % of right] | random right / wrong | P2 right / wrong (n) | random P2 right / wrong |
+|---|---|---|---|---|---|---|---|
+| 07:00 PT | all | 30 | +1.2 / -1.2 % | 33.3 / 26.7 % [19-51] | 33.3 / 36.7 % | 36 / 60 % (25) | 32 / 48 % |
+| 08:00 PT | all | 30 | +1.6 / -1.2 % | 20.0 / 36.7 % [10-37] | 36.7 / 23.3 % | 28 / 64 % (25) | 36 / 44 % |
+| 09:00 PT | all | 30 | +1.1 / -1.2 % | 16.7 / 36.7 % [7-34] | 43.3 / 23.3 % | 20 / 64 % (25) | 32 / 44 % |
+| 07:00 PT | H7 (not moved > +0.5 %) | 15 | -0.5 % | 40.0 / 26.7 % [20-64] | 30.8 / 38.5 % | 42 / 50 % (12) | 29 / 57 % |
+| 07:00 PT | H8 (1H orange/red) | 7 | +2.3 % | 0 / 42.9 % [0-35] | 12.5 / 25.0 % | 0 / 86 % (7) | 14 / 43 % |
+Nov 27 alone (OLD live top 5, all PUTs on an up half day: TJX, ACN, ADBE, ABBV, GILD; none H8; H7 = ACN, ADBE, GILD): 07:00 PT 0 right / 1 wrong (GILD), 4 neither; random 3 / 0.
+Nov 25 P2 now scored: 3 right (NBIS, ANET, SPCX) / 2 wrong (PLTR, NFLX). At 08:00 / 09:00 PT entries the top 5 is still clearly behind random.
+
+**H13 / H14 (checklist v2 forward; qualifying from 2026-11-23): 4 forward days -- too early, no conclusion (decision at 60 days; sign-flip p needs >= 5 days).**
+H13 (>= 4 of 5): 19 picks; P1 right 31.6 % [15-54] / wrong 21.1 %, edge vs baseline +28.4 pt; P2 edge +41.6 (n 14).
+H14 (step 3 x2, >= 5 of 6): 13 picks; P1 right 30.8 % [13-58] / wrong 23.1 %, edge +37.3 pt; P2 edge +56.4 (n 8).
+H13b (exact v2, 5-min squeeze): 3 days / 12 picks (Nov 27 pending a Schwab 5-min export); P1 right 41.7 % [19-68] / wrong 8.3 %, edge +40.6 pt; P2 edge +31.8 (n 12).
+Nov 27: H13 and H14 picked exactly the OLD top 5 (all PUTs), 0 right / 1 wrong. The large 'edge vs baseline' partly reflects a baseline that was strongly against the side on Nov 27 (-0.51). Same 4 days OLD live top 5: 6 right / 3 wrong first of 20.
+
+**H9:** 4 qualifying days (Nov 20-25), right-first 3 / wrong-first 1, 13:00 PT close signed mean -0.12 %. **Nov 27 not scorable: waiting for a fresh SPY export** (the Schwab 5-min file ends Nov 25).
+Open bookkeeping question for half days: the 13:00 PT close does not exist on a half day. No reading is chosen here. It is asked when the SPY bars arrive, before scoring.
+**H10 (V2, all tickers; >= 100 / 30 days):** 7 triggers, 3 days (none on Nov 27); P1 42.9 / 14.3 % vs base 29.6 / 29.6 %; P2 71 / 29 %. Too early, no conclusion.
+**H11:** GV-A 2 triggers 0 / 0; GV-B 80 triggers / 4 days, P1 63.8 / 18.8 % [53-73], -20.3 pt vs the same-day same-side baseline. P2 now 77.5 / 18.8 % (80), dominated by the Nov 25 gap-down cluster (32 PUTs).
+Nov 27: 27 GV-B candidates wait for SPY's gap (pending). Too early, no conclusion.
+**H1 / H2 / H4 / H5:** 711 forward rows after 2026-11-18 (6 days), no forward option prices -> not testable.
+
+**Forward tally** (`fwd_tally.py`): 10 forward days (Nov 13-27), 1,194 rows. `control_random` +0.05 ATR (win 50 %, n 50); screener_top5 -0.03 ATR (win 42 %, n 45, -0.09 vs control).
+Only `dot_fire_after_black` (n 13, +0.13) is above control. Live vs replay: 1 overlap day, matched rows identical.
+
+**Real spreads (cumulative).**
+- Schwab Cell-48 logger: no new file (still Nov 19 + Nov 24 = 2 days, 3,120 quotes, 10 tickers). Median / p75 / p90: A ATM 8.8 / 12.5 / 18.2, A delta 12.6 / 16.4 / 22.0, B ATM 6.1 / 9.3 / 12.8, B delta 9.7 / 12.7 / 18.6 %.
+  Zero-bid 0 %. By PT slot (median / p90): 06:30-07:30 14.2 / 31.8; 07:30-09:00 11.1 / 18.9; 09:00-11:00 9.1 / 17.7; 11:00-13:00 8.1 / 15.5. Widest: TXN 16.5, MS 15.7, DIS 15.4 %.
+- data/quotes (screener entries, 7 days to Nov 27, ~790 entry quotes, 49 tickers): entry median A 10.3 % / B 8.9 % (p75 20.0 / 17.6, p90 37.6 / 28.6); +1 h A 8.6 / B 6.9; next day A 11.4 / B 8.9.
+  By PT slot (A / B median): 06:30-07:30 11.0 / 11.0; 07:30-09:00 10.3 / 8.0; 09:00-11:00 8.7 / 6.7; 11:00-13:00 8.7 / 7.7 (n 26). Zero-bid 0 %. Joined to forward entries: A 10.3 % (n 117), B 10.0 % (n 119).
+  Drive tradability logs: not updated since Nov 24.
+- Paper trader: `paper/trades.csv` unchanged since Nov 24.
+- Implication unchanged: ~9-11 % at the screener's ~7-DTE / delta entries, which equals the 10 % stress case and is ~2x the 5 % base; ~21-DTE ATM ~6 %; the first hour is worst. Still few days.
+
+**Day winners (descriptive only, `research/WINNERS.md`):** Nov 27: random same-side control (3 / 0, +0.60). OLD top 5 = H13 = H14 0 / 1 (-0.20); H7 0 / 1; H8 none; H13b / H9 / H11 pending SPY or 5-min bars; no H10 trigger; no paper rows.
+Leaderboard (P1 net per signal): H9 +0.50 (n 4), H11 GV-B +0.45 (80), H13b +0.33 (12), H10 +0.29 (7), H7 +0.13 (15), H13 +0.11 (19), H14 +0.08 (13), OLD top5 +0.07 (30), random -0.03 (30), H8 -0.43 (7).
+
+**New data check.** Drive files modified since the last entry: only `option_panel/_split/` (the Stage B exports, already used by Stage B) and the Colab notebook 'premarket export'. No new Schwab quotes, SPY / 5-min bars, tradability or paper data -> no new test.
+No credential file was opened.
+**Next:** keep the daily tally. H9 / H11 / H13b for Nov 27 are scored once a Schwab SPY + 5-min export covering Nov 27 appears. No PR (nothing passes).
+Files: `research/results/2026-11-27_1427_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`, `research/WINNERS.md`.

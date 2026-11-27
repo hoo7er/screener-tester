@@ -13,6 +13,8 @@ D, REPO, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 sys.path.insert(0, REPO)
 from tester.core import squeeze_calc
 NY = 'America/New_York'; rng = np.random.default_rng(78); START = '2026-11-18'
+# NYSE early closes (13:00 ET; last 15-min bar 12:45 ET) -- calendar fact, added 2026-11-27 so 'cut at the close' works on half days; no rule change
+EARLY_CLOSE = ['2026-11-27', '2026-12-24', '2027-11-26', '2027-12-24']
 rb = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(f'{D}/bars/*.csv.gz'))])
 rb['time'] = pd.to_datetime(rb.time, utc=True)
 B = {}
@@ -20,7 +22,7 @@ for k, g in rb.groupby('ticker'):
     g = g.drop_duplicates('time').sort_values('time'); et = g.time.dt.tz_convert(NY)
     d = np.array(et.dt.date.values, dtype='datetime64[D]')
     B[k] = dict(ts=g.time.values.astype('datetime64[ns]'), H=g.High.values, L=g.Low.values, C=g.Close.values, d=d,
-                last=(et.dt.hour * 60 + et.dt.minute).values == 15 * 60 + 45,
+                last=((et.dt.hour * 60 + et.dt.minute).values == 15 * 60 + 45) | (np.isin(et.dt.strftime('%Y-%m-%d').values, EARLY_CLOSE) & ((et.dt.hour * 60 + et.dt.minute).values == 12 * 60 + 45)),
                 O=g.Open.values, dopen=pd.Series(g.Open.values).groupby(d).transform('first').values)
 t = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(f'{D}/trades/*.csv'))])
 K = ['date', 'ticker', 'side', 'decision_end']

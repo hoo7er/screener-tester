@@ -26,7 +26,7 @@ for tk, g in rb.groupby('ticker'):
     if tk in five:
         a5 = core.build_tf(five[tk], 5, FAR)
         if a5 is not None:
-            x = pd.merge_asof(x, a5[['end', 'sq', 'fired', 'tight']].rename(columns={'sq': 'sq5', 'fired': 'fired5', 'tight': 'tight5'}), on='end', direction='backward')
+            x = pd.merge_asof(x, a5[['end', 'sq', 'fired', 'tight']].rename(columns={'sq': 'sq5', 'fired': 'fired5', 'tight': 'tight5'}), on='end', direction='backward', tolerance=pd.Timedelta(minutes=10))  # 2026-11-27: no stale 5-min state from an earlier day (export gaps -> H13b pending)
     x['ticker'] = tk; x['date'] = x.end.dt.normalize(); gg = x.groupby('date')
     x['prev_close'] = x.date.map(gg.close.last().shift(1)); x['atr'] = x.date.map(atr_s); x['sma20'] = x.date.map(sma_s)
     x['gap_atr'] = ((gg.open.transform('first') / x.prev_close - 1) * 100).abs() / x.atr; x['mins'] = x.end.dt.hour * 60 + x.end.dt.minute
