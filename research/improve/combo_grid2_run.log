@@ -1,0 +1,116 @@
+stock ready
+paths 20778 IV<HV 45.8
+[   172s] context ready; VVIX p80 107.2 hv20 median 0.395 top2 rows 5352
+[   173s] entries ready
+[   188s] sims done 648
+[   202s] grid rows 279936
+[   215s] {'variants': 279936, 'eligible': 179010, 'rho_fit_chk': np.float64(-0.17523605440997841), 'share_chk_pos_all': 0.018314900548696843, 'share_chk_pos_eligible': 0.0035249427406290152, 'share_fit_pos_eligible': 0.03362940617842579, 'passes': 0, 'single_passes': 0}
+                                      0                 1                    2                 3                 4                 5
+label                                P0      I1 top2 hv20  I2 sell by 08:30 PT      P0 d35 (ref)      I1 d35 (ref)      I2 d35 (ref)
+profile                               A                 A                    A                 A                 A                 A
+contract                            ATM               ATM                  ATM               d35               d35               d35
+entry                         at signal         at signal            at signal         at signal         at signal         at signal
+stop                       VWAP 1 close      VWAP 1 close         VWAP 1 close      VWAP 1 close      VWAP 1 close      VWAP 1 close
+exit                        P0 T15+hold       P0 T15+hold          P0 T15+hold       P0 T15+hold       P0 T15+hold       P0 T15+hold
+timing                 flat 12:45 day 0  flat 12:45 day 0     sell by 08:30 PT  flat 12:45 day 0  flat 12:45 day 0  sell by 08:30 PT
+ivgate                            IV<HV             IV<HV                IV<HV             IV<HV             IV<HV             IV<HV
+gapskip                              on                on                   on                on                on                on
+vixf                               none              none                 none              none              none              none
+side                                all               all                  all               all               all               all
+conv                             all v2            all v2               all v2            all v2            all v2            all v2
+vol                                 all               all                  all               all               all               all
+daycap                              all         top2 hv20                  all               all         top2 hv20               all
+n_fit                               758               412                  758               815               430               815
+n_chk                               409               216                  409               396               216               396
+days_chk                            171               153                  171               173               154               173
+avg_fit_8.0                       -6.44              -6.4                -6.47             -5.85             -4.19             -6.07
+avg_chk_8.0                       -3.95             -5.07                -3.77             -6.34             -7.14             -6.92
+avg_fit_6.5                       -5.37             -5.32                -5.37             -4.78             -3.11             -4.97
+avg_chk_6.5                       -2.85             -3.98                -2.67             -5.26             -6.05             -5.83
+avg_fit_5.0                        -4.3             -4.24                -4.28             -3.71             -2.04             -3.87
+avg_chk_5.0                       -1.76             -2.89                -1.56             -4.19             -4.97             -4.73
+win65                             35.56             35.03                34.79             36.99             38.85             34.35
+avgwin65                          16.37             14.71                15.43             18.55             17.36             17.14
+avgloss65                         -16.0            -15.41               -15.02            -18.73            -17.73            -16.96
+months_pos65                          6                 4                    6                 1                 6                 1
+months_pos8                           3                 3                    3                 1                 3                 1
+months65                             33                33                   33                33                33                33
+median_month65                   -152.5            -81.01              -140.99           -148.07            -69.48           -201.13
+worst_month65                    -485.8            -346.2              -495.78           -658.91           -449.39           -603.51
+avg10_all                         -9.81            -10.17                -9.66             -10.3             -9.43             -10.5
+avg_wo_top1pct_8                   -6.7             -6.67                -6.65             -7.31             -6.45             -7.46
+avg_2024_8                        -6.94             -7.87                -6.93             -5.48              -3.3             -5.85
+avg_2025_8                        -6.05             -5.27                -6.08              -6.1             -5.01              -6.2
+avg_2026_8                        -3.96             -5.11                -3.81             -6.39             -7.07             -6.97
+paired_day_diff8                    NaN             -0.57                 0.32             -0.17              0.15             -0.26
+p                                   NaN              0.84                  0.1              0.58              0.44              0.63
+q                                   NaN              0.84                 0.19               NaN               NaN               NaN
+PASS                              False             False                False             False             False             False
+null_fit_delta                      NaN              0.05                  NaN               NaN               NaN               NaN
+null_fit_p95                        NaN              1.16                  NaN               NaN               NaN               NaN
+null_fit_p                          NaN              0.59                  NaN               NaN               NaN               NaN
+null_chk_delta                      NaN             -1.13                  NaN               NaN               NaN               NaN
+null_chk_p95                        NaN              1.35                  NaN               NaN               NaN               NaN
+null_chk_p                          NaN               0.9                  NaN               NaN               NaN               NaN
+I2_entries_after_0830               NaN               NaN                110.0               NaN               NaN               NaN
+label profile contract     entry                  stop                exit              timing ivgate gapskip              vixf     side        conv vol daycap  n_fit  n_chk  days_chk  avg_fit_8.0  avg_chk_8.0  avg_fit_6.5  avg_chk_6.5  avg_fit_5.0  avg_chk_5.0  win65  avgwin65  avgloss65  months_pos65  months_pos8  months65  median_month65  worst_month65  avg10_all  avg_wo_top1pct_8  avg_2024_8  avg_2025_8  avg_2026_8  paired_day_diff8    p    q  PASS
+ top1       B      d35 at signal         VWAP 2 closes X7 trail10 after+15 hold to day 2 12:45  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        71.69       -10.32        72.81        -9.20        73.94        -8.07  34.86    159.73     -17.88            11           10        32          -51.09        -417.96  38.900002             -5.39  175.940002       -1.43      -10.08             21.16 0.25 0.39 False
+ top2       B      d35 at signal         VWAP 2 closes         X2 T25+hold hold to day 2 12:45  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        71.11       -10.91        72.18        -9.82        73.25        -8.73  35.10    157.31     -18.20             9            9        32          -51.87        -386.23  38.060001             -5.89  175.509995       -2.10      -10.68             20.36 0.35 0.39 False
+ top3       B      d35 at signal         VWAP 2 closes         X1 T20+hold hold to day 2 12:45  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.86       -11.07        71.93        -9.97        73.00        -8.87  36.54    150.23     -18.44             8            8        32          -58.31        -391.23  37.860001             -6.10  175.009995       -2.16      -10.84             20.01 0.39 0.39 False
+ top4       B      d35 at signal         VWAP 2 closes         X3 T30+hold hold to day 2 12:45  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.73       -10.49        71.81        -9.40        72.88        -8.32  34.13    161.90     -18.16            10            8        32          -57.12        -381.23  37.980000             -5.99  174.789993       -2.24      -10.25             20.01 0.39 0.39 False
+ top5       B      d35 at signal         VWAP 2 closes         P0 T15+hold hold to day 2 12:45  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.64       -10.34        71.71        -9.25        72.78        -8.17  38.70    140.90     -18.33             8            7        32          -63.14        -329.21  37.939999             -5.99  174.350006       -2.08      -10.10             19.96 0.39 0.39 False
+ top6       B      d35 at signal         VWAP 2 closes         X2 T25+hold    flat 12:45 day 0  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.60        -9.49        71.70        -8.38        72.80        -7.27  34.62    157.03     -16.46             8            7        32          -46.70        -311.24  38.369999             -5.63  174.779999       -2.37       -9.34             21.38 0.23 0.39 False
+ top7       B      d35 at signal         VWAP 2 closes     X8 stock+0.5ATR hold to day 2 12:45  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.58        -9.16        71.71        -8.04        72.83        -6.91  34.62    160.59     -18.15            10           10        32          -63.11        -220.17  38.599998             -5.70  174.250000       -2.11       -8.91             21.10 0.27 0.39 False
+ top8       B      d35 at signal          VWAP 1 close X7 trail10 after+15 hold to day 2 12:45  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.55        -9.38        71.68        -8.25        72.80        -7.13  32.45    169.14     -16.68            11            9        32          -60.32        -397.69  38.500000             -5.79  175.039993       -2.56       -9.29             20.89 0.28 0.39 False
+ top9       B      d35 at signal         VWAP 2 closes         X1 T20+hold    flat 12:45 day 0  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.47        -9.54        71.57        -8.43        72.66        -7.31  35.58    152.35     -16.63             9            7        32          -47.42        -311.24  38.259998             -5.73  174.589996       -2.44       -9.39             21.21 0.25 0.39 False
+top10       B      d35 at signal VWAP off first 15 min X7 trail10 after+15 hold to day 2 12:45  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.47        -9.27        71.59        -8.15        72.72        -7.02  32.45    170.17     -17.20            10            9        32          -56.29        -353.40  38.480000             -5.81  175.190002       -2.80       -9.18             21.01 0.27 0.39 False
+top11       B      d35 at signal         VWAP 2 closes         P0 T15+hold    flat 12:45 day 0  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.44        -9.39        71.53        -8.28        72.63        -7.18  37.74    142.80     -16.66            11            9        32          -47.17        -293.59  38.279999             -5.70  174.399994       -2.37       -9.23             21.17 0.26 0.39 False
+top12       B      d35 at signal         VWAP 2 closes         X3 T30+hold    flat 12:45 day 0  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.39        -9.20        71.51        -8.10        72.62        -6.99  34.13    159.36     -16.44             9            7        32          -46.16        -311.24  38.389999             -5.66  174.550003       -2.55       -9.05             21.24 0.24 0.39 False
+top13       B      d35 at signal         VWAP 2 closes X7 trail10 after+15    flat 12:45 day 0  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.35        -8.30        71.48        -7.18        72.60        -6.05  34.86    156.33     -16.30            10            8        32          -39.48        -311.24  38.750000             -5.41  174.869995       -2.84       -8.13             21.67 0.19 0.39 False
+top14       B      d35 at signal          VWAP 1 close         X2 T25+hold hold to day 2 12:45  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.34        -9.95        71.42        -8.86        72.51        -7.77  32.93    165.93     -16.99             9            8        32          -58.33        -365.96  37.950001             -6.05  174.919998       -2.82       -9.87             20.31 0.34 0.39 False
+top15       B      d35 at signal VWAP off first 15 min         X2 T25+hold hold to day 2 12:45  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.26        -9.77        71.34        -8.68        72.41        -7.58  33.17    165.67     -17.51             9            8        32          -60.52        -310.16  37.939999             -6.04  174.919998       -2.96       -9.69             20.37 0.35 0.39 False
+top16       B      d35 at signal         VWAP 2 closes         X5 limit+35 hold to day 2 12:45  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.19        -9.72        71.19        -8.66        72.18        -7.61  34.13    161.47     -18.15            13           10        32          -76.57        -376.23  37.560001             -5.77  175.339996       -3.52       -9.47             20.34 0.35 0.39 False
+top17       B      d35 at signal          VWAP 1 close         X3 T30+hold hold to day 2 12:45  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.17        -9.59        71.26        -8.49        72.34        -7.40  32.45    168.58     -16.94            10            8        32          -53.33        -360.96  37.990002             -6.03  174.410004       -2.77       -9.50             20.17 0.37 0.39 False
+top18       B      d35 at signal         VWAP 2 closes         X5 limit+35    flat 12:45 day 0  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.17        -8.71        71.24        -7.62        72.32        -6.54  33.89    160.51     -16.40             9            8        32          -40.08        -311.24  38.240002             -5.63  174.850006       -3.13       -8.54             21.37 0.21 0.39 False
+top19       B      d35 at signal VWAP off first 15 min         X3 T30+hold hold to day 2 12:45  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.11        -9.41        71.19        -8.31        72.27        -7.22  32.45    169.64     -17.42            10            8        32          -60.18        -305.16  37.990002             -6.01  174.289993       -2.79       -9.32             20.24 0.37 0.39 False
+top20       B      d35 at signal          VWAP 1 close         X1 T20+hold hold to day 2 12:45  IV<HV      on skip VIX9D/VIX>=1 with SPY +v2 step3x2 all    all    270    146        90        70.09       -10.07        71.17        -8.97        72.24        -7.86  34.38    158.13     -17.24             9            7        32          -63.62        -370.96  37.740002             -6.26  174.210007       -2.76       -9.99             19.90 0.38 0.39 False
+   P0       A      ATM at signal          VWAP 1 close         P0 T15+hold    flat 12:45 day 0  IV<HV      on              none      all      all v2 all    all    758    409       171        -6.44        -3.95        -5.37        -2.85        -4.30        -1.76  35.56     16.37     -16.00             6            3        33         -152.50        -485.80  -9.810000             -6.70   -6.940000       -6.05       -3.96               NaN  NaN  NaN False
+                value  avg_fit8  avg_chk8      dim
+                    A     -5.95     -5.08  profile
+                    B     -3.90     -6.54  profile
+                  ATM     -6.21     -5.46 contract
+                  d35     -3.63     -6.18 contract
+     C1 confirm 07:05     -5.92     -5.69    entry
+            at signal     -4.15     -5.92    entry
+         VWAP 1 close     -4.92     -5.76     stop
+        VWAP 2 closes     -4.87     -5.90     stop
+VWAP off first 15 min     -4.96     -5.81     stop
+          P0 T15+hold     -4.88     -5.98     exit
+          X1 T20+hold     -4.71     -5.94     exit
+          X2 T25+hold     -4.85     -5.82     exit
+          X3 T30+hold     -4.89     -5.84     exit
+          X4 limit+25     -5.14     -5.86     exit
+          X5 limit+35     -5.05     -5.89     exit
+     X6 half15/half30     -5.21     -6.02     exit
+  X7 trail10 after+15     -4.56     -5.78     exit
+      X8 stock+0.5ATR     -4.97     -5.27     exit
+     flat 12:45 day 0     -4.71     -5.42   timing
+  hold to day 2 12:45     -5.15     -6.22   timing
+     sell by 08:30 PT     -4.90     -5.82   timing
+                IV<HV     -4.42     -6.40   ivgate
+                 none     -5.23     -5.46   ivgate
+                  off     -4.93     -5.93  gapskip
+                   on     -4.90     -5.71  gapskip
+                 none     -4.97     -5.88     vixf
+    skip VIX9D/VIX>=1     -5.08     -5.63     vixf
+       skip VVIX>=p80     -4.71     -5.93     vixf
+          against SPY     -6.36     -6.31     side
+                  all     -4.99     -5.89     side
+             with SPY     -3.69     -5.34     side
+       +old checklist     -4.12     -5.56     conv
+          +v2 step3x2     -4.62     -5.64     conv
+               all v2     -5.42     -6.06     conv
+                  all     -4.13     -5.81      vol
+     hv20>=fit median     -5.93     -5.84      vol
+                  all     -4.29     -5.75   daycap
+            top2 hv20     -5.79     -5.92   daycap

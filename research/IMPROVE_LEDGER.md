@@ -235,3 +235,42 @@ For I1 also reported (no pass role): change vs dropping the same number of rando
 - Protocol as C1: DISCOVERY on FIT only; eligible = fit n >= 150 and >= 40 days; rank by fit avg per trade at 8 %; top 20 with at most 4 per exit rule; ONLY those 20 opened on CHECK;
   PASS = the single-idea pass rule above with BH over the 20. Selection-bias report: fit-vs-CHECK Spearman over all eligible variants; share with CHECK avg > 0.
 Honesty notes: CHECK has been used by earlier tests (not a clean holdout); profile B and the stop variants were tested alone before (negative); I1 / I2 are new.
+
+### Result 2026-11-28 (PT) -- SINGLE IDEAS I1 / I2: 0 of 2 pass. COMBINATION GRID C2 (279,936 variants): 0 of 20 pass; fit/CHECK rank correlation -0.18
+Script `research/improve/combo_grid2.py` (run log `combo_grid2_run.log`); tables `single_I1_I2.csv`, `combo_grid2_top20.csv`, `combo_grid2_summary.csv`, `combo_grid2_dimvalues.csv`,
+`combo_grid2_all.csv.gz` (every variant: fit n / days / avg and CHECK n / avg at 8 %). Data dated < 2026-11-21. P0 reproduces the ledger exactly (ATM, 1,167 trades, 8 %: fit -6.44 / CHECK -3.95).
+Single ideas (ATM; avg per trade fit / CHECK at 6.5 % | 8 %; win / avg win / avg loss at 6.5 %; months positive of 33 at 6.5 % / 8 %; paired vs P0 at 8 %):
+- P0: -5.37 / -2.85 | -6.44 / -3.95; 35.6 / +16.4 / -16.0; 6 / 3; median month -153, worst -486; 10 % stress -9.8; w/o top 1 % -6.70; 2024 -6.9, 2025 -6.1, 2026 -4.0.
+- I1 top 2 by hv20 (628 trades): -5.32 / -3.98 | -6.40 / -5.07; 35.0 / +14.7 / -15.4; 4 / 3; median month -81, worst -346; 10 % -10.2; w/o top 1 % -6.67; 2024 -7.9, 2025 -5.3, 2026 -5.1;
+  paired -0.57 (p 0.84, q 0.84). vs dropping the same number of random picks per day: fit +0.05 (null p95 +1.16, p 0.59), CHECK -1.13 (p95 +1.35, p 0.90) -> the most volatile picks are
+  NOT better; FAIL.
+- I2 sell by 08:30 PT (1,167 trades; 110 of them have their first option print after 08:30 PT and are sold on the next bar): -5.37 / -2.67 | -6.47 / -3.77; 34.8 / +15.4 / -15.0; 6 / 3;
+  worst month -496; 10 % -9.7; w/o top 1 % -6.65; paired +0.32 (p 0.10, q 0.19). A 3-hour shorter hold gives the same result as P0 -> P0's money is made / lost in the first 90 minutes; FAIL.
+- delta 0.35 (reference): P0 -5.85 / -6.34, I1 -4.19 / -7.14, I2 -6.07 / -6.92 at 8 %.
+Combination grid C2: 279,936 variants, 179,010 eligible (fit n >= 150 / 40 days). Share of eligible variants > 0 at 8 %: 3.4 % in fit, 0.35 % in CHECK; fit-vs-CHECK Spearman -0.18
+(being good in fit predicts being WORSE in CHECK).
+- The fit top 20 are ALL one corner: profile B (~21 DTE) delta 0.35, IV < HV, skip SPY-gap, skip VIX9D/VIX >= 1, WITH SPY's move, +v2 step3x2 picks (270 fit / 146 CHECK trades, 90 CHECK days),
+  differing only in stop / exit / timing. Fit avg +70 to +72 % per trade at 8 %, but -5.4 to -6.3 % without the top 1 % of trades, 2024 +175 %, 2025 -1.4 to -3.5 %, and CHECK -8.3 to -11.1 %
+  (6.5 %: -7.2 to -10.0; 5 %: -6.1 to -8.9); paired vs P0 +20 pt (p 0.19-0.39, q 0.39). Best fit: B d35 + VWAP 2 closes + X7 trail + day 2: fit +71.7 / CHECK -10.3 at 8 %. FAIL (all 20).
+- Why the fit top is meaningless (data-quality finding, descriptive): the 2024 profile-B delta-0.35 option bars contain impossible prints, e.g. GLW 2024-06 34 put (spot 34.81) first print $0.05,
+  high $9.90 (4 bars); BE 2024-12 16 call $0.13 -> $8.30; ABBV 2024-11 185 put $0.24 -> $14.85. A handful of such trades (+1,000 % and more) carry the fit average. The ranking by fit
+  AVERAGE is therefore dominated by bad prints; the CHECK side has none of them and is uniformly negative.
+- Dimension values (mean over eligible variants, fit / CHECK at 8 %, descriptive): profile A -5.95 / -5.08 vs B -3.90 / -6.54; ATM -6.21 / -5.46 vs d35 -3.63 / -6.18; flat 12:45 -4.71 / -5.42,
+  day 2 -5.15 / -6.22, 08:30 PT -4.90 / -5.82; stop rules equal (-5.76 / -5.90 / -5.81 CHECK); best CHECK exit X8 stock +0.5 ATR -5.27, worst X6 -6.02; with SPY -5.34 vs against -6.31;
+  IV gate in CHECK -6.40 vs none -5.46; day cap top 2 -5.92 vs all -5.75. Every value of every dimension is negative in both periods.
+Honesty notes: CHECK has been used by earlier tests; the bad-print problem was found AFTER the grid ran (no rule was changed and no pass depends on it: nothing passes with or without it).
+
+**Insights from this run (history, for the user):**
+- Neither fewer / more volatile picks (I1) nor a much shorter hold (I2) changes P0's ~-4 to -6 % per trade at the user's spreads; P0 is decided in the first 90 minutes.
+- ~21-DTE contracts and alternative VWAP stop rules do not help either (CHECK -6.5 vs -5.1 for ~7 DTE; stop rules identical within 0.15 pt).
+- Two grids (15.5k and 280k variants) now agree: no combination of the existing entry filters, contracts, stops, exits and timings is positive after the user's costs in CHECK; the fit
+  ranking carries no information (rho -0.05, -0.18). More combinations of the same ingredients will not find profit; a NEW source of gross edge (entry signal) is needed.
+- Data quality: the v2 option exports have impossible prints (mostly 2024, illiquid ~21-DTE OTM contracts). Next grid pre-registers a print-sanity rule (option first print within
+  0.25x-4x of the Black-Scholes value from hv20, and no bar high > 5x the entry within 30 minutes) and ranks discovery by the fit average WITHOUT the top 1 % of trades.
+
+**Backlog update:** tested and closed this run: I1 top 2 by hv20, I2 sell by 08:30 PT, profile B / stop rules inside the grid. Open:
+- Delta 0.20 / 0.27: target list `research/improve/delta_targets.csv.gz` (24,004 rows = same 6,001 pick-profiles x {d20, d27} x {A, B}; median OTM distance A 4.8 % / 3.5 %) and Colab cell
+  `research/improve/colab_delta_export.py` (writes Drive `screener_results/v2_picks_5min_delta/`). NEEDS THE USER to run it (Alpaca keys in Colab Secrets); then they join grid C3.
+- Grid C3 changes (pre-register next run): print-sanity filter + robust (trimmed) fit ranking as above; delta 0.20 / 0.27 if exported; pick ranks 6-10 still need an export.
+- Only remaining real lever per both grids: a stronger ENTRY signal (gross edge >= +6 points per trade). Candidate for the research agent, not this grid.
+No paper rule set proposed (nothing passed).
