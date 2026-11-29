@@ -191,3 +191,47 @@ fit n / avg and CHECK n / avg at 8 %), `combo_grid_top20.csv` (the 20 opened on 
   Picked as 1 of 20 out of 11,430 with ~zero fit/CHECK correlation -> consistent with luck. Not a candidate; no paper rule set proposed.
 - P0 for reference in the same run: fit -6.44 / CHECK -3.95 at 8 % (reproduced).
 Next grid (per the updated weekly task, 2026-11-26): add delta 0.20 / 0.27 once exported, pick ranks, and new exits / entries as new dimension values.
+
+### Run 2026-11-28 16:45 PT (Saturday improvement run)
+
+**Insights (before any new computation; forward data read for ideas only, never scored):**
+1. Paper bench: still ONE trade day (Nov 24, RKLB PUT, ATM + d30; `paper/trades.csv`, `picks_*`, `quotes_*` last modified Nov 24). No paper rows for Nov 25 or Nov 27 -> the bench did not run
+   (Colab not started) on 2 of the 3 sessions since. Nothing can be said about rule sets P0-P7 forward; the bench itself is the bottleneck for forward evidence.
+2. On that one day the 4 VWAP-based sets (P0/P1/P2/P4) lost -1.6 % (ATM) / -3.3 % (d30) on the entry bar while P3 (ATR stop) made +12 %: the same first-bar VWAP stop leak seen in history
+   (32 % of P0 trades, 73 % of the net loss). One day, n = 2 contracts -> anecdote only.
+3. Forward direction tallies (LEDGER, frozen): 6 days / 30 top-5 signals, 07:00 PT P1 right 33.3 % vs random 33.3 % -> no edge visible yet; too early.
+4. History (C1 grid, 11,430 eligible variants): fit/CHECK rank correlation -0.05 and only 0.24 % of variants > 0 in fit at 8 % -> combining existing filters / exits is noise around a
+   negative mean. The gross edge before costs (+0.2 % per trade) is the binding constraint; costs (~6 points at 8 %) are the whole loss.
+5. Real spreads (LEDGER, Schwab logger, 2 days): ~21-DTE ATM median 6.1 % vs ~7-DTE ATM 8.8 %; first hour (06:30-07:30 PT) widest (14 %). The user's 5-8 % gate is met far more often
+   on ~21-DTE contracts and later in the morning -> contract tenor is a cost lever not yet in the grid.
+
+**New ideas added to the backlog (rationale):**
+- I1 FEWER, MORE VOLATILE TRADES: per day keep only the 2 v2 picks with the highest hv20 (known at 07:00 PT). Rationale: the user wants volatile names; option % moves scale with the stock's
+  volatility while the % cost is fixed, so the most volatile picks should cover the ~6-point cost best; fewer trades also concentrate on the highest-leverage names.
+- I2 EARLY TIME EXIT 08:30 PT: sell anything still open at 08:30 PT (90 min after entry). Rationale: any edge of a 07:00 squeeze signal should show in the first 1-2 hours; later hours add
+  theta and VWAP whipsaw (12:45 flat exits avg -6 %).
+- I3 ~21-DTE CONTRACT (profile B) as a grid value: lower real spreads (6 vs 9 %), less theta; the grid had only ~7 DTE.
+- I4 STOP RULE as a grid dimension: VWAP 1 close (P0) / 2 closes in a row / VWAP stop off for the first 15 min. Each was tested alone with plain T15 on 2026-11-23 (all worse), never with the
+  hold exits, filters or ~21 DTE; joins the grid because the first-bar stop is the largest single loss.
+- Delta 0.20 / 0.27 contracts: target list + Colab cell built this run (`research/improve/delta_targets.csv`, `colab_delta_export.py`); data needs the user's Colab run.
+
+## Pre-registration 2026-11-28 16:45 PT -- SINGLE IDEAS I1 / I2 and COMBINATION GRID C2 (BEFORE computing; script `research/improve/combo_grid2.py`)
+Data dated < 2026-11-21 only (fit < 2025-12-30, CHECK 2025-12-30 .. 2026-11-20). Costs = user model: entry mid + 1/4 spread; limit-target fills no exit cost; all other exits at the bid (0.5 x spread);
+spreads 5 / 6.5 / 8 %; 10 % market both ways = stress. Option bar prices = mid.
+(a) Single ideas (family of 2), each ONE change vs P0 (v2 top 5 at 07:00 PT, profile A ~7 DTE, ATM, IV < HV20, skip SPY-gap days >= 1 %, VWAP stop, +15 % -> hold while 5-min strong, floor +16,
+-40 % catastrophe, sell by 12:45 PT day 0):
+- I1 top 2 by hv20: per trade date, rank that day's v2 picks (all v2 top-5 picks of the day, before any other filter) by hv20 descending (ties by ticker); trade only ranks 1-2.
+- I2 time exit 08:30 PT: sell at the open of the first option bar at/after 08:30 PT (11:30 ET) day 0 at the bid; everything else as P0.
+Pass (each): avg per trade > 0 AND summed monthly net > 0 at 5, 6.5 AND 8 % in fit AND CHECK; CHECK n >= 100 trades and >= 30 days; > 0 without the top 1 % of trades; beats P0 on the
+same days (per-day mean net minus P0's per-day mean net on days both trade, one-sided day-clustered sign-flip at 8 %, 4,000 draws), BH q < 0.10 over the 2. delta 0.35 reported as reference.
+For I1 also reported (no pass role): change vs dropping the same number of random P0 picks per day (2,000 draws).
+(b) Combination grid C2 = every combination of (C1 dims + new values; 279,936 variants):
+- profile {A ~7 DTE, B ~21 DTE} (NEW) x contract {ATM, delta 0.35} x IV gate {IV < HV20, none} x SPY-gap skip {on, off} x VIX filter {none, skip VIX9D/VIX >= 1.00, skip VVIX >= fit p80}
+  x side {all, against SPY's 06:30-07:00 PT move, with it} x conviction {all v2, +v2 step3x2, +old checklist} x volatility {all, hv20 >= fit median of the picks}
+  x day cap {all picks, top 2 by hv20 per day (I1)} (NEW) x entry {at signal, C1 confirm one 5-min close on the trade's side of VWAP then enter 07:05 PT}
+  x stop rule {VWAP 1 close, VWAP 2 closes in a row, VWAP stop off for the first 15 min after entry} (NEW)
+  x exit {P0 T15+hold, X1 T20+hold, X2 T25+hold, X3 T30+hold, X4 limit +25, X5 limit +35, X6 half +15 / half +30, X7 trail 10 after +15, X8 stock +0.5 ATR10}
+  x timing {sell by 12:45 PT day 0, time stop day 2 12:45 PT, sell by 08:30 PT day 0 (I2, NEW)}. -40 % catastrophe always on.
+- Protocol as C1: DISCOVERY on FIT only; eligible = fit n >= 150 and >= 40 days; rank by fit avg per trade at 8 %; top 20 with at most 4 per exit rule; ONLY those 20 opened on CHECK;
+  PASS = the single-idea pass rule above with BH over the 20. Selection-bias report: fit-vs-CHECK Spearman over all eligible variants; share with CHECK avg > 0.
+Honesty notes: CHECK has been used by earlier tests (not a clean holdout); profile B and the stop variants were tested alone before (negative); I1 / I2 are new.
