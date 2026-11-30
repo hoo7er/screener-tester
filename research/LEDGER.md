@@ -1925,3 +1925,12 @@ Purpose: separate DIRECTION from OPTION COST. Same picks as H13 (checklist_v2_fw
 ## Note 2026-11-30 (PT) -- research focus change (user decision)
 Stage B is complete (0 pass). History testing is PAUSED (user: "lets pause the history since we cant change it with our parameters"): the Wed + Sat improvement agent is disabled and the daily run
 runs no history tests. Any new idea needs a new user decision and its own forward-only pre-registration. All forward tests (top-5 / H7 / H8, H9-H11, H13 / H14 / H13b, H15, paper bench, Stage C) keep running unchanged.
+
+## Descriptive 2026-11-30 (PT) -- anatomy of the checklist v2 top 5 after 07:00 PT (user questions; NOT a test, nothing adopted; scripts `top5_paths_build.py` / `top5_paths_an.py`)
+Data: Schwab 5-min bars, 49 tickers, 2026-03-10..11-20 (170 days); picks = 5-min checklist v2 >= 4 of 5 at the 07:00 PT bar, gap <= 1 ATR, top 5 by opp (850); control = random ticker same day / side (850).
+- Initially right? First 5-min bar right 47 % / wrong 52 % (random 50 / 50). First touch +/-0.5 %: 48.0 / 46.7 (random 48.4 / 47.2); +/-1.5 % (P1): 38.7 / 35.6 (random 33.5 / 34.5). ~coin flip.
+- The move is BEFORE the signal: open -> 07:00 PT +1.00 % in the pick's direction (random +0.14; difference +0.86 %, day-bootstrap 95 % CI 0.70..1.03); entry -> 12:45 PT -0.035 % (random +0.047; diff -0.08, CI -0.29..+0.12).
+- Turning point: favourable peak median 08:30 PT (IQR 07:20-11:15), 33 % peak within 30 min; median max favourable +1.29 % vs max adverse -1.24 % (symmetric). Once +x reached, +2x before back to entry: 43-50 % (random 40-47 %).
+  33 % of picks are already on the wrong side of VWAP at 07:00. No reversal marker found beyond "the move was already spent".
+- Wave length predictors (Spearman vs max favourable move, time to peak, 12:45 result; fit 2/3 vs chk 1/3): all |rho| <= 0.17 and sign-unstable between halves (lateness, ATR, gap, squeeze fired / coiled, 15m / 1H momentum, VWAP side, RS, momentum turn).
+- Faster stops on the stock: a -0.5 % touch stop hits 78 % of picks (median 10 min; 37 % of stopped trades end the day in favour); none of 6 stop types turns the average positive in both halves (all within +/-0.2 %, before costs).
