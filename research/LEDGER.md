@@ -2002,3 +2002,8 @@ Reading: on these 49 liquid names the intraday path after any time point is ~unc
 49 tickers, Schwab bars 2026-03-10..11-20, signals 07:00-12:00 PT, traded in the new HA colour's direction. 5-min colour flip (n 129,716): next 5 / 15 / 30 min -0.07 / +0.27 / +0.19 bp (0.01 % = 1 bp),
 right 48.6-49.4 %; strong flip (no opposite wick, n 24,308): +0.30 / +0.99 / +1.85 bp, right 49.3-50.5 %; 15-min flips: -0.58..+2.2 bp with fit / chk signs flipping. All far below a 5 bp share
 round trip and ~600-800 bp option spreads. HA is a smoothed re-drawing of the same OHLC: cleaner-looking trends, later signals, no new information.
+
+## Descriptive 2026-11-30 (PT) -- "top of the Bollinger Band -> drop?" base rates (user example INTC ~$59; NOT a test, no advice; script `bollinger_top_desc.py`)
+Daily BB(20, 2), 149 stocks, Schwab daily 2025-09-11..2026-11-25 + repo bars to 11-30. All 42,523 stock-days: next 5 days +0.18 % avg, -6.8 % hit first 42.0 % vs +6.8 % first 43.6 % (20 days).
+Closed at / above the upper band (2,539): +5d -0.12 %, down 51.0 %, drop-first 40.8 % vs rise-first 43.4 %; %B >= 1.1 (908): -0.18 %, 41.2 / 43.7 %. Lower band (2,075): +5d +0.90 %, 37.2 / 48.7 %.
+INTC at the upper band (29 days, clustered in its rally): +5d +6.4 %, rise-first 66 %. INTC on 2026-11-30 (close 59.12): %B daily 0.65, 1H 0.78, 15-min 0.62 (standard BB(20,2)) -- not at the upper band on these settings.
