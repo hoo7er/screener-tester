@@ -1940,3 +1940,23 @@ Same 49 tickers / 170 days, raw Schwab 5-min bars, gap <= 1 ATR, top 5 per day, 
 06:45 momentum (open -> 06:45 / ATR) -> 07:00 -0.06 % [-0.17, +0.04], -> 12:45 +0.03 [-0.19, +0.25]; + volume >= 1.5x: +0.09 / +0.11 (CIs span 0); prior-day high / low break: +0.07 / +0.01;
 fade of the 06:45 move: -0.05 / -0.17; 06:35 first-bar direction: +0.14 [-0.01, +0.29] to 07:00, -0.02 to 12:45. Fit vs chk signs flip in most rows. The 06:45 momentum picks
 overlap the 07:00 v2 top 5 only 9 % of the time. No early signal visible; 5 looks, uncorrected.
+
+## Pre-registration 2026-11-30 (PT) -- FORWARD H16 (pullback limit) and H17 (compression at a level), SHARES, 5-min bars (user: "both, more testing on new methods"; frozen BEFORE their first qualifying day; forward-only, no history run; qualifying days 2026-12-01 onward; scripts `pullback_fwd.py` / `compress_fwd.py`, written by the daily run from this text before any day is scored)
+Common: DATA = Schwab 5-min stock bars (regular session) from the user's `colab_schwab_5min_pull.py` (Drive `screener_results/bars_5min_schwab/schwab5_YYYY-MM.csv.gz`; re-run weekly or more
+often -- days are scored once their bars exist, pending until then), 1H = tester/core `to_1h` of Schwab 30-min bars, daily ATR14 % and prior-day high / low from Schwab daily bars
+(known before the day). Indicators = tester/core `build_tf` on CLOSED bars only. 49 live tickers. Shares, equal dollar size, cost 0.05 % round trip (0.10 % stress reported).
+Intrabar rules (conservative): limit / target fills at the limit price; a stop fills at the stop or at the bar open if the bar opens beyond it; if a stop and a target are both inside one bar
+-> stop; if the fill bar itself reaches the stop -> stopped in that bar. Unfilled orders = no trade. Flat at the close of the 5-min bar ending 12:45 PT. One trade per ticker per day.
+Control: for every trade (H17) / every pick (H16), one random other ticker of the 49, same day, same side, same rule mechanics on its own bars (seed fixed in the script).
+Decision ONCE at 60 qualifying forward days AND >= 100 filled trades per test: PASS = average net per filled trade > 0 AND beats the random control (per-day mean difference, one-sided
+day-clustered sign-flip, 10,000 flips) with p < 0.05 after Benjamini-Hochberg over {H15, H16, H17}. Reported, not part of the pass: fill rate, win %, avg win / loss (in R and %), exit-reason
+shares, by month. 'Too early, no conclusion' until then; nothing is adopted from interim numbers. Any option version needs its own registration.
+**H16 PULLBACK LIMIT (ideas 2 + 3: regime from the checklist, execution at a value level).** Picks = the H13 picks (checklist v2 >= 4 of 5, top 5 at 07:00 PT; CALL = long, PUT = short).
+Level = session VWAP (5-min bars 06:30-07:00 PT) at the close of the bar ending 07:00 PT. If that close is already on the wrong side of the level -> no order. Otherwise a resting limit
+at the level (long buy / short sell), live for bars ending 07:05-09:30 PT; filled when a bar's low <= level (long) / high >= level (short). Stop = 0.25 x ATR14 % beyond the fill;
+target = 2R (0.50 x ATR14 %) in the trade direction; otherwise flat at 12:45 PT. Reported per filled trade and per pick (unfilled = 0).
+**H17 COMPRESSION AT A LEVEL (ideas 1 + 3 + 4).** Scan bars ending 07:00-11:00 PT on all 49 tickers. Setup at the close of bar t: 5-min squeeze ON (orange or red dot) for >= 4 consecutive
+closed bars; bias = sign of the last CLOSED 1H squeeze momentum (> 0 long, < 0 short; 0 = none); a level within 0.15 x ATR14 % of the close on the supporting side -- long: a level L with
+close - 0.15 x ATR <= L <= close; short: close <= L <= close + 0.15 x ATR; levels = prior-day high, prior-day low, opening-range (06:30-07:00 PT) high and low (the OR levels from 07:00 on).
+Entry = close of bar t (before the squeeze fires). Stop = L -/+ 0.10 x ATR14 % (beyond the level); R = |entry - stop|; target = entry +/- 2R; otherwise flat at 12:45 PT. First setup per ticker
+per day; at most 5 trades per day, first come first served (ties: smaller distance to the level). Control uses the same R as a multiple of its own ATR.
