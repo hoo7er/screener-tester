@@ -1983,3 +1983,17 @@ Reading: on these 49 liquid names the intraday path after any time point is ~unc
 - Addendum (`size_vs_direction_desc.py`): SIZE is predictable, DIRECTION is not. Open -> 07:00 vs 07:00 -> close: signed-move corr +0.013; |move| corr +0.25; high-low range corr +0.60.
   By 06:30-07:00 range quintile the rest-of-day range rises 1.85 -> 2.55 -> 3.23 -> 4.08 -> 5.63 %, while the rest-of-day sign continues the early sign 50.1 / 50.0 / 48.9 / 49.9 / 51.4 %.
   The screener's inputs (squeeze, ATR rank, opp) find stocks that will MOVE a lot, not which WAY.
+- Addendum 2 (`range_vs_atr_desc.py`, 8,691 stock-days): explained share (log scale) of the 07:00 -> close RANGE: ATR14 alone 0.51, + gap 0.52, + 06:30-07:00 range 0.57;
+  of the 07:00 -> close |move|: ATR 0.10, + early range 0.11. Rest-of-day range by early-range/ATR quintile: 0.60 / 0.66 / 0.69 / 0.73 / 0.87 x ATR. Most of the range forecast is ordinary volatility
+  that option prices already contain; the early range adds a little (wide first half hour -> ~45 % more range later).
+
+## Pre-registration 2026-11-30 (PT) -- FORWARD H19: do the 07:00 PT picks MOVE more than their options price in? (user: "it can predict range ... how can we use this"; frozen BEFORE its first day; no trade, a pricing check; qualifying days 2026-12-01 onward; script `implied_fwd.py`, written by the daily run from this text before any day is scored)
+- Picks and implied vol: the paper trader's Drive file `screener_results/paper/picks_YYYY-MM-DD.csv` (NOT paper/test/): every ticker with a kind = ATM row; sigma = its `iv` (annualised, ~7-DTE ATM, logged ~07:01 PT),
+  S = `stock_entry`. Rows with missing / non-positive iv or stock_entry are excluded (counted).
+- Expected |move| from 07:00 to 12:45 PT under that IV (frozen convention, trading time): E = S x sigma x sqrt((345 / 390) / 252) x sqrt(2 / pi).
+- Realized: |close of the 15-min bar ending 12:45 PT (origin/main data/bars) - S|. Ratio = realized / E. Also reported: realized 07:00-12:45 high-low range / (S x sigma x sqrt((345/390)/252)),
+  and the ratio by the pick's 06:30-07:00 range / ATR (descriptive).
+- Known bias, accepted in advance: a ~7-DTE IV also prices overnight / event variance, so a fairly priced stock should show a ratio somewhat BELOW 1 intraday; the pass therefore requires beating 1.
+- Decision ONCE at 60 qualifying days AND >= 200 pick-rows: PASS = mean ratio > 1.0 AND one-sided day-clustered sign-flip on per-day mean (ratio - 1), 10,000 flips, p < 0.05.
+  A pass only says the picks' intraday moves beat what the option price implied (a possible long-volatility / straddle idea); it would then need its own option P&L test with real spreads.
+  A mean ratio clearly < 1 says the options over-price the picks' intraday moves (reported, no action). 'Too early, no conclusion' until then.
