@@ -1910,3 +1910,18 @@ vs all tickers same day same side. S5 = 5-day share excess: day t+1 open to the 
 Decision only at >= 60 signal days AND >= 100 signals per feature: day-clustered sign-flip (one-sided) for F1-F3 x {P1 edge, S5 excess} = 6 tests, BH q < 0.10.
 A pass also needs right-first > wrong-first in absolute terms (P1) or mean S5 net > 0.10 % (shares). F4: two-proportion test, reported alongside.
 'Too early, no conclusion' before that. If the logger misses days, those days are simply absent (no backfill). Any option-trade use needs its own pre-registration.
+
+## Pre-registration 2026-11-30 (PT) -- FORWARD H15: checklist v2 picks traded as SHARES (user: "forward tests I want going"; frozen BEFORE its first qualifying day; qualifying days 2026-12-01 onward; script `stock_fwd.py`, to be written from this text by the daily run before any H15 day is scored)
+Purpose: separate DIRECTION from OPTION COST. Same picks as H13 (checklist_v2_fwd.py, >= 4 of 5, top 5 at 07:00 PT, its CALL = long / PUT = short).
+- Data: forward 15-min stock bars from origin/main data/bars (regular session 06:30-13:00 PT). Entry = close of the 15-min bar ending 07:00 PT (as top5_fwd_h8.py).
+- Session VWAP = cumulative (H+L+C)/3 x volume / cumulative volume from the 06:30 PT bar, on 15-min bars.
+- Exit: the first 15-min bar AFTER entry whose CLOSE is on the wrong side of VWAP (long: close < VWAP; short: close > VWAP) -> exit at that close; otherwise exit at the close of the bar ending 12:45 PT. No target, no overnight.
+- Return = signed % (exit / entry - 1) x side; net = return - 0.05 % round-trip cost (stress 0.10 % reported). Equal dollar size per trade.
+- Control: for each pick, one random ticker of the same 49 on the same day, same side, same entry bar and the same exit rule (seed fixed in the script); paired per-day mean difference.
+- Decision ONCE at 60 qualifying forward days: PASS = average net per trade > 0 AND beats the random control with a one-sided day-clustered sign-flip p < 0.05 (10,000 flips) AND >= 100 trades.
+  Reported, not part of the pass: win %, avg win / loss, exit-reason shares, by month, the same rule on the H14 picks and on the OLD live top 5 (descriptive).
+- Until 60 days: 'too early, no conclusion'. H15 joins the Stage C tournament as a direction stream; nothing is adopted from interim numbers.
+
+## Note 2026-11-30 (PT) -- research focus change (user decision)
+Stage B is complete (0 pass). History mining stops: the Wed + Sat improvement agent is repurposed as a DIRECTION agent (stock moves only, history only as a screen, at most 2 new forward
+hypotheses per calendar month, each frozen in this ledger before its first day). All forward tests (top-5 / H7 / H8, H9-H11, H13 / H14 / H13b, H15, paper bench, Stage C) keep running unchanged.
