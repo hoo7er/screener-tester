@@ -1855,3 +1855,24 @@ P8 = P0's entries, filters and exit decisions (v2 top 5 at 07:00 PT, spread <= 8
 Decision only at >= 60 trading days with real P8 trades: (1) entry fill rate; (2) P8 mean ret per filled trade at real quotes; (3) paired P8 - P0 on contracts both filled
 (day-clustered sign-flip, one-sided, alpha 0.10), and whether filled entries are adversely selected (P0 ret of P8-filled vs P8-unfilled contracts). Descriptive until then; the winners
 catalog shows it as 'paper P8'. Live orders remain the user's decision; this records only what the rule would have done.
+
+## Pre-registration 2026-11-30 (PT) -- SWING family SW1: daily signals held 5 / 10 / 20 days as SHARE trades (user: "test different methods we haven't tried"; BEFORE any computation; script `research/scripts/swing_sw1.py`)
+Why new: every earlier test used 15-min / 1H / daily signals at 1 h - 2 day horizons with options. This tests multi-day holds, traded as shares (cost ~0.1 % instead of ~10 %).
+Data: 49 core tickers, daily bars built from the Alpaca 5-min files (`bars_5min/stock5_2024Q1..2026Q4`, regular session; split-adjusted, matches Schwab daily within dividend adjustment).
+PERIOD = signal dates 2024-01-02..2026-11-18 (no forward day >= 2026-11-19 is used). Each ticker's first day is dropped (IPO day). SPY / QQQ are not traded.
+Signals (all known at day t's close; entry = day t+1 open; exit = close of day t+N; N in {5, 10, 20}; no new trade for the same ticker / signal / side while one is open):
+- S1 short-term reversal: 5-day return in the universe's bottom 10 % that day -> LONG, top 10 % -> SHORT.
+- S2 52-week extreme: close >= 0.98 x the 252-day high -> LONG; close <= 1.02 x the 252-day low -> SHORT (needs 252 days of history).
+- S3 60-day momentum: 60-day return in the top 20 % -> LONG, bottom 20 % -> SHORT.
+- S4 DAILY TTM squeeze fire (the user's squeeze, `tester/core.squeeze_calc` on daily bars): today green after >= 4 orange / red bars -> side = sign of the squeeze momentum.
+- S5 DAILY HMA-Kahlman ribbon flip (`tester/core.ribbon` on daily bars): ribbon turns lime -> LONG, turns red -> SHORT.
+- S6 RSI(2) pullback in trend: close > SMA50 and RSI(2) < 10 -> LONG; close < SMA50 and RSI(2) > 90 -> SHORT.
+- S7 gap continuation: |open / prior close - 1| >= 1 x ATR14 % (mean of the prior 14 (H-L)/C) and the close in the gap direction's best 25 % of the day range -> side = gap sign.
+7 signals x 3 holds = 21 variants (both sides together; each side reported descriptively).
+Measures per trade: net = side x (exit / entry - 1) - 0.10 % (round-trip share cost); excess = side x (stock return - equal-weight mean return of all 49 tickers over the same entry / exit window).
+Excess removes plain market beta (2024-26 rose strongly, so longs win by default).
+Split: FIT = signal dates in the first 2/3 of PERIOD's trading days, CHECK = last 1/3; FIT trades whose exit falls in CHECK are dropped (embargo).
+Inference: block sign-flip (one-sided, 20,000 flips) on per-signal-date mean EXCESS, blocks = consecutive runs of N trading days (overlapping holds are not independent).
+PASS (all of): CHECK n >= 100 trades and >= 30 signal dates; FIT and CHECK mean net > 0 AND mean excess > 0; CHECK BH q < 0.10 over the 21 (block sign-flip on excess).
+Reported for every variant: n, dates, mean net, mean excess, win %, per year (2024 / 2025 / 2026), long vs short. A pass would mean an edge in SHARES over days, not an option strategy.
+It would then need its own options pre-registration (30-60 DTE). Nothing here changes any frozen forward rule.
