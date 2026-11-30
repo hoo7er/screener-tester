@@ -1876,3 +1876,22 @@ Inference: block sign-flip (one-sided, 20,000 flips) on per-signal-date mean EXC
 PASS (all of): CHECK n >= 100 trades and >= 30 signal dates; FIT and CHECK mean net > 0 AND mean excess > 0; CHECK BH q < 0.10 over the 21 (block sign-flip on excess).
 Reported for every variant: n, dates, mean net, mean excess, win %, per year (2024 / 2025 / 2026), long vs short. A pass would mean an edge in SHARES over days, not an option strategy.
 It would then need its own options pre-registration (30-60 DTE). Nothing here changes any frozen forward rule.
+
+## Result 2026-11-30 (PT) -- SWING family SW1: 0 of 21 pass (script `swing_sw1.py`, results `research/results/swing_sw1.csv`, trades `swing_sw1_trades.csv.gz`)
+49 tickers, signal dates 2024-01-03..2026-11-18 (723 days; CHECK from 2025-12-04), 26,387 share trades. Slice test (6 tickers) ran first; rules unchanged after it.
+| signal | hold | FIT net / excess % | CHECK n (dates) | CHECK net / excess % | CHECK win % | p | q |
+|---|---|---|---|---|---|---|---|
+| S6 RSI(2) pullback in trend | 5 | +0.75 / +0.78 | 380 (169) | +0.97 / +0.87 | 52.9 | 0.009 | 0.19 |
+| S6 RSI(2) pullback in trend | 10 | +1.02 / +0.90 | 333 (157) | +0.55 / +0.54 | 51.1 | 0.061 | 0.61 |
+| S3 60d momentum | 10 | +0.38 / +0.39 | 569 (211) | +0.68 / +0.86 | 50.8 | 0.30 | 0.61 |
+| S2 52-week extreme | 20 | +3.06 / +1.50 | 148 (98) | +1.81 / +1.48 | 54.7 | 0.32 | 0.61 |
+| S4 daily squeeze fire | 5 / 10 / 20 | -0.49 / -0.57 / +0.02 net | ~200 each | -0.15 / +0.50 / +0.96 net | 52-58 | >= 0.18 | 0.61 |
+| S5 daily ribbon flip | 5 / 10 / 20 | +0.07 / +0.15 / -0.06 net | 700-1,350 | -0.81 / -0.03 / +0.67 net | 46-50 | >= 0.32 | >= 0.61 |
+| S1 reversal, S7 gap continuation | all | mixed, mostly < 0 | | mixed, mostly < 0 | | >= 0.18 | >= 0.61 |
+- **No variant passes** (BH q < 0.10 not met by any; the best q is 0.19).
+- Closest miss: **S6 RSI(2) pullback, 5-day hold**: positive net AND excess in FIT, CHECK and every year (net 2024 / 25 / 26 = +0.33 / +1.11 / +1.01 %; excess +0.66 / +0.79 / +1.00).
+  It is a published short-term mean-reversion rule (Connors), not something mined here. Its long side carries the net (+1.04 %); its short side is +1.21 % excess but +0.56 % net (the market rose).
+- Daily versions of the user's own indicators (S4 squeeze fire, S5 ribbon flip) show no edge at 5-20 days either (excess about 0, mixed signs by year).
+- Longs in 2024-26 'win' in net terms by market drift alone; excess vs the equal-weight universe is the honest number, and it is small everywhere (<= ~1.5 %).
+- Options note: a ~+1 % stock edge over 5 days is roughly what 5 days of theta plus a ~6 % spread cost on a 30-DTE option, so even S6 would not survive as an option trade. Shares are the only vehicle where it could.
+Nothing adopted.
