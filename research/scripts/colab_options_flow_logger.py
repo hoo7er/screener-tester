@@ -1,7 +1,8 @@
 # Colab cell: OPTIONS-MARKET LOGGER (read-only, places NO orders) -> Drive screener_results/options_flow/flow_YYYY-MM-DD.csv.gz
 # Why: options flow / open interest / IV skew / dealer gamma were never testable on history (no free history). This logs them every trading day
 # so the pre-registered forward test F1-F4 (LEDGER.md, 2026-11-30) can run once >= 60 days exist.
-# Run it in the SAME notebook as your Schwab login, AFTER the login cell, once per trading day AFTER the close (any time 13:05 PT - 23:59 PT).
+# Run it in the SAME notebook as your Schwab login, AFTER the login cell, once per trading day. If started before 13:05 PT (e.g. 'Run all' in the morning,
+# after the paper trader) it waits until 13:06 PT and then logs; any time until 23:59 PT also works.
 # Takes ~2-4 minutes (51 symbols). Running it twice on one day just overwrites that day's file.
 import os, time, datetime as dt
 import pandas as pd
@@ -25,7 +26,10 @@ LIB = 'schwab-py' if hasattr(cl, 'get_quotes') else 'schwabdev'
 
 now = dt.datetime.now(PT); today = now.date()
 if today.weekday() >= 5: raise SystemExit('weekend -- nothing to log')
-if now.time() < dt.time(13, 5): raise SystemExit('run this after the close (13:05 PT or later), so the day\'s option volume is complete')
+if now.time() < dt.time(13, 5):                 # started early (e.g. 'Run all' in the morning): wait for the close instead of stopping
+    wake = dt.datetime.combine(today, dt.time(13, 6), PT)
+    print(f'waiting until 13:06 PT for the day\'s option volume to be complete (~{(wake - now).total_seconds() / 3600:.1f} h); keep this tab open', flush=True)
+    time.sleep(max(0, (wake - dt.datetime.now(PT)).total_seconds())); now = dt.datetime.now(PT)
 d0, d1 = today + dt.timedelta(days=DTE_MIN), today + dt.timedelta(days=DTE_MAX)
 
 def chain(sym):
