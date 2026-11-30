@@ -1980,3 +1980,6 @@ Why: the only SW1 rule positive in FIT, CHECK and every year (2024 / 25 / 26), b
 - Relative strength vs SPY (open -> 07:00) -> rest of day: 49.5 % same sign, corr +0.008; no monotone pattern by quintile.
 - 15-min -> next 15-min autocorrelation by PT time: -0.09..+0.08 everywhere (mostly slightly negative after 10:30).
 Reading: on these 49 liquid names the intraday path after any time point is ~uncorrelated with everything before it in price -- consistent with all ~4M failed price-rule variants.
+- Addendum (`size_vs_direction_desc.py`): SIZE is predictable, DIRECTION is not. Open -> 07:00 vs 07:00 -> close: signed-move corr +0.013; |move| corr +0.25; high-low range corr +0.60.
+  By 06:30-07:00 range quintile the rest-of-day range rises 1.85 -> 2.55 -> 3.23 -> 4.08 -> 5.63 %, while the rest-of-day sign continues the early sign 50.1 / 50.0 / 48.9 / 49.9 / 51.4 %.
+  The screener's inputs (squeeze, ATR rank, opp) find stocks that will MOVE a lot, not which WAY.
