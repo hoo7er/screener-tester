@@ -1971,3 +1971,12 @@ Why: the only SW1 rule positive in FIT, CHECK and every year (2024 / 25 / 26), b
 - Decision ONCE at the later of 60 qualifying signal dates (trading days) and 100 closed trades (cap: 120 trading days, then decide with what exists and say so).
   PASS = mean net > 0 AND mean excess > 0 AND one-sided block sign-flip on per-signal-date mean excess (blocks of 5 trading days, 20,000 flips) p < 0.025, AND long and short sides not both <= 0 in excess.
   Reported: n, signal dates, win %, avg win / loss, long vs short, by month. 'Too early, no conclusion' until then; nothing adopted from interim numbers. Any option version needs its own registration.
+
+## Descriptive 2026-11-30 (PT) -- what drives intraday direction, and when is it decided? (user: "what are we missing / timing"; NOT a test; script `direction_drivers_desc.py`)
+49 tickers + SPY, Schwab 5-min, 2026-03-10..11-20 (~175 days).
+- Continuation: the rest of the day follows the early sign 50.0 % (open -> 06:35 / 07:00 / 07:30 / 08:00 / 09:00 PT; corr -0.004..+0.05). (The early part matches the full-day sign 64-83 % only because it is part of it.)
+- Market share: SPY explains ~15-17 % of a stock's 5-min / day variance; a stock's day sign = SPY's on 61 % of stock-days.
+- SPY itself: gap -> day 55 % same sign (corr +0.09); first 30 min -> rest 50 %; first 30 min -> last 30 min 46 % (corr -0.09); ~179 days, all within noise.
+- Relative strength vs SPY (open -> 07:00) -> rest of day: 49.5 % same sign, corr +0.008; no monotone pattern by quintile.
+- 15-min -> next 15-min autocorrelation by PT time: -0.09..+0.08 everywhere (mostly slightly negative after 10:30).
+Reading: on these 49 liquid names the intraday path after any time point is ~uncorrelated with everything before it in price -- consistent with all ~4M failed price-rule variants.
