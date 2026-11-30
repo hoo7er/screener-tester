@@ -1960,3 +1960,14 @@ closed bars; bias = sign of the last CLOSED 1H squeeze momentum (> 0 long, < 0 s
 close - 0.15 x ATR <= L <= close; short: close <= L <= close + 0.15 x ATR; levels = prior-day high, prior-day low, opening-range (06:30-07:00 PT) high and low (the OR levels from 07:00 on).
 Entry = close of bar t (before the squeeze fires). Stop = L -/+ 0.10 x ATR14 % (beyond the level); R = |entry - stop|; target = entry +/- 2R; otherwise flat at 12:45 PT. First setup per ticker
 per day; at most 5 trades per day, first come first served (ties: smaller distance to the level). Control uses the same R as a multiple of its own ATR.
+
+## Pre-registration 2026-11-30 (PT) -- FORWARD H18: RSI(2) pullback in trend, 5-day hold, SHARES (user: "yes register this"; = SW1 rule S6, 5-day hold, frozen BEFORE its first signal date; forward-only; script `rsi2_fwd.py`, written by the daily run from this text before any date is scored)
+Why: the only SW1 rule positive in FIT, CHECK and every year (2024 / 25 / 26), but it missed (q 0.19) and was picked as the best of 21 -> stricter forward bar (p < 0.025).
+- Daily bars per ticker from the repo's forward 15-min bars (origin/main data/bars, regular session): open = first bar open, high / low = max / min, close = last bar close
+  (history in data/bars from 2026-08-25 gives the SMA50). Split guard: a close-to-open or close-to-close move > 35 % is treated as a data break -> no signal for that ticker for 50 trading days.
+- Signal at day t's close (49 live tickers, not SPY / QQQ): RSI(2) (Wilder, as `swing_sw1.py`) and SMA50 of closes. LONG if close > SMA50 and RSI(2) < 10; SHORT if close < SMA50 and RSI(2) > 90.
+  No new trade for the same ticker / side while one is open. Qualifying signal dates: 2026-12-01 onward.
+- Entry = day t+1 open; exit = close of day t+5 (trading days). net = side x (exit / entry - 1) - 0.10 %; excess = side x (stock return - equal-weight return of the 49 over the same entry / exit window).
+- Decision ONCE at the later of 60 qualifying signal dates (trading days) and 100 closed trades (cap: 120 trading days, then decide with what exists and say so).
+  PASS = mean net > 0 AND mean excess > 0 AND one-sided block sign-flip on per-signal-date mean excess (blocks of 5 trading days, 20,000 flips) p < 0.025, AND long and short sides not both <= 0 in excess.
+  Reported: n, signal dates, win %, avg win / loss, long vs short, by month. 'Too early, no conclusion' until then; nothing adopted from interim numbers. Any option version needs its own registration.
