@@ -7,6 +7,9 @@
 #   entry     only if option spread <= 8 % and IV < HV20 (P0 also sits out days SPY opens >= 1 % from its prior close); paper fill = mid + 1/4 of the spread (below the ask)
 #   exits     every 5 min: VWAP stop (5-min close on the wrong side of session VWAP), -40 % catastrophe, +15 % -> hold while the 5-min
 #             momentum is still strong (aqua CALL / red PUT), sell when it fades or falls back to +16 %; everything still open is sold at 12:45 PT the same day (no overnight holds). Sells at the bid.
+# P8 (added 2026-11-30, user: 'NO market orders'): P0's rules with LIMIT ORDERS ONLY. Buy limit = mid + 1/4 spread, counted as filled only when a later real quote's
+#   ask is <= that limit within 15 min (else no trade). Every exit except the +15% target (already a limit) = sell limit at mid - 1/4 spread; filled at the next 5-min check
+#   if the bid is >= it, otherwise the limit is moved to the bid (still a limit order, never a market order) and filled there.
 # If Colab disconnects and a position is left open, the next run sells it at the first check. Set TEST_MODE = True to see today's picks and contracts once (no positions).
 TEST_MODE = False
 import os, sys, json, time, math, datetime as dt
@@ -319,6 +322,7 @@ VARIANTS = {
     'P5 original rule: +15% target / -20% option stop, day-2 time stop':           dict(stop='none', hold=False, sameday=False, gapskip=False, cat=20),
     'P6 late scan: new v2 setups 07:15-09:30 PT, P0 exits':                      dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, late=True),
     'P7 = P0 + daily loss limit: sell everything when the day is down 20%':        dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, daylimit=20),
+    'P8 = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid)': dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, limit_only=True),
 }
 LATE = [k for k, v in VARIANTS.items() if v.get('late')][0]
 POS = f'{OUT}/positions.json'; TRADES = f'{OUT}/trades.csv'
@@ -333,6 +337,18 @@ def close_var(p, vn, px, why, now):
     pd.DataFrame([row]).to_csv(TRADES, mode='a', header=not os.path.exists(TRADES), index=False)
     print('EXIT', vn[:2], p['ticker'], p['side'], p['kind'], why, f"{v['ret_pct']:+.1f}%", flush=True)
     if all(x['status'] == 'closed' for x in p['vars'].values()): p['status'] = 'closed'
+def no_fill(p, vn, why, now):
+    v = p['vars'][vn]; v.update(status='closed', exit_reason=why, ret_pct=None)
+    row = {k: p[k] for k in ('day', 'ticker', 'side', 'chk', 'kind', 'symbol', 'exp', 'strike', 'delta', 'bid', 'ask', 'spread_pct', 'iv', 'hv20', 'entry_px', 'entry_pt', 'spy_gap')}
+    row.update(variant=vn, exit_px=None, exit_pt=now.strftime('%Y-%m-%d %H:%M PT'), exit_reason=why, ret_pct=None)
+    pd.DataFrame([row]).to_csv(TRADES, mode='a', header=not os.path.exists(TRADES), index=False)
+    print('NO FILL', vn[:2], p['ticker'], p['side'], p['kind'], why, flush=True)
+    if all(x['status'] == 'closed' for x in p['vars'].values()): p['status'] = 'closed'
+def sell(p, vn, cfg, bid, ask, why, now):
+    """P0-P7: sell at the bid (as frozen). P8 (limit only): place a sell limit at mid - 1/4 spread; it is resolved at the next check."""
+    if not cfg.get('limit_only'): return close_var(p, vn, bid, why, now)
+    v = p['vars'][vn]; a = ask if ask and ask > bid else bid
+    v.update(sell_lim=round((bid + a) / 2 - 0.25 * (a - bid), 4), sell_why=why); print('SELL LIMIT', vn[:2], p['ticker'], p['kind'], why, v['sell_lim'], flush=True)
 def sleep_until(t):
     w = (t - dt.datetime.now(PT)).total_seconds()
     if w > 0: time.sleep(w)
@@ -365,7 +381,9 @@ def do_picks():
             spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
             ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
             why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
-            vars_ = {vn: dict(status='open', held=False) for vn, cfg in VARIANTS.items() if not cfg.get('late') and not (gapday and cfg['gapskip'])} if ok else {}
+            vars_ = {vn: (dict(status='pending', held=False, buy_lim=round(mid + 0.25 * (ask - bid), 4), buy_until=(dt.datetime.now(PT) + dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M'))
+                          if cfg.get('limit_only') else dict(status='open', held=False))
+                     for vn, cfg in VARIANTS.items() if not cfg.get('late') and not (gapday and cfg['gapskip'])} if ok else {}
             if ok and late: ok, why, vars_ = False, 'started too late (after 07:15 PT), not entered', {}
             if ok and not vars_: ok, why = False, f'SPY gap day ({g:+.2f}%)'
             elif ok and gapday: why = f'taken by {", ".join(v[:2] for v in vars_)} only (SPY gap day {g:+.2f}%)'
@@ -396,22 +414,30 @@ def check(now):
             s = 1 if p['side'] == 'CALL' else -1; e0 = p['entry_px']; strong = last.mcol == ('aqua' if s > 0 else 'red')
             bd = int(np.busday_count(pd.Timestamp(p['day']).date(), now.date())); first_bar = (now - dt.datetime.strptime(p['entry_pt'][:16], '%Y-%m-%d %H:%M').replace(tzinfo=PT)).total_seconds() < 240
             for vn, v in p['vars'].items():
-                if v['status'] != 'open': continue
+                if v['status'] not in ('open', 'pending'): continue
                 cfg = VARIANTS.get(vn, list(VARIANTS.values())[0])
+                if v['status'] == 'pending':                     # P8 buy limit waiting for the ask to come down to it
+                    if ask and ask <= v['buy_lim']: v.update(status='open', entry_fill_pt=now.strftime('%Y-%m-%d %H:%M PT')); print('BUY FILLED', vn[:2], p['ticker'], p['kind'], v['buy_lim'], flush=True); continue
+                    if now.strftime('%Y-%m-%d %H:%M') >= v['buy_until']: no_fill(p, vn, 'entry limit not filled in 15 min', now)
+                    continue
+                if v.get('sell_lim'):                            # P8 sell limit placed at the previous check
+                    if bid >= v['sell_lim']: close_var(p, vn, v['sell_lim'], v['sell_why'] + ' (limit mid-1/4 filled)', now)
+                    else: close_var(p, vn, bid, v['sell_why'] + ' (limit moved to the bid)', now)
+                    continue
                 if cfg['sameday']:
-                    if bd > 0: close_var(p, vn, bid, 'left open overnight (Colab missed the 12:45 close)', now); continue
-                    if now.time() >= dt.time(12, 45): close_var(p, vn, bid, 'same-day close 12:45 PT', now); continue
-                elif bd >= 2 and now.time() >= dt.time(12, 45): close_var(p, vn, bid, 'time stop day 2', now); continue
-                if bid <= (1 - cfg['cat'] / 100) * e0: close_var(p, vn, bid, f"option stop -{cfg['cat']}%", now); continue
+                    if bd > 0: sell(p, vn, cfg, bid, ask, 'left open overnight (Colab missed the 12:45 close)', now); continue
+                    if now.time() >= dt.time(12, 45): sell(p, vn, cfg, bid, ask, 'same-day close 12:45 PT', now); continue
+                elif bd >= 2 and now.time() >= dt.time(12, 45): sell(p, vn, cfg, bid, ask, 'time stop day 2', now); continue
+                if bid <= (1 - cfg['cat'] / 100) * e0: sell(p, vn, cfg, bid, ask, f"option stop -{cfg['cat']}%", now); continue
                 if v['held']:
-                    if not strong: close_var(p, vn, bid, '5m trend faded after +15%', now); continue
-                    if bid <= 1.16 * e0: close_var(p, vn, bid, 'floor +16%', now); continue
+                    if not strong: sell(p, vn, cfg, bid, ask, '5m trend faded after +15%', now); continue
+                    if bid <= 1.16 * e0: sell(p, vn, cfg, bid, ask, 'floor +16%', now); continue
                     continue
                 if first_bar: continue
-                if cfg['stop'] == 'vwap' and s * (float(last.close) - vwap) < 0: close_var(p, vn, bid, 'VWAP stop', now); continue
+                if cfg['stop'] == 'vwap' and s * (float(last.close) - vwap) < 0: sell(p, vn, cfg, bid, ask, 'VWAP stop', now); continue
                 if cfg['stop'] == 'atr' and p.get('atr10') == p.get('atr10') and p.get('atr10'):
                     lvl = p['stock_entry'] - s * 0.25 * p['atr10']
-                    if (s > 0 and lo5 <= lvl) or (s < 0 and hi5 >= lvl): close_var(p, vn, bid, '0.25 x ATR10 stock stop', now); continue
+                    if (s > 0 and lo5 <= lvl) or (s < 0 and hi5 >= lvl): sell(p, vn, cfg, bid, ask, '0.25 x ATR10 stock stop', now); continue
                 if bid >= 1.15 * e0:
                     if cfg['hold'] and strong: v['held'] = True; print('HOLD', vn[:2], p['ticker'], p['kind'], '+15% reached, 5-min trend still firing', flush=True)
                     else: close_var(p, vn, round(1.15 * e0, 4), 'target +15%', now)

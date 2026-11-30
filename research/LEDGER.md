@@ -1843,3 +1843,15 @@ Leaderboard (P1 net per signal): H9 +0.50 (n 4), H11 GV-B +0.45 (80), H13b +0.33
 No credential file was opened.
 **Next:** keep the daily tally. H9 / H11 / H13b for Nov 27 are scored once a Schwab SPY + 5-min export covering Nov 27 appears. No PR (nothing passes).
 Files: `research/results/2026-11-27_1427_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`, `research/WINNERS.md`.
+
+## Registration 2026-11-30 (PT) -- PAPER RULE SET P8: limit orders only (user: "buying spreads under 8 %, bids to cut costs to 4-5 %, NO market orders"; frozen before its first live day)
+Added to `colab_paper_trader.py` as a new rule set; P0-P7 are unchanged (their exits still go through `close_var` at the bid, as frozen).
+P8 = P0's entries, filters and exit decisions (v2 top 5 at 07:00 PT, spread <= 8 %, IV < HV20, skip SPY-gap days, VWAP stop + hold, -40 % catastrophe, sell by 12:45 PT), with LIMIT ORDERS ONLY:
+- Entry: buy limit at mid + 1/4 spread (from the 07:00 PT quote). Filled ONLY when a later real quote (5-min checks) has ask <= the limit within 15 min; otherwise no trade
+  ('entry limit not filled', ret empty). Conservative: fills between checks or price improvement are not counted.
+- Exits (every P0 exit except the +15 % target, which is already a limit at +15 %): sell limit at mid - 1/4 spread from the trigger quote. Filled at the next check if bid >= limit;
+  otherwise the limit is moved to the bid (user choice 2026-11-30: "step down, then bid") and filled there. Never a market order.
+- Cost if both limits fill: 0.5 x spread round trip (~4 % at an 8 % spread). Context from Stage B's P0 reference: CHECK gross ~+1.3 % per trade -> ~-2.7 % at 4 % cost; break-even needs ~1.3 %.
+Decision only at >= 60 trading days with real P8 trades: (1) entry fill rate; (2) P8 mean ret per filled trade at real quotes; (3) paired P8 - P0 on contracts both filled
+(day-clustered sign-flip, one-sided, alpha 0.10), and whether filled entries are adversely selected (P0 ret of P8-filled vs P8-unfilled contracts). Descriptive until then; the winners
+catalog shows it as 'paper P8'. Live orders remain the user's decision; this records only what the rule would have done.
