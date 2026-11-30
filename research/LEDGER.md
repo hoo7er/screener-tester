@@ -1895,3 +1895,18 @@ It would then need its own options pre-registration (30-60 DTE). Nothing here ch
 - Longs in 2024-26 'win' in net terms by market drift alone; excess vs the equal-weight universe is the honest number, and it is small everywhere (<= ~1.5 %).
 - Options note: a ~+1 % stock edge over 5 days is roughly what 5 days of theta plus a ~6 % spread cost on a 30-DTE option, so even S6 would not survive as an option trade. Shares are the only vehicle where it could.
 Nothing adopted.
+
+## Pre-registration 2026-11-30 (PT) -- OPTIONS-MARKET forward family F1-F4 (user: "test methods we haven't tried"; BEFORE any data exists; logger `research/scripts/colab_options_flow_logger.py`)
+Data: the user's Schwab chains, logged once per trading day after the close to Drive `screener_results/options_flow/flow_YYYY-MM-DD.csv.gz`. Per contract: 3-60 DTE, 30 strikes, calls and puts,
+with bid / ask / volume / open interest / IV / delta / gamma; 49 tickers + SPY / QQQ. Forward only: first logged day onward. Nothing exists yet; no feature has been looked at.
+Features from day t's file (known after day t's close), signal for day t+1 (49 tickers):
+- F1 unusual call-vs-put activity: U = sum(call volume) / sum(call OI) - sum(put volume) / sum(put OI); universe top 20 % -> LONG, bottom 20 % -> SHORT.
+- F2 put / call volume ratio vs the ticker's own prior 20 logged days: z <= -1.5 -> LONG, z >= +1.5 -> SHORT (first 20 days are warm-up).
+- F3 skew change: IV of the put nearest |delta| 0.25 minus IV of the call nearest delta 0.25, nearest expiration >= 20 DTE; change vs the prior logged day;
+  universe top 20 % (skew rising = puts bid) -> SHORT, bottom 20 % -> LONG.
+- F4 dealer-gamma proxy (not directional): net = sum(call gamma x OI) - sum(put gamma x OI) x 100 x spot. Test: tickers with net < 0 have a higher P1 'either side hit' rate than net > 0.
+Scoring (frozen as elsewhere): P1 = +/-1.5 % within 16 fifteen-min bars from the close of the 15-min bar ending 07:00 PT on day t+1 (repo data/bars), right-first vs wrong-first,
+vs all tickers same day same side. S5 = 5-day share excess: day t+1 open to the close of day t+5, side x (return - equal-weight universe return).
+Decision only at >= 60 signal days AND >= 100 signals per feature: day-clustered sign-flip (one-sided) for F1-F3 x {P1 edge, S5 excess} = 6 tests, BH q < 0.10.
+A pass also needs right-first > wrong-first in absolute terms (P1) or mean S5 net > 0.10 % (shares). F4: two-proportion test, reported alongside.
+'Too early, no conclusion' before that. If the logger misses days, those days are simply absent (no backfill). Any option-trade use needs its own pre-registration.
