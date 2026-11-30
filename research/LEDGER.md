@@ -1934,3 +1934,9 @@ Data: Schwab 5-min bars, 49 tickers, 2026-03-10..11-20 (170 days); picks = 5-min
   33 % of picks are already on the wrong side of VWAP at 07:00. No reversal marker found beyond "the move was already spent".
 - Wave length predictors (Spearman vs max favourable move, time to peak, 12:45 result; fit 2/3 vs chk 1/3): all |rho| <= 0.17 and sign-unstable between halves (lateness, ATR, gap, squeeze fired / coiled, 15m / 1H momentum, VWAP side, RS, momentum turn).
 - Faster stops on the stock: a -0.5 % touch stop hits 78 % of picks (median 10 min; 37 % of stopped trades end the day in favour); none of 6 stop types turns the average positive in both halves (all within +/-0.2 %, before costs).
+
+## Descriptive 2026-11-30 (PT) -- can 06:30-06:45 PT bars catch the move earlier? (user question; NOT a test, nothing adopted; script `early_0645_desc.py`)
+Same 49 tickers / 170 days, raw Schwab 5-min bars, gap <= 1 ATR, top 5 per day, vs random same day / side (day-bootstrap 95 % CI of the per-day difference):
+06:45 momentum (open -> 06:45 / ATR) -> 07:00 -0.06 % [-0.17, +0.04], -> 12:45 +0.03 [-0.19, +0.25]; + volume >= 1.5x: +0.09 / +0.11 (CIs span 0); prior-day high / low break: +0.07 / +0.01;
+fade of the 06:45 move: -0.05 / -0.17; 06:35 first-bar direction: +0.14 [-0.01, +0.29] to 07:00, -0.02 to 12:45. Fit vs chk signs flip in most rows. The 06:45 momentum picks
+overlap the 07:00 v2 top 5 only 9 % of the time. No early signal visible; 5 looks, uncorrected.
