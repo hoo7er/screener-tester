@@ -1923,5 +1923,5 @@ Purpose: separate DIRECTION from OPTION COST. Same picks as H13 (checklist_v2_fw
 - Until 60 days: 'too early, no conclusion'. H15 joins the Stage C tournament as a direction stream; nothing is adopted from interim numbers.
 
 ## Note 2026-11-30 (PT) -- research focus change (user decision)
-Stage B is complete (0 pass). History mining stops: the Wed + Sat improvement agent is repurposed as a DIRECTION agent (stock moves only, history only as a screen, at most 2 new forward
-hypotheses per calendar month, each frozen in this ledger before its first day). All forward tests (top-5 / H7 / H8, H9-H11, H13 / H14 / H13b, H15, paper bench, Stage C) keep running unchanged.
+Stage B is complete (0 pass). History testing is PAUSED (user: "lets pause the history since we cant change it with our parameters"): the Wed + Sat improvement agent is disabled and the daily run
+runs no history tests. Any new idea needs a new user decision and its own forward-only pre-registration. All forward tests (top-5 / H7 / H8, H9-H11, H13 / H14 / H13b, H15, paper bench, Stage C) keep running unchanged.
