@@ -1997,3 +1997,8 @@ Reading: on these 49 liquid names the intraday path after any time point is ~unc
 - Decision ONCE at 60 qualifying days AND >= 200 pick-rows: PASS = mean ratio > 1.0 AND one-sided day-clustered sign-flip on per-day mean (ratio - 1), 10,000 flips, p < 0.05.
   A pass only says the picks' intraday moves beat what the option price implied (a possible long-volatility / straddle idea); it would then need its own option P&L test with real spreads.
   A mean ratio clearly < 1 says the options over-price the picks' intraday moves (reported, no action). 'Too early, no conclusion' until then.
+
+## Descriptive 2026-11-30 (PT) -- Heikin-Ashi candles on 5-min / 15-min bars (user question; NOT a test; script `heikin_ashi_desc.py`, table `results/descriptive/heikin_ashi_2026-11-30.csv`)
+49 tickers, Schwab bars 2026-03-10..11-20, signals 07:00-12:00 PT, traded in the new HA colour's direction. 5-min colour flip (n 129,716): next 5 / 15 / 30 min -0.07 / +0.27 / +0.19 bp (0.01 % = 1 bp),
+right 48.6-49.4 %; strong flip (no opposite wick, n 24,308): +0.30 / +0.99 / +1.85 bp, right 49.3-50.5 %; 15-min flips: -0.58..+2.2 bp with fit / chk signs flipping. All far below a 5 bp share
+round trip and ~600-800 bp option spreads. HA is a smoothed re-drawing of the same OHLC: cleaner-looking trends, later signals, no new information.

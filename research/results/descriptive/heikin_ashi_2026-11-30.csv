@@ -1,0 +1,19 @@
+tf,signal,horizon,n,avg_bp,right_pct,fit_bp,chk_bp
+5-min,HA colour flip,next bar,129716,-0.07,48.6,-0.11,0.02
+5-min,HA colour flip,next 15 min,129716,0.27,49.3,0.03,0.73
+5-min,HA colour flip,next 30 min,129716,0.19,49.4,0.27,0.05
+5-min,HA flip + no opposite wick (strong),next bar,24308,0.3,49.3,0.31,0.28
+5-min,HA flip + no opposite wick (strong),next 15 min,24308,0.99,50.1,0.79,1.4
+5-min,HA flip + no opposite wick (strong),next 30 min,24308,1.85,50.5,1.87,1.82
+5-min,HA strong candle (any),next bar,249565,0.13,49.2,0.11,0.15
+5-min,HA strong candle (any),next 15 min,249565,0.23,49.2,0.54,-0.37
+5-min,HA strong candle (any),next 30 min,249565,0.45,49.5,1.17,-0.98
+15-min,HA colour flip,next bar,42628,0.5,49.3,1.15,-0.76
+15-min,HA colour flip,next 45 min,42628,-0.58,49.0,0.38,-2.44
+15-min,HA colour flip,next 90 min,36255,0.53,42.4,1.86,-2.04
+15-min,HA flip + no opposite wick (strong),next bar,7999,0.31,49.2,1.07,-1.19
+15-min,HA flip + no opposite wick (strong),next 45 min,7999,-0.38,48.9,0.18,-1.47
+15-min,HA flip + no opposite wick (strong),next 90 min,6958,2.19,44.0,2.53,1.54
+15-min,HA strong candle (any),next bar,88437,0.44,49.6,0.94,-0.56
+15-min,HA strong candle (any),next 45 min,88437,0.29,49.8,0.47,-0.06
+15-min,HA strong candle (any),next 90 min,76843,2.2,43.8,1.33,3.93
