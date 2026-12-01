@@ -46,13 +46,33 @@ date,category,stream,n,P1_right,P1_wrong,P1_net_per_signal,P2_scored,P2_pending,
 2026-11-25,direction,H9 SPY against the gap (+/-0.5 %),1,0.0,1.0,-1.0,0.0,1.0,0.0,0.0,,SPY-L gap -2.17% 13:00 +1.93%,,,False
 2026-11-25,direction,OLD top5 (all),5,5.0,0.0,1.0,5.0,0.0,3.0,2.0,0.2,NBIS-P ANET-P SPCX-P PLTR-P NFLX-P,,,True
 2026-11-25,direction,random same-side control,5,3.0,1.0,0.4,5.0,0.0,3.0,1.0,0.4,ACN-C MRK-C NXPI-P C-P SMCI-P,,,False
+2026-11-27,direction,H11 GV-B M1 + VT,27,0.0,17.0,-0.6296296296296297,27.0,0.0,4.0,22.0,-0.6666666666666666,AMZN-C ANET-C APH-C ARM-C BA-C BE-C C-C COHR-C COIN-C CSCO-C GLW-C GOOG-C HOOD-C HPE-C INTC-C KLAC-C LRCX-C MRVL-C MS-C MSTR-C ORCL-C PLTR-C QCOM-C RKLB-C SHOP-C SPCX-C VRT-C,,,False
 2026-11-27,direction,H13 checklist v2 (>= 4 of 5),5,0.0,1.0,-0.2,5.0,0.0,3.0,0.0,0.6,TJX-P ACN-P ADBE-P ABBV-P GILD-P,,,False
+2026-11-27,direction,H13b checklist v2 exact (5m squeeze),5,0.0,1.0,-0.2,5.0,0.0,3.0,0.0,0.6,TJX-P ACN-P ADBE-P ABBV-P GILD-P,,,False
 2026-11-27,direction,H14 v2 step 3 x2 (>= 5 of 6),5,0.0,1.0,-0.2,5.0,0.0,3.0,0.0,0.6,TJX-P ACN-P ADBE-P ABBV-P GILD-P,,,False
 2026-11-27,direction,H7 top5 not moved > +0.5 %,3,0.0,1.0,-0.3333333333333333,3.0,0.0,2.0,0.0,0.6666666666666666,ACN-P ADBE-P GILD-P,,,False
+2026-11-27,direction,H9 SPY against the gap (+/-0.5 %),1,1.0,0.0,1.0,0.0,1.0,0.0,0.0,,SPY-S gap +1.27% 13:00 -0.71%,,,True
 2026-11-27,direction,OLD top5 (all),5,0.0,1.0,-0.2,5.0,0.0,3.0,0.0,0.6,TJX-P ACN-P ADBE-P ABBV-P GILD-P,,,False
-2026-11-27,direction,random same-side control,5,3.0,0.0,0.6,5.0,0.0,4.0,0.0,0.8,COIN-C MRK-P KLAC-C BA-C LRCX-C,,,True
-2026-11-30,direction,H13 checklist v2 (>= 4 of 5),5,2.0,2.0,0.0,0.0,5.0,0.0,0.0,,CRWV-C NBIS-C VRT-C ORCL-C GOOG-C,,,False
-2026-11-30,direction,H14 v2 step 3 x2 (>= 5 of 6),5,2.0,2.0,0.0,0.0,5.0,0.0,0.0,,CRWV-C NBIS-C VRT-C ORCL-C GOOG-C,,,False
-2026-11-30,direction,H7 top5 not moved > +0.5 %,1,1.0,0.0,1.0,0.0,1.0,0.0,0.0,,NVDA-C,,,True
-2026-11-30,direction,OLD top5 (all),5,3.0,1.0,0.4,0.0,5.0,0.0,0.0,,NBIS-C CRWV-C NVDA-C GOOG-C ABBV-P,,,False
-2026-11-30,direction,random same-side control,5,1.0,1.0,0.0,0.0,5.0,0.0,0.0,,AMZN-C INTC-C ADBE-P ARM-C C-C,,,False
+2026-11-27,direction,random same-side control,5,3.0,0.0,0.6,5.0,0.0,4.0,0.0,0.8,COIN-C MRK-P KLAC-C BA-C LRCX-C,,,False
+2026-11-30,direction,H13 checklist v2 (>= 4 of 5),5,2.0,2.0,0.0,5.0,0.0,2.0,3.0,-0.2,CRWV-C NBIS-C VRT-C ORCL-C GOOG-C,,,False
+2026-11-30,direction,H13b checklist v2 exact (5m squeeze),5,3.0,1.0,0.4,5.0,0.0,4.0,1.0,0.6,NVDA-C CRM-P NBIS-C VRT-C GOOG-C,,,False
+2026-11-30,direction,H14 v2 step 3 x2 (>= 5 of 6),5,2.0,2.0,0.0,5.0,0.0,2.0,3.0,-0.2,CRWV-C NBIS-C VRT-C ORCL-C GOOG-C,,,False
+2026-11-30,direction,H7 top5 not moved > +0.5 %,1,1.0,0.0,1.0,1.0,0.0,1.0,0.0,1.0,NVDA-C,,,True
+2026-11-30,direction,OLD top5 (all),5,3.0,1.0,0.4,5.0,0.0,4.0,1.0,0.6,NBIS-C CRWV-C NVDA-C GOOG-C ABBV-P,,,False
+2026-11-30,direction,random same-side control,5,1.0,1.0,0.0,5.0,0.0,3.0,2.0,0.2,AMZN-C INTC-C ADBE-P ARM-C C-C,,,False
+2026-11-30,paper option P&L,paper P0,2,,,,,,,,,ORCL-ATM ORCL-d30,-33.43,0.0,False
+2026-11-30,paper option P&L,paper P1,2,,,,,,,,,ORCL-ATM ORCL-d30,-33.43,0.0,False
+2026-11-30,paper option P&L,paper P2,2,,,,,,,,,ORCL-ATM ORCL-d30,-33.43,0.0,False
+2026-11-30,paper option P&L,paper P3,2,,,,,,,,,ORCL-ATM ORCL-d30,-33.43,0.0,False
+2026-11-30,paper option P&L,paper P4,2,,,,,,,,,ORCL-ATM ORCL-d30,-33.43,0.0,False
+2026-11-30,paper option P&L,paper P5,2,,,,,,,,,ORCL-ATM ORCL-d30,-33.43,0.0,False
+2026-11-30,paper option P&L,paper P7,2,,,,,,,,,ORCL-ATM ORCL-d30,-33.43,0.0,False
+2026-11-30,paper option P&L,paper P8,2,,,,,,,,,ORCL-ATM ORCL-d30,-32.355000000000004,0.0,True
+2026-12-01,direction,H13 checklist v2 (>= 4 of 5),5,0.0,2.0,-0.4,0.0,5.0,0.0,0.0,,QCOM-P NKE-P XOM-P MSTR-C BE-C,,,False
+2026-12-01,direction,H14 v2 step 3 x2 (>= 5 of 6),4,1.0,0.0,0.25,0.0,4.0,0.0,0.0,,QCOM-P NKE-P XOM-P SHOP-P,,,True
+2026-12-01,direction,H8 top5 1H orange/red,1,0.0,1.0,-1.0,0.0,1.0,0.0,0.0,,MRK-C,,,False
+2026-12-01,direction,OLD top5 (all),5,0.0,3.0,-0.6,0.0,5.0,0.0,0.0,,NVDA-C ADBE-P BE-C MRK-C XOM-P,,,False
+2026-12-01,direction,random same-side control,5,2.0,3.0,-0.2,0.0,5.0,0.0,0.0,,COIN-P AMZN-P GLW-P BA-C HOOD-P,,,False
+2026-12-01,shares net %,H14 picks (descriptive),4,,,,,,,,,QCOM-P NKE-P XOM-P SHOP-P,-0.005596446587208231,50.0,True
+2026-12-01,shares net %,H15 (H13 picks),5,,,,,,,,,QCOM-P NKE-P XOM-P MSTR-C BE-C,-1.0405294371398777,20.0,False
+2026-12-01,shares net %,OLD top 5 (descriptive),5,,,,,,,,,NVDA-C ADBE-P BE-C MRK-C XOM-P,-1.0476343438033908,0.0,False

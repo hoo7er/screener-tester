@@ -9,7 +9,8 @@ Rebuilt from scratch every run from all forward days (so P2 results that complet
   paper trader trades.csv (optional)  -> P0..Pn option P&L per day (real Schwab bid/ask), separate category
 Direction score per day = P1 right-first count - wrong-first count, divided by n (net per signal, -1..+1); P2 the same where scored.
 Winner of the day = highest P1 net per signal among direction streams with n >= 1 (ties all win). Paper winner = highest mean ret_pct.
-Usage: python -I daily_winners.py <top5_signals.csv> <checklist_v2_fwd.csv> <h10h11_triggers.csv> <out_catalog.csv> <out_md> [paper_trades.csv] [h9_fwd.csv]
+Usage: python -I daily_winners.py <top5_signals.csv> <checklist_v2_fwd.csv> <h10h11_triggers.csv> <out_catalog.csv> <out_md> [paper_trades.csv] [h9_fwd.csv] [share trade csvs ...]
+Added 2026-12-01: share streams H15-H18 (category 'shares net %', mean net % per trade; scoreboard only).
 Added 2026-11-25: H13b (exact v2, 5-min squeeze) as its own stream (was merged into H13), H11 GV-A / GV-B (M1 rows of the h10_h11 triggers), H9 (h9_fwd.py csv)."""
 import sys, os, numpy as np, pandas as pd
 T5, CK, H10, OUT, MD = sys.argv[1:6]; PAPER = sys.argv[6] if len(sys.argv) > 6 else None; H9 = sys.argv[7] if len(sys.argv) > 7 else None
@@ -64,6 +65,21 @@ if PAPER and os.path.exists(PAPER):
         rows.append(dict(date=dt, category='paper option P&L', stream=f'paper {rs}', n=len(g), mean_ret_pct=g.ret_pct.mean(),
                          win_pct=(g.ret_pct > 0).mean() * 100, picks=' '.join(f'{a}-{b}' for a, b in zip(g.ticker, g.kind))))
 
+# Added 2026-12-01 (bookkeeping only, no rule change): SHARE streams H15-H18 from their forward scripts' trade files (argv[8:], any order):
+# stock_fwd_trades (H15 + descriptive H14 / OLD top 5), pullback_fwd_trades (H16 filled), compress_fwd_trades (H17), rsi2_fwd_trades (H18 closed, by signal date).
+for fp in sys.argv[8:]:
+    if not os.path.exists(fp) or os.path.getsize(fp) < 5: continue
+    t = pd.read_csv(fp)
+    if not len(t): continue
+    if 'stream' in t.columns: t = t[t.status == 'scored']; t['nm'] = t.stream
+    elif 'fill_pt' in t.columns or ('status' in t.columns and 'level' in t.columns and 'ctrl_status' in t.columns): t = t[t.status == 'filled']; t['nm'] = 'H16 pullback limit (filled)'
+    elif 'setup_pt' in t.columns: t['nm'] = 'H17 compression at a level'
+    elif 'signal_date' in t.columns: t = t[t.status == 'closed'].rename(columns={'signal_date': 'date'}); t['nm'] = 'H18 RSI(2) 5-day (by signal date)'
+    else: continue
+    for (dt, nm), g in t.groupby(['date', 'nm']):
+        rows.append(dict(date=dt, category='shares net %', stream=nm, n=len(g), mean_ret_pct=g.net.mean(), win_pct=(g.net > 0).mean() * 100,
+                         picks=' '.join(f'{a}-{str(b)[0]}' for a, b in zip(g.ticker, g.side))))
+
 C = pd.DataFrame(rows).sort_values(['date', 'category', 'stream']).reset_index(drop=True)
 C['day_winner'] = False
 for (dt, cat), g in C.groupby(['date', 'category']):
@@ -98,6 +114,6 @@ for r in C.sort_values(['date', 'category', 'stream'], ascending=[False, True, T
         p2 = f'{f(r.P2_net_per_signal)} ({int(r.P2_scored)})' if r.P2_scored else 'pending'
         md.append(f'| {r.date} | direction | {nm} | {r.n} | {int(r.P1_right)} / {int(r.P1_wrong)} | {f(r.P1_net_per_signal)} | {p2} | | {r.picks} |')
     else:
-        md.append(f'| {r.date} | paper | {nm} | {r.n} | | | | {f(r.mean_ret_pct)} | {r.picks} |')
+        md.append(f'| {r.date} | {"paper" if r.category.startswith("paper") else "shares"} | {nm} | {r.n} | | | | {f(r.mean_ret_pct)} | {r.picks} |')
 open(MD, 'w').write('\n'.join(md) + '\n')
 print(L.to_string()); print(C[C.day_winner][['date', 'category', 'stream', 'n', 'P1_net_per_signal', 'mean_ret_pct'] if 'mean_ret_pct' in C else ['date', 'stream']].to_string())
