@@ -10,6 +10,8 @@
 # P8 (added 2026-11-30, user: 'NO market orders'): P0's rules with LIMIT ORDERS ONLY. Buy limit = mid + 1/4 spread, counted as filled only when a later real quote's
 #   ask is <= that limit within 15 min (else no trade). Every exit except the +15% target (already a limit) = sell limit at mid - 1/4 spread; filled at the next 5-min check
 #   if the bid is >= it, otherwise the limit is moved to the bid (still a limit order, never a market order) and filled there.
+# P9 (added 2026-12-01, user: 'limit buy at the mid point, reduce our costs per trade'): P8 with both limits AT THE MID. Buy limit = mid (07:00 PT quote), filled only when a
+#   later real quote's ask is <= the mid within 15 min (else no trade); exits = sell limit at the mid of the trigger quote, filled at the next check if bid >= it, else moved to the bid.
 # If Colab disconnects and a position is left open, the next run sells it at the first check. Set TEST_MODE = True to see today's picks and contracts once (no positions).
 TEST_MODE = False
 import os, sys, json, time, math, datetime as dt
@@ -323,6 +325,7 @@ VARIANTS = {
     'P6 late scan: new v2 setups 07:15-09:30 PT, P0 exits':                      dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, late=True),
     'P7 = P0 + daily loss limit: sell everything when the day is down 20%':        dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, daylimit=20),
     'P8 = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid)': dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, limit_only=True),
+    'P9 = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid)':    dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, limit_only=True, buy_frac=0.0, sell_frac=0.0),
 }
 LATE = [k for k, v in VARIANTS.items() if v.get('late')][0]
 POS = f'{OUT}/positions.json'; TRADES = f'{OUT}/trades.csv'
@@ -331,24 +334,24 @@ for p in pos:                                   # positions saved by the older s
     if 'vars' not in p: p['vars'] = {} if p.get('status') != 'open' else {list(VARIANTS)[0]: dict(status='open', held=False)}
 def save(): json.dump(pos, open(POS, 'w'), default=str)
 def close_var(p, vn, px, why, now):
-    v = p['vars'][vn]; v.update(status='closed', exit_px=px, exit_pt=now.strftime('%Y-%m-%d %H:%M PT'), exit_reason=why, ret_pct=round((px / p['entry_px'] - 1) * 100, 2))
+    v = p['vars'][vn]; e0 = v.get('entry_px', p['entry_px']); v.update(status='closed', exit_px=px, exit_pt=now.strftime('%Y-%m-%d %H:%M PT'), exit_reason=why, ret_pct=round((px / e0 - 1) * 100, 2))
     row = {k: p[k] for k in ('day', 'ticker', 'side', 'chk', 'kind', 'symbol', 'exp', 'strike', 'delta', 'bid', 'ask', 'spread_pct', 'iv', 'hv20', 'entry_px', 'entry_pt', 'spy_gap')}
-    row.update(variant=vn, exit_px=px, exit_pt=v['exit_pt'], exit_reason=why, ret_pct=v['ret_pct'])
+    row.update(entry_px=e0, variant=vn, exit_px=px, exit_pt=v['exit_pt'], exit_reason=why, ret_pct=v['ret_pct'])
     pd.DataFrame([row]).to_csv(TRADES, mode='a', header=not os.path.exists(TRADES), index=False)
     print('EXIT', vn[:2], p['ticker'], p['side'], p['kind'], why, f"{v['ret_pct']:+.1f}%", flush=True)
     if all(x['status'] == 'closed' for x in p['vars'].values()): p['status'] = 'closed'
 def no_fill(p, vn, why, now):
     v = p['vars'][vn]; v.update(status='closed', exit_reason=why, ret_pct=None)
     row = {k: p[k] for k in ('day', 'ticker', 'side', 'chk', 'kind', 'symbol', 'exp', 'strike', 'delta', 'bid', 'ask', 'spread_pct', 'iv', 'hv20', 'entry_px', 'entry_pt', 'spy_gap')}
-    row.update(variant=vn, exit_px=None, exit_pt=now.strftime('%Y-%m-%d %H:%M PT'), exit_reason=why, ret_pct=None)
+    row.update(entry_px=v.get('entry_px', p['entry_px']), variant=vn, exit_px=None, exit_pt=now.strftime('%Y-%m-%d %H:%M PT'), exit_reason=why, ret_pct=None)
     pd.DataFrame([row]).to_csv(TRADES, mode='a', header=not os.path.exists(TRADES), index=False)
     print('NO FILL', vn[:2], p['ticker'], p['side'], p['kind'], why, flush=True)
     if all(x['status'] == 'closed' for x in p['vars'].values()): p['status'] = 'closed'
 def sell(p, vn, cfg, bid, ask, why, now):
-    """P0-P7: sell at the bid (as frozen). P8 (limit only): place a sell limit at mid - 1/4 spread; it is resolved at the next check."""
+    """P0-P7: sell at the bid (as frozen). P8 / P9 (limit only): place a sell limit at mid - sell_frac x spread (P8 1/4, P9 0 = the mid); resolved at the next check."""
     if not cfg.get('limit_only'): return close_var(p, vn, bid, why, now)
     v = p['vars'][vn]; a = ask if ask and ask > bid else bid
-    v.update(sell_lim=round((bid + a) / 2 - 0.25 * (a - bid), 4), sell_why=why); print('SELL LIMIT', vn[:2], p['ticker'], p['kind'], why, v['sell_lim'], flush=True)
+    v.update(sell_lim=round((bid + a) / 2 - cfg.get('sell_frac', 0.25) * (a - bid), 4), sell_why=why); print('SELL LIMIT', vn[:2], p['ticker'], p['kind'], why, v['sell_lim'], flush=True)
 def sleep_until(t):
     w = (t - dt.datetime.now(PT)).total_seconds()
     if w > 0: time.sleep(w)
@@ -381,7 +384,8 @@ def do_picks():
             spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
             ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
             why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
-            vars_ = {vn: (dict(status='pending', held=False, buy_lim=round(mid + 0.25 * (ask - bid), 4), buy_until=(dt.datetime.now(PT) + dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M'))
+            vars_ = {vn: (dict(status='pending', held=False, buy_lim=round(mid + cfg.get('buy_frac', 0.25) * (ask - bid), 4), buy_until=(dt.datetime.now(PT) + dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M'),
+                               **({'entry_px': round(mid + cfg['buy_frac'] * (ask - bid), 4)} if 'buy_frac' in cfg else {}))
                           if cfg.get('limit_only') else dict(status='open', held=False))
                      for vn, cfg in VARIANTS.items() if not cfg.get('late') and not (gapday and cfg['gapskip'])} if ok else {}
             if ok and late: ok, why, vars_ = False, 'started too late (after 07:15 PT), not entered', {}
@@ -415,13 +419,13 @@ def check(now):
             bd = int(np.busday_count(pd.Timestamp(p['day']).date(), now.date())); first_bar = (now - dt.datetime.strptime(p['entry_pt'][:16], '%Y-%m-%d %H:%M').replace(tzinfo=PT)).total_seconds() < 240
             for vn, v in p['vars'].items():
                 if v['status'] not in ('open', 'pending'): continue
-                cfg = VARIANTS.get(vn, list(VARIANTS.values())[0])
+                cfg = VARIANTS.get(vn, list(VARIANTS.values())[0]); e0 = v.get('entry_px', p['entry_px'])
                 if v['status'] == 'pending':                     # P8 buy limit waiting for the ask to come down to it
                     if ask and ask <= v['buy_lim']: v.update(status='open', entry_fill_pt=now.strftime('%Y-%m-%d %H:%M PT')); print('BUY FILLED', vn[:2], p['ticker'], p['kind'], v['buy_lim'], flush=True); continue
                     if now.strftime('%Y-%m-%d %H:%M') >= v['buy_until']: no_fill(p, vn, 'entry limit not filled in 15 min', now)
                     continue
                 if v.get('sell_lim'):                            # P8 sell limit placed at the previous check
-                    if bid >= v['sell_lim']: close_var(p, vn, v['sell_lim'], v['sell_why'] + ' (limit mid-1/4 filled)', now)
+                    if bid >= v['sell_lim']: close_var(p, vn, v['sell_lim'], v['sell_why'] + (' (limit mid-1/4 filled)' if cfg.get('sell_frac', 0.25) == 0.25 else ' (limit mid filled)'), now)
                     else: close_var(p, vn, bid, v['sell_why'] + ' (limit moved to the bid)', now)
                     continue
                 if cfg['sameday']:

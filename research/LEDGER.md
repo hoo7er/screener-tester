@@ -2107,3 +2107,18 @@ Leaderboard (P1 net per signal): H9 +0.60 (5), H10 +0.29 (7), H13b +0.23 (22), H
 No credential file was opened.
 **Next:** H13b, H16 and H17 need December Schwab 5-min bars, and H9 / H11 need SPY rows for Dec 1. Please re-run `colab_schwab_5min_pull.py` (it should write `schwab5_2026-12` / `schwab30_2026-12`). H19 needs the paper trader to write `picks_YYYY-MM-DD.csv` each morning. H18's first trades close Dec 8. No PR (nothing is at a decision point).
 Files: `research/results/2026-12-01_1432_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`, `research/WINNERS.md`, `research/results/winners_catalog.csv`, `research/data/paper_trades.csv`.
+
+## Registration 2026-12-01 (PT) -- PAPER RULE SET P9: limits AT THE MID (user: "reduce entry spreads by buying a limit buy at the mid point! reduce our costs per trade!!"; frozen before its first live day, 2026-12-02)
+Added to `colab_paper_trader.py` as a new rule set. P0-P8 are unchanged: their entry price, limits and exits are byte-for-byte the same paths. The only shared-code change is that a variant may carry its own entry price, which only P9 sets.
+A mock test on planted quote paths checked this: P0 exits at the bid, P8 at mid-1/4, P9 at mid or the bid, with P9's entry at the mid.
+P9 = P8 with both limits at the mid:
+- Entry: buy limit = mid of the 07:00 PT quote. It counts as filled ONLY if a later real quote (5-min checks) shows ask <= that mid within 15 min. Otherwise there is no trade.
+  This is conservative: a real mid order can fill without the ask moving (someone sells at mid), but the logger cannot see that, so such fills are not counted.
+- Exits: every P0 exit except the +15 % target (already a limit) = sell limit at the mid of the trigger quote. It fills at the next check if bid >= it; otherwise the limit moves to the bid and fills there.
+  The option stop (-40 %), +15 % target and +16 % floor are measured from P9's own (mid) entry.
+- Cost if both limits fill: ~0 round trip (vs ~0.5 x spread for P8 and ~0.75 x spread for P0). The price: fewer fills, and the fills that happen are likely the ones where the option moved AGAINST us
+  (the ask only drops to the old mid when the underlying moves the wrong way). That trade-off is what P9 measures.
+Decision only at >= 60 trading days with real P9 trades. Measured: (1) entry fill rate; (2) mean ret per filled trade; (3) paired P9 - P0 on contracts both took
+(day-clustered sign-flip, one-sided, alpha 0.10); (4) adverse selection = P0's ret on P9-filled vs P9-unfilled contracts. Descriptive until then ('paper P9' in the winners catalog).
+Context: the forward direction tests are still ~coin flip, so a cheaper fill lowers the cost of a trade, but it cannot create an edge that the picks do not have. Live orders remain the user's decision.
+Note (Dec 1): the paper trader's Colab session stopped at 06:40 PT (`quotes_2026-12-01.csv` ends 06:40), before the 07:00 picks. That is why Dec 1 has no `picks_` file and H19 has a missing day.
