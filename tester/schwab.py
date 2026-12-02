@@ -11,6 +11,7 @@ a ticker whose bars do not look like start-of-bar 09:30 ET regular-session bars 
 import base64
 import json
 import os
+import re
 import time
 
 import pandas as pd
@@ -42,6 +43,9 @@ def clean_refresh(raw):
             s = str((j.get("token") or j).get("refresh_token", ""))
         except Exception:
             pass
+    m = re.search(r'refresh_token["\']?\s*[:=]\s*["\']?([^"\'\s,}]+)', s)         # a paste that includes the field name (and maybe neighbouring fields)
+    if m:
+        return m.group(1)
     return s.strip().strip("\"'").strip()
 
 
