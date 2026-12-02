@@ -42,9 +42,12 @@ def load_bars(bars_dir):
     return out
 
 
-def simulate(b, entry_i, side, cfg):
-    """b = one ticker's arrays, entry_i = index of the entry bar (we buy at its open). Returns dict(reason, ret_pct, days, exit_time)."""
+def simulate(b, entry_i, side, cfg, bar_min=15):
+    """b = one ticker's arrays, entry_i = index of the entry bar (we buy at its open). Returns dict(reason, ret_pct, days, exit_time).
+    bar_min = length of the bars in b (15 for the main tester, 5 for the 5-minute confirmation layer); cfg may override target / stop (in %)."""
     lev, theta, cap = cfg["lev"], cfg["theta"], cfg["days"]
+    target, stop = cfg.get("target", TARGET_PCT), cfg.get("stop", STOP_PCT)
+    bar = pd.Timedelta(minutes=bar_min)
     n = len(b["close"])
     entry = b["open"][entry_i]
     t0 = b["start"][entry_i]
@@ -57,11 +60,11 @@ def simulate(b, entry_i, side, cfg):
         # time stop: the 12:45 PT bar of the final day, sold at its open
         if b["dcode"][j] == final and b["mins"][j] >= TIME_STOP_BAR_ET:
             return dict(reason="time", ret_pct=opt(b["open"][j], day(j)) - EXIT_SPREAD_PCT, days=day(j), exit_time=b["start"][j])
-        t_end = day(j) + 15 / 1440
+        t_end = day(j) + bar_min / 1440
         fav = b["high"][j] if side == 1 else b["low"][j]
-        if opt(fav, t_end) >= TARGET_PCT + EXIT_SPREAD_PCT:                         # resting sell limit at +13%: fills once the BID gets there, so the mid must be half a spread higher
-            return dict(reason="target", ret_pct=TARGET_PCT, days=t_end, exit_time=b["start"][j] + BAR)
-        if opt(b["close"][j], t_end) <= -STOP_PCT:                                  # alert: sell at the next bar's open
+        if opt(fav, t_end) >= target + EXIT_SPREAD_PCT:                         # resting sell limit at +13%: fills once the BID gets there, so the mid must be half a spread higher
+            return dict(reason="target", ret_pct=target, days=t_end, exit_time=b["start"][j] + bar)
+        if opt(b["close"][j], t_end) <= -stop:                                  # alert: sell at the next bar's open
             if j + 1 >= n:
                 return dict(reason="pending", ret_pct=np.nan, days=np.nan, exit_time=pd.NaT)
             return dict(reason="stop", ret_pct=opt(b["open"][j + 1], day(j + 1)) - EXIT_SPREAD_PCT, days=day(j + 1), exit_time=b["start"][j + 1])

@@ -40,6 +40,15 @@ Settings live in `tester/variants.py` (`TARGET_PCT`, `STOP_PCT`, `PLAN`, `EXIT_S
 changes and fills that are not at the mid, and it assumes you buy at the mid with a limit order. It is a fair way to compare entries against the random
 control with the same exits, but it is not real option P&L. Per-trade detail for both profiles is in `data/plan.csv.gz`.
 
+## Five-minute confirmation (`tester/confirm5.py`)
+
+The 15-minute chart gives the signal; the 5-minute chart then decides whether and when to enter. After every settle the job also stores the day's 5-minute bars (`data/bars5/`, ~58 days are fetched the first time)
+and re-scores **every** settled 15-minute entry of **every** tester three ways, on 5-minute bars: **immediate** (enter at the signal), **confirm** (enter at the open after the first of the next two 5-minute bars after the signal, the bars ending at
+T+5 and T+10 minutes, whose ribbon, momentum bar and fresh squeeze all agree with the trade direction) and **not_confirmed** (the 5-minute chart never agreed: enter at T+10 anyway = the matched control).
+The question is `confirm` versus `not_confirmed` on the same signals and the same plan (paired by day, forward days only). Two plans are scored: `plan13` (the plan above) and `plan15` (+15% target, -25% stop, 1 day max).
+Results: `reports/confirm5.md`, `data/confirm5_summary.csv`, every trade in `data/confirm5.csv.gz`. Run only this part with `python -m tester.collect settle5`.
+Not modelled (needs real quotes): limit-only exits, the 6% spread filter, a fill that can fail.
+
 ## One-time setup
 
 1. Put these files in a GitHub repo (keep the folder layout, including the hidden `.github/workflows` folder).

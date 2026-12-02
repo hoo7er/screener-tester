@@ -2,6 +2,7 @@
     python -m tester.collect seed     one-time: download ~58 days of bars and replay them through every tester
     python -m tester.collect live     every 15 min in market hours: log what each tester would do on the newest bars
     python -m tester.collect settle   after the close: store the day's bars, simulate exits, update the reports
+    python -m tester.collect settle5  only the 5-minute part: store 5-minute bars and rebuild reports/confirm5.md
 """
 import json
 import os
@@ -13,12 +14,13 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from . import core, engine, plan, quotes, report
+from . import confirm5, core, engine, plan, quotes, report
 from .variants import VARIANTS
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, BARS, LIVE, TRADES, REPORTS = (ROOT / "data", ROOT / "data" / "bars", ROOT / "data" / "live",
                                      ROOT / "data" / "trades", ROOT / "reports")
+BARS5 = ROOT / "data" / "bars5"            # the same day files, 5-minute bars (see tester/confirm5.py)
 UNIVERSE = ROOT / "universe.txt"
 SEED_PERIOD, FRESH_PERIOD = "58d", "5d"
 
@@ -33,14 +35,14 @@ def universe():
     return list(dict.fromkeys(out))
 
 
-def fetch(tickers, period, chunk=25):
+def fetch(tickers, period, chunk=25, interval="15m"):
     out = {}
     todo = list(tickers)
     for attempt in range(2):
         for i in range(0, len(todo), chunk):
             batch = todo[i:i + chunk]
             try:
-                h = yf.download(batch, period=period, interval="15m", auto_adjust=True,
+                h = yf.download(batch, period=period, interval=interval, auto_adjust=True,
                                 group_by="ticker", progress=False, threads=True)
             except Exception as e:
                 print("download failed:", type(e).__name__, str(e)[:100])
@@ -67,8 +69,8 @@ def fetch(tickers, period, chunk=25):
 STORE_DAYS = 70          # day files read back for indicator history (>= MAX_DAYS)
 
 
-def load_store(tickers):
-    files = sorted(BARS.glob("*.csv.gz"))[-STORE_DAYS:]
+def load_store(tickers, folder=None):
+    files = sorted((folder or BARS).glob("*.csv.gz"))[-STORE_DAYS:]
     if not files:
         return {}
     df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
@@ -76,15 +78,16 @@ def load_store(tickers):
     return {t: g.drop(columns="ticker") for t, g in df.groupby("ticker") if t in tickers}
 
 
-def save_store(bars, now):
+def save_store(bars, now, folder=None):
     """One immutable file per finished trading day (data/bars/YYYY-MM-DD.csv.gz), so git history stays small."""
-    BARS.mkdir(parents=True, exist_ok=True)
+    folder = folder or BARS
+    folder.mkdir(parents=True, exist_ok=True)
     after_close = (now.hour * 60 + now.minute) >= (16 * 60 + 10)
     allbars = pd.concat([d.assign(ticker=t) for t, d in bars.items()])
     for day, g in allbars.groupby(allbars.index.normalize()):
         if day.date() >= now.date() and not after_close:
             continue
-        f = BARS / f"{day:%Y-%m-%d}.csv.gz"
+        f = folder / f"{day:%Y-%m-%d}.csv.gz"
         if f.exists():
             continue
         out = g.copy()
@@ -104,6 +107,32 @@ def merged_bars(tickers, period=FRESH_PERIOD):
         d = pd.concat(parts)
         bars[t] = d[~d.index.duplicated(keep="last")].sort_index()
     return bars
+
+
+def merged_bars5(tickers, period=FRESH_PERIOD):
+    """5-minute twin of merged_bars: stored day files + a fresh Yahoo download (Yahoo keeps ~60 days of 5-minute bars, so the first run fills ~58 days)."""
+    store = load_store(tickers, BARS5)
+    missing = [t for t in tickers if t not in store]
+    fresh = fetch(tickers, SEED_PERIOD if missing else period, interval="5m")
+    bars = {}
+    for t in tickers:
+        parts = [x for x in (store.get(t), fresh.get(t)) if x is not None]
+        if parts:
+            d = pd.concat(parts)
+            bars[t] = d[~d.index.duplicated(keep="last")].sort_index()
+    return bars
+
+
+def settle5():
+    """Stores the day's 5-minute bars and re-scores every settled 15-minute entry with the 5-minute confirmation (tester/confirm5.py). Never raises."""
+    try:
+        now = core.now_et()
+        bars5 = merged_bars5(universe())
+        if bars5:
+            save_store(bars5, now, BARS5)
+        confirm5.run(TRADES, BARS5, DATA, REPORTS, now)
+    except Exception as e:
+        print("5-minute confirmation skipped:", type(e).__name__, str(e)[:160])
 
 
 def sectors(tickers):
@@ -244,6 +273,7 @@ def settle(bars=None, save=True):
         quotes.summary(write=True)                  # reports/spreads.csv: real spreads and real round trips
     except Exception as e:
         print("quotes summary skipped:", type(e).__name__, str(e)[:100])
+    settle5()                                       # 5-minute bars + the 5-minute confirmation scoreboard (reports/confirm5.md)
 
 
 def seed():
@@ -258,4 +288,4 @@ def seed():
 
 
 if __name__ == "__main__":
-    {"live": live, "settle": settle, "seed": seed}[sys.argv[1]]()
+    {"live": live, "settle": settle, "seed": seed, "settle5": settle5}[sys.argv[1]]()
