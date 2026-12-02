@@ -35,15 +35,22 @@ def available():
 
 
 def clean_refresh(raw):
-    """Tolerates the usual paste mistakes: spaces / newline, surrounding quotes, or the whole token JSON instead of the one value."""
+    """Tolerates the usual paste mistakes: spaces / newline, surrounding quotes, the whole token JSON (also quoted and escaped, or a Python dict), or the field name + value."""
     s = (raw or "").strip()
-    if s.startswith("{"):
-        try:
-            j = json.loads(s)
-            s = str((j.get("token") or j).get("refresh_token", ""))
-        except Exception:
-            pass
-    m = re.search(r'refresh_token["\']?\s*[:=]\s*["\']?([^"\'\s,}]+)', s)         # a paste that includes the field name (and maybe neighbouring fields)
+    for _ in range(3):                                           # undo quoting / escaping layers: "\"{...}\"" -> {...} -> dict
+        if s[:1] in "\"'{[":
+            try:
+                v = json.loads(s)
+            except Exception:
+                break
+            if isinstance(v, str):
+                s = v.strip()
+                continue
+            if isinstance(v, dict):
+                v = v["token"] if isinstance(v.get("token"), dict) else v
+                s = str(v.get("refresh_token", ""))
+        break
+    m = re.search(r'refresh_token\\*["\']?\s*[:=]\s*\\*["\']?([^"\'\\\s,}]+)', s)   # a paste that includes the field name (and maybe neighbouring fields)
     if m:
         return m.group(1)
     return s.strip().strip("\"'").strip()
