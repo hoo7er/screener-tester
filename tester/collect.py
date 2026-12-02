@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from . import confirm5, core, engine, plan, quotes, report
+from . import confirm5, core, engine, plan, quotes, report, schwab
 from .variants import VARIANTS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,7 +37,15 @@ def universe():
 
 def fetch(tickers, period, chunk=25, interval="15m"):
     out = {}
-    todo = list(tickers)
+    if interval in ("5m", "15m") and schwab.available():          # real-time Schwab bars first; Yahoo (delayed) only fills what Schwab did not give
+        try:
+            out = schwab.fetch(tickers, int(str(period).rstrip("d")), int(interval[:-1]))
+        except Exception as e:
+            print("Schwab failed:", type(e).__name__, str(e)[:120], "-> using Yahoo")
+            out = {}
+    todo = [t for t in tickers if t not in out]
+    if not todo:
+        return out
     for attempt in range(2):
         for i in range(0, len(todo), chunk):
             batch = todo[i:i + chunk]

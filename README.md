@@ -49,6 +49,12 @@ The question is `confirm` versus `not_confirmed` on the same signals and the sam
 Results: `reports/confirm5.md`, `data/confirm5_summary.csv`, every trade in `data/confirm5.csv.gz`. Run only this part with `python -m tester.collect settle5`.
 Not modelled (needs real quotes): limit-only exits, the 6% spread filter, a fill that can fail.
 
+## Real-time bars from Schwab (`tester/schwab.py`)
+
+Yahoo's bars are delayed. When the three secrets `SCHWAB_APP_KEY`, `SCHWAB_APP_SECRET` and `SCHWAB_REFRESH_TOKEN` exist (GitHub: Settings -> Secrets and variables -> Actions), every download of 5- and 15-minute bars reads the Schwab
+market-data price history first and uses Yahoo only for tickers Schwab did not answer (or answered with bars that fail a sanity check). Without the secrets nothing changes. Schwab expires the refresh token after 7 days: re-authorise
+weekly and update `SCHWAB_REFRESH_TOKEN`; the log line `Schwab: token request failed ... invalid_grant` means it is time. Schwab bars are not dividend-adjusted like Yahoo's `auto_adjust` bars (a difference of well under 1% in a bar).
+
 ## One-time setup
 
 1. Put these files in a GitHub repo (keep the folder layout, including the hidden `.github/workflows` folder).
