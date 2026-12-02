@@ -14,6 +14,8 @@
 #   later real quote's ask is <= the mid within 15 min (else no trade); exits = sell limit at the mid of the trigger quote, filled at the next check if bid >= it, else moved to the bid.
 # P10 (added 2026-12-02, user: 'buy around mid, sell at ask ONLY'): P9's mid buy; EVERY exit (incl. the +15 % target) = sell limit at the current ASK, filled at a later check
 #   only if the bid has risen to it, else re-posted at the new ask every 5 min; if still unfilled at 12:45 PT (or posted at/after 12:45 and unfilled at the next check) -> sold at the bid.
+# P1m-P7m (added 2026-12-02, user: 'make that rule apply to all P's'): each of P1-P7 with P10's execution (buy limit at the mid, sell only at the ask, bid at 12:45 if unfilled).
+#   The originals P0-P9 keep running unchanged so their records are not mixed; P0's mid/ask twin is P10. P6m's late-scan entries also wait for the ask to reach the mid (15 min).
 # If Colab disconnects and a position is left open, the next run sells it at the first check. Set TEST_MODE = True to see today's picks and contracts once (no positions).
 TEST_MODE = False
 import os, sys, json, time, math, datetime as dt
@@ -330,7 +332,12 @@ VARIANTS = {
     'P9 = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid)':    dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, limit_only=True, buy_frac=0.0, sell_frac=0.0),
     'P10 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT)':     dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, limit_only=True, buy_frac=0.0, sell_at_ask=True),
 }
+# P1m-P7m: P1-P7 with P10's execution (frozen 2026-12-02, before their first live day)
+for _k in [k for k in list(VARIANTS) if k.split(' ')[0] in ('P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7')]:
+    _r = _k.split(' ', 1)[1]; _r = _r[2:] if _r.startswith('= ') else _r
+    VARIANTS[_k.split(' ')[0] + 'm = ' + _r + ' | buy at mid, sell only at the ask (bid at 12:45 if unfilled)'] = dict(VARIANTS[_k], limit_only=True, buy_frac=0.0, sell_at_ask=True)
 LATE = [k for k, v in VARIANTS.items() if v.get('late')][0]
+LATES = [k for k, v in VARIANTS.items() if v.get('late')]
 POS = f'{OUT}/positions.json'; TRADES = f'{OUT}/trades.csv'
 pos = json.load(open(POS)) if os.path.exists(POS) else []
 for p in pos:                                   # positions saved by the older single-rule version
@@ -466,12 +473,19 @@ def check(now):
         vals, opn = [], []
         for p in todays:
             v = p['vars'][vn]
-            if v['status'] == 'closed': vals.append(v['ret_pct']); continue
-            bid = ((qs.get(p['symbol']) or {}).get('quote', {}) or {}).get('bidPrice')
-            if bid: vals.append((bid / p['entry_px'] - 1) * 100); opn.append((p, bid))
+            if v['status'] == 'pending': continue                                   # P7m entry not filled (yet)
+            if v['status'] == 'closed':
+                if v.get('ret_pct') is not None: vals.append(v['ret_pct'])
+                continue
+            q_ = ((qs.get(p['symbol']) or {}).get('quote', {}) or {}); bid = q_.get('bidPrice')
+            if bid:
+                vals.append((bid / v.get('entry_px', p['entry_px']) - 1) * 100)
+                if not v.get('ask_lim'): opn.append((p, bid, q_.get('askPrice')))
         if opn and vals and np.mean(vals) <= -cfg['daylimit']:
-            print(f'DAILY LOSS LIMIT hit for {vn[:2]}: day at {np.mean(vals):.1f}% -> selling {len(opn)} open contract(s)', flush=True)
-            for p, bid in opn: close_var(p, vn, bid, f"daily loss limit -{cfg['daylimit']}%", now)
+            print(f'DAILY LOSS LIMIT hit for {vn.split(" ")[0]}: day at {np.mean(vals):.1f}% -> selling {len(opn)} open contract(s)', flush=True)
+            for p, bid, ask_ in opn:
+                if cfg.get('sell_at_ask'): sell(p, vn, cfg, bid, ask_, f"daily loss limit -{cfg['daylimit']}%", now)
+                else: close_var(p, vn, bid, f"daily loss limit -{cfg['daylimit']}%", now)
     if ql: pd.DataFrame(ql).to_csv(QLOG, mode='a', header=not os.path.exists(QLOG), index=False)
     save()
 
@@ -495,7 +509,11 @@ def late_scan(now):
                        entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
                        stock_entry=float(r.close), atr10=a10, scan=now.strftime('%H:%M'))
             rows.append(rec); print(' ', r.ticker, r.side, kind, o.symbol, f'spread {spr:.1f}% IV {iv:.2f} HV {hv:.2f} ->', why, flush=True)
-            if ok: pos.append(dict(rec, status='open', vars={LATE: dict(status='open', held=False)}))
+            if ok:
+                lv = {vn: (dict(status='pending', held=False, buy_lim=round(mid + VARIANTS[vn]['buy_frac'] * (ask - bid), 4), entry_px=round(mid + VARIANTS[vn]['buy_frac'] * (ask - bid), 4),
+                                buy_until=(dt.datetime.now(PT) + dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M'))
+                           if VARIANTS[vn].get('limit_only') else dict(status='open', held=False)) for vn in LATES}
+                pos.append(dict(rec, status='open', vars=lv))
     LP = f'{OUT}/late_picks_{today}.csv'
     if rows: pd.DataFrame(rows).to_csv(LP, mode='a', header=not os.path.exists(LP), index=False)
     save()

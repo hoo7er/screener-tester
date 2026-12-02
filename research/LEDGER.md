@@ -2133,3 +2133,12 @@ Added to `colab_paper_trader.py` next to P9 (P9 stays frozen as registered; P0-P
   (day-clustered sign-flip, one-sided, alpha 0.10); the time an exit waits for its ask fill. Descriptive until then ('paper P10').
 - Expected trade-off (stated before any data): an ask exit fills only after the option rises about a spread between checks, so stops will usually wait and sell later at a lower price,
   while winners get the extra spread. The test shows which effect is bigger. Live orders remain the user's decision.
+
+## Registration 2026-12-02 (PT) -- PAPER RULE SETS P1m-P7m: P10's execution (buy at the mid, sell only at the ask, bid at 12:45 if unfilled) on every rule set (user: "make that rule apply to all P's"; frozen before their first live day)
+Added to `colab_paper_trader.py` as twins. P1m ... P7m = P1 ... P7 with the same picks, filters and exit TRIGGERS, but P10's order handling: buy limit at the 07:00 PT mid (filled only if a later ask <= it
+within 15 min), every exit a sell limit at the current ask (filled only when the bid rises to it, re-posted every 5 min, sold at the bid if unfilled at 12:45 PT). P0's twin is P10.
+P6m's late-scan entries also wait 15 min for the ask to reach the mid. P7m's daily loss limit counts only filled contracts, marks them against the mid entry, and its forced sale also goes through the ask limit.
+P4m / P5m (overnight rule sets) use the same 12:45 bid fallback on whichever day the exit fires.
+The originals P0-P9 are NOT changed: their rules were frozen and they already hold live rows. Overwriting them would mix two execution rules inside one record.
+Running both lets each rule set be compared with its own mid/ask twin on the same contracts. The mock test re-run on planted quotes gives identical P0 / P8 / P9 / P10 / P7 outputs, and P7m works as described.
+Decision for each twin as registered for P10 (>= 60 trading days with real trades; fill rates, ask-fill vs bid-fallback shares, paired twin - original, day-clustered sign-flip, one-sided, alpha 0.10).
