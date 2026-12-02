@@ -54,6 +54,7 @@ Not modelled (needs real quotes): limit-only exits, the 6% spread filter, a fill
 Yahoo's bars are delayed. When the three secrets `SCHWAB_APP_KEY`, `SCHWAB_APP_SECRET` and `SCHWAB_REFRESH_TOKEN` exist (GitHub: Settings -> Secrets and variables -> Actions), every download of 5- and 15-minute bars reads the Schwab
 market-data price history first and uses Yahoo only for tickers Schwab did not answer (or answered with bars that fail a sanity check). Without the secrets nothing changes. Schwab expires the refresh token after 7 days: re-authorise
 weekly and update `SCHWAB_REFRESH_TOKEN`; the log line `Schwab: token request failed ... invalid_grant` means it is time. Schwab bars are not dividend-adjusted like Yahoo's `auto_adjust` bars (a difference of well under 1% in a bar).
+The option quote logger (`tester/quotes.py`) also reads Schwab's option chains first (real-time bid/ask; one call per ticker covers every expiry up to 30 days, 21 strikes either side of the money) and falls back to Yahoo, which is delayed about 15 minutes, per ticker. Each logged quote carries `source` (schwab / yahoo) and `quote_age_min` (how old Schwab's bid/ask stamp is: near 0 means real-time).
 
 ## One-time setup
 

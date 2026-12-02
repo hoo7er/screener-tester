@@ -25,6 +25,8 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
+from . import schwab
+
 ROOT = Path(__file__).resolve().parent.parent
 QUOTES = ROOT / "data" / "quotes"
 REPORTS = ROOT / "reports"
@@ -36,7 +38,7 @@ PLUS1H_MIN = 60               # minutes after the signal bar
 NEXTDAY_FROM_MIN = 10 * 60 + 30   # ET minutes of the day: first run after 10:30 ET
 PAUSE = 0.25
 COLS = ["logged_at", "stage", "date", "ticker", "side", "profile", "signal_end", "spot", "expiry", "dte", "strike", "bid", "ask", "mid",
-        "spread_pct", "last", "volume", "open_interest", "iv", "last_trade_age_min", "variants"]
+        "spread_pct", "last", "volume", "open_interest", "iv", "last_trade_age_min", "variants", "source", "quote_age_min"]
 KEY = ["ticker", "side", "profile", "signal_end"]
 
 
@@ -56,21 +58,45 @@ def pick_expiry(expiries, today, prof):
 
 
 class Chains:
-    """One Yahoo call per (ticker, expiry) per run."""
+    """Real-time Schwab chains first (one call per ticker per run: every expiry up to 30 days, 21 strikes either side of the money), Yahoo (delayed about
+    15 minutes) for any ticker Schwab does not answer. `used[(ticker, expiry)]` says which source a quote came from."""
 
-    def __init__(self):
-        self.exp, self.chain = {}, {}
+    def __init__(self, today=None):
+        self.today = today or dt.date.today()
+        self.exp, self.chain, self.sch, self.used = {}, {}, {}, {}
+        self.schwab_off = not schwab.available()
+
+    def _schwab(self, t):
+        if self.schwab_off:
+            return None
+        if t not in self.sch:
+            try:
+                self.sch[t] = schwab.option_chain(t, self.today, self.today + dt.timedelta(days=30))
+            except Exception as e:
+                self.sch[t] = None
+                print("quotes: Schwab chain failed for", t, "-", type(e).__name__, str(e)[:100], "-> Yahoo")
+                if "token" in str(e):
+                    self.schwab_off = True                              # a dead token: do not hammer it for every ticker
+        return self.sch[t]
 
     def expiries(self, t):
         if t not in self.exp:
-            try:
-                self.exp[t] = list(yf.Ticker(t).options)
-            except Exception:
-                self.exp[t] = []
-            time.sleep(PAUSE)
+            s = self._schwab(t)
+            if s:
+                self.exp[t] = sorted(s)
+            else:
+                try:
+                    self.exp[t] = list(yf.Ticker(t).options)
+                except Exception:
+                    self.exp[t] = []
+                time.sleep(PAUSE)
         return self.exp[t]
 
     def frame(self, t, expiry, side):
+        s = self._schwab(t)
+        if s and expiry in s:
+            self.used[(t, expiry)] = "schwab"
+            return s[expiry][0 if side == "CALL" else 1]
         k = (t, expiry)
         if k not in self.chain:
             try:
@@ -79,6 +105,7 @@ class Chains:
             except Exception:
                 self.chain[k] = (None, None)
             time.sleep(PAUSE)
+        self.used[k] = "yahoo"
         return self.chain[k][0 if side == "CALL" else 1]
 
 
@@ -100,7 +127,14 @@ def quote_row(df, spot, strike, now_utc):
         age = round((now_utc - lt).total_seconds() / 60, 0)
     except Exception:
         pass
-    return dict(strike=float(r["strike"]), bid=bid, ask=ask, mid=round(mid, 4) if mid == mid else np.nan,
+    qage = np.nan
+    try:
+        qt = r.get("quoteTime")
+        if qt is not None and not pd.isna(qt):
+            qage = round((now_utc - pd.Timestamp(qt)).total_seconds() / 60, 1)
+    except Exception:
+        pass
+    return dict(quote_age_min=qage, strike=float(r["strike"]), bid=bid, ask=ask, mid=round(mid, 4) if mid == mid else np.nan,
                 spread_pct=round((ask - bid) / mid * 100, 2) if mid == mid else np.nan, last=float(r.get("lastPrice", np.nan)),
                 volume=float(r.get("volume", np.nan)), open_interest=float(r.get("openInterest", np.nan)),
                 iv=round(float(r.get("impliedVolatility", np.nan)), 4), last_trade_age_min=age)
@@ -118,6 +152,10 @@ def _append(rows, day):
         return
     QUOTES.mkdir(parents=True, exist_ok=True)
     f = QUOTES / f"{day}.csv"
+    if f.exists():
+        old = pd.read_csv(f)
+        if list(old.columns) != COLS:                                   # a file written before new columns existed: rewrite it with the full header
+            old.reindex(columns=COLS).to_csv(f, index=False)
     pd.DataFrame(rows).reindex(columns=COLS).to_csv(f, mode="a", header=not f.exists(), index=False)
 
 
@@ -136,7 +174,7 @@ def _run(now, new_rows):
     now_utc = pd.Timestamp.now(tz="UTC")
     today = now.date()
     allq = _read_all()
-    ch = Chains()
+    ch = Chains(today)
     out_today, n_new, n_re = [], 0, 0
 
     def out_of_time():
@@ -148,7 +186,8 @@ def _run(now, new_rows):
         if q is None:
             return False
         out_today.append(dict(logged_at=str(now), stage=stage, date=str(today), ticker=base["ticker"], side=base["side"], profile=prof,
-                              signal_end=base["signal_end"], spot=round(float(spot), 4), expiry=expiry, dte=dte, variants=base.get("variants", ""), **q))
+                              signal_end=base["signal_end"], spot=round(float(spot), 4), expiry=expiry, dte=dte, variants=base.get("variants", ""),
+                              source=ch.used.get((base["ticker"], expiry), "yahoo"), **q))
         return True
 
     # 1) new signals: at-the-money contract for both profiles, first flag of the day per name and direction
@@ -236,6 +275,8 @@ def summary(write=False):
     pd.set_option("display.width", 220)
     pd.set_option("display.max_colwidth", 90)
     print("model assumption in plan.py: 5% spread (2.5 points each way)\n")
+    if "source" in q.columns:
+        print("quotes by source:", q["source"].fillna("yahoo").value_counts().to_dict(), "| median quote age (minutes, Schwab only):", q["quote_age_min"].median(), "\n")
     print(s.to_string(index=False))
     if write:
         REPORTS.mkdir(parents=True, exist_ok=True)

@@ -21,6 +21,7 @@ from . import core
 
 TOKEN_URL = "https://api.schwabapi.com/v1/oauth/token"
 HISTORY_URL = "https://api.schwabapi.com/marketdata/v1/pricehistory"
+CHAINS_URL = "https://api.schwabapi.com/marketdata/v1/chains"
 PAUSE = float(os.environ.get("SCHWAB_PAUSE", "0.55"))       # about 110 requests a minute (Schwab allows 120)
 TIMEOUT = 25
 _tok = {"value": None, "exp": 0.0}
@@ -158,4 +159,61 @@ def fetch(tickers, days, minutes):
         time.sleep(PAUSE)
     last = max((d.index[-1] for d in out.values()), default=None)
     print(f"Schwab {minutes}m: {len(out)} of {len(tickers)} tickers in {time.time() - t0:.0f}s | newest bar start {last} | not used (Yahoo fills in): {bad[:8]}{'...' if len(bad) > 8 else ''}")
+    return out
+
+
+# ---------------- option chains (real-time bid / ask) ----------------
+def _num(c, *names):
+    for n in names:
+        v = c.get(n)
+        if v is not None:
+            try:
+                return float(v)
+            except (TypeError, ValueError):
+                pass
+    return float("nan")
+
+
+def parse_chain(js):
+    """Schwab chain JSON -> {expiry 'YYYY-MM-DD': (calls_df, puts_df)} with the column names the quote logger already reads from Yahoo frames
+    (strike, bid, ask, lastPrice, volume, openInterest, impliedVolatility, lastTradeDate) plus quoteTime (when Schwab stamped the bid/ask, UTC)."""
+    out = {}
+    for key, idx in (("callExpDateMap", 0), ("putExpDateMap", 1)):
+        for ekey, strikes in (js.get(key) or {}).items():
+            rows = []
+            for sk, lst in (strikes or {}).items():
+                for c in (lst if isinstance(lst, list) else [lst]):
+                    iv = _num(c, "volatility")
+                    qt, tt = _num(c, "quoteTimeInLong"), _num(c, "tradeTimeInLong")
+                    rows.append(dict(strike=_num(c, "strikePrice") if _num(c, "strikePrice") == _num(c, "strikePrice") else float(sk),
+                                     bid=_num(c, "bid", "bidPrice"), ask=_num(c, "ask", "askPrice"), lastPrice=_num(c, "last", "lastPrice"),
+                                     volume=_num(c, "totalVolume"), openInterest=_num(c, "openInterest"),
+                                     impliedVolatility=iv / 100 if iv == iv and iv >= 0 else float("nan"),
+                                     lastTradeDate=pd.to_datetime(tt, unit="ms", utc=True) if tt == tt and tt > 0 else pd.NaT,
+                                     quoteTime=pd.to_datetime(qt, unit="ms", utc=True) if qt == qt and qt > 0 else pd.NaT))
+            if rows:
+                out.setdefault(str(ekey).split(":")[0], [None, None])[idx] = pd.DataFrame(rows)
+    return {e: tuple(v) for e, v in out.items()}
+
+
+def option_chain(ticker, from_date, to_date, strike_count=21):
+    """All expiries from `from_date` to `to_date` (dates), `strike_count` strikes either side of the money, calls and puts: {expiry: (calls, puts)}."""
+    params = dict(symbol=symbol_for(ticker), contractType="ALL", strikeCount=strike_count, includeUnderlyingQuote="false", strategy="SINGLE",
+                  fromDate=str(from_date), toDate=str(to_date))
+    for attempt in range(3):
+        r = requests.get(CHAINS_URL, params=params, headers={"Authorization": f"Bearer {access_token(force=attempt == 1)}", "Accept": "application/json"}, timeout=TIMEOUT)
+        if r.status_code == 200:
+            break
+        if r.status_code == 401 and attempt == 0:
+            continue
+        if r.status_code == 429:
+            time.sleep(5 * (attempt + 1))
+            continue
+        raise SchwabError(f"{ticker}: chains HTTP {r.status_code}")
+    else:
+        raise SchwabError(f"{ticker}: chains still failing after retries")
+    out = parse_chain(r.json() or {})
+    if not out:
+        raise SchwabError(f"{ticker}: no option chain")
+    time.sleep(PAUSE)
     return out
