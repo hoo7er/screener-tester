@@ -45,8 +45,8 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         env:
           FORCE_LIVE: ${{ inputs.force && '1' || '' }}
-          SCHWAB_APP_KEY: ${{ secrets.SCHWAB_APP_KEY }}
-          SCHWAB_APP_SECRET: ${{ secrets.SCHWAB_APP_SECRET }}
+          SCHWAB_APP_KEY: ${{ secrets.SCHWAB_APP_KEY || secrets.SCHWAB_KEY }}
+          SCHWAB_APP_SECRET: ${{ secrets.SCHWAB_APP_SECRET || secrets.SCHWAB_SECRET }}
           SCHWAB_REFRESH_TOKEN: ${{ secrets.SCHWAB_REFRESH_TOKEN }}
         run: python -m tester.collect live
       - name: Commit data

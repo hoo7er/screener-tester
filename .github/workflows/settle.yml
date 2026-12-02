@@ -39,8 +39,8 @@ jobs:
       - name: Settle the day
         if: steps.gate.outputs.run == 'true'
         env:
-          SCHWAB_APP_KEY: ${{ secrets.SCHWAB_APP_KEY }}
-          SCHWAB_APP_SECRET: ${{ secrets.SCHWAB_APP_SECRET }}
+          SCHWAB_APP_KEY: ${{ secrets.SCHWAB_APP_KEY || secrets.SCHWAB_KEY }}
+          SCHWAB_APP_SECRET: ${{ secrets.SCHWAB_APP_SECRET || secrets.SCHWAB_SECRET }}
           SCHWAB_REFRESH_TOKEN: ${{ secrets.SCHWAB_REFRESH_TOKEN }}
         run: python -m tester.collect settle
       - name: Commit data
