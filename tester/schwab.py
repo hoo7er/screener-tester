@@ -9,6 +9,7 @@ Not verified against the live API from the build environment (no access to Schwa
 a ticker whose bars do not look like start-of-bar 09:30 ET regular-session bars is dropped and read from Yahoo instead.
 """
 import base64
+import json
 import os
 import time
 
@@ -32,11 +33,32 @@ def available():
     return all(os.environ.get(k) for k in ("SCHWAB_APP_KEY", "SCHWAB_APP_SECRET", "SCHWAB_REFRESH_TOKEN"))
 
 
+def clean_refresh(raw):
+    """Tolerates the usual paste mistakes: spaces / newline, surrounding quotes, or the whole token JSON instead of the one value."""
+    s = (raw or "").strip()
+    if s.startswith("{"):
+        try:
+            j = json.loads(s)
+            s = str((j.get("token") or j).get("refresh_token", ""))
+        except Exception:
+            pass
+    return s.strip().strip("\"'").strip()
+
+
+def shape(raw):
+    """Safe description of the secret for the log (never the value itself)."""
+    s = raw or ""
+    c = clean_refresh(s)
+    return (f"length {len(c)}" + (", had surrounding spaces/newline" if s != s.strip() else "") + (", had quotes" if s.strip()[:1] in "\"'" else "")
+            + (", was a JSON object" if s.strip().startswith("{") else "") + (", contains a space inside" if " " in c else ""))
+
+
 def access_token(force=False):
     """30-minute access token from the refresh token (cached in memory). Never prints a secret."""
     if not force and _tok["value"] and time.time() < _tok["exp"] - 120:
         return _tok["value"]
-    key, secret, rt = (os.environ[k] for k in ("SCHWAB_APP_KEY", "SCHWAB_APP_SECRET", "SCHWAB_REFRESH_TOKEN"))
+    key, secret, rt_raw = (os.environ[k] for k in ("SCHWAB_APP_KEY", "SCHWAB_APP_SECRET", "SCHWAB_REFRESH_TOKEN"))
+    key, secret, rt = key.strip(), secret.strip(), clean_refresh(rt_raw)
     basic = base64.b64encode(f"{key}:{secret}".encode()).decode()
     r = requests.post(TOKEN_URL, headers={"Authorization": f"Basic {basic}", "Content-Type": "application/x-www-form-urlencoded"},
                       data={"grant_type": "refresh_token", "refresh_token": rt}, timeout=TIMEOUT)
@@ -48,6 +70,8 @@ def access_token(force=False):
             pass
         hint = " (the refresh token expired or was revoked: re-authorise and update SCHWAB_REFRESH_TOKEN)" if err == "invalid_grant" else \
                " (check SCHWAB_APP_KEY / SCHWAB_APP_SECRET)" if err == "invalid_client" else ""
+        if err == "unsupported_token_type":
+            hint = f" (the SCHWAB_REFRESH_TOKEN value is not accepted as a refresh token; it is {shape(rt_raw)}. Copy the refresh_token field, not access_token or id_token)"
         raise SchwabError(f"token request failed: HTTP {r.status_code} {err}{hint}")
     j = r.json()
     _tok["value"], _tok["exp"] = j["access_token"], time.time() + float(j.get("expires_in", 1800))
