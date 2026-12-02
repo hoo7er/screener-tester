@@ -12,6 +12,8 @@
 #   if the bid is >= it, otherwise the limit is moved to the bid (still a limit order, never a market order) and filled there.
 # P9 (added 2026-12-01, user: 'limit buy at the mid point, reduce our costs per trade'): P8 with both limits AT THE MID. Buy limit = mid (07:00 PT quote), filled only when a
 #   later real quote's ask is <= the mid within 15 min (else no trade); exits = sell limit at the mid of the trigger quote, filled at the next check if bid >= it, else moved to the bid.
+# P10 (added 2026-12-02, user: 'buy around mid, sell at ask ONLY'): P9's mid buy; EVERY exit (incl. the +15 % target) = sell limit at the current ASK, filled at a later check
+#   only if the bid has risen to it, else re-posted at the new ask every 5 min; if still unfilled at 12:45 PT (or posted at/after 12:45 and unfilled at the next check) -> sold at the bid.
 # If Colab disconnects and a position is left open, the next run sells it at the first check. Set TEST_MODE = True to see today's picks and contracts once (no positions).
 TEST_MODE = False
 import os, sys, json, time, math, datetime as dt
@@ -326,6 +328,7 @@ VARIANTS = {
     'P7 = P0 + daily loss limit: sell everything when the day is down 20%':        dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, daylimit=20),
     'P8 = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid)': dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, limit_only=True),
     'P9 = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid)':    dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, limit_only=True, buy_frac=0.0, sell_frac=0.0),
+    'P10 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT)':     dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, limit_only=True, buy_frac=0.0, sell_at_ask=True),
 }
 LATE = [k for k, v in VARIANTS.items() if v.get('late')][0]
 POS = f'{OUT}/positions.json'; TRADES = f'{OUT}/trades.csv'
@@ -349,6 +352,9 @@ def no_fill(p, vn, why, now):
     if all(x['status'] == 'closed' for x in p['vars'].values()): p['status'] = 'closed'
 def sell(p, vn, cfg, bid, ask, why, now):
     """P0-P7: sell at the bid (as frozen). P8 / P9 (limit only): place a sell limit at mid - sell_frac x spread (P8 1/4, P9 0 = the mid); resolved at the next check."""
+    if cfg.get('sell_at_ask'):                      # P10: sell limit at the current ask, resolved / re-posted at later checks
+        v = p['vars'][vn]; a = ask if ask and ask > bid else bid
+        v.update(ask_lim=round(a, 4), sell_why=why, ask_posted=now.strftime('%Y-%m-%d %H:%M')); print('SELL AT ASK', vn[:3], p['ticker'], p['kind'], why, v['ask_lim'], flush=True); return
     if not cfg.get('limit_only'): return close_var(p, vn, bid, why, now)
     v = p['vars'][vn]; a = ask if ask and ask > bid else bid
     v.update(sell_lim=round((bid + a) / 2 - cfg.get('sell_frac', 0.25) * (a - bid), 4), sell_why=why); print('SELL LIMIT', vn[:2], p['ticker'], p['kind'], why, v['sell_lim'], flush=True)
@@ -424,6 +430,13 @@ def check(now):
                     if ask and ask <= v['buy_lim']: v.update(status='open', entry_fill_pt=now.strftime('%Y-%m-%d %H:%M PT')); print('BUY FILLED', vn[:2], p['ticker'], p['kind'], v['buy_lim'], flush=True); continue
                     if now.strftime('%Y-%m-%d %H:%M') >= v['buy_until']: no_fill(p, vn, 'entry limit not filled in 15 min', now)
                     continue
+                if v.get('ask_lim'):                             # P10 sell limit at the ask placed at an earlier check
+                    posted = dt.datetime.strptime(v['ask_posted'], '%Y-%m-%d %H:%M').replace(tzinfo=PT)
+                    late = posted.date() < now.date() or posted.time() >= dt.time(12, 45) or now.time() >= dt.time(12, 45)
+                    if bid >= v['ask_lim']: close_var(p, vn, v['ask_lim'], v['sell_why'] + ' (ask limit filled)', now)
+                    elif late: close_var(p, vn, bid, v['sell_why'] + ' (ask limit unfilled by 12:45 PT -> bid)', now)
+                    else: v['ask_lim'] = round(ask if ask and ask > bid else bid, 4)    # re-post at the new ask
+                    continue
                 if v.get('sell_lim'):                            # P8 sell limit placed at the previous check
                     if bid >= v['sell_lim']: close_var(p, vn, v['sell_lim'], v['sell_why'] + (' (limit mid-1/4 filled)' if cfg.get('sell_frac', 0.25) == 0.25 else ' (limit mid filled)'), now)
                     else: close_var(p, vn, bid, v['sell_why'] + ' (limit moved to the bid)', now)
@@ -444,6 +457,7 @@ def check(now):
                     if (s > 0 and lo5 <= lvl) or (s < 0 and hi5 >= lvl): sell(p, vn, cfg, bid, ask, '0.25 x ATR10 stock stop', now); continue
                 if bid >= 1.15 * e0:
                     if cfg['hold'] and strong: v['held'] = True; print('HOLD', vn[:2], p['ticker'], p['kind'], '+15% reached, 5-min trend still firing', flush=True)
+                    elif cfg.get('sell_at_ask'): sell(p, vn, cfg, bid, ask, 'target +15%', now)
                     else: close_var(p, vn, round(1.15 * e0, 4), 'target +15%', now)
     # daily loss limit (P7): today's P7 contracts, closed ones at their result, open ones marked at the bid, equal weight
     for vn, cfg in VARIANTS.items():

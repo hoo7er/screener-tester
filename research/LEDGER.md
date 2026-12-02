@@ -2122,3 +2122,14 @@ Decision only at >= 60 trading days with real P9 trades. Measured: (1) entry fil
 (day-clustered sign-flip, one-sided, alpha 0.10); (4) adverse selection = P0's ret on P9-filled vs P9-unfilled contracts. Descriptive until then ('paper P9' in the winners catalog).
 Context: the forward direction tests are still ~coin flip, so a cheaper fill lowers the cost of a trade, but it cannot create an edge that the picks do not have. Live orders remain the user's decision.
 Note (Dec 1): the paper trader's Colab session stopped at 06:40 PT (`quotes_2026-12-01.csv` ends 06:40), before the 07:00 picks. That is why Dec 1 has no `picks_` file and H19 has a missing day.
+
+## Registration 2026-12-02 (PT) -- PAPER RULE SET P10: buy at the mid, SELL ONLY AT THE ASK (user: "buy around mid, sell at ask ONLY"; fallback chosen by the user: "bid at 12:45"; frozen before its first live day, 2026-12-02 -- no paper session had started today when it was added)
+Added to `colab_paper_trader.py` next to P9 (P9 stays frozen as registered; P0-P9 unchanged, re-checked with the mock test: identical outputs).
+- Entry = P9: buy limit at the 07:00 PT mid, filled only if a later real quote's ask is <= it within 15 min; otherwise no trade.
+- Exits: P0's triggers (VWAP stop, -40 % option stop, faded hold, +16 % floor, same-day 12:45 close) and the +15 % target (when not held) all post a SELL LIMIT AT THE CURRENT ASK.
+  It is filled at a later 5-min check only if the bid has risen to the limit (a buyer paid our price); otherwise it is re-posted at the new ask. If it is still unfilled at 12:45 PT
+  (or it was posted at/after 12:45 and is unfilled at the next check, or after a Colab outage at the 12:45 deadline), it is sold at the bid. Nothing is held overnight on purpose.
+- Measured at >= 60 trading days with real P10 trades: entry fill rate; share of exits filled at the ask vs forced to the bid; mean ret per filled trade; paired P10 - P9 and P10 - P0
+  (day-clustered sign-flip, one-sided, alpha 0.10); the time an exit waits for its ask fill. Descriptive until then ('paper P10').
+- Expected trade-off (stated before any data): an ask exit fills only after the option rises about a spread between checks, so stops will usually wait and sell later at a lower price,
+  while winners get the extra spread. The test shows which effect is bigger. Live orders remain the user's decision.
