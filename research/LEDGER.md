@@ -2152,3 +2152,58 @@ Picks files gain a `qqq_gap` column. Mock tests re-run: P0 / P7-P10 / P7m output
 Context stated before any data: the 2026-11-23 history test found SPY-gap days (>= 1 %) the WORST for this setup (-12.1 % per trade vs -5.8 % on other days).
 This window keeps those days and drops the calm ones, and it will skip most days, so the twins will collect trades slowly.
 Decision per twin: >= 60 trading days with real trades; paired twin vs original on the days both trade, plus each one's mean ret on its own days. Descriptive until then.
+
+## Run 2026-12-02 14:28 PT (daily forward run; first F1-F4 logger day; scripts `top5_fwd_h8.py`, `h10_h11_fwd.py`, `h9_fwd.py`, `fwd_tally.py`, `schwab_spreads.py`, `checklist_v2_fwd.py`, `daily_winners.py`, `stock_fwd.py`, `pullback_fwd.py`, `compress_fwd.py`, `rsi2_fwd.py`, `implied_fwd.py`, NEW `flow_fwd.py`)
+**New script (commit 9e2cf24, pushed BEFORE any F signal was scored):** `flow_fwd.py` (F1-F4), written from the frozen 2026-11-30 text when the first logger file (`options_flow/flow_2026-12-02.csv.gz`, 19,220 contracts, 49 tickers + SPY / QQQ) appeared.
+Its `--selftest` uses planted synthetic days and checks: F1 top / bottom 20 %, F2 20-day warm-up and a planted put/call spike -> SHORT, F3 needs a prior day and ignores the far expiry, F4 sign and arithmetic, P1 right / wrong-first and the same-day same-side baseline, S5 return and excess, pending without day t+1, and BH. All pass.
+Readings written into the code where the frozen text is silent (none changes a rule): 'top / bottom 20 %' = round(0.2 x N) tickers by rank (ties by name; a ticker in both = no signal); a zero OI / zero call volume / flat 20-day history gives no feature; 'mean S5 net > 0.10 %' is read as mean S5 excess > 0.10 %.
+Inputs: origin/main data (bars / trades / quotes / live through Dec 2 15:45 ET). Drive Schwab `schwab5_2026-11` / `schwab30_2026-11` / `schwab_daily` were re-saved Dec 2 14:06 PT, but they **still end Nov 30**: there is no December 5-min file. SPY rows were used as the index file. Also used: `paper/trades.csv`, `paper/picks_2026-12-02.csv`, Cell-48 quotes (no new file) and the tradability logs (unchanged since Nov 24).
+
+**Top-5 direction, forward (frozen; qualifying = after 2026-11-18): 9 days (Nov 19-Dec 2), 45 signals. Too early, no conclusion.**
+| entry | subset | n | P1 right / wrong first [Wilson 95 % of right] | random right / wrong | P1 p | P2 right / wrong (n) | random P2 |
+|---|---|---|---|---|---|---|---|
+| 07:00 PT | all | 45 | 31.1 / 31.1 % [20-46] | 28.9 / 40.0 % | 0.22 | 40 / 48 % (40) | 45 / 40 % |
+| 08:00 PT | all | 45 | 22.2 / 31.1 % [13-36] | 26.7 / 20.0 % | 0.51 | 38 / 48 % (40) | 48 / 38 % |
+| 09:00 PT | all | 45 | 17.8 / 33.3 % [9-31] | 37.8 / 20.0 % | 0.94 | 28 / 50 % (40) | 45 / 38 % |
+| 07:00 PT | H7 | 20 | 40.0 / 25.0 % [22-61] | 29.7 / 37.8 % | 0.08 | 50 / 38 % (16) | 43 / 46 % |
+| 07:00 PT | H8 | 8 | 0 / 50.0 % [0-32] | 10.0 / 20.0 % | n/a | 0 / 88 % (8) | 33 / 33 % |
+Dec 2 (OLD live top 5: AMZN, ADBE CALL; NVDA, HOOD, NBIS PUT; no H8): at 07:00 PT, 1 right (NBIS) / 2 wrong (NVDA, HOOD); H7 (AMZN, ADBE, HOOD, NBIS) 1 / 1; random 0 / 3.
+
+**H13 / H14 / H13b (checklist v2; qualifying from 2026-11-23): 7 forward days. Too early, no conclusion (decision at 60 days, 53 to go).**
+H13: 34 picks; P1 right 26.5 % [15-43] / wrong 26.5 %; edge vs baseline +5.0 pt (p 0.39); P2 edge +27.1 (n 29). Dec 2: SMCI, HOOD PUT; ADBE, GILD, AMZN CALL -> 1 right (SMCI) / 1 wrong (HOOD).
+H14: 27 picks; P1 right 33.3 % [19-52] / wrong 22.2 %; edge +22.4 pt (p 0.10); P2 edge +37.1 (n 22). Dec 2: NBIS replaces AMZN -> 2 right (SMCI, NBIS) / 1 wrong (HOOD).
+H13b: unchanged at 5 days / 22 picks, P1 36.4 % [20-57] / 13.6 %, edge +33.2 pt (p 0.06). **Dec 1 and Dec 2 pending** (no December Schwab 5-min bars).
+
+**H15 (v2 picks as SHARES, VWAP-close exit): 2 days, 10 trades. Too early, no conclusion (58 days to go).** Avg net -0.51 % per trade (stress -0.56), 3 wins / 7 losses, 100 % VWAP-close exits; random control -0.44 %; per-day difference -0.08 pt (p 0.75).
+Dec 2: +0.02 % avg (SMCI +0.89, HOOD +0.16, GILD -0.14, AMZN -0.27, ADBE -0.57). Descriptive, same rule: H14 picks +0.13 % (9 trades), OLD top 5 -0.54 % (control -0.61).
+**H16 / H17 (5-min shares): 0 days scored; Dec 1 + Dec 2 PENDING (2 days).** The newest Schwab 5-min bar is Nov 30 (2 trading days old, so not yet stale under the 5-day rule). The pull re-saved the November files today but wrote no `schwab5_2026-12`.
+**H18 (RSI(2) 5-day shares): 2 signal dates, 16 signals (all from Dec 1; Dec 2 gave none new), all PENDING until the Dec 8 close.** 0 closed.
+**H19 (realized vs implied): 1 qualifying day (Dec 2), 5 pick rows (SMCI, ADBE, GOOG, MCD, ABBV); Dec 1 missing (no picks file).** Mean ratio 0.71, median 0.45 (realized |12:45 - entry| / IV-expected move). MCD 1.64 and ABBV 1.01; SMCI 0.30, ADBE 0.17, GOOG 0.45. Too early, no conclusion (59 days and >= 195 rows to go).
+**F1-F4: 1 logged day (Dec 2).** F1: 20 signals for Dec 3 (LONG NFLX, ACN, MRVL, NVDA, CRWD, APH, ORCL, NBIS, NOW, CRWV; SHORT MRNA, SHOP, BA, MSTR, COIN, BE, ANET, VRT, ADBE, NXPI), all pending. F2 is in warm-up (needs 20 logged days). F3 needs a prior day. F4: 20 tickers net < 0 / 29 net > 0, pending. Too early, no conclusion.
+**H9:** 5 qualifying days (unchanged), 4 right-first / 1 wrong-first, 13:00 PT signed mean -0.24 %. **Dec 1 + Dec 2 wait for SPY bars.**
+**H10:** 7 triggers / 3 days (none since Nov 24); P1 42.9 [16-75] / 14.3 % vs base 26.8 / 26.8. **H11:** GV-A 2 triggers 0 / 0; GV-B 107 / 5 days, P1 47.7 [38-57] / 29.9 % (-19.3 pt vs same-day same-side base), P2 61.7 / 34.6.
+11 Dec 1-2 GV-B candidates (0 GV-A) are waiting for SPY's gap. Too early, no conclusion.
+
+**Forward tally:** 13 forward days (Nov 13-Dec 2), 1,569 rows. control_random +0.04 ATR (win 49 %, n 65); screener_top5 -0.01 ATR (win 43 %, n 60; -0.05 vs control). Only `dot_fire_after_black` (n 20, +0.06) is above control. H1 / H2 / H4: 1,086 rows, no forward option prices, so they are not testable.
+
+**Real spreads (cumulative).** Cell-48 logger: still no new file (Nov 19 + Nov 24 = 2 days, 3,120 quotes). By PT slot (median / p90): 06:30-07:30 14.2 / 31.8; 07:30-09:00 11.1 / 18.9; 09:00-11:00 9.1 / 17.7; 11:00-13:00 8.1 / 15.5. Zero-bid 0 %.
+data/quotes (10 days to Dec 2): entry median A 9.8 % / B 9.7 % (p75 20.1 / 18.0, p90 37.6 / 27.5); +1 h A 8.0 / B 7.2; next day A 9.8 / B 8.7.
+By slot (A / B median): 06:30-07:30 10.6 / 11.5; 07:30-09:00 9.3 / 8.2; 09:00-11:00 8.3 / 7.5; 11:00-13:00 7.3 / 6.6. Joined to forward entries: A 9.4 % (n 170), B 10.0 % (n 173).
+Drive tradability logs: unchanged since Nov 24. Implication unchanged: ~9-10 % at the ~7-DTE entries. That is at the 10 % stress case and about 2x the 5 % base; 8 % is reached only after ~09:00 PT.
+Today the paper trader also blocked every 07:00 PT pick for 'spread > 8 %' (all 10 pick rows).
+
+**Paper bench:** Dec 2 had no 07:00 entries (all picks had spread > 8 %). P6's late scan entered RKLB at 07:46 PT and was stopped on VWAP at 07:50 PT: ATM -7.2 %, d30 -8.3 %.
+The P9 / P10 / P1m-P7m rule sets show no trade rows yet, and the '...g' twins start Dec 3. Bookkeeping only.
+
+**Day winners (descriptive only, `research/WINNERS.md`):** Dec 2: direction H14 (2 / 1, +0.20 per signal); shares H14 picks (+0.23 %); paper P6 (-7.7 %, the only paper rows). H13 and H7 1 / 1, OLD top 5 1 / 2 (-0.20), random 0 / 3 (-0.60); H15 shares +0.02 %.
+Leaderboard (P1 net per signal): H9 +0.60 (5), H10 +0.29 (7), H13b +0.23 (22), H11 GV-B +0.18 (107), H7 +0.15 (20), H14 +0.11 (27), OLD top5 0.00 (45), H13 0.00 (34), random -0.11 (45), H8 -0.50 (8). This is a scoreboard only.
+
+**New-data check** (Drive since Dec 1 14:32 PT), none of it used or tested here except the files named above:
+- First `options_flow/flow_2026-12-02.csv.gz` (scored above as F1-F4 day 1).
+- 'DIRECTIONAL EDGE' notebook outputs: `dir18_orderflow_events` / `dir18_orderflow_direction` / `dir18_trade_summaries.pkl`, `dir19_surge_signals.csv`, and refreshed dir11 / dir16 tables.
+- `others_harness_code/` re-saved (adds `others_replay.py`); `morning_2026-12-02`; paper `late_picks_2026-12-02.csv`.
+- On main, `data/bars5/` (the repo's own 5-min bars, 58 days through Dec 2). It is not the registered Schwab source for H13b / H16 / H17, so it was not used.
+No credential file was opened.
+**Next:** H13b, H16 and H17 have 2 pending days, and H9 / H11 need SPY rows for Dec 1-2. The Schwab pull ran today but wrote only November; please re-run `colab_schwab_5min_pull.py` so that it writes `schwab5_2026-12` / `schwab30_2026-12` (check that December is in its month list).
+F1 scores from Dec 3; F3 from the Dec 3 file; F2 after 20 logged days. H18's first trades close Dec 8. No PR (nothing is at a decision point).
+Files: `research/results/2026-12-02_1428_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`, `research/WINNERS.md`, `research/results/winners_catalog.csv`, `research/data/paper_trades.csv`.

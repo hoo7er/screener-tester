@@ -68,11 +68,20 @@ date,category,stream,n,P1_right,P1_wrong,P1_net_per_signal,P2_scored,P2_pending,
 2026-11-30,paper option P&L,paper P5,2,,,,,,,,,ORCL-ATM ORCL-d30,-33.43,0.0,False
 2026-11-30,paper option P&L,paper P7,2,,,,,,,,,ORCL-ATM ORCL-d30,-33.43,0.0,False
 2026-11-30,paper option P&L,paper P8,2,,,,,,,,,ORCL-ATM ORCL-d30,-32.355000000000004,0.0,True
-2026-12-01,direction,H13 checklist v2 (>= 4 of 5),5,0.0,2.0,-0.4,0.0,5.0,0.0,0.0,,QCOM-P NKE-P XOM-P MSTR-C BE-C,,,False
-2026-12-01,direction,H14 v2 step 3 x2 (>= 5 of 6),4,1.0,0.0,0.25,0.0,4.0,0.0,0.0,,QCOM-P NKE-P XOM-P SHOP-P,,,True
-2026-12-01,direction,H8 top5 1H orange/red,1,0.0,1.0,-1.0,0.0,1.0,0.0,0.0,,MRK-C,,,False
-2026-12-01,direction,OLD top5 (all),5,0.0,3.0,-0.6,0.0,5.0,0.0,0.0,,NVDA-C ADBE-P BE-C MRK-C XOM-P,,,False
-2026-12-01,direction,random same-side control,5,2.0,3.0,-0.2,0.0,5.0,0.0,0.0,,COIN-P AMZN-P GLW-P BA-C HOOD-P,,,False
+2026-12-01,direction,H13 checklist v2 (>= 4 of 5),5,0.0,2.0,-0.4,5.0,0.0,1.0,2.0,-0.2,QCOM-P NKE-P XOM-P MSTR-C BE-C,,,False
+2026-12-01,direction,H14 v2 step 3 x2 (>= 5 of 6),4,1.0,0.0,0.25,4.0,0.0,1.0,1.0,0.0,QCOM-P NKE-P XOM-P SHOP-P,,,True
+2026-12-01,direction,H8 top5 1H orange/red,1,0.0,1.0,-1.0,1.0,0.0,0.0,1.0,-1.0,MRK-C,,,False
+2026-12-01,direction,OLD top5 (all),5,0.0,3.0,-0.6,5.0,0.0,0.0,3.0,-0.6,NVDA-C ADBE-P BE-C MRK-C XOM-P,,,False
+2026-12-01,direction,random same-side control,5,2.0,3.0,-0.2,5.0,0.0,3.0,2.0,0.2,COIN-P AMZN-P GLW-P BA-C HOOD-P,,,False
 2026-12-01,shares net %,H14 picks (descriptive),4,,,,,,,,,QCOM-P NKE-P XOM-P SHOP-P,-0.005596446587208231,50.0,True
 2026-12-01,shares net %,H15 (H13 picks),5,,,,,,,,,QCOM-P NKE-P XOM-P MSTR-C BE-C,-1.0405294371398777,20.0,False
 2026-12-01,shares net %,OLD top 5 (descriptive),5,,,,,,,,,NVDA-C ADBE-P BE-C MRK-C XOM-P,-1.0476343438033908,0.0,False
+2026-12-02,direction,H13 checklist v2 (>= 4 of 5),5,1.0,1.0,0.0,0.0,5.0,0.0,0.0,,SMCI-P ADBE-C GILD-C HOOD-P AMZN-C,,,False
+2026-12-02,direction,H14 v2 step 3 x2 (>= 5 of 6),5,2.0,1.0,0.2,0.0,5.0,0.0,0.0,,SMCI-P ADBE-C GILD-C HOOD-P NBIS-P,,,True
+2026-12-02,direction,H7 top5 not moved > +0.5 %,4,1.0,1.0,0.0,0.0,4.0,0.0,0.0,,AMZN-C ADBE-C HOOD-P NBIS-P,,,False
+2026-12-02,direction,OLD top5 (all),5,1.0,2.0,-0.2,0.0,5.0,0.0,0.0,,AMZN-C NVDA-P ADBE-C HOOD-P NBIS-P,,,False
+2026-12-02,direction,random same-side control,5,0.0,3.0,-0.6,0.0,5.0,0.0,0.0,,GILD-P GLW-C ADBE-C APH-C SHOP-C,,,False
+2026-12-02,paper option P&L,paper P6,2,,,,,,,,,RKLB-ATM RKLB-d30,-7.720000000000001,0.0,True
+2026-12-02,shares net %,H14 picks (descriptive),5,,,,,,,,,SMCI-P ADBE-C GILD-C HOOD-P NBIS-P,0.23085476500647745,60.0,True
+2026-12-02,shares net %,H15 (H13 picks),5,,,,,,,,,SMCI-P ADBE-C GILD-C HOOD-P AMZN-C,0.01506608256050761,40.0,False
+2026-12-02,shares net %,OLD top 5 (descriptive),5,,,,,,,,,AMZN-C NVDA-P ADBE-C HOOD-P NBIS-P,-0.03644712439052729,40.0,False
