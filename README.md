@@ -98,3 +98,9 @@ can be stale (`last_trade_age_min`), three snapshots per signal only, at most 12
 - Yahoo's free intraday feed can lag slightly and differs a little from TradingView's bars, so borderline squeeze colors can differ.
 - Free minutes: public repos are free. Private repos on the Free plan have a monthly allowance (check Settings -> Billing); this uses roughly 700-900 minutes a month.
 - GitHub may pause scheduled workflows in a public repo after ~60 days with no repository activity. The daily data commits normally count as activity; if runs stop, re-enable under the Actions tab.
+
+## Plan v2: 6% spread rule + mid-limit entry (`tester/plan2.py`)
+
+Scores your actual entry rules on the real option quotes the logger saves: skip the signal when the spread is above 6%, otherwise rest a buy limit at the mid for 3 five-minute bars. The limit is paid only if the option dips by half its spread first, so the fastest winners are the ones you miss (adverse selection); an unfilled signal counts 0. Exits are limit-only with the real half-spread. Primary result uses Schwab (real-time) quotes; Yahoo-quote rows are shown separately because they are delayed and wide.
+
+Results: `reports/plan2.md`, `data/plan2_summary.csv`, every signal in `data/plan2.csv.gz`. Run only this part with `python -m tester.collect settle2`. Returns are plan-model option %, not real fills; treat any row marked `too thin` (under 30 fills or 8 days) as no answer yet.

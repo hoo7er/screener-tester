@@ -3,6 +3,7 @@
     python -m tester.collect live     every 15 min in market hours: log what each tester would do on the newest bars
     python -m tester.collect settle   after the close: store the day's bars, simulate exits, update the reports
     python -m tester.collect settle5  only the 5-minute part: store 5-minute bars and rebuild reports/confirm5.md
+    python -m tester.collect settle2  only plan v2: rebuild reports/plan2.md (6% spread rule + mid-limit entry on real quotes)
 """
 import json
 import os
@@ -14,7 +15,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from . import confirm5, core, engine, plan, quotes, report, schwab
+from . import confirm5, core, engine, plan, plan2, quotes, report, schwab
 from .variants import VARIANTS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -141,6 +142,14 @@ def settle5():
         confirm5.run(TRADES, BARS5, DATA, REPORTS, now)
     except Exception as e:
         print("5-minute confirmation skipped:", type(e).__name__, str(e)[:160])
+
+
+def settle2():
+    """Plan v2: the 6% spread rule + mid-limit entry scored on the real entry quotes (tester/plan2.py). Needs the 5-minute bars stored by settle5. Never raises."""
+    try:
+        plan2.run(TRADES, BARS5, DATA / "quotes", DATA, REPORTS, core.now_et())
+    except Exception as e:
+        print("plan v2 skipped:", type(e).__name__, str(e)[:160])
 
 
 def sectors(tickers):
@@ -282,6 +291,7 @@ def settle(bars=None, save=True):
     except Exception as e:
         print("quotes summary skipped:", type(e).__name__, str(e)[:100])
     settle5()                                       # 5-minute bars + the 5-minute confirmation scoreboard (reports/confirm5.md)
+    settle2()                                       # 6% spread rule + mid-limit entry on real quotes (reports/plan2.md)
 
 
 def seed():
@@ -296,4 +306,4 @@ def seed():
 
 
 if __name__ == "__main__":
-    {"live": live, "settle": settle, "seed": seed, "settle5": settle5}[sys.argv[1]]()
+    {"live": live, "settle": settle, "seed": seed, "settle5": settle5, "settle2": settle2}[sys.argv[1]]()
