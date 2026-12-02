@@ -48,11 +48,11 @@ def bars(sym, st, en, freq):
 def five_min(sym, st, en): return bars(sym, st, en, 5)
 
 # --- RESUME: every ticker / timeframe is saved to Drive as soon as it is downloaded (folder _parts). If the run is cut, just re-run this cell
-# (after the login cell): finished pieces are skipped. A run older than 3 days starts fresh (Schwab's window has moved on).
+# (after the login cell) the same day: finished pieces are skipped. A finished run, or one started on an earlier day, starts fresh with today's end date.
 import json, glob, shutil
 PARTS = f'{OUT}/_parts'; meta_f = f'{PARTS}/run.json'
 meta = json.load(open(meta_f)) if os.path.exists(meta_f) else None
-if meta and (END - dt.datetime.fromisoformat(meta['created'])).days <= 3:
+if meta and not meta.get('done') and dt.datetime.fromisoformat(meta['created']).date() == END.date():   # 2026-12-02 fix: resume only an UNFINISHED run from TODAY (an old one had re-saved stale bars)
     START, END = dt.datetime.fromisoformat(meta['start']), dt.datetime.fromisoformat(meta['end']); print('RESUMING run from', meta['created'][:16])
 else:
     shutil.rmtree(PARTS, ignore_errors=True); os.makedirs(PARTS)
@@ -122,4 +122,5 @@ for freq in (5, 15, 30):
         g.drop(columns='month').sort_values(['ticker', 'timestamp']).to_csv(f'{OUT}/schwab{freq}_{m}.csv.gz', index=False)
     print('saved', freq, '-min bars:', len(x), flush=True)
 open(mark_f, 'w').write(str(len(TICKERS)))
+meta = json.load(open(meta_f)); meta['done'] = True; json.dump(meta, open(meta_f, 'w'))   # next run starts fresh with today's end date
 print('all done:', len(TICKERS), 'tickers')
