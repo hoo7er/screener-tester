@@ -16,6 +16,8 @@
 #   only if the bid has risen to it, else re-posted at the new ask every 5 min; if still unfilled at 12:45 PT (or posted at/after 12:45 and unfilled at the next check) -> sold at the bid.
 # P1m-P7m (added 2026-12-02, user: 'make that rule apply to all P's'): each of P1-P7 with P10's execution (buy limit at the mid, sell only at the ask, bid at 12:45 if unfilled).
 #   The originals P0-P9 keep running unchanged so their records are not mixed; P0's mid/ask twin is P10. P6m's late-scan entries also wait for the ask to reach the mid (15 min).
+# ...g twins (added 2026-12-02, user's day rule: 'sit out the whole day when SPY or QQQ opens under 0.5 % or over 5 %'): every rule set that skips SPY-gap days (>= 1 %) gets a twin
+#   that instead enters ONLY when BOTH SPY and QQQ open 0.5-5 % (either direction) from their prior close; a missing SPY / QQQ quote = no entry. Originals unchanged.
 # If Colab disconnects and a position is left open, the next run sells it at the first check. Set TEST_MODE = True to see today's picks and contracts once (no positions).
 TEST_MODE = False
 import os, sys, json, time, math, datetime as dt
@@ -336,6 +338,10 @@ VARIANTS = {
 for _k in [k for k in list(VARIANTS) if k.split(' ')[0] in ('P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7')]:
     _r = _k.split(' ', 1)[1]; _r = _r[2:] if _r.startswith('= ') else _r
     VARIANTS[_k.split(' ')[0] + 'm = ' + _r + ' | buy at mid, sell only at the ask (bid at 12:45 if unfilled)'] = dict(VARIANTS[_k], limit_only=True, buy_frac=0.0, sell_at_ask=True)
+# ...g twins: the user's 0.5-5 % SPY + QQQ opening-gap window instead of the 1 % SPY-gap skip (frozen 2026-12-02, before their first live day)
+for _k in [k for k, v in list(VARIANTS.items()) if v.get('gapskip')]:
+    _r = _k.split(' ', 1)[1]; _r = _r[2:] if _r.startswith('= ') else _r
+    VARIANTS[_k.split(' ')[0] + 'g = ' + _r + ' | ONLY days SPY and QQQ open 0.5-5 % from prior close'] = dict(VARIANTS[_k], gapskip=False, daywin=(0.5, 5.0))
 LATE = [k for k, v in VARIANTS.items() if v.get('late')][0]
 LATES = [k for k, v in VARIANTS.items() if v.get('late')]
 POS = f'{OUT}/positions.json'; TRADES = f'{OUT}/trades.csv'
@@ -380,15 +386,20 @@ if dt.date.weekday(today) >= 5: raise SystemExit('weekend -- nothing to do')
 print('Schwab client:', LIB, '| open positions carried over:', sum(p['status'] == 'open' for p in pos), '| rule sets:', len(VARIANTS))
 PICKS = f'{OUT}/picks_{today}.csv'
 SPY_GAP_SKIP = 1.0      # P0 sits out days when SPY opens >= 1 % above or below its prior close (research: worse on those days)
-def spy_gap():
-    q = (q_quotes(['SPY']).get('SPY') or {}).get('quote', {})
+def spy_gap(sym='SPY'):
+    q = (q_quotes([sym]).get(sym) or {}).get('quote', {})
     o, pc = q.get('openPrice'), q.get('closePrice')
     return (o / pc - 1) * 100 if o and pc else float('nan')
+def day_ok(cfg, g, gq):
+    """Day filter per rule set: ...g twins need BOTH SPY and QQQ gaps within their window; the others keep the frozen 1 % SPY-gap skip (if gapskip)."""
+    if cfg.get('daywin'): lo, hi = cfg['daywin']; return all(x == x and lo <= abs(x) <= hi for x in (g, gq))
+    return not (g == g and abs(g) >= SPY_GAP_SKIP and cfg['gapskip'])
 def do_picks():
-    P = v2_picks(today); rows = []; g = spy_gap(); gapday = g == g and abs(g) >= SPY_GAP_SKIP
+    P = v2_picks(today); rows = []; g = spy_gap(); gq = spy_gap('QQQ'); gapday = g == g and abs(g) >= SPY_GAP_SKIP
     late = (not TEST_MODE) and dt.datetime.now(PT).time() > dt.time(7, 15)          # entries only at the 07:00 PT signal (+15 min grace)
     if late: print('Started after 07:15 PT: picks are shown and logged, but NOT entered (the tested strategy enters at 07:00 PT).', flush=True)
-    print(f'SPY opening gap {g:+.2f}%', '-> SPY-gap day: only the rule sets that trade gap days (P1, P5) enter' if gapday else '', flush=True)
+    print(f'SPY opening gap {g:+.2f}% | QQQ {gq:+.2f}%', '-> SPY-gap day: the 1 %-skip rule sets sit out' if gapday else '',
+          '| 0.5-5 % window met: ...g twins enter' if day_ok({'daywin': (0.5, 5.0)}, g, gq) else '| 0.5-5 % window not met: ...g twins sit out', flush=True)
     print('v2 top 5:', [] if P.empty else list(zip(P.ticker, P.side)), flush=True)
     for r in (P.itertuples() if not P.empty else []):
         hv = hv20(r.ticker); a10 = atr10(r.ticker)
@@ -400,14 +411,14 @@ def do_picks():
             vars_ = {vn: (dict(status='pending', held=False, buy_lim=round(mid + cfg.get('buy_frac', 0.25) * (ask - bid), 4), buy_until=(dt.datetime.now(PT) + dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M'),
                                **({'entry_px': round(mid + cfg['buy_frac'] * (ask - bid), 4)} if 'buy_frac' in cfg else {}))
                           if cfg.get('limit_only') else dict(status='open', held=False))
-                     for vn, cfg in VARIANTS.items() if not cfg.get('late') and not (gapday and cfg['gapskip'])} if ok else {}
+                     for vn, cfg in VARIANTS.items() if not cfg.get('late') and day_ok(cfg, g, gq)} if ok else {}
             if ok and late: ok, why, vars_ = False, 'started too late (after 07:15 PT), not entered', {}
-            if ok and not vars_: ok, why = False, f'SPY gap day ({g:+.2f}%)'
-            elif ok and gapday: why = f'taken by {", ".join(v[:2] for v in vars_)} only (SPY gap day {g:+.2f}%)'
+            if ok and not vars_: ok, why = False, f'day filters (SPY {g:+.2f}%, QQQ {gq:+.2f}%)'
+            elif ok and gapday: why = f'taken by {", ".join(v.split(" ")[0] for v in vars_)} only (SPY gap day {g:+.2f}%)'
             rec = dict(day=str(today), ticker=r.ticker, side=r.side, chk=r.chk, kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta,
                        bid=bid, ask=ask, spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why, spy_gap=round(g, 3) if g == g else None,
                        entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
-                       stock_entry=float(r.close), atr10=a10)
+                       stock_entry=float(r.close), atr10=a10, qqq_gap=round(gq, 3) if gq == gq else None)
             rows.append(rec); print(r.ticker, r.side, kind, o.symbol, f'bid {bid} ask {ask} spread {spr:.1f}% IV {iv:.2f} HV {hv:.2f} ->', why, flush=True)
             if ok and not TEST_MODE: pos.append(dict(rec, status='open', vars=vars_))
     pd.DataFrame(rows).to_csv(PICKS, index=False); save()
@@ -493,8 +504,8 @@ def late_scan(now):
     """P6: at each 15-min bar close 07:15-09:30 PT, enter up to 2 NEW v2 top setups (tickers not already picked today), same contract / cost / SPY-gap rules, P0 exits."""
     t_end = pd.Timestamp(now.astimezone(ET).replace(second=0, microsecond=0, minute=(now.astimezone(ET).minute // 15) * 15))
     picked = {p['ticker'] for p in pos if p['day'] == str(today)} | set(pd.read_csv(PICKS).ticker) if os.path.exists(PICKS) else set()
-    g = spy_gap()
-    if g == g and abs(g) >= SPY_GAP_SKIP: print('late scan', now.strftime('%H:%M'), ': SPY-gap day, no P6 entries', flush=True); return
+    g = spy_gap(); gq = spy_gap('QQQ'); lates = [vn for vn in LATES if day_ok(VARIANTS[vn], g, gq)]
+    if not lates: print('late scan', now.strftime('%H:%M'), f': day filters (SPY {g:+.2f}%, QQQ {gq:+.2f}%), no P6 entries', flush=True); return
     P = v2_picks(today, t_end); P = P[~P.ticker.isin(picked)].head(2) if not P.empty else P
     print('late scan', now.strftime('%H:%M PT'), 'new setups:', [] if P.empty else list(zip(P.ticker, P.side)), flush=True); rows = []
     for r in (P.itertuples() if not P.empty else []):
@@ -512,7 +523,7 @@ def late_scan(now):
             if ok:
                 lv = {vn: (dict(status='pending', held=False, buy_lim=round(mid + VARIANTS[vn]['buy_frac'] * (ask - bid), 4), entry_px=round(mid + VARIANTS[vn]['buy_frac'] * (ask - bid), 4),
                                 buy_until=(dt.datetime.now(PT) + dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M'))
-                           if VARIANTS[vn].get('limit_only') else dict(status='open', held=False)) for vn in LATES}
+                           if VARIANTS[vn].get('limit_only') else dict(status='open', held=False)) for vn in lates}
                 pos.append(dict(rec, status='open', vars=lv))
     LP = f'{OUT}/late_picks_{today}.csv'
     if rows: pd.DataFrame(rows).to_csv(LP, mode='a', header=not os.path.exists(LP), index=False)

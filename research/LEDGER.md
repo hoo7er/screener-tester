@@ -2142,3 +2142,13 @@ P4m / P5m (overnight rule sets) use the same 12:45 bid fallback on whichever day
 The originals P0-P9 are NOT changed: their rules were frozen and they already hold live rows. Overwriting them would mix two execution rules inside one record.
 Running both lets each rule set be compared with its own mid/ask twin on the same contracts. The mock test re-run on planted quotes gives identical P0 / P8 / P9 / P10 / P7 outputs, and P7m works as described.
 Decision for each twin as registered for P10 (>= 60 trading days with real trades; fill rates, ask-fill vs bid-fallback shares, paired twin - original, day-clustered sign-flip, one-sided, alpha 0.10).
+
+## Registration 2026-12-02 (PT) -- PAPER '...g' TWINS: the user's SPY + QQQ opening-gap WINDOW (user: "change this to the other rule i proposed" -> the stated rule "sit out the whole day when SPY or QQQ opens (vs prior close) under 0.5 % or over 5 %"; user chose: add as twins; frozen before their first live day, 2026-12-03)
+Every rule set that skips SPY-gap days (>= 1 %) gets a twin with that skip REPLACED by the user's window. The twins are P0g, P2g, P3g, P4g, P6g, P7g, P8g, P9g, P10g, P2mg, P3mg, P4mg, P6mg, P7mg (32 rule sets in total).
+A twin enters ONLY when BOTH SPY and QQQ open 0.5-5 % (absolute, either direction) from their prior close, using the Schwab quote's openPrice / closePrice at the 07:00 PT picks and at each late scan.
+A missing SPY or QQQ quote means no entry. Everything else is identical to the original.
+Originals unchanged: P0-P10 / P1m-P7m keep the frozen 1 % SPY skip (P1, P5 and their twins trade every day), as before. The late scan now runs whenever any of P6 / P6m / P6g / P6mg may enter that day, and only those enter.
+Picks files gain a `qqq_gap` column. Mock tests re-run: P0 / P7-P10 / P7m outputs identical; the day filter checked on planted gaps (-0.15 / -0.2: originals trade, twins sit out; 0.7 / 0.6: both; 1.2 / 1.5: twins only; 6 / 1 and a missing quote: twins sit out).
+Context stated before any data: the 2026-11-23 history test found SPY-gap days (>= 1 %) the WORST for this setup (-12.1 % per trade vs -5.8 % on other days).
+This window keeps those days and drops the calm ones, and it will skip most days, so the twins will collect trades slowly.
+Decision per twin: >= 60 trading days with real trades; paired twin vs original on the days both trade, plus each one's mean ret on its own days. Descriptive until then.
