@@ -53,6 +53,9 @@ def clean_refresh(raw):
     m = re.search(r'refresh_token\\*["\']?\s*[:=]\s*\\*["\']?([^"\'\\\s,}]+)', s)   # a paste that includes the field name (and maybe neighbouring fields)
     if m:
         return m.group(1)
+    f = re.match(r'\s*["\']([^"\']+)["\']', s)                       # the value copied together with everything after it: "TOKEN", "access_token": ...
+    if f:
+        return f.group(1)
     return s.strip().strip("\"'").strip()
 
 
