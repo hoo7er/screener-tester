@@ -223,8 +223,10 @@ def main(what="all"):
         sys.exit(f"research_pull: Schwab login failed: {str(e)[:200]}")       # fail the run so it is visible (expired weekly token)
     from tester.collect import universe
     tickers = list(dict.fromkeys(universe() + INDEX))
+    # a day is saved only once its session is over (files are never rewritten): before 16:05 ET the newest complete day is yesterday
+    last_complete = today if now.hour * 60 + now.minute >= 16 * 60 + 5 else (now - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
     if what in ("all", "bars"):
-        print("bars:", pull_bars(root, tickers, today))
+        print("bars (complete days through", last_complete + "):", pull_bars(root, tickers, last_complete))
     if what in ("all", "flow"):
         bars, _, _ = _paths(root)
         traded = (bars / f"schwab5_{today}.csv.gz").exists()
