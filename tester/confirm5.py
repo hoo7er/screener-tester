@@ -23,12 +23,13 @@ Exits are the plan.py exits, simulated on 5-minute bars (intra-bar path is finer
 Outputs: data/confirm5.csv.gz (every simulated trade), data/confirm5_summary.csv, reports/confirm5.md
 """
 import glob
+import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from . import core, plan
+from . import core, plan, report
 from .variants import NO_ENTRY_WEEKDAYS, PLAN
 
 BAR_MIN = 5
@@ -189,7 +190,7 @@ def summarize(df):
                 diff = sc["avg"] - sn["avg"] if sc["n"] and sn["n"] else np.nan
                 p = flip_p(dd.values)
                 nsig = sc["n"] + sn["n"]
-                if kind != "forward":
+                if kind not in ("forward", "forward_schwab"):
                     verdict = "replay (not scored)"
                 elif sc["n"] < THIN_TRADES or sn["n"] < THIN_TRADES or len(dd) < THIN_DAYS:
                     verdict = "too thin"
@@ -213,7 +214,11 @@ def write_reports(df, data_dir, reports_dir):
     data_dir.mkdir(parents=True, exist_ok=True)
     reports_dir.mkdir(parents=True, exist_ok=True)
     df.assign(exit_time=df.exit_time.astype(str)).round(4).to_csv(data_dir / "confirm5.csv.gz", index=False)
-    s = summarize(df)
+    try:
+        start = json.loads((data_dir / "meta.json").read_text()).get("schwab_start")
+    except Exception:
+        start = None
+    s = summarize(report.add_era(df, start))          # adds kind 'forward_schwab' (real-time Schwab days only) next to 'forward' (all forward days)
     s.round(3).to_csv(data_dir / "confirm5_summary.csv", index=False)
     L = ["# Five-minute confirmation after the 15-minute signal", "",
          "Every settled 15-minute entry is re-scored three ways on 5-minute bars: **immediate** (enter at the signal), **confirm** (check the next two 5-minute bars after the signal, T+5 and T+10 minutes: ribbon + momentum bar + fresh squeeze, in the trade direction) and **not_confirmed** (neither of the two bars agreed: enter anyway at T+10 minutes = the matched control with the same waiting time). "

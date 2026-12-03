@@ -2,7 +2,7 @@ name: live
 # Every 15 minutes during US market hours: logs what each tester would do on the newest bars.
 on:
   schedule:
-    - cron: "7,22,37,52 13-21 * * 1-5"      # UTC. Covers 9:30-16:00 ET in both winter and summer time.
+    - cron: "4,19,34,49 13-21 * * 1-5"      # UTC. Four minutes after each 15-minute bar closes. Covers 9:30-16:00 ET in both winter and summer time.
   workflow_dispatch:
     inputs:
       force:
@@ -50,7 +50,7 @@ jobs:
           SCHWAB_REFRESH_TOKEN: ${{ secrets.SCHWAB_REFRESH_TOKEN }}
         run: python -m tester.collect live
       - name: Commit data
-        if: steps.gate.outputs.run == 'true'
+        if: always() && steps.gate.outputs.run == 'true'
         run: |
           git config user.name "tester-bot"
           git config user.email "tester-bot@users.noreply.github.com"

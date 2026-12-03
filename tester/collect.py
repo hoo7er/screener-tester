@@ -36,16 +36,28 @@ def universe():
     return list(dict.fromkeys(out))
 
 
+SOURCES = {}             # interval -> {ticker: "schwab" | "yahoo"}: where each ticker's fresh bars came from in this run
+RETRY_MAX = 60           # a Schwab retry for the tickers it missed, only when it answered most of them (so a dead token is not retried)
+
+
 def fetch(tickers, period, chunk=25, interval="15m"):
-    out = {}
-    if interval in ("5m", "15m") and schwab.available():          # real-time Schwab bars first; Yahoo (delayed) only fills what Schwab did not give
+    out, src = {}, {}
+    if interval in ("5m", "15m") and schwab.available():          # real-time Schwab bars first; Yahoo (delayed) is the last resort
+        days, minutes = int(str(period).rstrip("d")), int(interval[:-1])
         try:
-            out = schwab.fetch(tickers, int(str(period).rstrip("d")), int(interval[:-1]))
+            out = schwab.fetch(tickers, days, minutes)
+            miss = [t for t in tickers if t not in out]
+            if out and miss and len(miss) <= RETRY_MAX:             # one more try before any ticker is read from Yahoo
+                print(f"Schwab retry for {len(miss)} tickers")
+                time.sleep(2)
+                out.update(schwab.fetch(miss, days, minutes))
         except Exception as e:
             print("Schwab failed:", type(e).__name__, str(e)[:120], "-> using Yahoo")
             out = {}
+        src = {t: "schwab" for t in out}
     todo = [t for t in tickers if t not in out]
     if not todo:
+        SOURCES[interval] = src
         return out
     for attempt in range(2):
         for i in range(0, len(todo), chunk):
@@ -62,6 +74,7 @@ def fetch(tickers, period, chunk=25, interval="15m"):
                     d = core.regular_et(x.dropna(subset=["Close"]))
                     if len(d) >= 10:
                         out[t] = d
+                        src[t] = "yahoo"
                 except Exception:
                     pass
             time.sleep(1)
@@ -72,7 +85,39 @@ def fetch(tickers, period, chunk=25, interval="15m"):
         time.sleep(5)
     if todo:
         print("no data for:", todo)
+    SOURCES[interval] = src
     return out
+
+
+def source_share(interval="15m"):
+    """(share of tickers whose fresh bars came from Schwab, number of tickers) for the last fetch of that interval in this run."""
+    s = SOURCES.get(interval, {})
+    return (sum(v == "schwab" for v in s.values()) / len(s) if s else 0.0), len(s)
+
+
+def log_sources(now, stage, only=None):
+    """data/sources.csv: one row per run and interval, so the dashboard can show how much of every day was real-time Schwab data."""
+    rows = []
+    for iv, s in SOURCES.items():
+        if only and iv != only:
+            continue
+        n_s = sum(v == "schwab" for v in s.values())
+        rows.append(dict(logged_at=str(now), stage=stage, interval=iv, tickers=len(s), schwab=n_s, yahoo=len(s) - n_s,
+                         schwab_share=round(n_s / len(s), 3) if s else 0.0))
+    if rows:
+        f = DATA / "sources.csv"
+        DATA.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(rows).to_csv(f, mode="a", header=not f.exists(), index=False)
+
+
+def mark_schwab_era(now):
+    """meta.schwab_start = the first settled day whose bars were (at least) 90% real-time Schwab. Trades from that day on are also scored as kind 'forward_schwab'."""
+    m = meta()
+    share, n = source_share("15m")
+    if "schwab_start" not in m and n >= 100 and share >= 0.9 and (now.hour * 60 + now.minute) >= (16 * 60 + 10):
+        m["schwab_start"] = str(now.date())
+        save_meta(m)
+        print("Schwab era starts", m["schwab_start"])
 
 
 STORE_DAYS = 70          # day files read back for indicator history (>= MAX_DAYS)
@@ -137,6 +182,7 @@ def settle5():
     try:
         now = core.now_et()
         bars5 = merged_bars5(universe())
+        log_sources(now, "settle5", "5m")
         if bars5:
             save_store(bars5, now, BARS5)
         confirm5.run(TRADES, BARS5, DATA, REPORTS, now)
@@ -185,6 +231,22 @@ def market_open_now(now):
     return now.weekday() < 5 and (9 * 60 + 45) <= now.hour * 60 + now.minute <= (16 * 60 + 10)
 
 
+def schwab_alert(now):
+    """Yahoo is the last resort. When Schwab answered less than half of the tickers (dead or missing token), say so loudly ONCE a day: the job ends with an
+    error AFTER all data is saved, which makes GitHub email you. Re-authorise Schwab and update SCHWAB_REFRESH_TOKEN."""
+    share, n = source_share("15m")
+    if schwab.available() and n and share >= 0.5:
+        return
+    f = DATA / "schwab_alert.txt"
+    today = str(now.date())
+    if f.exists() and f.read_text().strip() == today:
+        return
+    f.write_text(today)
+    why = "the Schwab secrets are not set" if not schwab.available() else f"Schwab answered only {share:.0%} of {n} tickers"
+    print(f"::error::Schwab real-time data is not being used ({why}). Tester is on delayed Yahoo data. Re-authorise Schwab and update SCHWAB_REFRESH_TOKEN.")
+    sys.exit(3)
+
+
 # ---------------- live ----------------
 def live():
     now = core.now_et()
@@ -215,8 +277,14 @@ def live():
         if flagged:
             cols = ["end", "ticker", "close", "dir", "setup", "opp", "sq", "mcol", "rib", "rib_1h",
                     "fired", "tight", "run_dir", "variants"]
+            bsrc = SOURCES.get("15m", {})
             out = new[cols].assign(lag_min=((now - new.end).dt.total_seconds() / 60).round(0),
-                                   end=new.end.astype(str), logged_at=str(now))
+                                   end=new.end.astype(str), logged_at=str(now),
+                                   bar_source=new.ticker.map(bsrc).fillna("stored"))
+            if f.exists():                                  # files written before the source tag existed get the new column (old rows: "unknown")
+                old = pd.read_csv(f)
+                if "bar_source" not in old.columns:
+                    old.assign(bar_source="unknown").to_csv(f, index=False)
             out.to_csv(f, mode="a", header=not f.exists(), index=False)
     run = pd.DataFrame([dict(run_at=str(now), last_bar_end=str(last_end), tickers=int(rows.ticker.nunique()) if len(rows) else 0,
                              new_flagged=flagged)])
@@ -225,6 +293,8 @@ def live():
     if flagged:
         print(new.sort_values("opp", ascending=False).head(10)[["ticker", "end", "dir", "opp", "variants"]].to_string(index=False))
     quotes.run(now, new if flagged else None)      # real option bid/ask for the new signals and re-quotes of earlier ones (never raises)
+    log_sources(now, "live", "15m")
+    schwab_alert(now)
 
 
 # ---------------- settle ----------------
@@ -234,6 +304,8 @@ def settle(bars=None, save=True):
         bars = merged_bars(universe())
     if save:
         save_store(bars, now)
+    log_sources(now, "settle", "15m")
+    mark_schwab_era(now)
     panel = core.build_panel(bars, now)
     if panel.empty:
         print("no panel (not enough data)")

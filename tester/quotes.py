@@ -70,11 +70,20 @@ class Chains:
         if self.schwab_off:
             return None
         if t not in self.sch:
-            try:
-                self.sch[t] = schwab.option_chain(t, self.today, self.today + dt.timedelta(days=30))
-            except Exception as e:
+            e = None
+            for attempt in range(2):                                    # one retry before the delayed Yahoo chain is used
+                try:
+                    self.sch[t] = schwab.option_chain(t, self.today, self.today + dt.timedelta(days=30))
+                    e = None
+                    break
+                except Exception as err:
+                    e = err
+                    if "token" in str(err):
+                        break                                           # a dead token will not recover within a second
+                    time.sleep(1.5)
+            if e is not None:
                 self.sch[t] = None
-                print("quotes: Schwab chain failed for", t, "-", type(e).__name__, str(e)[:100], "-> Yahoo")
+                print("quotes: Schwab chain failed for", t, "-", type(e).__name__, str(e)[:100], "-> Yahoo (last resort)")
                 if "token" in str(e):
                     self.schwab_off = True                              # a dead token: do not hammer it for every ticker
         return self.sch[t]

@@ -104,3 +104,11 @@ can be stale (`last_trade_age_min`), three snapshots per signal only, at most 12
 Scores your actual entry rules on the real option quotes the logger saves: skip the signal when the spread is above 6%, otherwise rest a buy limit at the mid for 3 five-minute bars. The limit is paid only if the option dips by half its spread first, so the fastest winners are the ones you miss (adverse selection); an unfilled signal counts 0. Exits are limit-only with the real half-spread. Primary result uses Schwab (real-time) quotes; Yahoo-quote rows are shown separately because they are delayed and wide.
 
 Results: `reports/plan2.md`, `data/plan2_summary.csv`, every signal in `data/plan2.csv.gz`. Run only this part with `python -m tester.collect settle2`. Returns are plan-model option %, not real fills; treat any row marked `too thin` (under 30 fills or 8 days) as no answer yet.
+
+## Schwab first, Yahoo last resort
+
+- Stock bars and option chains are read from Schwab (real-time) first. A ticker Schwab misses gets one retry; only then is Yahoo (delayed about 15 minutes) used, and the source is recorded.
+- `data/sources.csv`: per run and interval, how many tickers came from Schwab and from Yahoo. Live signal rows carry `bar_source`.
+- `meta.json` `schwab_start` is set at the first settle whose 15-minute bars were at least 90% Schwab. From that day on, trades are also scored as kind `forward_schwab` (the primary result) in `summary.csv`, `confirm5_summary.csv` and the reports. Kind `forward` still holds all forward days, which before that were scored on delayed Yahoo data.
+- If Schwab answers less than half of the tickers (dead or missing token) the live job ends with an error once a day, after saving its data, so GitHub emails you. Re-authorise Schwab (about every 7 days) and update the `SCHWAB_REFRESH_TOKEN` secret.
+- The live job now runs 4 minutes after each 15-minute bar closes (was 7).

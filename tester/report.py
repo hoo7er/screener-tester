@@ -3,6 +3,7 @@ import glob
 import math
 from pathlib import Path
 
+import json
 import numpy as np
 import pandas as pd
 
@@ -137,6 +138,18 @@ def summarize_plan(P):
     return s
 
 
+def add_era(P, schwab_start):
+    """Adds a copy of every forward trade from the first real-time Schwab day on as kind 'forward_schwab' (the primary result). 'forward' keeps ALL forward days,
+    which before that day were scored on delayed Yahoo data."""
+    if not schwab_start or P is None or P.empty:
+        return P
+    e = P[(P.kind == "forward") & (P.date.astype(str) >= str(schwab_start))].copy()
+    if e.empty:
+        return P
+    e["kind"] = "forward_schwab"
+    return pd.concat([P, e], ignore_index=True)
+
+
 def plan_verdict(r):
     if r.variant in ("control_random", "control_random_hiatr"):
         return "control"
@@ -160,7 +173,11 @@ def write_reports(trades_dir, data_dir, reports_dir, quality=None, plan=None):
     n_tested = s.variant[~s.variant.str.startswith("control_")].nunique()
     s.round(4).to_csv(Path(data_dir) / ("summary_legacy.csv" if plan is not None and len(plan) else "summary.csv"), index=False)
     if plan is not None and len(plan):
-        write_plan_report(plan, df, reports_dir, data_dir, quality)
+        try:
+            start = json.loads(Path(data_dir, "meta.json").read_text()).get("schwab_start")
+        except Exception:
+            start = None
+        write_plan_report(add_era(plan, start), df, reports_dir, data_dir, quality)
         return
     kinds = ["forward", "replay"]
     lines = ["# Strategy tester summary", "",
@@ -217,7 +234,9 @@ def write_plan_report(P, df, reports_dir, data_dir, quality=None):
     for prof, cfg in PLAN.items():
         k_p = s[s.profile == prof]
         lines += [f"## Profile {prof}: {cfg['label']} (leverage {cfg['lev']:g}x, theta {cfg['theta']:g}%/day)", ""]
-        for kind, title in [("forward", "Forward test (real time)"), ("replay", "Replay (history re-run through the same rules)")]:
+        for kind, title in [("forward_schwab", "Forward test, real-time Schwab data only (primary)"),
+                            ("forward", "Forward test, all forward days (before the Schwab era the data was delayed Yahoo)"),
+                            ("replay", "Replay (history re-run through the same rules)")]:
             k = k_p[k_p.kind == kind]
             if k.empty:
                 continue
