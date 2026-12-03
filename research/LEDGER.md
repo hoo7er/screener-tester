@@ -2224,3 +2224,38 @@ Its output is in origin/main `data/research/`. `python -I tester/research_pull.p
 Offline check: with a mocked API fed from the real Colab files, the assembled 5-min and daily rows equal the Colab rows, the flow rows equal `flow_2026-12-02`'s rows, and H9 / H13b / H16 / H17 run unchanged.
 Use: forward days from 2026-12-01 are scored from the repo files once they exist. Drive `bars_5min_schwab/` and `options_flow/` are used only to fill a day the repo lacks; the two sources are never mixed for one day.
 Not automated: the paper trader and the morning snapshot stay in Colab. Schwab's 7-day refresh token still needs a weekly re-authorisation (secret `SCHWAB_REFRESH_TOKEN`).
+
+## Registration 2026-12-03 (PT) -- FORWARD OPTIMIZATION (FO): a self-tuning, walk-forward model over every screener-lab tester (user: "build your own test model ... correlations within the winners and the losers ... keep automatically optimizing ... weed out testers that keep failing ... all Charles Schwab data ... 5 min entries on all the testers"; plus "a daily win rate metric with an avg profit metric")
+FO is a separate track. The frozen forward streams (top 5, H7-H19, F1-F4, Stage C) and the paper bench are unchanged.
+- **Data, Schwab only:** 5-min regular-session bars (Drive archive 2026-03-10 .. 2026-12-02 from the user's Schwab pull; from 2026-12-03 the repo's automatic Schwab pull).
+  15-min and 1-hour bars are built from them; this is exact, and checked: all 39,108 November 30-min bars built from 5-min equal Schwab's own 30-min bars.
+- **Testers:** `research/fo/fo_build.py` replays all 26 testers in `tester/variants.py` (unchanged rules) on those bars. It also reads the 5-min chart at each entry:
+  squeeze / fired / coil, momentum colour and run, ribbon, price vs ribbon, VWAP distance, move since the open, last 30 min, relative volume, SPY / QQQ gap and move.
+  Outcomes use a **5-min entry** (the next 5-min open after the 15-min signal) on shares: drift at +30 / 60 / 120 min, the 12:45 PT close, first-touch of +/-0.3 ATR, and the 2-hour net after a 0.05 % cost.
+- **Model:** `research/fo/fo_model.py`, gradient-boosted trees on those reads plus which testers picked the trade. It may be re-tuned every day, but **the model that decides day d is trained only on days before d**.
+  Its threshold is chosen on the last 25 % of the training days. History is replayed walk-forward (refit every 5 days, first decision after 40 days). From 2026-12-03 it is refit every day.
+- **Daily metric (user request):** `research/fo/out/fo_live_ledger.csv`, append-only. Per day: all tester trades (n, win %, avg net %) vs the FO-selected trades (n, win %, avg net %), the trades taken and the model version.
+  Rows already written are never rewritten. `fo_daily.csv` holds the replayed walk-forward days with running and 20-day win % / avg net.
+- **Weeding rule (set now, before any live FO day):** on out-of-sample trades, a tester with >= 60 trades whose upper 95 % bound of avg net is < 0 = RETIRE candidate; avg net < 0 = WATCH; else KEEP.
+  Removing a tester from the live scan stays the user's decision (a PR to main).
+- **Goal and caveat:** the target is net profit per trade, not win rate alone. A win rate can be raised by taking tiny wins and big losses, so both numbers are shown together.
+  All results are shares on real Schwab prices; option trades add ~9-10 % spreads at ~7 DTE.
+
+### First result (walk-forward replay, 126 out-of-sample days 2026-06-04 .. 2026-12-02; 6,490 unique tester trades)
+- **All tester trades:** win 46.2 %, avg -0.075 % per trade (2 h, shares, after cost); +/-0.3 ATR right-first 25.8 % vs wrong-first 26.0 % = coin flip.
+- **FO-selected:** 1,663 trades on 100 days, win 47.7 %, avg -0.014 %. Per day it is +0.06 pt better than all trades (sign-flip p 0.33, not significant).
+  First half -0.06 % (win 45.1 %), second half +0.01 % (49.1 %). **Not profitable yet, no edge proven.**
+- **Testers** (out-of-sample, raw):
+  - Best: hot_fire_hiatr +0.11 % (win 50.1 %, n 547), mom_run_3plus +0.03 %, dot_fire_after_hot +0.02 %. None is significant.
+  - RETIRE candidates: time_0945-1030 -0.18 %, score_70 -0.17 %, mom_run_2 -0.17 %, dot_compressing_hot -0.16 %, time_1300-1500 -0.09 %.
+  - **dot_fire_after_black: -0.18 %, win 38.3 % (n 167) on six months of Schwab bars.** Its positive forward tally (n 20) was one lucky day.
+  - The 7 exit_* testers and score_setup_70 share the same entries, so they are identical on this 2-hour measure.
+- **Winners vs losers** (stable in both halves; descriptive, not yet a rule):
+  - Mild SPY up-gap (+0.17 to +0.44 %): +0.19 % per trade, win 51.8 %.
+  - SPY down-gap <= -0.35 %: -0.23 %, win 42.8 %.
+  - QQQ down-gap <= -0.72 %: -0.19 %.
+  - 15-min squeeze orange at entry: -0.21 %, win 42.8 %.
+  - A 2-bar momentum run: -0.17 %.
+  - A fresh fire (1-4 bars): +0.02 %.
+  - Entries in the 06:30-07:00 PT slot are worst (-0.15 %, wrong-first 39.9 % vs right-first 32.9 %).
+Files: `research/fo/fo_rows.csv.gz` (20,647 tester entries with 5-min reads), `research/fo/out/` (fo_daily, fo_trades, fo_testers, fo_insights, fo_timeslots).
