@@ -1,0 +1,106 @@
+"""Runs the Colab cells unattended on GitHub Actions (workflow .github/workflows/paper.yml), so the paper test no longer needs a browser tab.
+The cells are taken UNCHANGED from branch research-log (research/scripts/colab_*.py, the frozen rule sets) and executed with three mechanical patches:
+no Google Drive mount, outputs to the checked-out branch paper-data instead of Drive screener_results/, and a run-time cap so a GitHub job
+(max 6 h) stops cleanly; the next scheduled trigger resumes from positions.json, exactly like a Colab restart. Places NO orders.
+
+What it does, by Pacific time, on NYSE trading days (Schwab market-hours check, holiday list as fallback):
+  before 06:25 PT  morning snapshot (if today's is missing)          -> paper-data:morning/
+  05:50-13:05 PT   paper trader (07:00 picks, all rule sets, exits)   -> paper-data:paper/
+  after 13:05 PT   options-market logger (if today's file is missing) -> paper-data:options_flow/
+Results are committed and pushed to branch paper-data every 10 minutes and at the end.
+Usage (from the repo root, with SCHWAB_* secrets in the environment): python paper/run_daily.py <cells_dir> <paper_data_dir>"""
+import os
+import sys
+import time
+import glob
+import threading
+import subprocess
+import datetime as dt
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "paper"))
+import schwab_client  # noqa: E402
+
+PT = ZoneInfo("America/Los_Angeles")
+CELLS, DATA = (os.path.abspath(p) for p in sys.argv[1:3])
+MAX_RUN_S = float(os.environ.get("PAPER_MAX_RUN_MIN", "335")) * 60          # GitHub caps a job at 6 h; stop a bit before and let the next trigger resume
+T0 = time.time()
+HOLIDAYS = {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06",
+            "2027-11-25", "2027-12-24"}
+
+
+def git(*a):
+    return subprocess.run(["git", "-C", DATA, *a], capture_output=True, text=True)
+
+
+def push(msg):
+    git("add", "-A")
+    if git("diff", "--cached", "--quiet").returncode == 0:
+        return
+    git("commit", "-q", "-m", msg)
+    for _ in range(4):
+        if git("pull", "--rebase", "-q").returncode == 0 and git("push", "-q").returncode == 0:
+            return
+        time.sleep(6)
+    print("WARNING: push to paper-data failed (will retry at the next save)", flush=True)
+
+
+def pusher(stop):
+    while not stop.wait(600):
+        push(f"paper {dt.datetime.now(PT):%Y-%m-%d %H:%M} PT")
+
+
+def run_cell(name, patches=()):
+    path = os.path.join(CELLS, name)
+    src = open(path).read()
+    src = src.replace("from google.colab import drive\n", "").replace("if not os.path.ismount('/content/drive'): drive.mount('/content/drive')\n", "")
+    assert "/content/drive/MyDrive/screener_results" in src, name
+    src = src.replace("/content/drive/MyDrive/screener_results", DATA)
+    for a, b in patches:
+        assert src.count(a) == 1, (name, a[:60])
+        src = src.replace(a, b)
+    g = {"__name__": "__colab_cell__", "SCHWAB": schwab_client.SchwabREST(), "_RUN_T0": T0, "_RUN_MAX": MAX_RUN_S}
+    print(f"===== {name} start {dt.datetime.now(PT):%H:%M:%S} PT", flush=True)
+    try:
+        exec(compile(src, path, "exec"), g)
+    except SystemExit as e:
+        print(f"{name} stopped: {e}", flush=True)
+    print(f"===== {name} end {dt.datetime.now(PT):%H:%M:%S} PT", flush=True)
+
+
+def trading_day(today):
+    if today.weekday() >= 5:
+        return False
+    try:
+        o = schwab_client.SchwabREST().equity_open(today)
+        if o is not None:
+            return o
+    except Exception as e:
+        print("market-hours check failed:", type(e).__name__, str(e)[:120], "-> holiday list", flush=True)
+    return today.isoformat() not in HOLIDAYS
+
+
+def main():
+    now = dt.datetime.now(PT); today = now.date()
+    if not trading_day(today):
+        print(f"{today}: market closed -- nothing to do"); return
+    from tester import schwab
+    schwab.access_token()                    # fails loudly (job turns red) if the weekly Schwab login has expired
+    stop = threading.Event(); th = threading.Thread(target=pusher, args=(stop,), daemon=True); th.start()
+    try:
+        if now.time() < dt.time(6, 25) and not os.path.exists(f"{DATA}/morning/morning_{today}.json"):
+            run_cell("colab_morning_snapshot.py")
+        if dt.time(5, 50) <= dt.datetime.now(PT).time() < dt.time(13, 5):
+            run_cell("colab_paper_trader.py", patches=[(
+                "    if now.time() >= dt.time(13, 5): break\n",
+                "    if now.time() >= dt.time(13, 5) or time.time() - _RUN_T0 > _RUN_MAX: break\n")])
+        if dt.datetime.now(PT).time() >= dt.time(13, 5) and not glob.glob(f"{DATA}/options_flow/flow_{today}.csv.gz"):
+            run_cell("colab_options_flow_logger.py")
+    finally:
+        stop.set(); push(f"paper {dt.datetime.now(PT):%Y-%m-%d %H:%M} PT (end of run)")
+
+
+if __name__ == "__main__":
+    main()
