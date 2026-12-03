@@ -2207,3 +2207,13 @@ No credential file was opened.
 **Next:** H13b, H16 and H17 have 2 pending days, and H9 / H11 need SPY rows for Dec 1-2. The Schwab pull ran today but wrote only November; please re-run `colab_schwab_5min_pull.py` so that it writes `schwab5_2026-12` / `schwab30_2026-12` (check that December is in its month list).
 F1 scores from Dec 3; F3 from the Dec 3 file; F2 after 20 logged days. H18's first trades close Dec 8. No PR (nothing is at a decision point).
 Files: `research/results/2026-12-02_1428_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`, `research/WINNERS.md`, `research/results/winners_catalog.csv`, `research/data/paper_trades.csv`.
+
+## Note 2026-12-03 (PT) -- paper test moves to GitHub Actions (user: "I need it to start automatically every day before market open. It cant rely on me"; user chose: GitHub, repo public again)
+PR #9 (branch `paper-auto` -> main, the user merges) adds `.github/workflows/paper.yml` + `paper/run_daily.py` + `paper/schwab_client.py` (read-only REST adapter; repo secrets).
+The workflow runs the frozen Colab cells from research-log UNCHANGED (patches: no Drive, output to branch `paper-data`, 5 h 35 min cap per job with resume from positions.json).
+It runs the snapshot before 06:25 PT, the paper trader 05:50-13:05 PT, and the options logger after 13:05 PT, on NYSE trading days. No rule changed.
+**Data location from the first Actions run on:** branch `paper-data` (`paper/trades.csv`, `positions.json`, `picks_*.csv`, `quotes_*.csv`; `morning/`; `options_flow/flow_*.csv.gz`).
+It was seeded with Drive's trades.csv / positions.json as of Dec 2 (4 positions open: CRWV / RKLB late-scan puts). Earlier per-day files stay on Drive.
+The daily forward run should read `paper/` and `options_flow/` from `paper-data` (`git fetch origin paper-data`), and fall back to Drive for days before the switch.
+Dec 3: no paper session (in the new notebook the trader cell sat below the logger, and the weekly-pull guard stopped 'Run all'). Bookkeeping: Dec 3 is a missing paper / H19 day, not a zero.
+Weekly Schwab re-login remains manual (Schwab expires the refresh token after 7 days): update the repo secret SCHWAB_REFRESH_TOKEN.
