@@ -177,7 +177,7 @@ def summarize(df):
     df = df[df.reason != "pending"].copy()
     df["sig"] = df["date"] + "|" + df["ticker"] + "|" + df["signal_end"] + "|" + df["side"]
     out = []
-    pooled = df.drop_duplicates(["sig", "plan", "profile", "level", "arm"]).assign(variant="ALL signals (unique)")
+    pooled = df.drop_duplicates(["kind", "sig", "plan", "profile", "level", "arm"]).assign(variant="ALL signals (unique)")
     for (kind, pname, prof), blk in pd.concat([df, pooled]).groupby(["kind", "plan", "profile"]):
         imm = blk[blk.arm == "immediate"]
         for variant, g in blk.groupby("variant"):
