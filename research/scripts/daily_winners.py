@@ -10,6 +10,7 @@ Rebuilt from scratch every run from all forward days (so P2 results that complet
 Direction score per day = P1 right-first count - wrong-first count, divided by n (net per signal, -1..+1); P2 the same where scored.
 Winner of the day = highest P1 net per signal among direction streams with n >= 1 (ties all win). Paper winner = highest mean ret_pct.
 Usage: python -I daily_winners.py <top5_signals.csv> <checklist_v2_fwd.csv> <h10h11_triggers.csv> <out_catalog.csv> <out_md> [paper_trades.csv] [h9_fwd.csv] [share trade csvs ...]
+Added 2026-12-03: F1-F3 options-flow signals (flow_fwd.py <out>_signals.csv in the trade-file list; own category; scoreboard only).
 Added 2026-12-01: share streams H15-H18 (category 'shares net %', mean net % per trade; scoreboard only).
 Added 2026-11-25: H13b (exact v2, 5-min squeeze) as its own stream (was merged into H13), H11 GV-A / GV-B (M1 rows of the h10_h11 triggers), H9 (h9_fwd.py csv)."""
 import sys, os, numpy as np, pandas as pd
@@ -71,11 +72,20 @@ for fp in sys.argv[8:]:
     if not os.path.exists(fp) or os.path.getsize(fp) < 5: continue
     t = pd.read_csv(fp)
     if not len(t): continue
-    if 'stream' in t.columns: t = t[t.status == 'scored']; t['nm'] = t.stream
+    if 'feature' in t.columns: pass
+    elif 'stream' in t.columns: t = t[t.status == 'scored']; t['nm'] = t.stream
     elif 'fill_pt' in t.columns or ('status' in t.columns and 'level' in t.columns and 'ctrl_status' in t.columns): t = t[t.status == 'filled']; t['nm'] = 'H16 pullback limit (filled)'
     elif 'setup_pt' in t.columns: t['nm'] = 'H17 compression at a level'
     elif 'signal_date' in t.columns: t = t[t.status == 'closed'].rename(columns={'signal_date': 'date'}); t['nm'] = 'H18 RSI(2) 5-day (by signal date)'
     else: continue
+    if 'feature' in t.columns and 'R1' in t.columns:
+        # Added 2026-12-03 (bookkeeping only, no rule change): F1-F3 options-flow signals from flow_fwd.py <out>_signals.csv, frozen P1 on the
+        # trading day after the flow day ('day'); own category so they never compete with the 07:00 PT direction streams for a day win.
+        t = t[t.feature.isin(['F1', 'F2', 'F3']) & t.status.eq('scored')]
+        for (dt, ft), g in t.groupby(['day', 'feature']):
+            add(dt, f'{ft} options flow (P1 day after)', 'direction (options flow)', g.R1.values, g.W1.values,
+                extra=dict(picks=' '.join(f'{a}-{"L" if b > 0 else "S"}' for a, b in zip(g.ticker, g.side))))
+        continue
     for (dt, nm), g in t.groupby(['date', 'nm']):
         rows.append(dict(date=dt, category='shares net %', stream=nm, n=len(g), mean_ret_pct=g.net.mean(), win_pct=(g.net > 0).mean() * 100,
                          picks=' '.join(f'{a}-{str(b)[0]}' for a, b in zip(g.ticker, g.side))))
@@ -83,7 +93,7 @@ for fp in sys.argv[8:]:
 C = pd.DataFrame(rows).sort_values(['date', 'category', 'stream']).reset_index(drop=True)
 C['day_winner'] = False
 for (dt, cat), g in C.groupby(['date', 'category']):
-    col = 'P1_net_per_signal' if cat == 'direction' else 'mean_ret_pct'
+    col = 'P1_net_per_signal' if cat.startswith('direction') else 'mean_ret_pct'
     m = g[col].max()
     if np.isfinite(m): C.loc[g.index[g[col] == m], 'day_winner'] = True
 C.to_csv(OUT, index=False)
@@ -92,7 +102,7 @@ C.to_csv(OUT, index=False)
 L = []
 for (cat, st), g in C.groupby(['category', 'stream']):
     d = dict(category=cat, stream=st, days=g.date.nunique(), days_won=int(g.day_winner.sum()), n=int(g.n.sum()))
-    if cat == 'direction':
+    if cat.startswith('direction'):
         d.update(P1_right=int(g.P1_right.sum()), P1_wrong=int(g.P1_wrong.sum()), P1_net_per_signal=(g.P1_right.sum() - g.P1_wrong.sum()) / g.n.sum(),
                  P2_net_per_signal=(g.P2_right.sum() - g.P2_wrong.sum()) / g.P2_scored.sum() if g.P2_scored.sum() else np.nan)
     else:
@@ -106,13 +116,13 @@ md = ['# Winners catalog (descriptive only -- never a verdict; pre-registered de
       '## Leaderboard so far', '', '| category | stream | days | days won | n | P1 right / wrong | P1 net / signal | P2 net / signal | paper mean ret % |', '|---|---|---|---|---|---|---|---|---|']
 for r in L.itertuples():
     md.append(f'| {r.category} | {r.stream} | {r.days} | {r.days_won} | {r.n} | ' + (f'{int(r.P1_right)} / {int(r.P1_wrong)} | {f(r.P1_net_per_signal)} | {f(r.P2_net_per_signal)} | |'
-              if r.category == 'direction' else f' | | | {f(getattr(r, "mean_ret_pct", np.nan))} |'))
+              if r.category.startswith('direction') else f' | | | {f(getattr(r, "mean_ret_pct", np.nan))} |'))
 md += ['', '## Day by day (winner in bold)', '', '| date | category | stream | n | P1 right / wrong | P1 net / signal | P2 net / signal (scored) | paper mean ret % | picks |', '|---|---|---|---|---|---|---|---|---|']
 for r in C.sort_values(['date', 'category', 'stream'], ascending=[False, True, True]).itertuples():
     nm = f'**{r.stream}**' if r.day_winner else r.stream
-    if r.category == 'direction':
-        p2 = f'{f(r.P2_net_per_signal)} ({int(r.P2_scored)})' if r.P2_scored else 'pending'
-        md.append(f'| {r.date} | direction | {nm} | {r.n} | {int(r.P1_right)} / {int(r.P1_wrong)} | {f(r.P1_net_per_signal)} | {p2} | | {r.picks} |')
+    if r.category.startswith('direction'):
+        p2 = f'{f(r.P2_net_per_signal)} ({int(r.P2_scored)})' if r.P2_scored == r.P2_scored and r.P2_scored else ('n/a' if r.category != 'direction' else 'pending')
+        md.append(f'| {r.date} | {r.category} | {nm} | {r.n} | {int(r.P1_right)} / {int(r.P1_wrong)} | {f(r.P1_net_per_signal)} | {p2} | | {r.picks} |')
     else:
         md.append(f'| {r.date} | {"paper" if r.category.startswith("paper") else "shares"} | {nm} | {r.n} | | | | {f(r.mean_ret_pct)} | {r.picks} |')
 open(MD, 'w').write('\n'.join(md) + '\n')

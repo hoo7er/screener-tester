@@ -68,20 +68,43 @@ date,category,stream,n,P1_right,P1_wrong,P1_net_per_signal,P2_scored,P2_pending,
 2026-11-30,paper option P&L,paper P5,2,,,,,,,,,ORCL-ATM ORCL-d30,-33.43,0.0,False
 2026-11-30,paper option P&L,paper P7,2,,,,,,,,,ORCL-ATM ORCL-d30,-33.43,0.0,False
 2026-11-30,paper option P&L,paper P8,2,,,,,,,,,ORCL-ATM ORCL-d30,-32.355000000000004,0.0,True
+2026-12-01,direction,H11 GV-B M1 + VT,7,2.0,2.0,0.0,7.0,0.0,4.0,0.0,0.5714285714285714,BE-C C-C COIN-C HOOD-C MS-C MSTR-C XOM-C,,,False
 2026-12-01,direction,H13 checklist v2 (>= 4 of 5),5,0.0,2.0,-0.4,5.0,0.0,1.0,2.0,-0.2,QCOM-P NKE-P XOM-P MSTR-C BE-C,,,False
-2026-12-01,direction,H14 v2 step 3 x2 (>= 5 of 6),4,1.0,0.0,0.25,4.0,0.0,1.0,1.0,0.0,QCOM-P NKE-P XOM-P SHOP-P,,,True
+2026-12-01,direction,H13b checklist v2 exact (5m squeeze),5,2.0,0.0,0.4,5.0,0.0,2.0,1.0,0.2,QCOM-P NKE-P XOM-P SHOP-P MRNA-C,,,True
+2026-12-01,direction,H14 v2 step 3 x2 (>= 5 of 6),4,1.0,0.0,0.25,4.0,0.0,1.0,1.0,0.0,QCOM-P NKE-P XOM-P SHOP-P,,,False
 2026-12-01,direction,H8 top5 1H orange/red,1,0.0,1.0,-1.0,1.0,0.0,0.0,1.0,-1.0,MRK-C,,,False
+2026-12-01,direction,H9 SPY against the gap (+/-0.5 %),1,0.0,1.0,-1.0,0.0,1.0,0.0,0.0,,SPY-S gap +0.47% 13:00 -0.48%,,,False
 2026-12-01,direction,OLD top5 (all),5,0.0,3.0,-0.6,5.0,0.0,0.0,3.0,-0.6,NVDA-C ADBE-P BE-C MRK-C XOM-P,,,False
 2026-12-01,direction,random same-side control,5,2.0,3.0,-0.2,5.0,0.0,3.0,2.0,0.2,COIN-P AMZN-P GLW-P BA-C HOOD-P,,,False
-2026-12-01,shares net %,H14 picks (descriptive),4,,,,,,,,,QCOM-P NKE-P XOM-P SHOP-P,-0.005596446587208231,50.0,True
+2026-12-01,shares net %,H14 picks (descriptive),4,,,,,,,,,QCOM-P NKE-P XOM-P SHOP-P,-0.005596446587208231,50.0,False
 2026-12-01,shares net %,H15 (H13 picks),5,,,,,,,,,QCOM-P NKE-P XOM-P MSTR-C BE-C,-1.0405294371398777,20.0,False
+2026-12-01,shares net %,H16 pullback limit (filled),2,,,,,,,,,MSTR-C BE-C,1.8110429759928772,50.0,True
+2026-12-01,shares net %,H17 compression at a level,5,,,,,,,,,SHOP-L ORCL-L NOW-S MRNA-L KLAC-L,0.41328384930919954,40.0,False
 2026-12-01,shares net %,OLD top 5 (descriptive),5,,,,,,,,,NVDA-C ADBE-P BE-C MRK-C XOM-P,-1.0476343438033908,0.0,False
-2026-12-02,direction,H13 checklist v2 (>= 4 of 5),5,1.0,1.0,0.0,0.0,5.0,0.0,0.0,,SMCI-P ADBE-C GILD-C HOOD-P AMZN-C,,,False
-2026-12-02,direction,H14 v2 step 3 x2 (>= 5 of 6),5,2.0,1.0,0.2,0.0,5.0,0.0,0.0,,SMCI-P ADBE-C GILD-C HOOD-P NBIS-P,,,True
-2026-12-02,direction,H7 top5 not moved > +0.5 %,4,1.0,1.0,0.0,0.0,4.0,0.0,0.0,,AMZN-C ADBE-C HOOD-P NBIS-P,,,False
-2026-12-02,direction,OLD top5 (all),5,1.0,2.0,-0.2,0.0,5.0,0.0,0.0,,AMZN-C NVDA-P ADBE-C HOOD-P NBIS-P,,,False
-2026-12-02,direction,random same-side control,5,0.0,3.0,-0.6,0.0,5.0,0.0,0.0,,GILD-P GLW-C ADBE-C APH-C SHOP-C,,,False
+2026-12-02,direction,H13 checklist v2 (>= 4 of 5),5,1.0,1.0,0.0,5.0,0.0,2.0,3.0,-0.2,ADBE-C SMCI-P GILD-C AMZN-C HOOD-P,,,False
+2026-12-02,direction,H13b checklist v2 exact (5m squeeze),5,1.0,1.0,0.0,5.0,0.0,2.0,2.0,0.0,ADBE-C SMCI-P GOOG-P MCD-C ABBV-C,,,False
+2026-12-02,direction,H14 v2 step 3 x2 (>= 5 of 6),5,2.0,1.0,0.2,5.0,0.0,3.0,2.0,0.2,ADBE-C SMCI-P GILD-C HOOD-P NBIS-P,,,True
+2026-12-02,direction,H7 top5 not moved > +0.5 %,4,1.0,1.0,0.0,4.0,0.0,2.0,2.0,0.0,AMZN-C ADBE-C HOOD-P NBIS-P,,,False
+2026-12-02,direction,OLD top5 (all),5,1.0,2.0,-0.2,5.0,0.0,3.0,2.0,0.2,AMZN-C NVDA-P ADBE-C HOOD-P NBIS-P,,,False
+2026-12-02,direction,random same-side control,5,0.0,3.0,-0.6,5.0,0.0,2.0,3.0,-0.2,GILD-P GLW-C ADBE-C APH-C SHOP-C,,,False
 2026-12-02,paper option P&L,paper P6,2,,,,,,,,,RKLB-ATM RKLB-d30,-7.720000000000001,0.0,True
-2026-12-02,shares net %,H14 picks (descriptive),5,,,,,,,,,SMCI-P ADBE-C GILD-C HOOD-P NBIS-P,0.23085476500647745,60.0,True
-2026-12-02,shares net %,H15 (H13 picks),5,,,,,,,,,SMCI-P ADBE-C GILD-C HOOD-P AMZN-C,0.01506608256050761,40.0,False
+2026-12-02,shares net %,H14 picks (descriptive),5,,,,,,,,,ADBE-C SMCI-P GILD-C HOOD-P NBIS-P,0.23085476500647745,60.0,True
+2026-12-02,shares net %,H15 (H13 picks),5,,,,,,,,,ADBE-C SMCI-P GILD-C AMZN-C HOOD-P,0.01506608256050761,40.0,False
+2026-12-02,shares net %,H16 pullback limit (filled),1,,,,,,,,,GILD-C,-0.579291005148036,0.0,False
+2026-12-02,shares net %,H17 compression at a level,5,,,,,,,,,CRWV-L UBER-S TJX-S PLTR-L ANET-L,-0.09503165121565908,40.0,False
 2026-12-02,shares net %,OLD top 5 (descriptive),5,,,,,,,,,AMZN-C NVDA-P ADBE-C HOOD-P NBIS-P,-0.03644712439052729,40.0,False
+2026-12-03,direction,H11 GV-B M1 + VT,8,2.0,2.0,0.0,0.0,8.0,0.0,0.0,,BKNG-P C-P COIN-P MS-P MSTR-P NOW-P NVDA-P XOM-P,,,False
+2026-12-03,direction,H13 checklist v2 (>= 4 of 5),5,1.0,1.0,0.0,0.0,5.0,0.0,0.0,,C-P BKNG-P MS-P HPE-C CRWV-P,,,False
+2026-12-03,direction,H13b checklist v2 exact (5m squeeze),5,0.0,2.0,-0.4,0.0,5.0,0.0,0.0,,GOOG-P C-P CRWV-P BE-P BKNG-P,,,False
+2026-12-03,direction,H14 v2 step 3 x2 (>= 5 of 6),5,0.0,2.0,-0.4,0.0,5.0,0.0,0.0,,C-P BKNG-P MS-P CRWV-P BE-P,,,False
+2026-12-03,direction,H7 top5 not moved > +0.5 %,4,0.0,1.0,-0.25,0.0,4.0,0.0,0.0,,C-P MS-P GILD-P CRWV-P,,,False
+2026-12-03,direction,H8 top5 1H orange/red,2,0.0,0.0,0.0,0.0,2.0,0.0,0.0,,UBER-P GILD-P,,,False
+2026-12-03,direction,H9 SPY against the gap (+/-0.5 %),1,1.0,0.0,1.0,0.0,1.0,0.0,0.0,,SPY-L gap -0.77% 13:00 +0.81%,,,True
+2026-12-03,direction,OLD top5 (all),5,0.0,1.0,-0.2,0.0,5.0,0.0,0.0,,C-P UBER-P MS-P GILD-P CRWV-P,,,False
+2026-12-03,direction,random same-side control,5,1.0,3.0,-0.4,0.0,5.0,0.0,0.0,,MRVL-P KLAC-P HPE-P AMZN-P NOW-C,,,False
+2026-12-03,direction (options flow),F1 options flow (P1 day after),20,7.0,9.0,-0.1,,,,,,NFLX-L ACN-L MRVL-L NVDA-L CRWD-L APH-L ORCL-L NBIS-L NOW-L CRWV-L MRNA-S SHOP-S BA-S MSTR-S COIN-S BE-S ANET-S VRT-S ADBE-S NXPI-S,,,True
+2026-12-03,shares net %,H14 picks (descriptive),5,,,,,,,,,C-P BKNG-P MS-P CRWV-P BE-P,-0.23899841923737836,20.0,False
+2026-12-03,shares net %,H15 (H13 picks),5,,,,,,,,,C-P BKNG-P MS-P HPE-C CRWV-P,-0.20707981767522526,20.0,False
+2026-12-03,shares net %,H16 pullback limit (filled),1,,,,,,,,,HPE-C,1.4479484372421358,100.0,True
+2026-12-03,shares net %,H17 compression at a level,5,,,,,,,,,INTC-L MRK-L SPCX-L RKLB-L XOM-S,1.075051462737925,80.0,False
+2026-12-03,shares net %,OLD top 5 (descriptive),5,,,,,,,,,C-P UBER-P MS-P GILD-P CRWV-P,-0.14073826669649953,20.0,False
