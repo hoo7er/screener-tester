@@ -2217,3 +2217,10 @@ It was seeded with Drive's trades.csv / positions.json as of Dec 2 (4 positions 
 The daily forward run should read `paper/` and `options_flow/` from `paper-data` (`git fetch origin paper-data`), and fall back to Drive for days before the switch.
 Dec 3: no paper session (in the new notebook the trader cell sat below the logger, and the weekly-pull guard stopped 'Run all'). Bookkeeping: Dec 3 is a missing paper / H19 day, not a zero.
 Weekly Schwab re-login remains manual (Schwab expires the refresh token after 7 days): update the repo secret SCHWAB_REFRESH_TOKEN.
+
+## Note 2026-12-03 (PT) -- data source for H9 / H11 / H13b / H16 / H17 and F1-F4 moves from the Colab pulls to an automatic GitHub pull (user: "I need pulls and runs done automatically"; recorded BEFORE any pending Dec 1-2 day of these streams was scored)
+New workflow `research_pull.yml` + `tester/research_pull.py` (PR #10 to main, the user merges it) pulls the same Schwab data after every close: 5-min / 30-min / daily bars for the 49 + SPY / QQQ and the option chains. It uses the same API, the same regular-session filter and the same columns as `colab_schwab_5min_pull.py` / `colab_options_flow_logger.py`.
+Its output is in origin/main `data/research/`. `python -I tester/research_pull.py assemble data/research <dir>` rebuilds the Drive-style files the forward scripts read, so no frozen rule or script changes.
+Offline check: with a mocked API fed from the real Colab files, the assembled 5-min and daily rows equal the Colab rows, the flow rows equal `flow_2026-12-02`'s rows, and H9 / H13b / H16 / H17 run unchanged.
+Use: forward days from 2026-12-01 are scored from the repo files once they exist. Drive `bars_5min_schwab/` and `options_flow/` are used only to fill a day the repo lacks; the two sources are never mixed for one day.
+Not automated: the paper trader and the morning snapshot stay in Colab. Schwab's 7-day refresh token still needs a weekly re-authorisation (secret `SCHWAB_REFRESH_TOKEN`).
