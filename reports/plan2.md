@@ -9,15 +9,15 @@ Each forward signal is matched to the entry quote the logger saved (same day, ti
 | arm | quoted | eligible | share_6pct | filled | fill_rate | days | avg_filled | win_filled | avg_per_eligible | avg_mid_instant | avg_ask_instant | missed_winners | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | confirm | 7 | 2 | 28.6 | 2 | 100.0 | 1 | -6.5 | 50.0 | -6.5 | -6.5 | -9.1 |  |  | too thin |
-| immediate | 20 | 7 | 35.0 | 7 | 100.0 | 1 | -16.4 | 28.6 | -16.4 | -16.4 | -18.5 |  |  | too thin |
-| not_confirmed | 13 | 5 | 38.5 | 5 | 100.0 | 1 | -20.8 | 20.0 | -20.8 | -20.8 | -22.8 |  |  | too thin |
+| immediate | 20 | 8 | 40.0 | 8 | 100.0 | 1 | -18.1 | 25.0 | -18.1 | -18.1 | -20.3 |  |  | too thin |
+| not_confirmed | 13 | 6 | 46.2 | 6 | 100.0 | 1 | -22.3 | 16.7 | -22.3 | -22.3 | -24.4 |  |  | too thin |
 
 ## Schwab real-time quotes (primary) / profile B / all testers pooled (each signal once)
 
 | arm | quoted | eligible | share_6pct | filled | fill_rate | days | avg_filled | win_filled | avg_per_eligible | avg_mid_instant | avg_ask_instant | missed_winners | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| confirm | 7 | 0 | 0.0 | 0 |  | 0 |  |  |  |  |  |  |  | too thin |
-| immediate | 20 | 1 | 5.0 | 1 | 100.0 | 1 | -30.0 | 0.0 | -30.0 | -30.0 | -31.0 |  |  | too thin |
+| confirm | 7 | 1 | 14.3 | 1 | 100.0 | 1 | 4.5 | 100.0 | 4.5 | 4.5 | 1.8 |  |  | too thin |
+| immediate | 20 | 2 | 10.0 | 2 | 100.0 | 1 | -12.6 | 50.0 | -12.6 | -12.6 | -14.4 |  |  | too thin |
 | not_confirmed | 13 | 1 | 7.7 | 1 | 100.0 | 1 | -27.3 | 0.0 | -27.3 | -27.3 | -28.4 |  |  | too thin |
 
 ## All quotes (Schwab + delayed Yahoo) / profile A / all testers pooled (each signal once)
@@ -25,15 +25,15 @@ Each forward signal is matched to the entry quote the logger saved (same day, ti
 | arm | quoted | eligible | share_6pct | filled | fill_rate | days | avg_filled | win_filled | avg_per_eligible | avg_mid_instant | avg_ask_instant | missed_winners | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | confirm | 40 | 12 | 30.0 | 12 | 100.0 | 7 | -16.7 | 33.3 | -16.7 | -13.0 | -14.8 |  |  | too thin |
-| immediate | 166 | 55 | 33.1 | 51 | 92.7 | 9 | -10.9 | 45.1 | -10.1 | -8.2 | -10.2 | 75.0 | 0.0 | not positive |
-| not_confirmed | 126 | 43 | 34.1 | 41 | 95.3 | 9 | -14.6 | 41.5 | -13.9 | -13.4 | -15.5 | 50.0 | 0.0 | not positive |
+| immediate | 166 | 56 | 33.7 | 52 | 92.9 | 9 | -11.3 | 44.2 | -10.4 | -8.6 | -10.6 | 75.0 | 0.0 | not positive |
+| not_confirmed | 126 | 44 | 34.9 | 42 | 95.5 | 9 | -14.9 | 40.5 | -14.3 | -13.8 | -15.9 | 50.0 | 0.0 | not positive |
 
 ## All quotes (Schwab + delayed Yahoo) / profile B / all testers pooled (each signal once)
 
 | arm | quoted | eligible | share_6pct | filled | fill_rate | days | avg_filled | win_filled | avg_per_eligible | avg_mid_instant | avg_ask_instant | missed_winners | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| confirm | 40 | 6 | 15.0 | 6 | 100.0 | 5 | -25.0 | 16.7 | -25.0 | -25.0 | -26.7 |  |  | too thin |
-| immediate | 167 | 49 | 29.3 | 40 | 81.6 | 9 | -8.6 | 52.5 | -7.0 | -6.3 | -8.2 | 55.6 | 0.4 | not positive |
+| confirm | 40 | 7 | 17.5 | 7 | 100.0 | 6 | -20.8 | 28.6 | -20.8 | -20.8 | -22.6 |  |  | too thin |
+| immediate | 167 | 50 | 29.9 | 41 | 82.0 | 9 | -8.3 | 53.7 | -6.8 | -6.1 | -8.0 | 55.6 | 0.5 | not positive |
 | not_confirmed | 127 | 43 | 33.9 | 39 | 90.7 | 9 | -12.0 | 46.2 | -10.9 | -10.5 | -12.4 | 75.0 | 0.1 | not positive |
 
 ## By tester (all quotes, immediate arm)
@@ -59,7 +59,7 @@ Each forward signal is matched to the entry quote the logger saved (same day, ti
 | time_0945-1030 | 43 | 16 | 37.2 | 15 | 93.8 | 9 | -17.9 | 33.3 | -16.7 | -15.8 | -17.7 | 100.0 | 0.2 | too thin |
 | dot_compressing_hot | 23 | 6 | 26.1 | 6 | 100.0 | 4 | -21.2 | 33.3 | -21.2 | -13.7 | -16.2 |  |  | too thin |
 | dot_fire_after_black | 3 | 1 | 33.3 | 1 | 100.0 | 1 | -25.7 | 0.0 | -25.7 | -25.7 | -26.9 |  |  | too thin |
-| mom_run_3plus | 7 | 1 | 14.3 | 1 | 100.0 | 1 | -29.5 | 0.0 | -29.5 | -29.5 | -32.1 |  |  | too thin |
+| mom_run_3plus | 7 | 2 | 28.6 | 2 | 100.0 | 2 | -29.8 | 0.0 | -29.8 | -29.8 | -32.4 |  |  | too thin |
 | time_1300-1500 | 3 | 0 | 0.0 | 0 |  | 0 |  |  |  |  |  |  |  | too thin |
 
 ### profile B
@@ -82,7 +82,7 @@ Each forward signal is matched to the entry quote the logger saved (same day, ti
 | time_1130-1300 | 12 | 4 | 33.3 | 4 | 100.0 | 3 | -5.2 | 75.0 | -5.2 | -5.2 | -7.4 |  |  | too thin |
 | hot_fire_hiatr | 20 | 11 | 55.0 | 10 | 90.9 | 6 | -7.4 | 50.0 | -6.8 | -5.4 | -7.0 | 100.0 |  | too thin |
 | dot_compressing_black | 19 | 6 | 31.6 | 3 | 50.0 | 5 | -27.3 | 33.3 | -13.7 | -13.5 | -15.3 | 66.7 |  | too thin |
-| time_0945-1030 | 43 | 13 | 30.2 | 11 | 84.6 | 6 | -19.8 | 27.3 | -16.8 | -15.2 | -17.1 | 0.0 |  | too thin |
+| time_0945-1030 | 43 | 14 | 32.6 | 12 | 85.7 | 7 | -17.8 | 33.3 | -15.2 | -13.8 | -15.7 | 0.0 |  | too thin |
 | score_92 | 14 | 3 | 21.4 | 2 | 66.7 | 3 | -28.9 | 0.0 | -19.3 | -14.3 | -16.2 | 100.0 |  | too thin |
 | time_1300-1500 | 3 | 1 | 33.3 | 1 | 100.0 | 1 | -27.2 | 0.0 | -27.2 | -27.2 | -29.1 |  |  | too thin |
 
