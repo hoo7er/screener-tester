@@ -1,0 +1,57 @@
+name: premarket
+# Weekdays before the open: writes data/morning/morning_<date>.json (VIX, VIX9D, VVIX, SPY trend, pre-market quotes for the 49 tickers).
+on:
+  schedule:
+    - cron: "45 12 * * 1-5"     # UTC. 05:45 PT in summer time
+    - cron: "45 13 * * 1-5"     # UTC. 05:45 PT in winter time
+    - cron: "5 14 * * 1-5"      # UTC. 06:05 PT winter: second try, GitHub cron is sometimes late
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: premarket
+  cancel-in-progress: false
+
+jobs:
+  premarket:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Is it 05:30-06:25 PT on a weekday?
+        id: gate
+        run: |
+          H=$(TZ=America/Los_Angeles date +%H%M); D=$(TZ=America/Los_Angeles date +%u)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || { [ "$D" -le 5 ] && [ "$H" -ge 0530 ] && [ "$H" -le 0625 ]; }; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "outside window ($D $H), skipping"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        if: steps.gate.outputs.run == 'true'
+        run: pip install -r requirements.txt
+      - name: Snapshot
+        if: steps.gate.outputs.run == 'true'
+        env:
+          SCHWAB_APP_KEY: ${{ secrets.SCHWAB_APP_KEY || secrets.SCHWAB_KEY }}
+          SCHWAB_APP_SECRET: ${{ secrets.SCHWAB_APP_SECRET || secrets.SCHWAB_SECRET }}
+          SCHWAB_REFRESH_TOKEN: ${{ secrets.SCHWAB_REFRESH_TOKEN }}
+        run: python -m tester.premarket
+      - name: Commit
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          git config user.name "tester-bot"
+          git config user.email "tester-bot@users.noreply.github.com"
+          git add -A data/morning
+          if ! git diff --cached --quiet; then
+            git commit -m "premarket $(TZ=America/Los_Angeles date +%Y-%m-%d_%H:%M)PT"
+            for i in 1 2 3 4; do git pull --rebase -q && git push -q && break || sleep 6; done
+          fi
