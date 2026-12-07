@@ -2392,3 +2392,10 @@ No credential file was opened.
 **Automatic pull:** OK after a manual dispatch for the second day running. Scheduled post-close runs are not arriving in time, so each daily run still has to dispatch.
 **Next:** F1 Dec 4 signals and F3 score on Dec 7; H18's first trades close on Dec 8; H19 needs the paper trader to run (merge PR #9 or run Colab). No PR (nothing is at a decision point).
 Files: `research/results/2026-12-04_1430_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`, `research/WINNERS.md`, `research/results/winners_catalog.csv`.
+
+## Note 2026-12-07 07:52 PT -- first unattended paper run (GitHub Actions run 47859371119, started by hand after PR #9 was merged at 07:51 PT; the repo is public)
+The live Schwab check passed: quotes, chains and 5-min history all answered, and the first push to `paper-data` came at 08:02 PT. From Dec 8 the scheduled triggers (05:05-06:45 PT) start it before the 07:00 picks.
+Dec 7 picks were logged but NOT entered ('started too late', by design). Paper days Dec 3 and Dec 4 are missing (the trader did not run), not zeros.
+**Outage artifacts (bookkeeping, not rule results):** the Dec 2 late-scan positions were closed only on Dec 7 at 07:54 PT, after 5 days without a session.
+P6 CRWV PUT ATM +50.2 % / d30 +60.7 % ('left open overnight'). P6m RKLB PUT -8.0 % / -8.8 % (its Dec 2 ask limit filled). P6m CRWV was still closing at the next check.
+These rows measure the outage, not P6 / P6m. The daily run should report them separately, or flag them, when it scores the paper bench.
