@@ -20,6 +20,7 @@ Every hypothetical entry is scored with **your own exit plan** (no fixed 2-hour 
 | exit rule | legacy: fixed 1h/2h/close/trail/tp-sl/momentum/ribbon exits on the same entries. Still recorded in `data/trades` and `data/summary_legacy.csv`, but not part of the scoreboard |
 | control | random picks in the 1H ribbon direction. Everything must beat this. |
 | volatility candidate | `hot_fire_hiatr`: a hot squeeze fire in a stock whose daily ATR is in the top third that day. Compared with `control_random_hiatr` (random picks in the same high-ATR stocks). Forward from 2026-11-16. One candidate out of 12 subgroup tests, so only Forward counts. |
+| screener top-5, liquid and volatile names only | `screener_top5_liquid_volatile`: the dashboard top 5 taken only from tickers whose real option spread is tight (median logged entry spread <= 5%, from `data/quotes`, using only earlier days) and whose daily ATR is above the median that day. Compared with `control_random_liquid_volatile` (random picks in the same pool) and with plain `screener_top5`. Forward from 2026-11-25. |
 
 Each variant makes up to 5 hypothetical entries a day (one per ticker) between 10:00 and 13:00 ET (07:00-10:00 PT) unless its window says otherwise.
 Entry = next 15m bar's open after the signal bar closes. No entries on Fridays (scans still run on Fridays).

@@ -1,6 +1,8 @@
 """The testers. Each variant = an entry filter + a time window + an exit rule.
 Add or edit variants here; nothing else needs to change. Times are bar-CLOSE minutes in ET
 (600 = 10:00 ET = 07:00 PT)."""
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -111,3 +113,62 @@ add("control_random", "control", _all, dirfn=_rib_dir, rand=True)
 #    same high-ATR stocks (control_random_hiatr). Forward from Monday 2026-11-16.
 add("hot_fire_hiatr", "volatility candidate", lambda d: hot_fire(d) & hi_atr(d), since="2026-11-16")
 add("control_random_hiatr", "control", hi_atr, dirfn=_rib_dir, rand=True, since="2026-11-16")
+
+
+# 8) The same dashboard top 5, but only from liquid, volatile names. Why: the plain top 5 keeps bringing in quiet stocks whose options
+#    have wide bid/ask spreads, and the real quotes (reports/spreads.csv) show the spread alone eats the edge.
+#    Pool = tickers whose REAL entry spread is tight (median of the logged Yahoo quotes in data/quotes, using only quotes from BEFORE the
+#    trading day, at least MIN_SPREAD_QUOTES quotes) AND whose daily ATR % is above the median of all stocks that day. Names with too few
+#    quotes are left out (not proven tight). Nothing else changes: same 10:00 ET snapshot, setups first, max 2 per sector, same exits.
+#    Control = random picks in the same pool (so the ranking is tested, not just the filter). Forward from Wednesday 2026-11-25.
+TIGHT_SPREAD_PCT = 5.0       # median real entry spread (% of mid) at or below this = tight (the same 5% limit as the spread rule)
+MIN_SPREAD_QUOTES = 6        # quotes a ticker needs before it can count as proven tight
+QUOTES_DIR = Path(__file__).resolve().parent.parent / "data" / "quotes"
+_QUOTE_CACHE = {}
+
+
+def _entry_quotes():
+    """All logged real entry quotes with a live bid and ask: date, ticker, spread_pct. Read once per process."""
+    if "q" not in _QUOTE_CACHE:
+        frames = []
+        for f in sorted(QUOTES_DIR.glob("*.csv")):
+            try:
+                q = pd.read_csv(f, usecols=["date", "stage", "ticker", "bid", "ask", "spread_pct"])
+            except (ValueError, pd.errors.EmptyDataError):
+                continue
+            frames.append(q)
+        q = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=["date", "stage", "ticker", "bid", "ask", "spread_pct"])
+        q = q[(q.stage == "entry") & (q.bid > 0) & (q.ask > 0) & q.spread_pct.notna()].copy()
+        q["date"] = q["date"].astype(str)
+        _QUOTE_CACHE["q"] = q[["date", "ticker", "spread_pct"]]
+    return _QUOTE_CACHE["q"]
+
+
+def tight_names(day):
+    """Tickers whose median real entry spread is <= TIGHT_SPREAD_PCT, from quotes dated strictly before `day` (no look-ahead)."""
+    day = str(pd.Timestamp(day).date())            # the panel's dates may be timestamps: compare plain YYYY-MM-DD strings
+    key = ("tight", day)
+    if key not in _QUOTE_CACHE:
+        q = _entry_quotes()
+        g = q[q.date < day].groupby("ticker").spread_pct.agg(["median", "size"])
+        _QUOTE_CACHE[key] = set(g[(g["size"] >= MIN_SPREAD_QUOTES) & (g["median"] <= TIGHT_SPREAD_PCT)].index)
+    return _QUOTE_CACHE[key]
+
+
+def tight_spread(df):
+    ok = {d: tight_names(d) for d in df["date"].unique()}
+    return np.fromiter((t in ok[d] for d, t in zip(df["date"], df["ticker"])), bool, len(df))
+
+
+def above_median_atr(df):  # the stock's daily ATR (% of price) is above the median of all stocks that day
+    s = df.groupby(["date", "ticker"])["atr"].first()
+    r = s.groupby(level=0).rank(pct=True)
+    return r.reindex(pd.MultiIndex.from_arrays([df["date"], df["ticker"]])).values > 0.5
+
+
+def liquid_volatile(df):
+    return tight_spread(df) & above_median_atr(df)
+
+
+add("screener_top5_liquid_volatile", "screener rule", liquid_volatile, window=(600, 600), select="dashboard", since="2026-11-25")
+add("control_random_liquid_volatile", "control", liquid_volatile, dirfn=_rib_dir, rand=True, since="2026-11-25")
