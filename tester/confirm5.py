@@ -218,7 +218,7 @@ def write_reports(df, data_dir, reports_dir):
         start = json.loads((data_dir / "meta.json").read_text()).get("schwab_start")
     except Exception:
         start = None
-    s = summarize(report.add_era(df, start))          # adds kind 'forward_schwab' (real-time Schwab days only) next to 'forward' (all forward days)
+    s = summarize(report.add_era(df, start, report.schwab_days(data_dir)))          # adds kind 'forward_schwab' (real-time Schwab days only) next to 'forward' (all forward days)
     s.round(3).to_csv(data_dir / "confirm5_summary.csv", index=False)
     L = ["# Five-minute confirmation after the 15-minute signal", "",
          "Every settled 15-minute entry is re-scored three ways on 5-minute bars: **immediate** (enter at the signal), **confirm** (check the next two 5-minute bars after the signal, T+5 and T+10 minutes: ribbon + momentum bar + fresh squeeze, in the trade direction) and **not_confirmed** (neither of the two bars agreed: enter anyway at T+10 minutes = the matched control with the same waiting time). "

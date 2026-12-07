@@ -138,12 +138,29 @@ def summarize_plan(P):
     return s
 
 
-def add_era(P, schwab_start):
+def schwab_days(data_dir):
+    """Dates (ET) on which at least 90% of the 15-minute bar fetches in live/settle runs came from Schwab (data/sources.csv).
+    A day the token was dead (Yahoo fallback) is not a real-time Schwab day, even after the era has started."""
+    try:
+        s = pd.read_csv(Path(data_dir) / "sources.csv")
+    except Exception:
+        return None
+    s = s[(s.interval == "15m") & (s.stage.isin(["live", "settle"]))].copy()
+    if s.empty:
+        return None
+    s["d"] = s.logged_at.astype(str).str[:10]
+    g = s.groupby("d").agg(t=("tickers", "sum"), k=("schwab", "sum"))
+    return set(g.index[g.k >= 0.9 * g.t])
+
+
+def add_era(P, schwab_start, days_ok=None):
     """Adds a copy of every forward trade from the first real-time Schwab day on as kind 'forward_schwab' (the primary result). 'forward' keeps ALL forward days,
-    which before that day were scored on delayed Yahoo data."""
+    which before that day were scored on delayed Yahoo data. With days_ok (see schwab_days) only days that really ran on Schwab bars are copied."""
     if not schwab_start or P is None or P.empty:
         return P
     e = P[(P.kind == "forward") & (P.date.astype(str) >= str(schwab_start))].copy()
+    if days_ok is not None:
+        e = e[e.date.astype(str).isin(days_ok)]
     if e.empty:
         return P
     e["kind"] = "forward_schwab"
@@ -177,7 +194,7 @@ def write_reports(trades_dir, data_dir, reports_dir, quality=None, plan=None):
             start = json.loads(Path(data_dir, "meta.json").read_text()).get("schwab_start")
         except Exception:
             start = None
-        write_plan_report(add_era(plan, start), df, reports_dir, data_dir, quality)
+        write_plan_report(add_era(plan, start, schwab_days(data_dir)), df, reports_dir, data_dir, quality)
         return
     kinds = ["forward", "replay"]
     lines = ["# Strategy tester summary", "",

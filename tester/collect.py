@@ -114,7 +114,7 @@ def mark_schwab_era(now):
     """meta.schwab_start = the first settled day whose bars were (at least) 90% real-time Schwab. Trades from that day on are also scored as kind 'forward_schwab'."""
     m = meta()
     share, n = source_share("15m")
-    if "schwab_start" not in m and n >= 100 and share >= 0.9 and (now.hour * 60 + now.minute) >= (16 * 60 + 10):
+    if "schwab_start" not in m and n >= 40 and share >= 0.9 and (now.hour * 60 + now.minute) >= (16 * 60 + 10):
         m["schwab_start"] = str(now.date())
         save_meta(m)
         print("Schwab era starts", m["schwab_start"])
