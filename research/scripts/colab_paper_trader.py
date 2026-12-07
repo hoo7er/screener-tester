@@ -25,6 +25,15 @@
 # ...f twins (added 2026-12-07, user: 'our entries and using the 15 min chart is what is making us lose ... this has to change'): every 07:00 rule set (originals, m, g) gets a twin
 #   whose ENTRY SIGNAL is the checklist one timeframe faster -- signal chart 5-min (was 15-min), trend chart 15-min (was 1H), squeeze step 5-min -- rescanned at EVERY 5-min bar
 #   close from 06:45 to 10:00 PT; it enters each ticker in that 5-min top 5 that the f family has not entered today (same contract filters, day filter, execution and exits).
+# ...c1 / c2 / c3 (added 2026-12-07, user: '5 min timeframe looked at first, then the 15min and 1h to confirm that a move is potentially arising ... the 15min and 1hr trends are
+#   barely forming ... find the right combinations of signals'): MULTI-TIMEFRAME entries, scanned at every 5-min bar close 06:45-10:00 PT on all 49 tickers (closed bars only).
+#   5-min first: squeeze ON (orange / red) on each of the last 3 closed 5-min bars AND 5-min momentum turning (CALL: yellow or aqua; PUT: blue or red) = the direction.
+#   Then 15-min and 1H (last CLOSED bar of each), 'barely forming':  coiled = dot orange / red / black, or fired <= 2 bars ago;
+#     turning = CALL: yellow, or aqua for <= 2 bars; PUT: blue, or red for <= 2 bars.
+#   c1 = 5-min + both coiled; c2 = 5-min + both turning; c3 = 5-min + both coiled AND turning. Gap <= 1 ATR. Enter at that 5-min close; one entry per ticker per day,
+#   at most 5 per day per combination (first come; ties: longer 5-min squeeze). Run with the execution / exits of P0, P10, P4 and P5 (P0c1-3, P10c1-3, P4c1-3, P5c1-3;
+#   P4 / P5 added because they had the most losing trades so far).
+#   Every scan's per-ticker states are logged to mtf_states_<day>.csv, so other combinations can be examined later (descriptive; a new combination needs its own registration).
 # If Colab disconnects and a position is left open, the next run sells it at the first check. Set TEST_MODE = True to see today's picks and contracts once (no positions).
 TEST_MODE = False
 import os, sys, json, time, math, datetime as dt
@@ -399,6 +408,12 @@ for _k in [k for k, v in list(VARIANTS.items()) if not v.get('late') and not v.g
     _t, _r = _k.split(' ', 1); _r = _r[2:] if _r.startswith('= ') else _r
     VARIANTS[_t + 'f = ' + _r + ' | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT'] = dict(VARIANTS[_k], fast=True)
 FASTS = [k for k, v in VARIANTS.items() if v.get('fast')]
+# ...c1 / c2 / c3: multi-timeframe entries on P0 and P10 (frozen 2026-12-07, before their first live day)
+for _k in [k for k in list(VARIANTS) if k.split(' ')[0] in ('P0', 'P10', 'P4', 'P5')]:   # P4 / P5 added at the user's request: the rule sets with the most losing trades so far
+    _t, _r = _k.split(' ', 1); _r = _r[2:] if _r.startswith('= ') else _r
+    for _c, _txt in (('c1', '5-min squeeze + 15m & 1H coiled'), ('c2', '5-min squeeze + 15m & 1H turning'), ('c3', '5-min squeeze + 15m & 1H coiled AND turning')):
+        VARIANTS[f'{_t}{_c} = {_r} | MTF entry: {_txt} (5-min scans 06:45-10:00 PT)'] = dict(VARIANTS[_k], mtf=_c)
+MTFS = [k for k, v in VARIANTS.items() if v.get('mtf')]
 WINS = [k for k, v in VARIANTS.items() if v.get('window')]
 WIN_END = dt.time(10, 0)
 def entry_vars(vns, mid, bid, ask):
@@ -480,7 +495,7 @@ def do_picks():
             vars_ = {vn: (dict(status='pending', held=False, buy_lim=round(mid + cfg.get('buy_frac', 0.25) * (ask - bid), 4), buy_until=(dt.datetime.now(PT) + dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M'),
                                **({'entry_px': round(mid + cfg['buy_frac'] * (ask - bid), 4)} if 'buy_frac' in cfg else {}))
                           if cfg.get('limit_only') else dict(status='open', held=False))
-                     for vn, cfg in VARIANTS.items() if not cfg.get('late') and not cfg.get('fast') and day_ok(cfg, g, gq) and (not late or (cfg.get('window') and not wlate))} if ok else {}
+                     for vn, cfg in VARIANTS.items() if not cfg.get('late') and not cfg.get('fast') and not cfg.get('mtf') and day_ok(cfg, g, gq) and (not late or (cfg.get('window') and not wlate))} if ok else {}
             if ok and late and not vars_: ok, why = False, 'started too late (after 07:15 PT), not entered'
             elif ok and not vars_: ok, why = False, f'day filters (SPY {g:+.2f}%, QQQ {gq:+.2f}%)'
             elif ok and late: why = f'started {dt.datetime.now(PT):%H:%M} PT: taken by the ...w twins only'
@@ -602,6 +617,74 @@ def late_scan(now):
     if rows: pd.DataFrame(rows).to_csv(LP, mode='a', header=not os.path.exists(LP), index=False)
     save()
 
+def mtf_states(t_end):
+    """Per-ticker 5-min / 15-min / 1H squeeze and momentum states at the 5-min bar close t_end (ET), closed bars only."""
+    out = []
+    for tk in TICKERS:
+        d5 = get_d5(tk)
+        if d5 is None or len(d5) < 2000: continue
+        d5 = d5[d5.index < t_end - pd.Timedelta(minutes=5) + pd.Timedelta(seconds=1)]
+        d15 = d5.resample('15min').agg({'Open': 'first', 'High': 'max', 'Low': 'min', 'Close': 'last', 'Volume': 'sum'}).dropna(subset=['Close'])
+        day, atr_s, _ = core.daily_from_15m(d15)
+        a = core.build_tf(d5, 5, FAR); b = core.build_tf(d15, 15, FAR); h = core.build_tf(core.to_1h(d15), 60, FAR)
+        if a is None or b is None or h is None or a.end.iloc[-1] != t_end: continue
+        b = b[b.end <= t_end]; h = h[h.end <= t_end]
+        if not len(b) or not len(h): continue
+        r, q, o = a.iloc[-1], b.iloc[-1], h.iloc[-1]
+        on = a.sq.isin(['orange', 'red']).values[::-1]; run5 = int(np.argmin(on)) if not on.all() else len(on)
+        dd = t_end.normalize(); atr = atr_s.get(dd, np.nan)
+        prev_close = day.Close[day.index < dd].iloc[-1] if (day.index < dd).any() else np.nan
+        gap_atr = abs(d5[d5.index.normalize() == dd].Open.iloc[0] / prev_close - 1) * 100 / atr if atr == atr else np.nan
+        out.append(dict(ticker=tk, close=float(r.close), gap_atr=gap_atr, sq5=r.sq, sq5_run=run5, mcol5=r.mcol, sq15=q.sq, fired15=q.fired, mcol15=q.mcol, aqua15=q.run_aqua, red15=q.run_red,
+                        sq1h=o.sq, fired1h=o.fired, mcol1h=o.mcol, aqua1h=o.run_aqua, red1h=o.run_red))
+    return pd.DataFrame(out)
+def mtf_signals(S):
+    """Apply the frozen c1 / c2 / c3 rules to a states frame; returns rows with side and the combinations met."""
+    if S.empty: return S.assign(side=[], c1=[], c2=[], c3=[])
+    S = S.copy()
+    S['side'] = np.where(S.mcol5.isin(['yellow', 'aqua']), 'CALL', np.where(S.mcol5.isin(['blue', 'red']), 'PUT', None))
+    comp = (S.sq5_run >= 3) & S.side.notna() & (S.gap_atr <= 1.0)
+    coil = lambda sq, fr: sq.isin(['orange', 'red', 'black']) | (fr <= 2)
+    def turn(m, aq, rd):
+        return np.where(S.side == 'CALL', (m == 'yellow') | ((m == 'aqua') & (aq <= 2)), (m == 'blue') | ((m == 'red') & (rd <= 2)))
+    c_both = coil(S.sq15, S.fired15) & coil(S.sq1h, S.fired1h)
+    t_both = pd.Series(turn(S.mcol15, S.aqua15, S.red15), index=S.index) & pd.Series(turn(S.mcol1h, S.aqua1h, S.red1h), index=S.index)
+    S['c1'] = comp & c_both; S['c2'] = comp & t_both; S['c3'] = comp & c_both & t_both
+    return S
+def mtf_scan(now):
+    """...c1 / c2 / c3: at every 5-min bar close 06:45-10:00 PT, enter the tickers that meet each combination (max 5 per day per combination, once per ticker per day)."""
+    t_end = pd.Timestamp(now.astimezone(ET).replace(second=0, microsecond=0, minute=(now.astimezone(ET).minute // 5) * 5))
+    g = spy_gap(); gq = spy_gap('QQQ')
+    S = mtf_signals(mtf_states(t_end))
+    if not S.empty:
+        ML = f'{OUT}/mtf_states_{today}.csv'
+        S.assign(scan=now.strftime('%H:%M')).to_csv(ML, mode='a', header=not os.path.exists(ML), index=False)
+    rows = []
+    for c in ('c1', 'c2', 'c3'):
+        fam = [vn for vn in MTFS if VARIANTS[vn]['mtf'] == c and day_ok(VARIANTS[vn], g, gq)]
+        if not fam or S.empty: continue
+        held = {p['ticker'] for p in pos if p['day'] == str(today) and any(VARIANTS.get(k, {}).get('mtf') == c for k in p.get('vars', {}))}
+        room = 5 - len(held)
+        C = S[S[c] & ~S.ticker.isin(held)].sort_values(['sq5_run', 'ticker'], ascending=[False, True]).head(max(0, room))
+        for r in C.itertuples():
+            if r.ticker not in HVC: HVC[r.ticker] = (hv20(r.ticker), atr10(r.ticker))
+            hv, a10 = HVC[r.ticker]
+            for kind, o in pick_contracts(r.ticker, r.side, r.close, today):
+                bid, ask = o.bid or 0, o.ask or 0; mid = (bid + ask) / 2 if ask else np.nan
+                spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
+                ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
+                why = f'taken (MTF {c})' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
+                rec = dict(day=str(today), ticker=r.ticker, side=r.side, chk=int(r.sq5_run), kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta,
+                           bid=bid, ask=ask, spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why, spy_gap=round(g, 3) if g == g else None,
+                           entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
+                           stock_entry=float(r.close), atr10=a10, scan=now.strftime('%H:%M'), combo=c, qqq_gap=round(gq, 3) if gq == gq else None)
+                rows.append(rec); print(' MTF', c, r.ticker, r.side, kind, f'spread {spr:.1f}% IV {iv:.2f} HV {hv:.2f} ->', why, flush=True)
+                if ok and not TEST_MODE: pos.append(dict(rec, status='open', vars=entry_vars(fam, mid, bid, ask)))
+    print('mtf scan', now.strftime('%H:%M PT'), {c: (int(S[c].sum()) if not S.empty else 0) for c in ('c1', 'c2', 'c3')}, flush=True)
+    MP = f'{OUT}/mtf_picks_{today}.csv'
+    if rows: pd.DataFrame(rows).to_csv(MP, mode='a', header=not os.path.exists(MP), index=False)
+    save()
+
 HVC = {}
 def fast_scan(now):
     """f twins: at every 5-min bar close 06:45-10:00 PT, enter each ticker in the 5-min checklist top 5 that the f family has not entered today."""
@@ -639,7 +722,7 @@ while True:
         do_picks(); continue
     if now.time() >= dt.time(6, 35): check(now)
     if dt.time(6, 45) <= now.time() <= dt.time(10, 1) and now.strftime('%H:%M') not in FAST_DONE:
-        FAST_DONE.add(now.strftime('%H:%M')); fast_scan(now)
+        FAST_DONE.add(now.strftime('%H:%M')); fast_scan(now); mtf_scan(now)
     if dt.time(7, 15) <= now.time() <= dt.time(10, 1) and now.minute % 15 == 0 and now.strftime('%H:%M') not in DONE_SCANS and os.path.exists(PICKS):
         DONE_SCANS.add(now.strftime('%H:%M')); late_scan(now)
     if os.path.exists(PICKS) and now.time() > dt.time(10, 5) and not any(p['status'] == 'open' for p in pos): break

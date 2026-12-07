@@ -30,23 +30,24 @@ STARTED = {'': '2026-11-24', 'P8': '2026-12-01', 'P9': '2026-12-02', 'P10': '202
 
 
 def base(t):
-    b = t
+    b = t[:-2] if (t[-2:-1] == 'c' and t[-1:].isdigit()) else t
     while b and b[-1] in 'wfgm' and b not in ('P',): b = b[:-1]
     return b
 
 
 def describe(t, c):
-    entry = 'late scan 07:15-09:30 (2 new / scan)' if c.get('late') else '5-min rescans 06:45-10:00' if c.get('fast') else \
+    entry = 'MTF ' + c['mtf'] + ': 5-min squeeze, 15m / 1H confirm' if c.get('mtf') else 'late scan 07:15-09:30 (2 new / scan)' if c.get('late') else '5-min rescans 06:45-10:00' if c.get('fast') else \
             '07:00 + 15-min rescans to 10:00' if c.get('window') else '07:00 picks'
     exe = 'buy mid, sell at ask' if c.get('sell_at_ask') else 'buy mid, sell mid' if (c.get('limit_only') and c.get('buy_frac') == 0 and c.get('sell_frac') == 0) else \
           'limits mid +/- 1/4' if c.get('limit_only') else 'buy mid + 1/4, sell bid'
     day = 'SPY & QQQ gap 0.5-5 % only' if c.get('daywin') else 'skips SPY gap >= 1 %' if c.get('gapskip') else 'every day'
     b = base(t); suf = t[len(b):]
-    start = max([STARTED.get(b, STARTED[''])] + [STARTED[s] for s in suf])
+    start = max([STARTED.get(b, STARTED[''])] + [STARTED.get(s, '2026-12-08') for s in suf])
     return dict(strategy=t, family=b, entry=entry, execution=exe, day_filter=day, exits=BASE_EXIT.get(b, ''), started=start)
 
 
 def original_of(t):
+    if t[-2:-1] == 'c' and t[-1:].isdigit(): return t[:-2], 'c' + t[-1] + ': 5-min squeeze + 15m / 1H confirm'
     if t in ('P8', 'P9', 'P10'): return 'P0', 'order handling'
     if t[-1:] == 'w': return t[:-1], 'w: entries until 10:00'
     if t[-1:] == 'f': return t[:-1], 'f: 5-min entries'

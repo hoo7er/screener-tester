@@ -2423,3 +2423,18 @@ Checked: the real indicator code ran on synthetic 5-min data (~16 s per rescan o
 The earlier mock tests (P0 / P7-P10 / P7m) give identical outputs.
 Context stated before any data (from the 2026-11-19 history tests): the same indicators on 5-min bars fired at the same median time and caught ~0.1-0.2 % more of the move, with direction no better (0 of 6 passed).
 The forward twin pair (f vs original, on the same days) is the deciding comparison. Report per pair: trades / day, mean ret per trade, total ret per day, and the move from the open to entry ('lateness').
+
+## Registration 2026-12-07 (PT) -- PAPER '...c1 / c2 / c3': MULTI-TIMEFRAME entries (5-min first, 15-min + 1H "barely forming" confirm) (user: "for entry, i want the 5 min timeframe looked at first, then the 15min and 1h to confirm that a move is potentially arising ... the 15min and 1hr trends are barely forming ... find the right combinations of signals"; then "our strategies with the most failures, i would like this entry implemented onto them"; frozen before their first live entries)
+**Scan:** at every 5-min bar close from 06:45 to 10:00 PT, all 49 tickers, CLOSED bars only (the 15-min and 1H bars still forming are excluded).
+**5-min first:** squeeze ON (orange / red) on each of the last 3 closed bars, AND 5-min momentum turning. CALL = yellow or aqua; PUT = blue or red. That momentum sets the side.
+**15-min and 1H, last closed bar of each:**
+- coiled = dot orange / red / black, or fired <= 2 bars ago;
+- turning = CALL: yellow, or aqua for <= 2 bars; PUT: blue, or red for <= 2 bars.
+**Combinations:** c1 = 5-min + both coiled; c2 = 5-min + both turning; c3 = 5-min + both coiled AND turning. Also gap <= 1 ATR.
+**Entry:** at that 5-min close; one entry per ticker per day and at most 5 tickers per day per combination (first come; ties: longer 5-min squeeze). Contract filters (spread <= 8 %, IV < HV20) as everywhere.
+**Rule sets:** each combination runs with the execution / exits / day filter of P0, P10, P4 and P5: 12 rule sets, P0c1 ... P5c3.
+P4 and P5 were added because they had the most losing trades so far: 4 / 4 each, a tiny sample, and P5's is partly an outage artifact. That makes 100 rule sets. Originals unchanged.
+**Logging:** every scan's per-ticker states go to `mtf_states_<day>.csv` (paper-data). That is for describing other combinations later; any new combination needs its own registration before it is scored.
+**Checked:** planted states (each rule edge: run < 3, fired 2 vs 5 bars ago, 1H aqua for 3 bars = established, side mismatch, gap filter). The real indicator code ran on synthetic 5-min data (~17 s per rescan of 49 tickers).
+A simulated clock confirmed the 5-per-day cap, once per ticker, no entry via the 07:00 picks, and that P5c* trade gap days. The earlier mock tests give identical outputs.
+**Context stated before any data:** H17 (forward, shares) already tests a related idea (a 5-min compression at a level with the 1H bias). The decisive comparison is c1 / c2 / c3 vs P0 / P10 / P4 / P5 on the same days.
