@@ -2399,3 +2399,15 @@ Dec 7 picks were logged but NOT entered ('started too late', by design). Paper d
 **Outage artifacts (bookkeeping, not rule results):** the Dec 2 late-scan positions were closed only on Dec 7 at 07:54 PT, after 5 days without a session.
 P6 CRWV PUT ATM +50.2 % / d30 +60.7 % ('left open overnight'). P6m RKLB PUT -8.0 % / -8.8 % (its Dec 2 ask limit filled). P6m CRWV was still closing at the next check.
 These rows measure the outage, not P6 / P6m. The daily run should report them separately, or flag them, when it scores the paper bench.
+
+## Registration 2026-12-07 (PT) -- PAPER '...w' TWINS: entries until 10:00 PT (user: "i would like all strategies to look and execute trades to their likeliness and stop entries at 10am"; twins as before; frozen before their first live day, 2026-12-08)
+Every rule set that enters at 07:00 PT gets a twin, 28 in all: P0w-P5w, P7w-P10w, P1mw-P5mw, P7mw, and the g twins' w versions. That makes 60 rule sets.
+- At 07:00 PT the twin takes the same top-5 picks as its original. If the session starts after 07:15, the twin still enters the current top 5 until 10:00; the originals do not.
+- At every 15-min bar close from 07:15 to 10:00 PT the twin enters each ticker in the current v2 top 5 that the w family has not entered that day. A 07:00 pick rejected then (e.g. spread > 8 %) is re-checked at each scan.
+- The twin uses the same contract filters (spread <= 8 %, IV < HV20, its own day filter), the same execution and the same exits as its original. No entries after 10:00 PT; exits unchanged.
+- The originals are unchanged: they enter at 07:00 only. P6 keeps its frozen late scan (07:15-09:30, at most 2 new tickers not picked that day).
+The late scan now runs to 10:00 for the twins only; the session's idle break moved from 09:35 to 10:05, which changes no entry or exit.
+Checked on a simulated clock: at 07:00, originals + twins enter; at 07:30, P6 takes 2 new names and the twins all new names; at 09:45 the twins only; at 10:15 none; a 07:53 start lets the twins only enter.
+The earlier mock tests (P0 / P7-P10 / P7m) give identical outputs.
+Context stated before any data: forward top-5 right-first so far falls with later entry (07:00 31 %, 08:00 22 %, 09:00 18 %), so later entries are not expected to help. The twins measure that directly.
+H19 uses only picks logged by 07:15 PT (later-start picks files are excluded, as registered: the 07:00 entry).
