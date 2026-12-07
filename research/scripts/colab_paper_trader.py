@@ -18,6 +18,11 @@
 #   The originals P0-P9 keep running unchanged so their records are not mixed; P0's mid/ask twin is P10. P6m's late-scan entries also wait for the ask to reach the mid (15 min).
 # ...g twins (added 2026-12-02, user's day rule: 'sit out the whole day when SPY or QQQ opens under 0.5 % or over 5 %'): every rule set that skips SPY-gap days (>= 1 %) gets a twin
 #   that instead enters ONLY when BOTH SPY and QQQ open 0.5-5 % (either direction) from their prior close; a missing SPY / QQQ quote = no entry. Originals unchanged.
+# PROFIT LOCK + STALE CLOSE (added 2026-12-07, user: 'sell immediately at that profit ... update that to all strategies so they dont keep on contracts; we dont let theta reduce our unrealized gains'):
+#   EVERY rule set (all P's and every twin) now sells at the BID at the first 5-min check where the bid is >= +15 % over its entry (PROFIT_LOCK), including the hold-while-the-trend-fires sets and the
+#   sell-at-the-ask sets (no more waiting for a momentum fade or for the bid to reach the ask). Anything still open past its max hold (same-day sets on a later date, day-2 sets on the third trading day: the
+#   trader did not run at the close) is sold at the bid at the first check, labelled 'left open overnight (stale close at the bid)' so paper_bench keeps it out of the averages as an outage row.
+#   Earlier rows keep the rules they were run under; results before and after this date are not comparable for the hold / ask sets.
 # ...w twins (added 2026-12-07, user: 'all strategies look and execute trades to their likeliness and stop entries at 10am'): every rule set that enters at 07:00 PT gets a twin
 #   that also enters LATER, until 10:00 PT: the 07:00 top 5 as usual (or the current top 5 if the session starts after 07:15), then at every 15-min bar close 07:15-10:00 PT
 #   each ticker in the current v2 top 5 that this twin family has not entered today (same contract rules: spread <= 8 %, IV < HV20, its day filter; same exits / execution).
@@ -432,6 +437,7 @@ pos = json.load(open(POS)) if os.path.exists(POS) else []
 for p in pos:                                   # positions saved by the older single-rule version
     if 'vars' not in p: p['vars'] = {} if p.get('status') != 'open' else {list(VARIANTS)[0]: dict(status='open', held=False)}
 def save(): json.dump(pos, open(POS, 'w'), default=str)
+PROFIT_LOCK = 0.15      # sell at the bid once the bid is this far over entry (all rule sets, 2026-12-07)
 def close_var(p, vn, px, why, now):
     v = p['vars'][vn]; e0 = v.get('entry_px', p['entry_px']); v.update(status='closed', exit_px=px, exit_pt=now.strftime('%Y-%m-%d %H:%M PT'), exit_reason=why, ret_pct=round((px / e0 - 1) * 100, 2))
     row = {k: p[k] for k in ('day', 'ticker', 'side', 'chk', 'kind', 'symbol', 'exp', 'strike', 'delta', 'bid', 'ask', 'spread_pct', 'iv', 'hv20', 'entry_px', 'entry_pt', 'spy_gap')}
@@ -533,6 +539,10 @@ def check(now):
                     if ask and ask <= v['buy_lim']: v.update(status='open', entry_fill_pt=now.strftime('%Y-%m-%d %H:%M PT')); print('BUY FILLED', vn[:2], p['ticker'], p['kind'], v['buy_lim'], flush=True); continue
                     if now.strftime('%Y-%m-%d %H:%M') >= v['buy_until']: no_fill(p, vn, 'entry limit not filled in 15 min', now)
                     continue
+                if (cfg['sameday'] and bd > 0) or bd >= 2:       # stale: past its max hold (the trader missed the close) -> straight to the bid, never wait at the ask
+                    if bid: close_var(p, vn, bid, 'left open overnight (stale close at the bid)', now); continue
+                if PROFIT_LOCK and bid and bid >= (1 + PROFIT_LOCK) * e0:   # profit lock: take +15 % at the bid now, do not let theta eat it (all rule sets)
+                    close_var(p, vn, bid, f'profit lock +{int(PROFIT_LOCK * 100)}% at the bid', now); continue
                 if v.get('ask_lim'):                             # P10 sell limit at the ask placed at an earlier check
                     posted = dt.datetime.strptime(v['ask_posted'], '%Y-%m-%d %H:%M').replace(tzinfo=PT)
                     late = posted.date() < now.date() or posted.time() >= dt.time(12, 45) or now.time() >= dt.time(12, 45)
