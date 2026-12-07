@@ -2411,3 +2411,15 @@ Checked on a simulated clock: at 07:00, originals + twins enter; at 07:30, P6 ta
 The earlier mock tests (P0 / P7-P10 / P7m) give identical outputs.
 Context stated before any data: forward top-5 right-first so far falls with later entry (07:00 31 %, 08:00 22 %, 09:00 18 %), so later entries are not expected to help. The twins measure that directly.
 H19 uses only picks logged by 07:15 PT (later-start picks files are excluded, as registered: the 07:00 entry).
+
+## Registration 2026-12-07 (PT) -- PAPER '...f' TWINS: FAST entries, checklist on 5-min bars rescanned every 5 min (user: "our entries and using the 15 min chart is what is making us lose on trades ... this has to change", "15 min is too slow for entries"; frozen before their first live day, 2026-12-08)
+Every 07:00 rule set gets a twin, 28 in all (originals, m twins, g twins: P0f-P5f, P7f-P10f, P1mf-P5mf, P7mf, P0gf ... P7mgf). That makes 88 rule sets.
+**Entry signal:** checklist v2 one timeframe faster.
+- The signal chart is 5-min (ribbon, momentum, squeeze / fire, compression; was 15-min), and the trend chart is 15-min (price vs ribbon, momentum; was 1H). The squeeze step stays 5-min.
+- Scored and ranked exactly like v2: >= 4 of 5, gap <= 1 ATR, opp, at most 2 per sector, top 5. Only CLOSED 5-min bars are used.
+**Scans:** at every 5-min bar close from 06:45 to 10:00 PT, the twin enters each ticker in that 5-min top 5 that the f family has not entered that day. A rejected contract (spread / IV) is re-checked at the next scan.
+Contract filters, day filter, execution and exits are the same as its original. No entries after 10:00 PT. The originals and all earlier twins are unchanged; f twins never enter through the 07:00 picks or the late scan.
+Checked: the real indicator code ran on synthetic 5-min data (~16 s per rescan of 49 tickers, inside the 5-min loop). On a simulated clock, f entries happen only through the fast scan and each ticker is entered once per day.
+The earlier mock tests (P0 / P7-P10 / P7m) give identical outputs.
+Context stated before any data (from the 2026-11-19 history tests): the same indicators on 5-min bars fired at the same median time and caught ~0.1-0.2 % more of the move, with direction no better (0 of 6 passed).
+The forward twin pair (f vs original, on the same days) is the deciding comparison. Report per pair: trades / day, mean ret per trade, total ret per day, and the move from the open to entry ('lateness').

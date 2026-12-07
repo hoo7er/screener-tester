@@ -22,6 +22,9 @@
 #   that also enters LATER, until 10:00 PT: the 07:00 top 5 as usual (or the current top 5 if the session starts after 07:15), then at every 15-min bar close 07:15-10:00 PT
 #   each ticker in the current v2 top 5 that this twin family has not entered today (same contract rules: spread <= 8 %, IV < HV20, its day filter; same exits / execution).
 #   No entries after 10:00 PT. Originals unchanged (07:00 only; P6 keeps its 07:15-09:30, 2-per-scan late scan).
+# ...f twins (added 2026-12-07, user: 'our entries and using the 15 min chart is what is making us lose ... this has to change'): every 07:00 rule set (originals, m, g) gets a twin
+#   whose ENTRY SIGNAL is the checklist one timeframe faster -- signal chart 5-min (was 15-min), trend chart 15-min (was 1H), squeeze step 5-min -- rescanned at EVERY 5-min bar
+#   close from 06:45 to 10:00 PT; it enters each ticker in that 5-min top 5 that the f family has not entered today (same contract filters, day filter, execution and exits).
 # If Colab disconnects and a position is left open, the next run sells it at the first check. Set TEST_MODE = True to see today's picks and contracts once (no positions).
 TEST_MODE = False
 import os, sys, json, time, math, datetime as dt
@@ -308,6 +311,47 @@ def v2_picks(today, t_end=None):
         if len(keep) == 5: break
     return S.loc[keep]
 
+def v2_picks_fast(today, t_end):
+    """Checklist v2 one timeframe faster (f twins): signal = 5-min bars (ribbon, momentum, squeeze / fire, compression), trend = 15-min bars (price vs ribbon, momentum),
+    squeeze step = 5-min; scored and ranked exactly like v2_picks (>= 4 of 5, gap <= 1 ATR, opp, max 2 per sector, top 5). t_end = the 5-min bar close (ET)."""
+    feats = []
+    for tk in TICKERS:
+        d5 = get_d5(tk)
+        if d5 is None or len(d5) < 2000: continue
+        d5 = d5[d5.index < t_end - pd.Timedelta(minutes=5) + pd.Timedelta(seconds=1)]          # bars that have CLOSED by t_end
+        d15 = d5.resample('15min').agg({'Open': 'first', 'High': 'max', 'Low': 'min', 'Close': 'last', 'Volume': 'sum'}).dropna(subset=['Close'])
+        day, atr_s, sma_s = core.daily_from_15m(d15)
+        a = core.build_tf(d5, 5, FAR); b = core.build_tf(d15, 15, FAR)
+        if a is None or b is None: continue
+        r = a.iloc[-1]
+        if r.end != t_end: continue
+        bb = b[b.end <= t_end].iloc[-1]
+        dd = t_end.normalize(); atr = atr_s.get(dd, np.nan); sma = sma_s.get(dd, np.nan)
+        prev_close = day.Close[day.index < dd].iloc[-1] if (day.index < dd).any() else np.nan
+        gap_atr = abs(d5[d5.index.normalize() == dd].Open.iloc[0] / prev_close - 1) * 100 / atr if atr == atr else np.nan
+        fr = int(r.sq in ('orange', 'red') or (r.fired <= 4 and r.tight >= 4))
+        c = int(bb.pxv in ('above', 'inside')) + int(bb.mcol == 'yellow') + int(r.rib == 'lime') + int(r.mcol == 'aqua') + fr
+        p = int(bb.pxv in ('below', 'inside')) + int(bb.mcol == 'blue') + int(r.rib == 'red') + int(r.mcol == 'red') + fr
+        side = 'CALL' if (c >= 4 and c > p) else 'PUT' if (p >= 4 and p > c) else None
+        dirn = 1 if side == 'CALL' else -1; e = dirn * (r.close / sma - 1) * 100 if sma == sma else np.nan
+        ext = 0 if e != e else 15 if e <= atr else 8 if e <= 2 * atr else 0
+        comp = {'orange': 25, 'red': 20, 'black': 10}.get(r.sq, 0)
+        fire = 0 if not (r.fired == r.fired and r.tight >= 4) else 25 if r.fired <= 2 else 20 if r.fired <= 4 else 10 if r.fired <= 8 else 0
+        chk = max(c, p); mv = r.mcol == ('aqua' if dirn > 0 else 'red')
+        feats.append(dict(ticker=tk, side=side, chk=chk, c=c, p=p, close=r.close, atr=atr, gap_atr=gap_atr, comp=max(comp, fire), mv=mv, ext=ext))
+    F = pd.DataFrame(feats)
+    if F.empty: return F
+    F['atr_rank'] = F.atr.rank(pct=True).fillna(0.5)
+    F['opp'] = np.column_stack([F.chk / 5, F.comp / 25, F.mv.astype(float), F.ext / 15, F.atr_rank]) @ core.CUR_W
+    S = F[F.side.notna() & (F.gap_atr <= 1.0)].sort_values(['chk', 'opp', 'ticker'], ascending=[False, False, True])
+    keep, cnt = [], {}
+    for i, rr in S.iterrows():
+        s_ = SEC.get(rr.ticker, rr.ticker); s_ = rr.ticker if (not isinstance(s_, str) or s_ in ('', 'Unknown')) else s_
+        if cnt.get(s_, 0) >= 2: continue
+        cnt[s_] = cnt.get(s_, 0) + 1; keep.append(i)
+        if len(keep) == 5: break
+    return S.loc[keep]
+
 def hv20(tk):
     d5 = q_hist5(tk, 45)
     if d5 is None: return np.nan
@@ -350,6 +394,11 @@ for _k in [k for k, v in list(VARIANTS.items()) if v.get('gapskip')]:
 for _k in [k for k, v in list(VARIANTS.items()) if not v.get('late')]:
     _t, _r = _k.split(' ', 1); _r = _r[2:] if _r.startswith('= ') else _r
     VARIANTS[_t + 'w = ' + _r + ' | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)'] = dict(VARIANTS[_k], window=True)
+# ...f twins: 5-min entry signal, rescanned every 5 min 06:45-10:00 PT (frozen 2026-12-07, before their first live day)
+for _k in [k for k, v in list(VARIANTS.items()) if not v.get('late') and not v.get('window')]:
+    _t, _r = _k.split(' ', 1); _r = _r[2:] if _r.startswith('= ') else _r
+    VARIANTS[_t + 'f = ' + _r + ' | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT'] = dict(VARIANTS[_k], fast=True)
+FASTS = [k for k, v in VARIANTS.items() if v.get('fast')]
 WINS = [k for k, v in VARIANTS.items() if v.get('window')]
 WIN_END = dt.time(10, 0)
 def entry_vars(vns, mid, bid, ask):
@@ -431,7 +480,7 @@ def do_picks():
             vars_ = {vn: (dict(status='pending', held=False, buy_lim=round(mid + cfg.get('buy_frac', 0.25) * (ask - bid), 4), buy_until=(dt.datetime.now(PT) + dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M'),
                                **({'entry_px': round(mid + cfg['buy_frac'] * (ask - bid), 4)} if 'buy_frac' in cfg else {}))
                           if cfg.get('limit_only') else dict(status='open', held=False))
-                     for vn, cfg in VARIANTS.items() if not cfg.get('late') and day_ok(cfg, g, gq) and (not late or (cfg.get('window') and not wlate))} if ok else {}
+                     for vn, cfg in VARIANTS.items() if not cfg.get('late') and not cfg.get('fast') and day_ok(cfg, g, gq) and (not late or (cfg.get('window') and not wlate))} if ok else {}
             if ok and late and not vars_: ok, why = False, 'started too late (after 07:15 PT), not entered'
             elif ok and not vars_: ok, why = False, f'day filters (SPY {g:+.2f}%, QQQ {gq:+.2f}%)'
             elif ok and late: why = f'started {dt.datetime.now(PT):%H:%M} PT: taken by the ...w twins only'
@@ -553,14 +602,44 @@ def late_scan(now):
     if rows: pd.DataFrame(rows).to_csv(LP, mode='a', header=not os.path.exists(LP), index=False)
     save()
 
+HVC = {}
+def fast_scan(now):
+    """f twins: at every 5-min bar close 06:45-10:00 PT, enter each ticker in the 5-min checklist top 5 that the f family has not entered today."""
+    t_end = pd.Timestamp(now.astimezone(ET).replace(second=0, microsecond=0, minute=(now.astimezone(ET).minute // 5) * 5))
+    g = spy_gap(); gq = spy_gap('QQQ'); fv = [vn for vn in FASTS if day_ok(VARIANTS[vn], g, gq)]
+    if not fv: print('fast scan', now.strftime('%H:%M'), f': day filters (SPY {g:+.2f}%, QQQ {gq:+.2f}%), no f entries', flush=True); return
+    PA = v2_picks_fast(today, t_end)
+    held = {p['ticker'] for p in pos if p['day'] == str(today) and any(VARIANTS.get(k, {}).get('fast') for k in p.get('vars', {}))}
+    PF = PA[~PA.ticker.isin(held)] if not PA.empty else PA
+    print('fast scan', now.strftime('%H:%M PT'), '5-min top 5:', [] if PA.empty else list(zip(PA.ticker, PA.side)), '| new:', [] if PF.empty else list(PF.ticker), flush=True); rows = []
+    for r in (PF.itertuples() if not PF.empty else []):
+        if r.ticker not in HVC: HVC[r.ticker] = (hv20(r.ticker), atr10(r.ticker))
+        hv, a10 = HVC[r.ticker]
+        for kind, o in pick_contracts(r.ticker, r.side, r.close, today):
+            bid, ask = o.bid or 0, o.ask or 0; mid = (bid + ask) / 2 if ask else np.nan
+            spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
+            ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
+            why = f'taken (fast 5-min scan: {len(fv)} f rule sets)' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
+            rec = dict(day=str(today), ticker=r.ticker, side=r.side, chk=r.chk, kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta,
+                       bid=bid, ask=ask, spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why, spy_gap=round(g, 3) if g == g else None,
+                       entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
+                       stock_entry=float(r.close), atr10=a10, scan=now.strftime('%H:%M'), qqq_gap=round(gq, 3) if gq == gq else None)
+            rows.append(rec); print(' ', r.ticker, r.side, kind, o.symbol, f'spread {spr:.1f}% IV {iv:.2f} HV {hv:.2f} ->', why, flush=True)
+            if ok and not TEST_MODE: pos.append(dict(rec, status='open', vars=entry_vars(fv, mid, bid, ask)))
+    FP = f'{OUT}/fast_picks_{today}.csv'
+    if rows: pd.DataFrame(rows).to_csv(FP, mode='a', header=not os.path.exists(FP), index=False)
+    save()
+
 # ---------- main loop: every 5 minutes from the open (06:30 PT) to 13:05 PT; picks at 07:00 PT ----------
-QLOG = f'{OUT}/quotes_{today}.csv'; DONE_SCANS = set()
+QLOG = f'{OUT}/quotes_{today}.csv'; DONE_SCANS = set(); FAST_DONE = set()
 while True:
     now = dt.datetime.now(PT)
     if now.time() >= dt.time(13, 5): break
     if not os.path.exists(PICKS) and now.time() >= dt.time(7, 0, 40):
         do_picks(); continue
     if now.time() >= dt.time(6, 35): check(now)
+    if dt.time(6, 45) <= now.time() <= dt.time(10, 1) and now.strftime('%H:%M') not in FAST_DONE:
+        FAST_DONE.add(now.strftime('%H:%M')); fast_scan(now)
     if dt.time(7, 15) <= now.time() <= dt.time(10, 1) and now.minute % 15 == 0 and now.strftime('%H:%M') not in DONE_SCANS and os.path.exists(PICKS):
         DONE_SCANS.add(now.strftime('%H:%M')); late_scan(now)
     if os.path.exists(PICKS) and now.time() > dt.time(10, 5) and not any(p['status'] == 'open' for p in pos): break
