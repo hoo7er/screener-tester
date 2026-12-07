@@ -108,15 +108,15 @@ date,category,stream,n,P1_right,P1_wrong,P1_net_per_signal,P2_scored,P2_pending,
 2026-12-03,shares net %,H16 pullback limit (filled),1,,,,,,,,,HPE-C,1.4479484372421358,100.0,True
 2026-12-03,shares net %,H17 compression at a level,5,,,,,,,,,INTC-L MRK-L SPCX-L RKLB-L XOM-S,1.075051462737925,80.0,False
 2026-12-03,shares net %,OLD top 5 (descriptive),5,,,,,,,,,C-P UBER-P MS-P GILD-P CRWV-P,-0.14073826669649953,20.0,False
-2026-12-04,direction,H11 GV-B M1 + VT,18,16.0,2.0,0.7777777777777778,0.0,18.0,0.0,0.0,,ANET-P APH-P ARM-P BE-P CRWV-P GLW-P HPE-P INTC-P KLAC-P LRCX-P MRVL-P NBIS-P NVDA-P NXPI-P ORCL-P QCOM-P SMCI-P VRT-P,,,False
-2026-12-04,direction,H13 checklist v2 (>= 4 of 5),5,3.0,2.0,0.2,0.0,5.0,0.0,0.0,,COHR-P BE-P MRVL-P RKLB-P NFLX-C,,,False
-2026-12-04,direction,H13b checklist v2 exact (5m squeeze),5,3.0,2.0,0.2,0.0,5.0,0.0,0.0,,RKLB-P HPE-P PLTR-P BE-P NFLX-C,,,False
-2026-12-04,direction,H14 v2 step 3 x2 (>= 5 of 6),5,3.0,2.0,0.2,0.0,5.0,0.0,0.0,,COHR-P BE-P MRVL-P RKLB-P NFLX-C,,,False
-2026-12-04,direction,H7 top5 not moved > +0.5 %,2,2.0,0.0,1.0,0.0,2.0,0.0,0.0,,BE-P MRVL-P,,,True
-2026-12-04,direction,H8 top5 1H orange/red,3,2.0,0.0,0.6666666666666666,0.0,3.0,0.0,0.0,,SPCX-P BE-P SMCI-P,,,False
+2026-12-04,direction,H11 GV-B M1 + VT,18,16.0,2.0,0.7777777777777778,18.0,0.0,0.0,18.0,-1.0,ANET-P APH-P ARM-P BE-P CRWV-P GLW-P HPE-P INTC-P KLAC-P LRCX-P MRVL-P NBIS-P NVDA-P NXPI-P ORCL-P QCOM-P SMCI-P VRT-P,,,False
+2026-12-04,direction,H13 checklist v2 (>= 4 of 5),5,3.0,2.0,0.2,5.0,0.0,3.0,2.0,0.2,COHR-P BE-P MRVL-P RKLB-P NFLX-C,,,False
+2026-12-04,direction,H13b checklist v2 exact (5m squeeze),5,3.0,2.0,0.2,5.0,0.0,4.0,1.0,0.6,RKLB-P HPE-P PLTR-P BE-P NFLX-C,,,False
+2026-12-04,direction,H14 v2 step 3 x2 (>= 5 of 6),5,3.0,2.0,0.2,5.0,0.0,3.0,2.0,0.2,COHR-P BE-P MRVL-P RKLB-P NFLX-C,,,False
+2026-12-04,direction,H7 top5 not moved > +0.5 %,2,2.0,0.0,1.0,2.0,0.0,2.0,0.0,1.0,BE-P MRVL-P,,,True
+2026-12-04,direction,H8 top5 1H orange/red,3,2.0,0.0,0.6666666666666666,3.0,0.0,3.0,0.0,1.0,SPCX-P BE-P SMCI-P,,,False
 2026-12-04,direction,H9 SPY against the gap (+/-0.5 %),1,0.0,1.0,-1.0,0.0,1.0,0.0,0.0,,SPY-L gap -0.67% 13:00 -0.82%,,,False
-2026-12-04,direction,OLD top5 (all),5,3.0,0.0,0.6,0.0,5.0,0.0,0.0,,SPCX-P BE-P MRVL-P SMCI-P TJX-C,,,False
-2026-12-04,direction,random same-side control,5,3.0,0.0,0.6,0.0,5.0,0.0,0.0,,ADBE-P GILD-P PLTR-P TJX-C MSTR-P,,,False
+2026-12-04,direction,OLD top5 (all),5,3.0,0.0,0.6,5.0,0.0,4.0,1.0,0.6,SPCX-P BE-P MRVL-P SMCI-P TJX-C,,,False
+2026-12-04,direction,random same-side control,5,3.0,0.0,0.6,5.0,0.0,3.0,1.0,0.4,ADBE-P GILD-P PLTR-P TJX-C MSTR-P,,,False
 2026-12-04,direction (options flow),F1 options flow (P1 day after),20,9.0,9.0,0.0,,,,,,MSTR-L COIN-L NFLX-L IBM-L NBIS-L KLAC-L CSCO-L NVDA-L CRM-L MRVL-L BA-S NKE-S CRWD-S ABBV-S ACN-S ARM-S RKLB-S TJX-S QCOM-S NXPI-S,,,False
 2026-12-04,direction (options flow),F3 options flow (P1 day after),20,13.0,5.0,0.4,,,,,,MSTR-S CRWD-S CRM-S SMCI-S ARM-S COIN-S NBIS-S MRVL-S NKE-S MS-S CSCO-L ANET-L IBM-L BE-L ADBE-L ORCL-L RKLB-L BKNG-L SPCX-L VRT-L,,,True
 2026-12-04,shares net %,H14 picks (descriptive),5,,,,,,,,,COHR-P BE-P MRVL-P RKLB-P NFLX-C,0.003823069592266992,60.0,False
@@ -124,3 +124,38 @@ date,category,stream,n,P1_right,P1_wrong,P1_net_per_signal,P2_scored,P2_pending,
 2026-12-04,shares net %,H16 pullback limit (filled),3,,,,,,,,,COHR-P MRVL-P RKLB-P,0.5416836817582299,66.66666666666666,True
 2026-12-04,shares net %,H17 compression at a level,5,,,,,,,,,BA-S CRWD-L XOM-S IBM-L NOW-S,-0.16083916274705845,40.0,False
 2026-12-04,shares net %,OLD top 5 (descriptive),5,,,,,,,,,SPCX-P BE-P MRVL-P SMCI-P TJX-C,0.3608981002033007,80.0,False
+2026-12-07,direction,H11 GV-B M1 + VT,10,0.0,2.0,-0.2,0.0,10.0,0.0,0.0,,ARM-P BA-P BE-P GLW-P HPE-P INTC-P NVDA-P ORCL-P SMCI-P VRT-P,,,False
+2026-12-07,direction,H13 checklist v2 (>= 4 of 5),5,2.0,2.0,0.0,0.0,5.0,0.0,0.0,,NXPI-P XOM-C MRVL-P MRNA-P RKLB-P,,,False
+2026-12-07,direction,H13b checklist v2 exact (5m squeeze),5,2.0,1.0,0.2,0.0,5.0,0.0,0.0,,CRWD-P NXPI-P XOM-C COIN-C GOOG-C,,,False
+2026-12-07,direction,H14 v2 step 3 x2 (>= 5 of 6),5,3.0,0.0,0.6,0.0,5.0,0.0,0.0,,NXPI-P XOM-C AMZN-C MSTR-C COIN-C,,,False
+2026-12-07,direction,H7 top5 not moved > +0.5 %,2,0.0,2.0,-1.0,0.0,2.0,0.0,0.0,,MRVL-P RKLB-P,,,False
+2026-12-07,direction,H8 top5 1H orange/red,1,1.0,0.0,1.0,0.0,1.0,0.0,0.0,,QCOM-P,,,True
+2026-12-07,direction,H9 SPY against the gap (+/-0.5 %),1,0.0,1.0,-1.0,0.0,1.0,0.0,0.0,,SPY-L gap -0.45% 13:00 -0.53%,,,False
+2026-12-07,direction,OLD top5 (all),5,1.0,3.0,-0.4,0.0,5.0,0.0,0.0,,QCOM-P BE-P MRVL-P RKLB-P XOM-C,,,False
+2026-12-07,direction,random same-side control,5,0.0,1.0,-0.2,0.0,5.0,0.0,0.0,,CSCO-P MRNA-C XOM-C MCD-P SMCI-P,,,False
+2026-12-07,direction (options flow),F1 options flow (P1 day after),20,7.0,6.0,0.05,,,,,,COIN-L MSTR-L SMCI-L NVDA-L NFLX-L ORCL-L MRNA-L NBIS-L MRVL-L SPCX-L BA-S IBM-S MCD-S CRWD-S ACN-S MS-S ABBV-S RKLB-S NKE-S LRCX-S,,,True
+2026-12-07,direction (options flow),F3 options flow (P1 day after),20,7.0,7.0,0.0,,,,,,MSTR-S CSCO-S HOOD-S BKNG-S BE-S CRWV-S NVDA-S ORCL-S BA-S C-S NKE-L NBIS-L COHR-L NFLX-L MRK-L ACN-L GLW-L LRCX-L INTC-L GILD-L,,,False
+2026-12-07,paper option P&L,paper P0c1,1,,,,,,,,,ANET-ATM,-15.06,0.0,False
+2026-12-07,paper option P&L,paper P0f,8,,,,,,,,,APH-ATM CRWD-d30 MRVL-d30 CRWV-ATM CRWV-d30 NBIS-ATM LRCX-d30 MRVL-ATM,-3.79875,37.5,False
+2026-12-07,paper option P&L,paper P10c1,1,,,,,,,,,ANET-ATM,,0.0,False
+2026-12-07,paper option P&L,paper P10f,8,,,,,,,,,NBIS-ATM APH-ATM LRCX-d30 MRVL-ATM MRVL-d30 CRWV-ATM CRWV-d30 CRWD-d30,-19.94666666666667,0.0,False
+2026-12-07,paper option P&L,paper P1f,8,,,,,,,,,APH-ATM CRWD-d30 MRVL-d30 CRWV-ATM CRWV-d30 NBIS-ATM LRCX-d30 MRVL-ATM,-3.79875,37.5,False
+2026-12-07,paper option P&L,paper P1mf,8,,,,,,,,,NBIS-ATM APH-ATM LRCX-d30 MRVL-ATM MRVL-d30 CRWV-ATM CRWV-d30 CRWD-d30,-19.94666666666667,0.0,False
+2026-12-07,paper option P&L,paper P2f,8,,,,,,,,,APH-ATM CRWD-d30 MRVL-d30 CRWV-ATM CRWV-d30 NBIS-ATM LRCX-d30 MRVL-ATM,-3.1125,37.5,True
+2026-12-07,paper option P&L,paper P2mf,8,,,,,,,,,NBIS-ATM APH-ATM LRCX-d30 MRVL-ATM MRVL-d30 CRWV-ATM CRWV-d30 CRWD-d30,-19.94666666666667,0.0,False
+2026-12-07,paper option P&L,paper P3f,8,,,,,,,,,MRVL-d30 APH-ATM LRCX-d30 CRWD-d30 CRWV-ATM CRWV-d30 MRVL-ATM NBIS-ATM,-8.875,37.5,False
+2026-12-07,paper option P&L,paper P3mf,8,,,,,,,,,NBIS-ATM APH-ATM LRCX-d30 MRVL-ATM MRVL-d30 CRWD-d30 CRWV-ATM CRWV-d30,-25.34,0.0,False
+2026-12-07,paper option P&L,paper P4c1,1,,,,,,,,,ANET-ATM,-15.06,0.0,False
+2026-12-07,paper option P&L,paper P4f,7,,,,,,,,,APH-ATM CRWD-d30 MRVL-d30 CRWV-ATM CRWV-d30 NBIS-ATM LRCX-d30,-4.6571428571428575,28.57142857142857,False
+2026-12-07,paper option P&L,paper P4mf,8,,,,,,,,,NBIS-ATM APH-ATM LRCX-d30 MRVL-ATM MRVL-d30 CRWV-ATM CRWV-d30 CRWD-d30,-19.94666666666667,0.0,False
+2026-12-07,paper option P&L,paper P5f,6,,,,,,,,,MRVL-d30 CRWV-d30 CRWD-d30 APH-ATM CRWV-ATM LRCX-d30,-8.573333333333332,33.33333333333333,False
+2026-12-07,paper option P&L,paper P5mf,8,,,,,,,,,NBIS-ATM APH-ATM LRCX-d30 MRVL-ATM MRVL-d30 CRWV-ATM CRWV-d30 CRWD-d30,-19.94666666666667,0.0,False
+2026-12-07,paper option P&L,paper P7f,8,,,,,,,,,APH-ATM CRWD-d30 MRVL-d30 CRWV-ATM CRWV-d30 NBIS-ATM LRCX-d30 MRVL-ATM,-3.79875,37.5,False
+2026-12-07,paper option P&L,paper P7mf,8,,,,,,,,,NBIS-ATM APH-ATM LRCX-d30 MRVL-ATM MRVL-d30 CRWV-ATM CRWV-d30 CRWD-d30,-19.94666666666667,0.0,False
+2026-12-07,paper option P&L,paper P8f,8,,,,,,,,,NBIS-ATM APH-ATM LRCX-d30 MRVL-ATM MRVL-d30 CRWD-d30 CRWV-ATM CRWV-d30,-9.713333333333333,0.0,False
+2026-12-07,paper option P&L,paper P9f,8,,,,,,,,,NBIS-ATM APH-ATM LRCX-d30 MRVL-ATM MRVL-d30 CRWD-d30 CRWV-ATM CRWV-d30,-7.823333333333333,0.0,False
+2026-12-07,shares net %,H14 picks (descriptive),5,,,,,,,,,NXPI-P XOM-C AMZN-C MSTR-C COIN-C,0.5590427207583926,60.0,False
+2026-12-07,shares net %,H15 (H13 picks),5,,,,,,,,,NXPI-P XOM-C MRVL-P MRNA-P RKLB-P,-0.7847196698009162,20.0,False
+2026-12-07,shares net %,H16 pullback limit (filled),2,,,,,,,,,NXPI-P XOM-C,0.6992973066829445,50.0,True
+2026-12-07,shares net %,H17 compression at a level,5,,,,,,,,,C-S MRK-L COIN-S PLTR-S MSTR-S,-1.5013643732228474,0.0,False
+2026-12-07,shares net %,OLD top 5 (descriptive),5,,,,,,,,,QCOM-P BE-P MRVL-P RKLB-P XOM-C,-0.6399498286355942,20.0,False
