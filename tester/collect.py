@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from . import core, engine, labels, plan, quotes, report
+from . import core, engine, labels, plan, quotes, report, surge_quotes
 from .variants import VARIANTS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -179,6 +179,7 @@ def live():
     if flagged:
         print(new.sort_values("opp", ascending=False).head(10)[["ticker", "end", "dir", "opp", "variants"]].to_string(index=False))
     quotes.run(now, new if flagged else None)      # real option bid/ask for the new signals and re-quotes of earlier ones (never raises)
+    surge_quotes.run(now, bars)                    # real bid/ask + implied volatility on flat-price volume surges and ordinary moments (never raises)
 
 
 # ---------------- settle ----------------
