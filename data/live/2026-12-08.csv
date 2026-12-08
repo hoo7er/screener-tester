@@ -644,3 +644,10 @@ end,ticker,close,dir,setup,opp,sq,mcol,rib,rib_1h,fired,tight,run_dir,variants,l
 2026-12-08 13:00:00-05:00,ARM,152.045,1,False,53.775510204081634,black,yellow,lime,lime,38.0,7.0,0,"control_random,control_random_hiatr",8.0,2026-12-08 13:07:57.530090-05:00,schwab
 2026-12-08 13:00:00-05:00,GILD,171.425,-1,True,79.14965986394559,red,red,red,lime,43.0,1.0,2,"time_1130-1300,time_1300-1500,score_70,score_setup_70,exit_x4,exit_x8,exit_eod,exit_trail,exit_tpsl,exit_momturn,exit_ribflip,control_random",8.0,2026-12-08 13:07:57.530090-05:00,schwab
 2026-12-08 13:00:00-05:00,HPE,47.0087,1,False,59.21768707482993,green,aqua,lime,lime,12.0,7.0,14,"control_random,control_random_hiatr",8.0,2026-12-08 13:07:57.530090-05:00,schwab
+2026-12-08 13:15:00-05:00,AMZN,260.605,1,True,71.39455782312926,green,aqua,lime,lime,6.0,33.0,14,time_1300-1500,8.0,2026-12-08 13:22:59.841723-05:00,schwab
+2026-12-08 13:15:00-05:00,XOM,162.905,1,True,83.5374149659864,orange,aqua,lime,red,36.0,0.0,6,time_1300-1500,8.0,2026-12-08 13:22:59.841723-05:00,schwab
+2026-12-08 13:15:00-05:00,QCOM,156.85,1,True,88.43537414965988,orange,aqua,lime,lime,40.0,64.0,2,time_1300-1500,8.0,2026-12-08 13:22:59.841723-05:00,schwab
+2026-12-08 13:15:00-05:00,MS,168.12,1,True,85.57823129251702,orange,aqua,lime,lime,40.0,7.0,2,time_1300-1500,8.0,2026-12-08 13:22:59.841723-05:00,schwab
+2026-12-08 13:15:00-05:00,TJX,136.48,-1,True,70.17006802721089,black,red,red,red,46.0,0.0,4,time_1300-1500,8.0,2026-12-08 13:22:59.841723-05:00,schwab
+2026-12-08 13:15:00-05:00,APH,76.16,1,True,82.82312925170069,red,aqua,lime,lime,40.0,5.0,1,time_1300-1500,8.0,2026-12-08 13:22:59.841723-05:00,schwab
+2026-12-08 13:15:00-05:00,GILD,171.42,-1,True,79.14965986394559,red,red,red,lime,44.0,1.0,3,time_1300-1500,8.0,2026-12-08 13:22:59.841723-05:00,schwab
