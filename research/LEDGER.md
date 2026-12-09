@@ -2584,3 +2584,71 @@ No credential file was opened.
 **Automatic pull:** OK after a manual dispatch, the fourth run in a row. The scheduled research_pull and paper.yml runs are arriving hours late (GitHub schedule delays), so the daily run keeps dispatching the pull, and the paper trader missed its 07:00 PT entries on Dec 7 and Dec 8.
 **Next:** H18 GILD (Dec 3 signal) closes Dec 10; F1 / F3 Dec 8 signals score on Dec 9. H19 and the 07:00 originals need a paper session running before 07:00 PT. No PR (nothing at a decision point).
 Files: `research/results/2026-12-08_1440_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`, `research/WINNERS.md`, `research/results/winners_catalog.csv`, `research/data/paper_trades.csv`.
+
+## Run 2026-12-09 14:25 PT (daily forward run; scripts `top5_fwd_h8.py`, `h10_h11_fwd.py`, `h9_fwd.py`, `fwd_tally.py`, `schwab_spreads.py`, `checklist_v2_fwd.py`, `daily_winners.py`, `stock_fwd.py`, `pullback_fwd.py`, `compress_fwd.py`, `rsi2_fwd.py`, `implied_fwd.py`, `flow_fwd.py`; same arguments as Dec 3)
+**Data.** No research_pull run after 13:05 PT (the last scheduled one ran at 21:00 PT on Dec 8), so this run dispatched one at 14:23 PT; it succeeded in ~3.5 min: `schwab5_2026-12-09` (3,978 bars, 51 tickers, 06:30-12:55 PT), `schwab30_`, `daily_`, `options_flow/flow_2026-12-09` (19,274 contracts, 51 tickers).
+`assemble`: 51 Schwab 5-min days through Dec 9. Flow: Dec 2 from Drive (only copy), Dec 3-9 from the repo; one source per day. data/bars Dec 9 complete; data/live/runs.csv last scan 12:45 PT.
+Paper inputs from `paper-data` (`trades.csv` 922 rows, `picks_2026-12-09`). Cell-48 quotes, tradability logs and multi_entries_v2 re-downloaded from Drive, unchanged since Nov 24-25. All scripts ran without error.
+**Paper session ran on time today** (first commit 06:09 PT; 07:00 picks logged 07:04 PT; entries 06:48-09:51 PT), so Dec 9 is the first day the 07:00 originals and the f / c scans ran from their registered start.
+
+**Top-5 direction, forward (frozen; qualifying after 2026-11-18): 14 days, 70 signals. Too early, no conclusion.**
+| entry | subset | n | P1 right / wrong first [Wilson 95 % of right] | random right / wrong | P1 p | P2 right / wrong (n) | random P2 |
+|---|---|---|---|---|---|---|---|
+| 07:00 PT | all | 70 | 28.6 / 30.0 % [19-40] | 25.7 / 40.0 % | 0.10 | 43 / 42 % (65) | 45 / 42 % |
+| 08:00 PT | all | 70 | 24.3 / 32.9 % [16-36] | 28.6 / 22.9 % | 0.52 | 40 / 45 % (65) | 52 / 32 % |
+| 09:00 PT | all | 70 | 21.4 / 27.1 % [13-32] | 38.6 / 17.1 % | 0.93 | 37 / 45 % (65) | 52 / 32 % |
+| 07:00 PT | H7 | 31 | 32.3 / 32.3 % [19-50] | 25.9 / 38.9 % | 0.14 | 45 / 35 % (31) | 44 / 44 % |
+| 07:00 PT | H8 | 17 | 17.6 / 29.4 % [6-41] | 17.6 / 11.8 % | 0.63 | 33 / 53 % (15) | 44 / 25 % |
+Dec 9 (all CALL: SMCI, KLAC, NKE, BKNG, NFLX; every name already up 1.1-4.0 % from the open at 07:00): 1 right (SMCI) / 1 wrong (NFLX). H7: none (all moved > +0.5 %). H8 (BKNG, NFLX): 0 / 1. Random 1 / 3. P2 for Dec 9 is pending.
+
+**H13 / H14 / H13b (checklist v2; qualifying from 2026-11-23): 12 forward days. Too early, no conclusion (decision at 60 days, 48 to go).**
+- H13: 59 picks; P1 right 32.2 % [22-45] / wrong 25.4 %; edge vs baseline +15.2 pt (p 0.10); P2 edge +21.0 (n 54). Dec 9: COHR, SMCI, BKNG, NKE, MS CALL -> 2 right (COHR, SMCI) / 0 wrong.
+- H14: 52 picks; P1 right 36.5 % [25-50] / wrong 21.2 %; edge +32.2 pt (p 0.01); P2 edge +38.7 (n 47). Dec 9: same five -> 2 / 0.
+- H13b: 57 picks; P1 right 31.6 % [21-44] / wrong 19.3 %; edge +26.8 pt (p < 0.01); P2 edge +34.9 (n 52). Dec 9: KLAC, CRWV, BKNG, NBIS, NKE CALL -> 1 (NBIS) / 0.
+- H14 and H13b are below p 0.025 on 12 of 60 days. That is not a decision and not a pass.
+
+**H15-H18 shares.** All too early, no conclusion (53 days to the decision).
+- **H15** (v2 picks, VWAP-close exit): 7 days, 35 trades. Avg net -0.36 % (stress -0.41), win 29 %; random -0.21 %; per-day difference -0.15 pt (p 0.74). Dec 9: COHR +1.46 %, the other four VWAP-closed 07:30-09:00 PT (-0.24 to -0.78 %).
+  Descriptive, same rule: H14 picks +0.01 % (34 trades; control 0.00); OLD top 5 -0.36 % (control -0.40, per-day difference +0.04, p 0.40).
+- **H16** (pullback limit): 7 days, 35 picks, 16 filled (46 %), 17 with no order. Filled avg +0.54 % (stress +0.49), win 56 %, target 12.5 % / stop 25 %; per pick +0.24 %; control fills +0.32 %; per-day difference +0.45 pt (p 0.12). 16 of the >= 100 fills.
+  Dec 9: SMCI stopped -2.27 %, MS stopped -0.82 %, BKNG +0.39 % and NKE +0.42 % (12:45 close); COHR no order.
+- **H17** (compression at a level): 7 days, 35 trades. Avg +0.06 % (stress +0.01), win 49 %, target 31 % / stop 51 %; control +0.05 %; per-day difference +0.02 pt (p 0.46).
+  Dec 9: UBER, C target; KLAC, LRCX 12:45 close (+); AMZN stopped; avg +0.41 %.
+- H16 / H17: 0 pending days; newest Schwab 5-min bar is today.
+- **H18** (RSI(2)): 7 signal dates, 18 signals; 16 closed (all Dec 1), 2 pending (GILD LONG Dec 3 closes Dec 10; SHOP SHORT Dec 7). Closed: mean net +3.83 %, excess +1.63 pt, win 81 %. One signal date with closed trades, so no p yet; decision at the later of 60 signal dates and 100 trades. No new signals Dec 8-9.
+**H19** (realized vs implied): 2 qualifying days (Dec 2, Dec 9; Dec 9 picks logged 07:04 PT, on time), 10 rows. Mean ratio 0.45, median 0.30 (Dec 9 alone: 0.03-0.36, i.e. the 12:45 PT move was far smaller than the ATM IV implied). Dec 1, 3, 4 missing; Dec 7, 8 excluded (late picks). Too early, no conclusion (58 days and >= 190 rows to go).
+**F1-F4: 6 logged days (Dec 2 Drive, Dec 3-9 repo).**
+- F1: 120 signals; 100 scored. P1 right 35.0 % / wrong 37.0 %, edge -2.0 pt (p 0.87). Dec 8 -> Dec 9: 6 / 6. 20 pending.
+- F2: warm-up (needs 20 logged days).
+- F3: 100 signals, 80 scored: right 42.5 % / wrong 31.3 %, edge +11.3 pt (p 0.26). Dec 9 outcome: 8 / 4. 20 pending.
+- F4: 245 scored. Net < 0: 119 tickers, hit 73.1 %. Net > 0: 126, hit 56.3 %. Two-proportion p 0.003. Dec 9's 49 pending.
+- Too early, no conclusion (54 signal days to go).
+**H9:** 10 qualifying days, 6 right-first / 4 wrong-first; 13:00 PT signed mean -0.19 %. Dec 9 (gap -0.30 %, LONG) right-first, +0.34 % at 13:00 PT.
+**H10:** 9 triggers / 5 days; P1 33.3 [12-65] / 33.3 %. Dec 9: SPCX CALL, wrong-first.
+**H11:** GV-A 2 triggers, 0 / 0. GV-B 151 / 10 days (Dec 9: 1 trigger, right-first): P1 47.7 [40-56] / 26.5 %, +9.9 pt vs base; P2 50.7 / 43.3 (n 150). Too early, no conclusion.
+
+**Forward tally:** 18 forward days (Nov 13-Dec 9).
+- control_random +0.00 ATR (win 43 %, n 90); screener_top5 -0.03 ATR (win 40 %, n 85; -0.03 vs control).
+- Only `dot_fire_after_black` (n 24, +0.04 vs control) and `dot_compressing_black` (n 90, +0.01) are above control.
+- H1 / H2 / H4: 1,708 rows, no forward option prices, not testable.
+
+**Real spreads (cumulative).**
+- Cell-48 logger: no new file (2 days, 3,120 quotes). By PT slot (median / p90): 06:30-07:30 14.2 / 31.8; 07:30-09:00 11.1 / 18.9; 09:00-11:00 9.1 / 17.7; 11:00-13:00 8.1 / 15.5. Zero-bid 0 %.
+- data/quotes (15 days to Dec 9): entry median A 9.9 % / B 10.2 % (p75 18.2 / 18.3, p90 35.4 / 28.5); +1 h A 8.0 / B 8.0; next day A 10.0 / B 9.5.
+- By slot (A / B median): 06:30-07:30 10.7 / 13.1; 07:30-09:00 9.5 / 8.8; 09:00-11:00 8.2 / 8.4; 11:00-13:00 8.6 / 7.5. Joined to forward entries: A 9.7 % (n 264), B 10.7 % (n 265).
+- Tradability logs unchanged.
+- Implication unchanged: ~10 % at the ~7-DTE entries, at the 10 % stress case and ~2x the 5 % base. 8 % is reached only after ~09:00 PT.
+
+**Paper bench** (paper-data `trades.csv`; bookkeeping only). Dec 9 is the first on-time session for the originals and the f / c sets.
+- 382 Dec 9 rows: 237 filled, 145 'entry limit not filled in 15 min'.
+- Mean per filled row: originals -7.19 % (12 rows; CRWV at 07:04 PT VWAP-stopped -8.91 % in P0/P1/P2/P4/P7, P5 -20.8 %; P6 late scan TJX +15 %, NVDA -12 to -15 %); f twins -4.38 % (132 rows, 13 tickers); w twins -6.39 % (57); c1 -8.85 % (16); c2 -2.77 % (13); c3 -6.14 % (7).
+- Best: P10c2 CSCO +20.9 %, P0c2 / P4c2 CSCO +18.6 %, P3mf / P5mf +15.1 %. Worst: P5f / P5c1 / P5c3 ANET -25.5 %.
+**Day winners (descriptive only, `research/WINNERS.md`):**
+- Dec 9 direction: H9 (SPY LONG, 1 / 0) and H11 GV-B (1 / 0); H13 and H14 2 / 0 each; H13b 1 / 0; OLD top 5 1 / 1; random 1 / 3; H8 0 / 1; H10 0 / 1. F3 8 / 4 (own category).
+- Dec 9 shares: H17 +0.41 % (5 trades); paper P3mf / P5mf +15.1 %.
+- Leaderboard (P1 net per signal): H11 GV-B +0.21 (151), H9 +0.20 (10), H14 +0.15 (52), H13b +0.12 (57), F3 +0.11 (80), H13 +0.07 (59), H7 0.00 (31), H10 0.00 (9), OLD top 5 -0.01 (70), F1 -0.02 (100), H8 -0.12 (17), random -0.14 (70). Scoreboard only.
+**New-data check** (Drive since Dec 8 14:40 PT; not used or tested): only `morning_2026-12-09.json` / `.csv` and the 'morning snapshot' notebook (06:40 PT), and the Schwab token re-issued on Drive (not opened). paper-data: Dec 9 `picks_`, `fast_picks_`, `late_picks_`, `mtf_picks_`, `mtf_states_`, `quotes_`, `morning/`.
+No credential file was opened.
+**Automatic pull:** OK after a manual dispatch, the fifth run in a row. The scheduled research_pull keeps arriving hours late (last scheduled run 21:00 PT Dec 8), so the daily run keeps dispatching it. The paper session itself ran on time today.
+**Next:** H18 GILD closes Dec 10; F1 / F3 Dec 9 signals score Dec 10; Dec 9 P2 for top 5 / H13-H14 scores Dec 10. No PR (nothing at a decision point).
+Files: `research/results/2026-12-09_1425_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`, `research/WINNERS.md`, `research/results/winners_catalog.csv`, `research/data/paper_trades.csv`.
