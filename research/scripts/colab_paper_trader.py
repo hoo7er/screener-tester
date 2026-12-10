@@ -420,6 +420,10 @@ for _k in [k for k in list(VARIANTS) if k.split(' ')[0] in ('P0', 'P10', 'P4', '
         VARIANTS[f'{_t}{_c} = {_r} | MTF entry: {_txt} (5-min scans 06:45-10:00 PT)'] = dict(VARIANTS[_k], mtf=_c)
 MTFS = [k for k, v in VARIANTS.items() if v.get('mtf')]
 WINS = [k for k, v in VARIANTS.items() if v.get('window')]
+# P11 (added 2026-12-10, user: 'an immediate stop loss, no higher than 8 %, with a profit target of 20-30 %; that would make our win rate lower'): P0's 07:00 entries, contracts, day filter, mid + 1/4 fill and same-day 12:45 close,
+#   but NO VWAP stop: the only stop is the option bid falling 8 % under the entry (checked from the first 5-min check), and the only target is the bid reaching +25 % (sold at the bid; the +15 % lock does not apply).
+#   Defined AFTER the twin loops on purpose, so it has no m / g / w / f / c twins. Breakeven win rate is about 24 % before costs. Results start with its first live day and are not comparable with earlier rows.
+VARIANTS['P11 = P0 entries, but a -8% option stop from the first check (no VWAP stop) and a +25% profit target at the bid'] = dict(stop='none', hold=False, sameday=True, gapskip=True, cat=8, lock=0.25)
 WIN_END = dt.time(10, 0)
 def entry_vars(vns, mid, bid, ask):
     """Per-rule-set entry state for a new contract (P8 / P9 / P10 / m twins: pending buy limit; others: open at mid + 1/4)."""
@@ -541,8 +545,9 @@ def check(now):
                     continue
                 if (cfg['sameday'] and bd > 0) or bd >= 2:       # stale: past its max hold (the trader missed the close) -> straight to the bid, never wait at the ask
                     if bid: close_var(p, vn, bid, 'left open overnight (stale close at the bid)', now); continue
-                if PROFIT_LOCK and bid and bid >= (1 + PROFIT_LOCK) * e0:   # profit lock: take +15 % at the bid now, do not let theta eat it (all rule sets)
-                    close_var(p, vn, bid, f'profit lock +{int(PROFIT_LOCK * 100)}% at the bid', now); continue
+                _lk = cfg.get('lock', PROFIT_LOCK)                  # P11 has its own, wider lock (+25 %); every other rule set keeps +15 %
+                if _lk and bid and bid >= (1 + _lk) * e0:   # profit lock: take the target at the bid now, do not let theta eat it (all rule sets)
+                    close_var(p, vn, bid, f'profit lock +{int(round(_lk * 100))}% at the bid', now); continue
                 if v.get('ask_lim'):                             # P10 sell limit at the ask placed at an earlier check
                     posted = dt.datetime.strptime(v['ask_posted'], '%Y-%m-%d %H:%M').replace(tzinfo=PT)
                     late = posted.date() < now.date() or posted.time() >= dt.time(12, 45) or now.time() >= dt.time(12, 45)
@@ -568,7 +573,7 @@ def check(now):
                 if cfg['stop'] == 'atr' and p.get('atr10') == p.get('atr10') and p.get('atr10'):
                     lvl = p['stock_entry'] - s * 0.25 * p['atr10']
                     if (s > 0 and lo5 <= lvl) or (s < 0 and hi5 >= lvl): sell(p, vn, cfg, bid, ask, '0.25 x ATR10 stock stop', now); continue
-                if bid >= 1.15 * e0:
+                if bid >= 1.15 * e0 and not cfg.get('lock'):
                     if cfg['hold'] and strong: v['held'] = True; print('HOLD', vn[:2], p['ticker'], p['kind'], '+15% reached, 5-min trend still firing', flush=True)
                     elif cfg.get('sell_at_ask'): sell(p, vn, cfg, bid, ask, 'target +15%', now)
                     else: close_var(p, vn, round(1.15 * e0, 4), 'target +15%', now)
