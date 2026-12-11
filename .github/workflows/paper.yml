@@ -1,8 +1,9 @@
 name: paper
 # Unattended daily paper test (places NO orders): morning snapshot, paper trader (07:00 PT picks, all rule sets, exits), options-market logger.
 # Code = the frozen Colab cells on branch research-log; results -> branch paper-data. See paper/run_daily.py.
-# Several triggers per day on purpose: GitHub can delay or drop a scheduled run, a job is capped at 6 h, and runs in the 'paper' group queue
-# behind each other, so a later trigger simply resumes from paper-data/paper/positions.json. Off-hours triggers exit in seconds.
+# Several triggers per day on purpose: GitHub can delay, drop or misplace a scheduled run, a job is capped at 6 h, and runs in the 'paper' group queue
+# behind each other, so a later run simply resumes from paper-data/paper/positions.json. A run that starts before 05:35 PT exits in seconds, and a run
+# that reaches its time cap starts its own successor (needs actions: write). The Claude watchdog task also dispatches runs at 05:38, 06:38 and 11:38 PT.
 on:
   schedule:
     - cron: "5,25,45 13,14 * * 1-5"   # 05:05-06:45 PT (UTC-7 summer and UTC-8 winter): start before the 07:00 PT picks
@@ -13,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  actions: write            # lets a run that hits its time cap start the next one
 
 concurrency:
   group: paper
@@ -44,6 +46,7 @@ jobs:
           SCHWAB_APP_KEY: ${{ secrets.SCHWAB_APP_KEY || secrets.SCHWAB_KEY }}
           SCHWAB_APP_SECRET: ${{ secrets.SCHWAB_APP_SECRET || secrets.SCHWAB_SECRET }}
           SCHWAB_REFRESH_TOKEN: ${{ secrets.SCHWAB_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git -C paperdata config user.name "paper-bot"
           git -C paperdata config user.email "paper-bot@users.noreply.github.com"

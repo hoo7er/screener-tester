@@ -4,9 +4,12 @@ no Google Drive mount, outputs to the checked-out branch paper-data instead of D
 (max 6 h) stops cleanly; the next scheduled trigger resumes from positions.json, exactly like a Colab restart. Places NO orders.
 
 What it does, by Pacific time, on NYSE trading days (Schwab market-hours check, holiday list as fallback):
-  before 06:25 PT  morning snapshot (if today's is missing)          -> paper-data:morning/
+  05:35-06:25 PT   morning snapshot (if today's is missing)          -> paper-data:morning/
   05:50-13:05 PT   paper trader (07:00 picks, all rule sets, exits)   -> paper-data:paper/
   after 13:05 PT   options-market logger (if today's file is missing) -> paper-data:options_flow/
+A run that starts before 05:35 PT exits at once (GitHub fires some scheduled runs at odd hours; one that waited through the night used up its whole
+6 h limit and blocked the real run behind it). A run that stops at its time cap before 13:05 PT starts its own successor (workflow_dispatch), so the
+session never depends on a later trigger being delivered.
 Results are committed and pushed to branch paper-data every 10 minutes and at the end.
 Usage (from the repo root, with SCHWAB_* secrets in the environment): python paper/run_daily.py <cells_dir> <paper_data_dir>"""
 import os
@@ -27,6 +30,8 @@ PT = ZoneInfo("America/Los_Angeles")
 CELLS, DATA = (os.path.abspath(p) for p in sys.argv[1:3])
 MAX_RUN_S = float(os.environ.get("PAPER_MAX_RUN_MIN", "335")) * 60          # GitHub caps a job at 6 h; stop a bit before and let the next trigger resume
 T0 = time.time()
+EARLIEST = dt.time(5, 35)           # a run that starts before this exits at once (no snapshot, no trader)
+SESSION_END = dt.time(13, 5)
 HOLIDAYS = {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06",
             "2027-11-25", "2027-12-24"}
 
@@ -70,6 +75,20 @@ def run_cell(name, patches=()):
     print(f"===== {name} end {dt.datetime.now(PT):%H:%M:%S} PT", flush=True)
 
 
+def now_pt():
+    return dt.datetime.now(PT)
+
+
+def start_successor():
+    """Hand the rest of the session to a fresh run (it queues behind this one in the 'paper' concurrency group and starts when this job ends)."""
+    repo, ref = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_REF_NAME", "main")
+    if not repo or not os.environ.get("GH_TOKEN"):
+        print("successor: GITHUB_REPOSITORY or GH_TOKEN missing -- not started (the watchdog task will start one)", flush=True); return False
+    r = subprocess.run(["gh", "workflow", "run", "paper.yml", "-R", repo, "--ref", ref], capture_output=True, text=True)
+    print("successor run requested:" if r.returncode == 0 else "successor run FAILED:", (r.stdout + r.stderr).strip()[:300], flush=True)
+    return r.returncode == 0
+
+
 def trading_day(today):
     if today.weekday() >= 5:
         return False
@@ -83,23 +102,28 @@ def trading_day(today):
 
 
 def main():
-    now = dt.datetime.now(PT); today = now.date()
+    now = now_pt(); today = now.date()
     if not trading_day(today):
         print(f"{today}: market closed -- nothing to do"); return
+    if now.time() < EARLIEST:
+        print(f"{now:%H:%M} PT is before {EARLIEST:%H:%M}: too early to start, exiting at once (a later run does the day)"); return
     from tester import schwab
     schwab.access_token()                    # fails loudly (job turns red) if the weekly Schwab login has expired
     stop = threading.Event(); th = threading.Thread(target=pusher, args=(stop,), daemon=True); th.start()
     try:
-        if now.time() < dt.time(6, 25) and not os.path.exists(f"{DATA}/morning/morning_{today}.json"):
+        if EARLIEST <= now_pt().time() < dt.time(6, 25) and not os.path.exists(f"{DATA}/morning/morning_{today}.json"):
             run_cell("colab_morning_snapshot.py")
-        if dt.time(5, 50) <= dt.datetime.now(PT).time() < dt.time(13, 5):
+        if dt.time(5, 50) <= now_pt().time() < SESSION_END:
             run_cell("colab_paper_trader.py", patches=[(
                 "    if now.time() >= dt.time(13, 5): break\n",
                 "    if now.time() >= dt.time(13, 5) or time.time() - _RUN_T0 > _RUN_MAX: break\n")])
-        if dt.datetime.now(PT).time() >= dt.time(13, 5) and not glob.glob(f"{DATA}/options_flow/flow_{today}.csv.gz"):
+            if time.time() - T0 > MAX_RUN_S - 120 and now_pt().time() < dt.time(12, 50):
+                stop.set(); push(f"paper {now_pt():%Y-%m-%d %H:%M} PT (time cap, handing over)")
+                start_successor()
+        if now_pt().time() >= SESSION_END and not glob.glob(f"{DATA}/options_flow/flow_{today}.csv.gz"):
             run_cell("colab_options_flow_logger.py")
     finally:
-        stop.set(); push(f"paper {dt.datetime.now(PT):%Y-%m-%d %H:%M} PT (end of run)")
+        stop.set(); push(f"paper {now_pt():%Y-%m-%d %H:%M} PT (end of run)")
 
 
 if __name__ == "__main__":
