@@ -12,5 +12,6 @@
 - **Resuming:** later triggers continue the day from `positions.json`.
 - **Saving:** results are pushed every 10 minutes.
 - **Login:** the repo secrets `SCHWAB_APP_KEY`, `SCHWAB_APP_SECRET` and `SCHWAB_REFRESH_TOKEN`, the same ones the live screener uses. **Schwab expires the refresh token after 7 days.** Re-authorise weekly and update `SCHWAB_REFRESH_TOKEN`. If it has expired, the run stops at its first step and shows red in the Actions tab.
+- **Alpaca (log-only):** after 12:50 PT `paper/alpaca_bridge.py` writes `paper/alpaca_dryrun_<day>.csv` and `alpaca_dryrun_summary.csv` into `paper-data`: the Alpaca *paper* orders it WOULD send for ST1, ST2 and STC (1 contract each, limit orders, OCC symbols, caps). It has no network code and needs no keys; nothing is sent.
 - **Manual run:** Actions -> paper -> Run workflow. It does whatever fits the current time.
 - **Do not also run the paper trader in Colab** on the same day, or the trades will be logged twice in two places.

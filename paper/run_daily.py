@@ -120,6 +120,13 @@ def main():
             if time.time() - T0 > MAX_RUN_S - 120 and now_pt().time() < dt.time(12, 50):
                 stop.set(); push(f"paper {now_pt():%Y-%m-%d %H:%M} PT (time cap, handing over)")
                 start_successor()
+        if now_pt().time() >= dt.time(12, 50):
+            try:                                   # log-only Alpaca bridge: writes the paper orders it WOULD send (nothing is sent, no keys)
+                import alpaca_bridge
+                o, _ = alpaca_bridge.write_logs(f"{DATA}/paper", f"{DATA}/paper")
+                print(f"alpaca dry run: {len(o)} orders logged (nothing sent)", flush=True)
+            except Exception as e:
+                print("alpaca dry run failed (harmless):", type(e).__name__, str(e)[:150], flush=True)
         if now_pt().time() >= SESSION_END and not glob.glob(f"{DATA}/options_flow/flow_{today}.csv.gz"):
             run_cell("colab_options_flow_logger.py")
     finally:
