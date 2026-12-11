@@ -7,6 +7,7 @@ import numpy as np, pandas as pd
 warnings.filterwarnings('ignore')
 from math import erf, sqrt
 src, out = sys.argv[1], sys.argv[2]
+import os; os.makedirs(out, exist_ok=True)
 r = pd.read_csv(src)
 def p_two(t): return 2*(1-0.5*(1+erf(abs(t)/sqrt(2))))
 fo = r[r.kind == 'fo'].copy()
