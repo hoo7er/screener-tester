@@ -1,6 +1,6 @@
 # Strategy tester summary - scored with YOUR exit plan
 
-Updated through **2026-12-10** | 45 entry days (Mon-Thu only) | 19 variants
+Updated through **2026-12-11** | 45 entry days (Mon-Thu only) | 19 variants
 
 Every hypothetical entry is followed with your plan: take profit at **+13%** on the option (resting limit), stop at **-25%** (alert, sold at the next open, less 2.5% half-spread), otherwise a time stop at the open of the 12:45 PT bar on the last day. No fixed 2-hour hold.
 
@@ -26,7 +26,7 @@ Reality check: with a +13% target and losses of -25% or worse, the break-even wi
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dot_fire_after_hot | 20 | 0 | 4 | 70.00 | 48.10 | 85.45 | 70.06 | -0.03 | 10.55 | 70.00 | 25.00 | 5.00 | 0.34 |  | too thin |
-| dot_compressing_black | 19 | 1 | 4 | 68.42 | 46.01 | 84.64 | 70.55 | -0.94 | 9.64 | 68.42 | 31.58 | 0.00 | 0.27 |  | too thin |
+| dot_compressing_black | 20 | 0 | 4 | 70.00 | 48.10 | 85.45 | 70.55 | -0.24 | 10.34 | 70.00 | 30.00 | 0.00 | 0.31 |  | too thin |
 | dot_fire_after_black | 3 | 0 | 2 | 33.33 | 6.15 | 79.23 | 68.99 | -14.94 | -4.36 | 33.33 | 66.67 | 0.00 | 0.10 |  | too thin |
 | dot_compressing_hot | 20 | 0 | 4 | 40.00 | 21.88 | 61.34 | 73.75 | -16.72 | -6.14 | 40.00 | 60.00 | 0.00 | 0.33 |  | too thin |
 
@@ -82,7 +82,7 @@ Reality check: with a +13% target and losses of -25% or worse, the break-even wi
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | dot_fire_after_black | 16 | 0 | 10 | 68.75 | 44.40 | 85.84 | 71.21 | -1.11 | 7.66 | 68.75 | 31.25 | 0.00 | 0.19 | 0.11 | too thin |
-| dot_compressing_black | 74 | 1 | 15 | 63.51 | 52.13 | 73.56 | 73.45 | -4.87 | 3.90 | 63.51 | 35.14 | 1.35 | 0.42 | 0.16 | no edge |
+| dot_compressing_black | 75 | 0 | 15 | 64.00 | 52.70 | 73.94 | 73.45 | -4.63 | 4.14 | 64.00 | 34.67 | 1.33 | 0.43 | 0.14 | no edge |
 | dot_fire_after_hot | 73 | 0 | 15 | 63.01 | 51.55 | 73.18 | 74.29 | -5.70 | 3.07 | 63.01 | 35.62 | 1.37 | 0.26 | 0.19 | no edge |
 | dot_compressing_hot | 73 | 0 | 15 | 45.21 | 34.31 | 56.58 | 75.09 | -14.71 | -5.94 | 42.47 | 54.79 | 2.74 | 0.47 | 0.82 | no edge |
 
@@ -195,48 +195,48 @@ Reality check: with a +13% target and losses of -25% or worse, the break-even wi
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dot_fire_after_hot | 17 | 3 | 4 | 58.82 | 36.01 | 78.39 | 72.08 | -6.17 | 4.44 | 58.82 | 41.18 | 0.00 | 0.76 |  | too thin |
-| dot_compressing_black | 17 | 3 | 4 | 64.71 | 41.30 | 82.69 | 78.54 | -8.38 | 2.23 | 64.71 | 35.29 | 0.00 | 0.94 |  | too thin |
-| dot_compressing_hot | 18 | 2 | 4 | 44.44 | 24.56 | 66.28 | 72.95 | -13.70 | -3.08 | 44.44 | 55.56 | 0.00 | 0.66 |  | too thin |
+| dot_fire_after_hot | 18 | 2 | 4 | 61.11 | 38.62 | 79.70 | 72.08 | -5.11 | 5.51 | 61.11 | 38.89 | 0.00 | 0.84 |  | too thin |
+| dot_compressing_black | 19 | 1 | 4 | 68.42 | 46.01 | 84.64 | 78.54 | -6.13 | 4.48 | 68.42 | 31.58 | 0.00 | 0.96 |  | too thin |
+| dot_compressing_hot | 20 | 0 | 4 | 45.00 | 25.82 | 65.79 | 74.51 | -15.05 | -4.44 | 45.00 | 55.00 | 0.00 | 1.10 |  | too thin |
 | dot_fire_after_black | 3 | 0 | 2 | 66.67 | 20.77 | 93.85 | 87.82 | -22.58 | -11.97 | 66.67 | 33.33 | 0.00 | 0.68 |  | too thin |
 
 #### volatility candidate
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| hot_fire_hiatr | 19 | 1 | 4 | 57.89 | 36.28 | 76.86 | 75.39 | -9.24 | 3.30 | 57.89 | 42.11 | 0.00 | 0.34 |  | too thin |
+| hot_fire_hiatr | 20 | 0 | 4 | 60.00 | 38.66 | 78.12 | 75.39 | -8.13 | 4.41 | 60.00 | 40.00 | 0.00 | 0.37 |  | too thin |
 
 #### momentum bars
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| mom_run_2 | 17 | 3 | 4 | 58.82 | 36.01 | 78.39 | 71.74 | -5.94 | 4.67 | 58.82 | 41.18 | 0.00 | 0.47 |  | too thin |
-| mom_run_3plus | 18 | 2 | 4 | 55.56 | 33.72 | 75.44 | 73.06 | -8.45 | 2.17 | 55.56 | 44.44 | 0.00 | 0.87 |  | too thin |
-| mom_run_1 | 17 | 3 | 4 | 47.06 | 26.16 | 69.04 | 73.60 | -13.07 | -2.46 | 47.06 | 52.94 | 0.00 | 0.47 |  | too thin |
+| mom_run_3plus | 19 | 1 | 4 | 57.89 | 36.28 | 76.86 | 73.06 | -7.32 | 3.30 | 57.89 | 42.11 | 0.00 | 0.93 |  | too thin |
+| mom_run_2 | 19 | 1 | 4 | 57.89 | 36.28 | 76.86 | 74.16 | -8.19 | 2.43 | 57.89 | 42.11 | 0.00 | 0.95 |  | too thin |
+| mom_run_1 | 20 | 0 | 4 | 45.00 | 25.82 | 65.79 | 72.90 | -13.38 | -2.77 | 45.00 | 55.00 | 0.00 | 0.96 |  | too thin |
 
 #### opp score
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| score_70 | 19 | 1 | 4 | 52.63 | 31.71 | 72.67 | 71.65 | -8.72 | 1.89 | 52.63 | 47.37 | 0.00 | 0.81 |  | too thin |
+| score_70 | 20 | 0 | 4 | 55.00 | 34.21 | 74.18 | 71.65 | -7.64 | 2.98 | 55.00 | 45.00 | 0.00 | 0.88 |  | too thin |
+| score_setup_70 | 19 | 1 | 4 | 47.37 | 27.33 | 68.29 | 70.23 | -9.99 | 0.63 | 47.37 | 52.63 | 0.00 | 0.88 |  | too thin |
 | score_85 | 20 | 0 | 4 | 50.00 | 29.93 | 70.07 | 72.08 | -10.28 | 0.34 | 50.00 | 50.00 | 0.00 | 0.38 |  | too thin |
-| score_setup_70 | 18 | 2 | 4 | 44.44 | 24.56 | 66.28 | 70.23 | -11.26 | -0.65 | 44.44 | 55.56 | 0.00 | 0.81 |  | too thin |
-| score_92 | 17 | 1 | 4 | 47.06 | 26.16 | 69.04 | 72.58 | -12.10 | -1.49 | 47.06 | 52.94 | 0.00 | 0.24 |  | too thin |
+| score_92 | 18 | 0 | 4 | 50.00 | 29.03 | 70.97 | 72.58 | -10.71 | -0.09 | 50.00 | 50.00 | 0.00 | 0.34 |  | too thin |
 
 #### screener rule
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| screener_top5 | 16 | 4 | 4 | 50.00 | 28.00 | 72.00 | 71.47 | -9.78 | 0.83 | 50.00 | 50.00 | 0.00 | 0.89 |  | too thin |
+| screener_top5 | 19 | 1 | 4 | 57.89 | 36.28 | 76.86 | 71.47 | -6.18 | 4.43 | 57.89 | 42.11 | 0.00 | 1.35 |  | too thin |
 
 #### time of day
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| time_1300-1500 | 15 | 5 | 4 | 73.33 | 48.05 | 89.10 | 79.21 | -3.67 | 6.94 | 73.33 | 26.67 | 0.00 | 0.88 |  | too thin |
-| time_1030-1130 | 18 | 2 | 4 | 61.11 | 38.62 | 79.70 | 73.97 | -6.42 | 4.19 | 61.11 | 38.89 | 0.00 | 0.31 |  | too thin |
-| time_1130-1300 | 19 | 1 | 4 | 52.63 | 31.71 | 72.67 | 76.27 | -12.95 | -2.34 | 52.63 | 47.37 | 0.00 | 0.36 |  | too thin |
+| time_1030-1130 | 19 | 1 | 4 | 63.16 | 41.04 | 80.85 | 73.97 | -5.40 | 5.21 | 63.16 | 36.84 | 0.00 | 0.40 |  | too thin |
+| time_1300-1500 | 19 | 1 | 4 | 68.42 | 46.01 | 84.64 | 78.95 | -6.50 | 4.11 | 68.42 | 31.58 | 0.00 | 1.21 |  | too thin |
 | time_0945-1030 | 19 | 1 | 4 | 42.11 | 23.14 | 63.72 | 72.12 | -13.99 | -3.38 | 42.11 | 57.89 | 0.00 | 0.91 |  | too thin |
+| time_1130-1300 | 20 | 0 | 4 | 50.00 | 29.93 | 70.07 | 76.21 | -14.33 | -3.71 | 50.00 | 50.00 | 0.00 | 0.39 |  | too thin |
 
 ### Forward test, all forward days (before the Schwab era the data was delayed Yahoo)
 
@@ -251,47 +251,47 @@ Reality check: with a +13% target and losses of -25% or worse, the break-even wi
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dot_fire_after_hot | 70 | 3 | 15 | 61.43 | 49.72 | 71.95 | 71.98 | -4.90 | 1.68 | 61.43 | 38.57 | 0.00 | 0.68 | 0.36 | no edge |
-| dot_compressing_black | 71 | 4 | 15 | 59.15 | 47.54 | 69.83 | 74.50 | -7.82 | -1.25 | 59.15 | 40.85 | 0.00 | 0.81 | 0.73 | no edge |
-| dot_fire_after_black | 15 | 1 | 10 | 66.67 | 41.71 | 84.82 | 80.04 | -8.71 | -2.14 | 66.67 | 33.33 | 0.00 | 1.08 | 0.71 | too thin |
-| dot_compressing_hot | 70 | 3 | 15 | 52.86 | 41.32 | 64.10 | 73.24 | -9.73 | -3.15 | 51.43 | 47.14 | 1.43 | 0.95 | 0.70 | no edge |
+| dot_fire_after_hot | 71 | 2 | 15 | 61.97 | 50.34 | 72.37 | 71.98 | -4.65 | 1.93 | 61.97 | 38.03 | 0.00 | 0.71 | 0.32 | no edge |
+| dot_compressing_black | 73 | 2 | 15 | 60.27 | 48.81 | 70.71 | 74.50 | -7.25 | -0.68 | 60.27 | 39.73 | 0.00 | 0.82 | 0.58 | no edge |
+| dot_fire_after_black | 16 | 0 | 10 | 62.50 | 38.64 | 81.52 | 77.74 | -8.90 | -2.33 | 62.50 | 31.25 | 6.25 | 1.59 | 0.72 | too thin |
+| dot_compressing_hot | 72 | 1 | 15 | 52.78 | 41.40 | 63.87 | 73.76 | -10.22 | -3.64 | 51.39 | 47.22 | 1.39 | 1.07 | 0.73 | no edge |
 
 #### volatility candidate
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| hot_fire_hiatr | 63 | 1 | 15 | 53.97 | 41.79 | 65.69 | 74.21 | -10.21 | -1.48 | 53.97 | 46.03 | 0.00 | 0.27 | 0.68 | no edge |
+| hot_fire_hiatr | 64 | 0 | 15 | 54.69 | 42.57 | 66.27 | 74.21 | -9.84 | -1.12 | 54.69 | 45.31 | 0.00 | 0.28 | 0.68 | no edge |
 
 #### momentum bars
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| mom_run_2 | 72 | 3 | 15 | 61.11 | 49.56 | 71.53 | 71.51 | -4.75 | 1.83 | 61.11 | 38.89 | 0.00 | 0.70 | 0.35 | no edge |
-| mom_run_1 | 69 | 3 | 15 | 62.32 | 50.52 | 72.82 | 74.07 | -5.82 | 0.76 | 60.87 | 37.68 | 1.45 | 0.93 | 0.44 | no edge |
-| mom_run_3plus | 73 | 2 | 15 | 57.53 | 46.10 | 68.22 | 71.85 | -6.61 | -0.03 | 57.53 | 42.47 | 0.00 | 0.69 | 0.49 | no edge |
+| mom_run_2 | 74 | 1 | 15 | 60.81 | 49.42 | 71.14 | 72.25 | -5.36 | 1.22 | 60.81 | 39.19 | 0.00 | 0.82 | 0.39 | no edge |
+| mom_run_1 | 72 | 0 | 15 | 61.11 | 49.56 | 71.53 | 73.78 | -6.21 | 0.37 | 59.72 | 38.89 | 1.39 | 1.05 | 0.42 | no edge |
+| mom_run_3plus | 74 | 1 | 15 | 58.11 | 46.74 | 68.68 | 71.85 | -6.34 | 0.23 | 58.11 | 41.89 | 0.00 | 0.71 | 0.46 | no edge |
 
 #### opp score
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| score_70 | 74 | 1 | 15 | 56.76 | 45.41 | 67.43 | 71.28 | -6.57 | 0.01 | 56.76 | 43.24 | 0.00 | 0.64 | 0.49 | no edge |
-| score_setup_70 | 73 | 2 | 15 | 54.79 | 43.42 | 65.69 | 71.01 | -7.27 | -0.69 | 54.79 | 45.21 | 0.00 | 0.67 | 0.52 | no edge |
+| score_70 | 75 | 0 | 15 | 57.33 | 46.05 | 67.90 | 71.28 | -6.31 | 0.27 | 57.33 | 42.67 | 0.00 | 0.66 | 0.47 | no edge |
+| score_setup_70 | 74 | 1 | 15 | 55.41 | 44.09 | 66.18 | 71.01 | -7.00 | -0.42 | 55.41 | 44.59 | 0.00 | 0.69 | 0.50 | no edge |
 | score_85 | 74 | 0 | 15 | 54.05 | 42.78 | 64.93 | 71.73 | -8.13 | -1.55 | 54.05 | 45.95 | 0.00 | 0.56 | 0.63 | no edge |
-| score_92 | 62 | 1 | 14 | 50.00 | 37.92 | 62.08 | 72.20 | -10.38 | -3.80 | 50.00 | 50.00 | 0.00 | 0.37 | 0.74 | no edge |
+| score_92 | 63 | 0 | 14 | 50.79 | 38.76 | 62.73 | 72.20 | -10.01 | -3.43 | 50.79 | 49.21 | 0.00 | 0.39 | 0.72 | no edge |
 
 #### screener rule
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| screener_top5 | 71 | 4 | 15 | 54.93 | 43.40 | 65.95 | 72.39 | -8.22 | -1.65 | 54.93 | 45.07 | 0.00 | 0.84 | 0.63 | no edge |
+| screener_top5 | 74 | 1 | 15 | 56.76 | 45.41 | 67.43 | 72.39 | -7.36 | -0.78 | 56.76 | 43.24 | 0.00 | 0.96 | 0.53 | no edge |
 
 #### time of day
 
 | variant | n | pending | days | win_pct | win_lo | win_hi | be_win | avg_ret | vs_control | target_pct | stop_pct | time_pct | avg_days | p_luck | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| time_1300-1500 | 70 | 5 | 15 | 70.00 | 58.46 | 79.46 | 75.72 | -3.06 | 3.52 | 70.00 | 30.00 | 0.00 | 1.13 | 0.18 | no edge |
-| time_1030-1130 | 73 | 2 | 15 | 60.27 | 48.81 | 70.71 | 73.16 | -6.24 | 0.34 | 60.27 | 39.73 | 0.00 | 0.37 | 0.44 | no edge |
-| time_1130-1300 | 74 | 1 | 15 | 58.11 | 46.74 | 68.68 | 74.30 | -8.19 | -1.61 | 58.11 | 40.54 | 1.35 | 0.94 | 0.59 | no edge |
+| time_1300-1500 | 74 | 1 | 15 | 68.92 | 57.66 | 78.31 | 75.98 | -3.82 | 2.76 | 68.92 | 31.08 | 0.00 | 1.20 | 0.24 | no edge |
+| time_1030-1130 | 74 | 1 | 15 | 60.81 | 49.42 | 71.14 | 73.16 | -5.98 | 0.60 | 60.81 | 39.19 | 0.00 | 0.40 | 0.41 | no edge |
+| time_1130-1300 | 75 | 0 | 15 | 57.33 | 46.05 | 67.90 | 74.35 | -8.62 | -2.04 | 57.33 | 41.33 | 1.33 | 0.94 | 0.62 | no edge |
 | time_0945-1030 | 72 | 1 | 15 | 47.22 | 36.13 | 58.60 | 73.59 | -12.98 | -6.40 | 47.22 | 52.78 | 0.00 | 0.61 | 0.84 | no edge |
 
 ### Replay (history re-run through the same rules)
@@ -354,7 +354,6 @@ Reality check: with a +13% target and losses of -25% or worse, the break-even wi
 
 | date | live_rows | recomputed_rows | matched | missed_live |
 |---|---|---|---|---|
-| 2026-11-27 | 639 | 639 | 639 | 0 |
 | 2026-11-30 | 679 | 679 | 679 | 0 |
 | 2026-12-01 | 685 | 685 | 685 | 0 |
 | 2026-12-02 | 699 | 699 | 699 | 0 |
@@ -364,3 +363,4 @@ Reality check: with a +13% target and losses of -25% or worse, the break-even wi
 | 2026-12-08 | 718 | 718 | 718 | 0 |
 | 2026-12-09 | 696 | 696 | 696 | 0 |
 | 2026-12-10 | 719 | 719 | 719 | 0 |
+| 2026-12-11 | 675 | 675 | 675 | 0 |
