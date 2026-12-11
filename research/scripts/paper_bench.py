@@ -28,8 +28,8 @@ BASE_EXIT = {'P0': 'VWAP stop + hold while the 5-min trend fires, flat 12:45', '
              'P6': 'as P0 (late-scan entries)', 'P7': 'as P0 + -20 % daily loss limit', 'P8': 'as P0', 'P9': 'as P0', 'P10': 'as P0',
              'P11': '-8 % option stop from the first check (no VWAP stop), +25 % target at the bid, flat 12:45',
              'RC': 'as P0 (random control: random same-side stock instead of the v2 pick)',
-             'ST1': 'exit 2 h after the signal (tester x8), 12:45 at the latest, no stop, no profit lock', 'ST2': 'exit 2 h after the signal (tester x8), 12:45 at the latest, no stop, no profit lock',
-             'STC': 'exit 2 h after the signal (tester x8), 12:45 at the latest, no stop, no profit lock'}
+             'ST1': 'as P0 (VWAP stop, +15% profit lock, -40% stop, hold while trend fires, flat 12:45)', 'ST2': 'as P0 (VWAP stop, +15% profit lock, -40% stop, hold while trend fires, flat 12:45)',
+             'STC': 'as P0 (VWAP stop, +15% profit lock, -40% stop, hold while trend fires, flat 12:45)'}
 STARTED = {'': '2026-11-24', 'P11': '2026-12-11', 'RC': '2026-12-14', 'ST1': '2026-12-14', 'ST2': '2026-12-14', 'STC': '2026-12-14', 'P8': '2026-12-01', 'P9': '2026-12-02', 'P10': '2026-12-02', 'm': '2026-12-02', 'g': '2026-12-03', 'w': '2026-12-08', 'f': '2026-12-08'}
 
 
