@@ -41,7 +41,7 @@
 #   Every scan's per-ticker states are logged to mtf_states_<day>.csv, so other combinations can be examined later (descriptive; a new combination needs its own registration).
 # If Colab disconnects and a position is left open, the next run sells it at the first check. Set TEST_MODE = True to see today's picks and contracts once (no positions).
 TEST_MODE = False
-import os, sys, json, time, math, random, datetime as dt
+import os, sys, json, time, math, random, threading, zlib, datetime as dt
 import numpy as np, pandas as pd
 from zoneinfo import ZoneInfo
 from google.colab import drive
@@ -429,6 +429,10 @@ VARIANTS['P11 = P0 entries, but a -8% option stop from the first check (no VWAP 
 #   Draws are seeded by the date, so a re-run picks the same stocks. Live Schwab quotes and chains only. Defined AFTER the twin loops on purpose (no m / g / w / f / c twins). Its positions carry control=True. Results start 2026-12-14.
 VARIANTS['RC = RANDOM CONTROL: same side as each v2 top-5 pick but on a random other stock, P0 contracts, filters and exits'] = dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, rand=True)
 RAND = [k for k, v in VARIANTS.items() if v.get('rand')][0]
+# ST1 / ST2 / STC (added 2026-12-11): the Forward Ledger's profitable strategies scanned over the S&P 500 (code block 'ST1 / ST2 / STC' above the main loop). Exit = 2 hours after the signal bar, no stop, no profit lock. Start 2026-12-14.
+VARIANTS['ST1 = S&P 500 scan, tester mom_run_3plus (screener setup + 3 or more momentum bars in the trade direction), exit 2 h after the signal'] = dict(stop='none', hold=False, sameday=True, gapskip=False, cat=100, lock=99, hold_min=120, st=True, strat='mom_run_3plus')
+VARIANTS['ST2 = S&P 500 scan, tester dot_fire_after_hot (screener setup + squeeze fired after orange/red compression), exit 2 h after the signal'] = dict(stop='none', hold=False, sameday=True, gapskip=False, cat=100, lock=99, hold_min=120, st=True, strat='dot_fire_after_hot')
+VARIANTS['STC = RANDOM CONTROL for ST1 / ST2: 5 random S&P 500 stocks at 07:00 PT, side = 1-hour ribbon, same contracts, filters and exit'] = dict(stop='none', hold=False, sameday=True, gapskip=False, cat=100, lock=99, hold_min=120, st=True, strat='control_random', rand=True)
 WIN_END = dt.time(10, 0)
 def entry_vars(vns, mid, bid, ask):
     """Per-rule-set entry state for a new contract (P8 / P9 / P10 / m twins: pending buy limit; others: open at mid + 1/4)."""
@@ -445,7 +449,9 @@ POS = f'{OUT}/positions.json'; TRADES = f'{OUT}/trades.csv'
 pos = json.load(open(POS)) if os.path.exists(POS) else []
 for p in pos:                                   # positions saved by the older single-rule version
     if 'vars' not in p: p['vars'] = {} if p.get('status') != 'open' else {list(VARIANTS)[0]: dict(status='open', held=False)}
-def save(): json.dump(pos, open(POS, 'w'), default=str)
+POSLOCK = threading.Lock()                       # the S&P 500 scan thread appends finished positions; saves never overlap an append
+def save():
+    with POSLOCK, open(POS, 'w') as f: json.dump(pos, f, default=str)
 PROFIT_LOCK = 0.15      # sell at the bid once the bid is this far over entry (all rule sets, 2026-12-07)
 def close_var(p, vn, px, why, now):
     v = p['vars'][vn]; e0 = v.get('entry_px', p['entry_px']); v.update(status='closed', exit_px=px, exit_pt=now.strftime('%Y-%m-%d %H:%M PT'), exit_reason=why, ret_pct=round((px / e0 - 1) * 100, 2))
@@ -534,7 +540,7 @@ def do_picks():
             vars_ = {vn: (dict(status='pending', held=False, buy_lim=round(mid + cfg.get('buy_frac', 0.25) * (ask - bid), 4), buy_until=(dt.datetime.now(PT) + dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M'),
                                **({'entry_px': round(mid + cfg['buy_frac'] * (ask - bid), 4)} if 'buy_frac' in cfg else {}))
                           if cfg.get('limit_only') else dict(status='open', held=False))
-                     for vn, cfg in VARIANTS.items() if not cfg.get('late') and not cfg.get('fast') and not cfg.get('mtf') and not cfg.get('rand') and day_ok(cfg, g, gq) and (not late or (cfg.get('window') and not wlate))} if ok else {}
+                     for vn, cfg in VARIANTS.items() if not cfg.get('late') and not cfg.get('fast') and not cfg.get('mtf') and not cfg.get('rand') and not cfg.get('st') and day_ok(cfg, g, gq) and (not late or (cfg.get('window') and not wlate))} if ok else {}
             if ok and late and not vars_: ok, why = False, 'started too late (after 07:15 PT), not entered'
             elif ok and not vars_: ok, why = False, f'day filters (SPY {g:+.2f}%, QQQ {gq:+.2f}%)'
             elif ok and late: why = f'started {dt.datetime.now(PT):%H:%M} PT: taken by the ...w twins only'
@@ -576,6 +582,8 @@ def check(now):
                     continue
                 if (cfg['sameday'] and bd > 0) or bd >= 2:       # stale: past its max hold (the trader missed the close) -> straight to the bid, never wait at the ask
                     if bid: close_var(p, vn, bid, 'left open overnight (stale close at the bid)', now); continue
+                if cfg.get('hold_min') and bid and p.get('signal_end') and now >= dt.datetime.strptime(p['signal_end'][:16], '%Y-%m-%d %H:%M').replace(tzinfo=PT) + dt.timedelta(minutes=cfg['hold_min']):
+                    sell(p, vn, cfg, bid, ask, f"time exit {cfg['hold_min']} min after the signal (tester x8)", now); continue      # ST rule sets: the tester's fixed 2-hour hold
                 _lk = cfg.get('lock', PROFIT_LOCK)                  # P11 has its own, wider lock (+25 %); every other rule set keeps +15 %
                 if _lk and bid and bid >= (1 + _lk) * e0:   # profit lock: take the target at the bid now, do not let theta eat it (all rule sets)
                     close_var(p, vn, bid, f'profit lock +{int(round(_lk * 100))}% at the bid', now); continue
@@ -759,6 +767,162 @@ def fast_scan(now):
     if rows: pd.DataFrame(rows).to_csv(FP, mode='a', header=not os.path.exists(FP), index=False)
     save()
 
+# ---------- ST1 / ST2 / STC (added 2026-12-11, user request): the best ledger strategies, scanned over the whole S&P 500, option-traded ----------
+# ST1 = tester 'mom_run_3plus', ST2 = tester 'dot_fire_after_hot' (the two testers with a positive cumulative average return on the Forward Ledger when this was written; frozen, they do not change).
+# Each is the screener's setup (the same panel as tester/core.py + tester/variants.py: 15-min bars + 1-hour ribbon) with ONE extra filter, scanned on the S&P 500 (not our 49 stocks) at every 15-min bar close 07:00-10:00 PT.
+# Entries follow the tester: bar-close window 10:00-13:00 ET, SPY-independent, gap <= 1 ATR, ranked by opp score, one entry per stock per day, at most 5 stocks per rule set per day.
+# The best OPTION is chosen as for P0: ATM + ~0.30 delta, spread <= 8 %, IV < HV20, bought at mid + 1/4 spread, sold at the bid. Exit = the tester's x8: 2 hours after the signal bar (or 12:45 PT), no stop, no profit lock.
+# STC = random control for them (the tester's control_random): 5 random S&P 500 stocks at the first bar (07:00 PT), side = 1-hour ribbon, same contract rules and exit. All data = live Schwab 5-min bars, quotes and chains.
+# A background thread fetches the bars (about 1 call a second, so the 120-calls-a-minute limit is not hit) and builds the signals; it only appends finished positions to `pos`. Any failure here is logged and cannot touch P0-P11 / RC.
+ST_ENABLED = True; ST_MAX_LAG = 20; ST_PAUSE = 0.3; ST_MAX_PER_DAY = 5; ST_TRY_PER_ROUND = 12
+SP500 = ['MMM', 'AOS', 'ABT', 'ABBV', 'ACN', 'ADBE', 'AMD', 'AES', 'AFL', 'A', 'APD', 'ABNB', 'AKAM', 'ALB', 'ARE', 'ALGN', 'ALLE', 'LNT', 'ALL', 'GOOGL', 'GOOG', 'MO', 'AMZN', 'AMCR', 'AEE', 'AEP', 'AXP', 'AIG', 'AMT', 'AWK', 'AMP', 'AME', 'AMGN', 'APH', 'ADI', 'AON', 'APA', 'APO', 'AAPL', 'AMAT', 'APP', 'APTV', 'ACGL', 'ADM', 'ARES', 'ANET', 'AJG', 'AIZ', 'T', 'ATO', 'ADSK', 'ADP', 'AZO', 'AVY', 'AXON', 'BKR', 'BALL', 'BAC', 'BAX', 'BDX', 'BBY', 'TECH', 'BIIB', 'BLK', 'BX', 'XYZ', 'BE', 'BNY', 'BA', 'BKNG', 'BSX', 'BMY', 'AVGO', 'BR', 'BRO', 'BG', 'BXP', 'CHRW', 'CDNS', 'CPT', 'COF', 'CAH', 'CCL', 'CARR', 'CVNA', 'CASY', 'CAT', 'CBOE', 'CBRE', 'CDW', 'COR', 'CNC', 'CNP', 'CF', 'CRL', 'SCHW', 'CHTR', 'CVX', 'CMG', 'CB', 'CHD', 'CIEN', 'CI', 'CINF', 'CTAS', 'CSCO', 'C', 'CFG', 'CLX', 'CME', 'CMS', 'KO', 'CTSH', 'COHR', 'COIN', 'CL', 'CMCSA', 'FIX', 'COP', 'ED', 'STZ', 'CEG', 'COO', 'CPRT', 'GLW', 'CPAY', 'CSGP', 'COST', 'CRH', 'CRWD', 'CCI', 'CSX', 'CMI', 'CVS', 'DHR', 'DRI', 'DDOG', 'DVA', 'DECK', 'DE', 'DELL', 'DAL', 'DVN', 'DXCM', 'FANG', 'DLR', 'DG', 'DLTR', 'D', 'DPZ', 'DASH', 'DOV', 'DOW', 'DHI', 'DTE', 'DUK', 'DD', 'ETN', 'EBAY', 'ECHO', 'ECL', 'EIX', 'EW', 'ELV', 'EME', 'EMR', 'ETR', 'EOG', 'EQT', 'EFX', 'EQIX', 'ERIE', 'ESS', 'EL', 'EG', 'EVRG', 'P', 'ES', 'EXC', 'EXE', 'EXPE', 'EXPD', 'EXR', 'XOM', 'FFIV', 'FDS', 'FICO', 'FAST', 'FRT', 'FDX', 'FDXF', 'FERG', 'FIS', 'FITB', 'FSLR', 'FE', 'FISV', 'FLEX', 'F', 'FTNT', 'FTV', 'FOXA', 'FOX', 'BEN', 'FCX', 'GRMN', 'IT', 'GE', 'GEHC', 'GEV', 'GEN', 'GNRC', 'GD', 'GIS', 'GM', 'GPC', 'GILD', 'GPN', 'GL', 'GDDY', 'GS', 'HAL', 'HIG', 'HAS', 'HCA', 'DOC', 'HSIC', 'HSY', 'HPE', 'HLT', 'HD', 'HONA', 'HON', 'HRL', 'HST', 'HWM', 'HPQ', 'HUBB', 'HUM', 'HBAN', 'HII', 'IBM', 'IEX', 'IDXX', 'ITW', 'ILMN', 'INCY', 'IR', 'PODD', 'INTC', 'IBKR', 'ICE', 'IFF', 'IP', 'INTU', 'ISRG', 'IVZ', 'INVH', 'IQV', 'IRM', 'JBHT', 'JBL', 'JKHY', 'J', 'JNJ', 'JCI', 'JPM', 'KVUE', 'KDP', 'KEY', 'KEYS', 'KMB', 'KIM', 'KMI', 'KKR', 'KLAC', 'KHC', 'KR', 'LHX', 'LH', 'LRCX', 'LVS', 'LDOS', 'LEN', 'LII', 'LLY', 'LIN', 'LYV', 'LMT', 'L', 'LOW', 'LULU', 'LITE', 'LYB', 'MTB', 'MPC', 'MAR', 'MRSH', 'MLM', 'MRVL', 'MAS', 'MA', 'MKC', 'MCD', 'MCK', 'MDT', 'MRK', 'META', 'MET', 'MTD', 'MGM', 'MCHP', 'MU', 'MSFT', 'MAA', 'MRNA', 'MDLZ', 'MPWR', 'MNST', 'MCO', 'MS', 'MOS', 'MSI', 'MSCI', 'NDAQ', 'NTAP', 'NFLX', 'NEM', 'NWSA', 'NWS', 'NEE', 'NKE', 'NI', 'NDSN', 'NSC', 'NTRS', 'NOC', 'NCLH', 'NRG', 'NUE', 'NVDA', 'NVR', 'NXPI', 'ORLY', 'OXY', 'ODFL', 'OMC', 'ON', 'OKE', 'ORCL', 'OTIS', 'PCAR', 'PKG', 'PLTR', 'PANW', 'PH', 'PAYX', 'PYPL', 'PNR', 'PEP', 'PFE', 'PCG', 'PM', 'PSX', 'PNW', 'PNC', 'PPG', 'PPL', 'PFG', 'PG', 'PGR', 'PLD', 'PRU', 'PTC', 'PEG', 'PSA', 'PHM', 'Q', 'QCOM', 'PWR', 'DGX', 'RL', 'RJF', 'RDDT', 'O', 'REG', 'REGN', 'RF', 'RSG', 'RMD', 'RVTY', 'HOOD', 'ROK', 'ROL', 'ROP', 'ROST', 'RCL', 'RTX', 'SPGI', 'CRM', 'SNDK', 'SBAC', 'SLB', 'STX', 'SRE', 'NOW', 'SHW', 'SPG', 'SKYD', 'SWKS', 'SJM', 'SW', 'SNA', 'SOLV', 'SO', 'LUV', 'SWK', 'SBUX', 'STT', 'STLD', 'STE', 'SYK', 'SMCI', 'SYF', 'SNPS', 'SYY', 'TMUS', 'TROW', 'TTWO', 'TPR', 'TRGP', 'TGT', 'TEL', 'TDY', 'TER', 'TSLA', 'TXN', 'TPL', 'TXT', 'TMO', 'TJX', 'TKO', 'TSCO', 'TT', 'TDG', 'TRV', 'TRMB', 'TFC', 'TWLO', 'TYL', 'TSN', 'USB', 'UBER', 'UDR', 'ULTA', 'UNP', 'UAL', 'UPS', 'URI', 'UNH', 'UHS', 'VLO', 'VEEV', 'VTR', 'VLTO', 'VRSN', 'VRSK', 'VZ', 'VRTX', 'VRT', 'VTRS', 'VICI', 'V', 'VST', 'VMRK', 'VMC', 'VYLR', 'WRB', 'GWW', 'WAB', 'WMT', 'DIS', 'WM', 'WAT', 'WEC', 'WFC', 'WELL', 'WST', 'WDC', 'WY', 'WSM', 'WMB', 'WTW', 'WDAY', 'WYNN', 'XEL', 'XYL', 'YUM', 'ZBRA', 'ZBH', 'ZTS']
+ST_MASKS = {'mom_run_3plus': lambda d: _st_base0(d) & (d.fresh == 1) & (d.run_dir >= 3),
+            'dot_fire_after_hot': lambda d: _st_base0(d) & (d.fired <= FIRE_WINDOW) & (d.tight >= MIN_TIGHT_BARS)}
+def _st_base0(df): return (df.agree5 >= 4) & (((df['dir'] == 1) & (df.rib_1h == 'lime')) | ((df['dir'] == -1) & (df.rib_1h == 'red')))
+def st_score_panel(df, atr_rank):
+    """Copy of tester.core.score_panel (checklist + opp score)."""
+    fw, mt = FIRE_WINDOW, MIN_TIGHT_BARS
+    fr = (df.sq.isin(["orange", "red"]) | ((df.fired <= fw) & (df.tight >= mt))).astype(int)
+    c = ((df.rib_1h == "lime").astype(int) + (df.pxv_1h == "above").astype(int) + (df.mom_1h > 0).astype(int) + (df.rib == "lime").astype(int) + (df.mcol == "aqua").astype(int) + fr)
+    p = ((df.rib_1h == "red").astype(int) + (df.pxv_1h == "below").astype(int) + (df.mom_1h < 0).astype(int) + (df.rib == "red").astype(int) + (df.mcol == "red").astype(int) + fr)
+    call, put = (c >= MIN_SCORE) & (c > p), (p >= MIN_SCORE) & (p > c)
+    df["fresh"] = fr; df["setup"] = call | put
+    df["dir"] = np.where(call, 1, np.where(put, -1, np.where(df.rib_1h == "lime", 1, -1)))
+    chk = np.where(df["dir"] == 1, c, p); df["agree5"] = chk - fr; df["chk"] = chk
+    comp = df.sq.map({"orange": 25, "red": 20, "black": 10}).fillna(0).values
+    real = df.fired.notna() & (df.tight >= mt)
+    fire = np.where(~real, 0, np.where(df.fired <= fw // 2, 25, np.where(df.fired <= fw, 20, np.where(df.fired <= 2 * fw, 10, 0))))
+    e = df["dir"] * (df.close / df.sma20 - 1) * 100
+    ext = np.where(e.isna(), 0, np.where(e <= df.atr, 15, np.where(e <= 2 * df.atr, 8, 0)))
+    mv = df.mcol.values == np.where(df["dir"] == 1, "aqua", "red")
+    xs = np.column_stack([chk / 6, np.maximum(comp, fire) / 25, mv.astype(float), ext / 15, df.ticker.map(atr_rank).fillna(0.5).values])
+    df["opp"] = xs @ CUR_W
+    df["run_dir"] = np.where(df["dir"] == 1, df.run_aqua, df.run_red)
+    return df
+def st_row(tk, d5, B):
+    """The row tester.core.build_panel would give for stock tk at the 15-min bar that closed at B (ET), from Schwab 5-min bars. Returns (row or None, latest daily ATR %)."""
+    d15 = d5.resample('15min').agg({'Open': 'first', 'High': 'max', 'Low': 'min', 'Close': 'last', 'Volume': 'sum'}).dropna(subset=['Close'])
+    d = last_days(d15)
+    if len(d) < 200: return None, np.nan
+    day, atr_s, sma_s = daily_from_15m(d)
+    a, b = build_tf(d, 15, B), build_tf(to_1h(d), 60, B)
+    atr_last = float(atr_s.dropna().iloc[-1]) if atr_s.notna().any() else np.nan
+    if a is None or b is None: return None, atr_last
+    b = b[["end", "rib", "pxv", "mom"]].rename(columns={"rib": "rib_1h", "pxv": "pxv_1h", "mom": "mom_1h"})
+    m = pd.merge_asof(a.sort_values("end"), b.sort_values("end"), on="end", direction="backward")
+    m["ticker"] = tk; m["date"] = m["end"].dt.normalize(); g = m.groupby("date")
+    m["prev_close"] = m["date"].map(g["close"].last().shift(1)); m["atr"] = m["date"].map(atr_s); m["sma20"] = m["date"].map(sma_s)
+    m["gap_atr"] = ((g["open"].transform("first") / m["prev_close"] - 1) * 100).abs() / m["atr"]
+    m["mins"] = m["end"].dt.hour * 60 + m["end"].dt.minute
+    r = m[m.end == B]
+    return (r if len(r) else None), atr_last
+ST_HIST = {}; ST_STATS = dict(calls=0, bad=0); ST_DAY = {}
+ST_SIGS = f'{OUT}/st_picks_{today}.csv'; ST_STAT = f'{OUT}/st_status_{today}.csv'
+ST_COLS = ['pt', 'bar', 'stocks', 'rows', 'nobar', 'failed', 'seconds', 'calls', 'bad', 'lag_min', 'skipped', 'error', 'ST1_signals', 'ST1_entered_today', 'ST1', 'ST2_signals', 'ST2_entered_today', 'ST2', 'STC_signals', 'STC_entered_today', 'STC']
+def st_log(**kw):
+    kw = dict(pt=dt.datetime.now(PT).strftime('%H:%M:%S'), **kw); print('ST', {k: v for k, v in kw.items()}, flush=True)
+    pd.DataFrame([kw]).reindex(columns=ST_COLS).to_csv(ST_STAT, mode='a', header=not os.path.exists(ST_STAT), index=False)
+def st_hist(tk, days):
+    """5-min bars for one stock (same call as q_hist5, plus a call counter). The Schwab client already waits and retries on rate-limit answers."""
+    st, en = dt.datetime.now(ET) - dt.timedelta(days=days), dt.datetime.now(ET)
+    ST_STATS['calls'] += 1
+    try:
+        if LIB == 'schwab-py': r = cl.get_price_history_every_five_minutes(tk, start_datetime=st, end_datetime=en, need_extended_hours_data=False); js = r.json()
+        else: r = None; js = cl.price_history(tk, periodType='day', frequencyType='minute', frequency=5, startDate=int(st.timestamp() * 1000), endDate=int(en.timestamp() * 1000), needExtendedHoursData=False).json()
+        if r is not None and getattr(r, 'status_code', 200) != 200: ST_STATS['bad'] += 1; return None
+    except Exception as ex:
+        ST_STATS['bad'] += 1; return None
+    c = pd.DataFrame(js.get('candles', []))
+    if c.empty: return None
+    c.index = pd.to_datetime(c.datetime, unit='ms', utc=True).dt.tz_convert(ET); c = c.rename(columns=str.capitalize)[['Open', 'High', 'Low', 'Close', 'Volume']]
+    m = c.index.hour * 60 + c.index.minute; return c[(m >= 570) & (m < 960)].sort_index()
+def st_hv20(d5):
+    c = d5.Close.groupby(d5.index.date).last(); return float(np.log(c).diff().tail(20).std() * np.sqrt(252))
+def st_atr10(d5):
+    dd = d5.groupby(d5.index.date).agg(h=('High', 'max'), l=('Low', 'min'), c=('Close', 'last')); pc = dd.c.shift(1)
+    tr = pd.concat([dd.h - dd.l, (dd.h - pc).abs(), (dd.l - pc).abs()], axis=1).max(axis=1)
+    return float(tr.iloc[:-1].tail(10).mean()) if len(tr) > 11 else np.nan
+def st_try(vn, r, side, B, lag):
+    """One signal -> look at its option contracts, log every one, enter those that pass the P0 filters. True if at least one contract was entered."""
+    tk = r.ticker; cfg = VARIANTS[vn]; q = (q_quotes([tk]).get(tk) or {}).get('quote', {}); spot = float(q.get('lastPrice') or q.get('mark') or r.close)
+    d5 = ST_HIST[tk]; hv = st_hv20(d5); a10 = st_atr10(d5); rows = []; got = False; sid = vn.split(' ')[0]
+    for kind, o in pick_contracts(tk, side, spot, today):
+        bid, ask = o.bid or 0, o.ask or 0; mid = (bid + ask) / 2 if ask else np.nan
+        spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
+        ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
+        why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
+        rec = dict(day=str(today), ticker=tk, side=side, chk=int(r.chk), kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta, bid=bid, ask=ask,
+                   spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why, spy_gap=None,
+                   entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
+                   stock_entry=spot, atr10=a10, qqq_gap=None)
+        rows.append(dict(rec, strategy=sid, bar_end=B.astimezone(PT).strftime('%H:%M'), lag_min=round(lag, 1), opp=round(float(r.opp), 1)))
+        print('ST', sid, tk, side, kind, o.symbol, f'bid {bid} ask {ask} spread {spr:.1f}% IV {iv:.2f} HV {hv:.2f} lag {lag:.0f}m ->', why, flush=True)
+        if ok and not TEST_MODE:
+            with POSLOCK: pos.append(dict(rec, status='open', st=True, control=bool(cfg.get('rand')), signal_end=B.astimezone(PT).strftime('%Y-%m-%d %H:%M'), vars={vn: dict(status='open', held=False)}))
+            got = True
+    if rows: pd.DataFrame(rows).to_csv(ST_SIGS, mode='a', header=not os.path.exists(ST_SIGS), index=False)
+    save(); return got
+def st_round(B, B_pt):
+    """One 15-min round: refresh every stock's bars, build the panel for the bar that closed at B, pick signals, try the options."""
+    t0 = time.time(); c0 = ST_STATS['calls']; rows, ctx, nobar, fail = [], {}, 0, 0
+    for tk in list(ST_HIST):
+        new = st_hist(tk, 1)
+        if new is not None: ST_HIST[tk] = pd.concat([ST_HIST[tk], new])[lambda x: ~x.index.duplicated(keep='last')].sort_index()
+        d5 = ST_HIST[tk]; last3 = d5[(d5.index >= B - pd.Timedelta(minutes=15)) & (d5.index < B)]
+        if len(last3) < 3: nobar += 1; time.sleep(ST_PAUSE); continue          # the 5-min bars of the signal bar are not all there yet
+        try:
+            r, al = st_row(tk, d5, B)
+            ctx[tk] = al
+            if r is not None: rows.append(r)
+        except Exception as ex: fail += 1
+        time.sleep(ST_PAUSE)
+    fetched = time.time() - t0
+    if not rows: st_log(bar=B_pt.strftime('%H:%M'), stocks=len(ST_HIST), rows=0, nobar=nobar, failed=fail, seconds=round(fetched), calls=ST_STATS['calls'] - c0, bad=ST_STATS['bad']); return
+    panel = pd.concat(rows, ignore_index=True); panel = panel[panel["atr"].notna() & panel["sma20"].notna()].copy()
+    panel = st_score_panel(panel, pd.Series(ctx).rank(pct=True))
+    win = panel.mins.between(600, 780) & (panel.gap_atr <= 1.0)
+    lag = (dt.datetime.now(PT) - B_pt).total_seconds() / 60; out = dict(bar=B_pt.strftime('%H:%M'), stocks=len(ST_HIST), rows=len(panel), nobar=nobar, failed=fail, seconds=round(fetched), calls=ST_STATS['calls'] - c0, bad=ST_STATS['bad'], lag_min=round(lag, 1))
+    for vn, cfg in VARIANTS.items():
+        if not cfg.get('st'): continue
+        sid = vn.split(' ')[0]; held = {p['ticker'] for p in pos if p['day'] == str(today) and vn in p.get('vars', {})}; tries = ST_DAY.setdefault(sid, {})
+        if cfg.get('rand'):
+            if B_pt.time() != dt.time(7, 0) or ST_DAY.get('ctrl_done') or held: out[sid] = 'control: first bar only'; continue
+            ST_DAY['ctrl_done'] = True; ids = sorted(panel[win].ticker); order = np.random.default_rng(zlib.crc32(f'{today}'.encode())).permutation(len(ids))
+            cand = panel[win].set_index('ticker').loc[[ids[i] for i in order]].reset_index()
+        else:
+            cand = panel[win & ST_MASKS[cfg['strat']](panel)].sort_values(['opp', 'ticker'], ascending=[False, True])
+        out[sid + '_signals'] = len(cand)
+        if lag > ST_MAX_LAG: out[sid] = f'too late ({lag:.0f} min after the bar): signals logged, no entries'; print('ST', sid, 'signals', list(cand.ticker)[:10], '-> too late', flush=True); continue
+        n = 0
+        for r in cand.itertuples():
+            if len(held) >= ST_MAX_PER_DAY or n >= ST_TRY_PER_ROUND: break
+            if r.ticker in held or tries.get(r.ticker, 0) >= 3: continue
+            tries[r.ticker] = tries.get(r.ticker, 0) + 1; n += 1
+            if st_try(vn, r, ('CALL' if r.rib_1h == 'lime' else 'PUT') if cfg.get('rand') else ('CALL' if r.dir == 1 else 'PUT'), B, lag): held.add(r.ticker)
+        out[sid + '_entered_today'] = len(held)
+    st_log(**out)
+def st_worker():
+    try:
+        if not ST_ENABLED or TEST_MODE: return
+        t0 = time.time(); todo = [t for t in SP500 if '.' not in t]; bad = 0
+        for tk in todo:
+            if dt.datetime.now(PT).time() >= dt.time(10, 20): return
+            d = st_hist(tk, 75)
+            if d is not None and len(d) >= 2000: ST_HIST[tk] = d
+            else: bad += 1
+            time.sleep(ST_PAUSE)
+        st_log(bar='preload', stocks=len(ST_HIST), rows=0, nobar=0, failed=bad, seconds=round(time.time() - t0), calls=ST_STATS['calls'], bad=ST_STATS['bad'])
+        for k in range(13):
+            B_pt = dt.datetime.combine(today, dt.time(7, 0), PT) + dt.timedelta(minutes=15 * k); B = pd.Timestamp(B_pt).tz_convert(ET)
+            while dt.datetime.now(PT) < B_pt + dt.timedelta(seconds=25): time.sleep(3)
+            if (dt.datetime.now(PT) - B_pt).total_seconds() > 60 * (ST_MAX_LAG - 2): st_log(bar=B_pt.strftime('%H:%M'), skipped='started too late for this bar'); continue
+            try: st_round(B, B_pt)
+            except Exception as ex: st_log(bar=B_pt.strftime('%H:%M'), error=f'{type(ex).__name__}: {str(ex)[:150]}')
+    except Exception as ex:
+        print('ST worker stopped:', type(ex).__name__, str(ex)[:200], flush=True)
+ST_THREAD = threading.Thread(target=st_worker, daemon=True) if (ST_ENABLED and not TEST_MODE) else None
+if ST_THREAD is not None: ST_THREAD.start()
+
 # ---------- main loop: every 5 minutes from the open (06:30 PT) to 13:05 PT; picks at 07:00 PT ----------
 QLOG = f'{OUT}/quotes_{today}.csv'; DONE_SCANS = set(); FAST_DONE = set()
 while True:
@@ -771,7 +935,7 @@ while True:
         FAST_DONE.add(now.strftime('%H:%M')); fast_scan(now); mtf_scan(now)
     if dt.time(7, 15) <= now.time() <= dt.time(10, 1) and now.minute % 15 == 0 and now.strftime('%H:%M') not in DONE_SCANS and os.path.exists(PICKS):
         DONE_SCANS.add(now.strftime('%H:%M')); late_scan(now)
-    if os.path.exists(PICKS) and now.time() > dt.time(10, 5) and not any(p['status'] == 'open' for p in pos): break
+    if os.path.exists(PICKS) and now.time() > dt.time(10, 5) and not any(p['status'] == 'open' for p in pos) and not (ST_THREAD is not None and ST_THREAD.is_alive()): break
     nxt = (now + dt.timedelta(minutes=5 - now.minute % 5)).replace(second=25, microsecond=0)
     if not os.path.exists(PICKS) and nxt.time() > dt.time(7, 0, 40) and now.time() < dt.time(7, 0, 40): nxt = dt.datetime.combine(today, dt.time(7, 0, 40), PT)
     sleep_until(nxt)

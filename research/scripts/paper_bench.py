@@ -27,8 +27,10 @@ BASE_EXIT = {'P0': 'VWAP stop + hold while the 5-min trend fires, flat 12:45', '
              'P3': 'as P0, 0.25 x ATR10 stock stop', 'P4': 'as P0, holds overnight (day-2 12:45)', 'P5': '+15 % target / -20 % stop, day-2 time stop',
              'P6': 'as P0 (late-scan entries)', 'P7': 'as P0 + -20 % daily loss limit', 'P8': 'as P0', 'P9': 'as P0', 'P10': 'as P0',
              'P11': '-8 % option stop from the first check (no VWAP stop), +25 % target at the bid, flat 12:45',
-             'RC': 'as P0 (random control: random same-side stock instead of the v2 pick)'}
-STARTED = {'': '2026-11-24', 'P11': '2026-12-11', 'RC': '2026-12-14', 'P8': '2026-12-01', 'P9': '2026-12-02', 'P10': '2026-12-02', 'm': '2026-12-02', 'g': '2026-12-03', 'w': '2026-12-08', 'f': '2026-12-08'}
+             'RC': 'as P0 (random control: random same-side stock instead of the v2 pick)',
+             'ST1': 'exit 2 h after the signal (tester x8), 12:45 at the latest, no stop, no profit lock', 'ST2': 'exit 2 h after the signal (tester x8), 12:45 at the latest, no stop, no profit lock',
+             'STC': 'exit 2 h after the signal (tester x8), 12:45 at the latest, no stop, no profit lock'}
+STARTED = {'': '2026-11-24', 'P11': '2026-12-11', 'RC': '2026-12-14', 'ST1': '2026-12-14', 'ST2': '2026-12-14', 'STC': '2026-12-14', 'P8': '2026-12-01', 'P9': '2026-12-02', 'P10': '2026-12-02', 'm': '2026-12-02', 'g': '2026-12-03', 'w': '2026-12-08', 'f': '2026-12-08'}
 
 
 def base(t):
@@ -38,7 +40,7 @@ def base(t):
 
 
 def describe(t, c):
-    entry = 'MTF ' + c['mtf'] + ': 5-min squeeze, 15m / 1H confirm' if c.get('mtf') else 'late scan 07:15-09:30 (2 new / scan)' if c.get('late') else '5-min rescans 06:45-10:00' if c.get('fast') else \
+    entry = 'S&P 500 scan, every 15 min 07:00-10:00 PT: ' + c['strat'] if c.get('st') and not c.get('rand') else 'S&P 500: 5 random stocks at 07:00 PT, side = 1-hour ribbon' if c.get('st') else 'MTF ' + c['mtf'] + ': 5-min squeeze, 15m / 1H confirm' if c.get('mtf') else 'late scan 07:15-09:30 (2 new / scan)' if c.get('late') else '5-min rescans 06:45-10:00' if c.get('fast') else \
             '07:00 + 15-min rescans to 10:00' if c.get('window') else '07:00 picks'
     exe = 'buy mid, sell at ask' if c.get('sell_at_ask') else 'buy mid, sell mid' if (c.get('limit_only') and c.get('buy_frac') == 0 and c.get('sell_frac') == 0) else \
           'limits mid +/- 1/4' if c.get('limit_only') else 'buy mid + 1/4, sell bid'
@@ -53,6 +55,7 @@ def original_of(t):
     if t in ('P8', 'P9', 'P10'): return 'P0', 'order handling'
     if t == 'P11': return 'P0', 'exits: -8 % stop, +25 % target (no VWAP stop)'
     if t == 'RC': return 'P0', 'RANDOM CONTROL: random same-side stock instead of the v2 pick'
+    if t in ('ST1', 'ST2'): return 'STC', 'the strategy signal on the S&P 500 instead of random S&P 500 stocks'
     if t[-1:] == 'w': return t[:-1], 'w: entries until 10:00'
     if t[-1:] == 'f': return t[:-1], 'f: 5-min entries'
     if t[-1:] == 'g': return t[:-1], 'g: 0.5-5 % gap days only'
