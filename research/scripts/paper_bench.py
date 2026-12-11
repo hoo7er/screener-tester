@@ -26,8 +26,9 @@ tok = lambda name: str(name).split(' ')[0]
 BASE_EXIT = {'P0': 'VWAP stop + hold while the 5-min trend fires, flat 12:45', 'P1': 'as P0, also trades SPY-gap days', 'P2': 'as P0, fixed +15 % target',
              'P3': 'as P0, 0.25 x ATR10 stock stop', 'P4': 'as P0, holds overnight (day-2 12:45)', 'P5': '+15 % target / -20 % stop, day-2 time stop',
              'P6': 'as P0 (late-scan entries)', 'P7': 'as P0 + -20 % daily loss limit', 'P8': 'as P0', 'P9': 'as P0', 'P10': 'as P0',
-             'P11': '-8 % option stop from the first check (no VWAP stop), +25 % target at the bid, flat 12:45'}
-STARTED = {'': '2026-11-24', 'P11': '2026-12-11', 'P8': '2026-12-01', 'P9': '2026-12-02', 'P10': '2026-12-02', 'm': '2026-12-02', 'g': '2026-12-03', 'w': '2026-12-08', 'f': '2026-12-08'}
+             'P11': '-8 % option stop from the first check (no VWAP stop), +25 % target at the bid, flat 12:45',
+             'RC': 'as P0 (random control: random same-side stock instead of the v2 pick)'}
+STARTED = {'': '2026-11-24', 'P11': '2026-12-11', 'RC': '2026-12-14', 'P8': '2026-12-01', 'P9': '2026-12-02', 'P10': '2026-12-02', 'm': '2026-12-02', 'g': '2026-12-03', 'w': '2026-12-08', 'f': '2026-12-08'}
 
 
 def base(t):
@@ -51,6 +52,7 @@ def original_of(t):
     if t[-2:-1] == 'c' and t[-1:].isdigit(): return t[:-2], 'c' + t[-1] + ': 5-min squeeze + 15m / 1H confirm'
     if t in ('P8', 'P9', 'P10'): return 'P0', 'order handling'
     if t == 'P11': return 'P0', 'exits: -8 % stop, +25 % target (no VWAP stop)'
+    if t == 'RC': return 'P0', 'RANDOM CONTROL: random same-side stock instead of the v2 pick'
     if t[-1:] == 'w': return t[:-1], 'w: entries until 10:00'
     if t[-1:] == 'f': return t[:-1], 'f: 5-min entries'
     if t[-1:] == 'g': return t[:-1], 'g: 0.5-5 % gap days only'

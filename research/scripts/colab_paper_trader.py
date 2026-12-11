@@ -41,7 +41,7 @@
 #   Every scan's per-ticker states are logged to mtf_states_<day>.csv, so other combinations can be examined later (descriptive; a new combination needs its own registration).
 # If Colab disconnects and a position is left open, the next run sells it at the first check. Set TEST_MODE = True to see today's picks and contracts once (no positions).
 TEST_MODE = False
-import os, sys, json, time, math, datetime as dt
+import os, sys, json, time, math, random, datetime as dt
 import numpy as np, pandas as pd
 from zoneinfo import ZoneInfo
 from google.colab import drive
@@ -424,6 +424,11 @@ WINS = [k for k, v in VARIANTS.items() if v.get('window')]
 #   but NO VWAP stop: the only stop is the option bid falling 8 % under the entry (checked from the first 5-min check), and the only target is the bid reaching +25 % (sold at the bid; the +15 % lock does not apply).
 #   Defined AFTER the twin loops on purpose, so it has no m / g / w / f / c twins. Breakeven win rate is about 24 % before costs. Results start with its first live day and are not comparable with earlier rows.
 VARIANTS['P11 = P0 entries, but a -8% option stop from the first check (no VWAP stop) and a +25% profit target at the bid'] = dict(stop='none', hold=False, sameday=True, gapskip=True, cat=8, lock=0.25)
+# RC (added 2026-12-11, user: 'as long as all of our data is coming from live Charles Schwab feeds'): RANDOM CONTROL. At the 07:00 PT scan, for every v2 top-5 pick it buys the SAME SIDE on a random other stock of the 49
+#   (never one of today's top 5), with P0's contracts (ATM + delta ~0.30), filters (spread <= 8 %, IV < HV20, SPY-gap skip), mid + 1/4 fill and P0's exits. It answers: does the v2 pick selection beat luck + market drift + option decay?
+#   Draws are seeded by the date, so a re-run picks the same stocks. Live Schwab quotes and chains only. Defined AFTER the twin loops on purpose (no m / g / w / f / c twins). Its positions carry control=True. Results start 2026-12-14.
+VARIANTS['RC = RANDOM CONTROL: same side as each v2 top-5 pick but on a random other stock, P0 contracts, filters and exits'] = dict(stop='vwap', hold=True, sameday=True, gapskip=True, cat=40, rand=True)
+RAND = [k for k, v in VARIANTS.items() if v.get('rand')][0]
 WIN_END = dt.time(10, 0)
 def entry_vars(vns, mid, bid, ask):
     """Per-rule-set entry state for a new contract (P8 / P9 / P10 / m twins: pending buy limit; others: open at mid + 1/4)."""
@@ -487,6 +492,30 @@ def day_ok(cfg, g, gq):
     """Day filter per rule set: ...g twins need BOTH SPY and QQQ gaps within their window; the others keep the frozen 1 % SPY-gap skip (if gapskip)."""
     if cfg.get('daywin'): lo, hi = cfg['daywin']; return all(x == x and lo <= abs(x) <= hi for x in (g, gq))
     return not (g == g and abs(g) >= SPY_GAP_SKIP and cfg['gapskip'])
+def rand_picks(P, g, gq, late):
+    """Random control (RC): one random other stock per v2 top-5 pick, same side, same contract rules / filters; positions are flagged control=True. Logged to rc_picks_<day>.csv."""
+    cfg = VARIANTS[RAND]
+    if P.empty or late or not day_ok(cfg, g, gq):
+        print('RC random control: no entries today' + (' (started late)' if late else ' (no v2 picks or day filter)'), flush=True); return
+    rng = random.Random(f'{today}-RC'); pool = sorted(set(TICKERS) - set(P.ticker)); rows = []
+    for side in list(P.side):
+        if not pool: break
+        tk = rng.choice(pool); pool.remove(tk)
+        q = (q_quotes([tk]).get(tk) or {}).get('quote', {}); spot = q.get('lastPrice') or q.get('mark')
+        if not spot: print('RC', tk, side, '-> no live quote, skipped', flush=True); continue
+        hv = hv20(tk); a10 = atr10(tk)
+        for kind, o in pick_contracts(tk, side, float(spot), today):
+            bid, ask = o.bid or 0, o.ask or 0; mid = (bid + ask) / 2 if ask else np.nan
+            spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
+            ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
+            why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
+            rec = dict(day=str(today), ticker=tk, side=side, chk=0, kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta, bid=bid, ask=ask,
+                       spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why, spy_gap=round(g, 3) if g == g else None,
+                       entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
+                       stock_entry=float(spot), atr10=a10, qqq_gap=round(gq, 3) if gq == gq else None)
+            rows.append(rec); print('RC', tk, side, kind, o.symbol, f'bid {bid} ask {ask} spread {spr:.1f}% IV {iv:.2f} HV {hv:.2f} ->', why, flush=True)
+            if ok and not TEST_MODE: pos.append(dict(rec, status='open', control=True, vars={RAND: dict(status='open', held=False)}))
+    pd.DataFrame(rows).to_csv(f'{OUT}/rc_picks_{today}.csv', index=False); save()
 def do_picks():
     P = v2_picks(today); rows = []; g = spy_gap(); gq = spy_gap('QQQ'); gapday = g == g and abs(g) >= SPY_GAP_SKIP
     late = (not TEST_MODE) and dt.datetime.now(PT).time() > dt.time(7, 15)          # entries only at the 07:00 PT signal (+15 min grace)
@@ -505,7 +534,7 @@ def do_picks():
             vars_ = {vn: (dict(status='pending', held=False, buy_lim=round(mid + cfg.get('buy_frac', 0.25) * (ask - bid), 4), buy_until=(dt.datetime.now(PT) + dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M'),
                                **({'entry_px': round(mid + cfg['buy_frac'] * (ask - bid), 4)} if 'buy_frac' in cfg else {}))
                           if cfg.get('limit_only') else dict(status='open', held=False))
-                     for vn, cfg in VARIANTS.items() if not cfg.get('late') and not cfg.get('fast') and not cfg.get('mtf') and day_ok(cfg, g, gq) and (not late or (cfg.get('window') and not wlate))} if ok else {}
+                     for vn, cfg in VARIANTS.items() if not cfg.get('late') and not cfg.get('fast') and not cfg.get('mtf') and not cfg.get('rand') and day_ok(cfg, g, gq) and (not late or (cfg.get('window') and not wlate))} if ok else {}
             if ok and late and not vars_: ok, why = False, 'started too late (after 07:15 PT), not entered'
             elif ok and not vars_: ok, why = False, f'day filters (SPY {g:+.2f}%, QQQ {gq:+.2f}%)'
             elif ok and late: why = f'started {dt.datetime.now(PT):%H:%M} PT: taken by the ...w twins only'
@@ -517,6 +546,8 @@ def do_picks():
             rows.append(rec); print(r.ticker, r.side, kind, o.symbol, f'bid {bid} ask {ask} spread {spr:.1f}% IV {iv:.2f} HV {hv:.2f} ->', why, flush=True)
             if ok and not TEST_MODE: pos.append(dict(rec, status='open', vars=vars_))
     pd.DataFrame(rows).to_csv(PICKS, index=False); save()
+    try: rand_picks(P, g, gq, late)
+    except Exception as e: print('RC random control failed (the real picks are unaffected):', type(e).__name__, str(e)[:160], flush=True)
 if TEST_MODE:
     do_picks(); raise SystemExit('TEST_MODE: picks and contracts shown above (saved to paper/test/), no positions opened.')
 
