@@ -28,7 +28,7 @@ ft["sig_pt"] = pd.to_datetime(ft.decision_end, utc=True).dt.tz_convert(PT)
 fo_through = ft.date.max()
 fod = pd.read_csv(f"{FO}/fo_daily.csv")
 fo_daily_through = fod.date.max()
-pos = [p for p in json.load(open(f"{PD}/positions.json")) if not p.get("control")]   # RC random-control contracts are a yardstick, not model picks
+pos = [p for p in json.load(open(f"{PD}/positions.json")) if not (p.get("control") or p.get("st"))]   # RC random-control contracts are a yardstick, not model picks
 ps = np.sort(ft.p_win.values)  # for ranks; the day filter is applied per contract below
 
 def contract(p):
@@ -44,7 +44,7 @@ CL = [contract(p) for p in pos]
 # contracts that positions.json no longer lists (fully sold) still live in trades.csv, so the history never shrinks
 if os.path.exists(f"{PD}/trades.csv"):
     tr = pd.read_csv(f"{PD}/trades.csv")
-    if "variant" in tr: tr = tr[~tr.variant.astype(str).str.startswith("RC")]
+    if "variant" in tr: tr = tr[~tr.variant.astype(str).str.startswith(("RC", "ST"))]
     seen = {(p["day"], str(p.get("symbol"))) for p in pos}
     for (day, sym), g in tr[tr.ret_pct.notna()].groupby(["day", "symbol"]):
         if (day, str(sym)) in seen:
