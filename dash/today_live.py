@@ -112,7 +112,7 @@ if len(live):
 
 # 2) paper trader (branch paper-data): every pick with its decision, and open positions
 pos = gshow("origin/paper-data", "paper/positions.json")
-allpos = json.loads(pos) if pos else []
+allpos = [p for p in (json.loads(pos) if pos else []) if not p.get("control")]   # the RC random-control contracts are a yardstick, not a trade idea
 openpos = [p for p in allpos if p.get("status") == "open"]
 
 
@@ -169,6 +169,7 @@ if True:
                      closed_avg_pct=posinfo.get((p.get("symbol"), str(p.get("entry_pt", ""))[:10]), ("", ""))[1], status="open"))
 
 trs = csv_at("origin/paper-data", "paper/trades.csv")
+if len(trs) and "variant" in trs: trs = trs[~trs.variant.astype(str).str.startswith("RC")]
 if len(trs):
     cc = trs[trs.exit_pt.astype(str).str.startswith(today) & trs.ret_pct.notna() & (trs.day.astype(str) != today)]
     for (sym, dday), g in cc.groupby(["symbol", "day"]):
