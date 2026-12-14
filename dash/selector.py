@@ -15,6 +15,11 @@ How it works (all numbers are the average result per day of a rule set, % of pre
     Until GRADE_MIN_DAYS graded days exist the verdict is "too early".
 If none of the chosen rule sets is profitable the report says so plainly: they are then only the best of a losing field.
 
+RETIRING CLEAR LOSERS (slowly, never early): a rule set is flagged for retirement only when it has at least RETIRE_MIN_DAYS days and RETIRE_MIN_TRADES trades, a negative average day,
+AND is below the random control by a Benjamini-Hochberg-adjusted one-sided p under RETIRE_P over at least CTRL_MIN_DAYS shared days. Twins retire together. The two controls and the main
+strategy P0 are never retired. The list is written to retired.json and is STICKY (a retired rule set stays retired until its entry is deleted by hand); the paper trader reads it at
+start-up and stops opening NEW positions for those rule sets (open ones are still managed and closed). Their history stays in every report.
+
 Usage: python3 selector.py <paper_dir (paper-data:paper)> <out_dir> [as_of YYYY-MM-DD]
 Writes in <out_dir>: selector_chosen.json, selector_board.csv, selector_track.csv.
 """
@@ -42,6 +47,8 @@ PROVEN_P = 0.05
 TOP_K = 3
 GRADE_MIN_DAYS = 20
 CONTROLS = ("RC", "STC")
+RETIRE_MIN_DAYS, RETIRE_MIN_TRADES, RETIRE_P = 20, 100, 0.10
+PROTECTED = ("P0",) + CONTROLS                       # never retired
 
 
 def control_for(rs):
@@ -113,7 +120,7 @@ def choose(D, N):
     cols = [c for c in D.columns if c not in CONTROLS]
     reps = clusters(D[cols]) if cols else {}
     if not reps:
-        return pd.DataFrame(columns=["rule_set", "members", "tier", "days", "trades", "avg_day_ret", "score", "profitable", "diff_vs_control", "control_days", "p_adj", "why"])
+        return pd.DataFrame(columns=["rule_set", "members", "tier", "days", "trades", "avg_day_ret", "score", "profitable", "diff_vs_control", "control_days", "p_adj", "p_below_adj", "retire", "why"])
     means = {c: D[c].mean() for c in reps}
     field = float(np.nanmean(list(means.values())))
     rows = []
@@ -130,12 +137,16 @@ def choose(D, N):
         pos_halves = bool(n >= 4 and s.iloc[:half].mean() > 0 and s.iloc[half:].mean() > 0)
         rows.append(dict(rule_set=c, members=",".join(mem), days=n, trades=trades, avg_day_ret=round(m, 3), score=round(score, 3), profitable=bool(m > 0),
                          diff_vs_control=round(float(diff.mean()), 3) if len(diff) else np.nan, control_days=len(diff),
-                         _p=_p_greater(diff) if len(diff) >= 3 else 1.0, _pos_halves=pos_halves))
+                         _p=_p_greater(diff) if len(diff) >= 3 else 1.0, _pb=_p_greater(-diff) if len(diff) >= 3 else 1.0, _pos_halves=pos_halves))
     df = pd.DataFrame(rows)
     elig = (df.days >= PROVEN_MIN_DAYS) & (df.trades >= PROVEN_MIN_TRADES) & (df.control_days >= CTRL_MIN_DAYS)
     df["p_adj"] = np.nan
+    df["p_below_adj"] = np.nan
     if elig.any():
         df.loc[elig, "p_adj"] = _bh(df.loc[elig, "_p"].values)
+        df.loc[elig, "p_below_adj"] = _bh(df.loc[elig, "_pb"].values)
+    df["retire"] = ((df.days >= RETIRE_MIN_DAYS) & (df.trades >= RETIRE_MIN_TRADES) & (df.control_days >= CTRL_MIN_DAYS) & (df.avg_day_ret < 0) & (df.diff_vs_control < 0)
+                    & (df.p_below_adj < RETIRE_P) & ~df.rule_set.isin(PROTECTED))
     proven = elig & (df.score > 0) & (df.p_adj < PROVEN_P) & (df.diff_vs_control > 0) & df._pos_halves
     prov = (df.days >= PROV_MIN_DAYS) & (df.trades >= PROV_MIN_TRADES)
     df["tier"] = np.where(proven, "PROVEN", np.where(prov, "PROVISIONAL", "NONE"))
@@ -148,7 +159,7 @@ def choose(D, N):
         else:
             why.append(f"not enough data yet ({r.days} days, {r.trades} trades; needs {PROV_MIN_DAYS} days and {PROV_MIN_TRADES} trades)")
     df["why"] = why
-    df = df.drop(columns=["_p", "_pos_halves"]).sort_values(["score", "rule_set"], ascending=[False, True]).reset_index(drop=True)
+    df = df.drop(columns=["_p", "_pb", "_pos_halves"]).sort_values(["score", "rule_set"], ascending=[False, True]).reset_index(drop=True)
     return df
 
 
@@ -204,6 +215,22 @@ def next_weekday(d):
     return str(d)
 
 
+def update_retired(board, out_dir, as_of):
+    """Sticky retire list: keeps old entries, adds newly flagged rule sets (with their twins). Returns the whole dict {rule_set: {...}}."""
+    f = os.path.join(out_dir, "retired.json")
+    try:
+        cur = json.load(open(f)).get("retired", {})
+    except Exception:
+        cur = {}
+    for r in board[board.retire].itertuples() if not board.empty else []:
+        for m in r.members.split(","):
+            if m not in cur and m not in PROTECTED:
+                cur[m] = dict(since=str(as_of), days=int(r.days), trades=int(r.trades), avg_day_ret=float(r.avg_day_ret), diff_vs_control=float(r.diff_vs_control),
+                              reason=f"{r.days} days, {r.trades} trades, average {r.avg_day_ret:+.2f}%/day, {r.diff_vs_control:+.2f}%/day vs the random control (adjusted p {r.p_below_adj:.3f})")
+    json.dump(dict(version=VERSION, as_of=str(as_of), retired=cur), open(f, "w"), indent=1)
+    return cur
+
+
 def run(paper_dir, out_dir, as_of=None):
     os.makedirs(out_dir, exist_ok=True)
     t = load(paper_dir)
@@ -229,6 +256,9 @@ def run(paper_dir, out_dir, as_of=None):
     out = dict(version=VERSION, as_of=str(last), valid_for=next_weekday(last), chosen=list(ch.rule_set), proven=list(ch[ch.tier == "PROVEN"].rule_set) if not ch.empty else [],
                provisional=list(ch[ch.tier == "PROVISIONAL"].rule_set) if not ch.empty else [], members={r.rule_set: r.members.split(",") for r in ch.itertuples()}, detail=detail,
                days_of_data=int(len(D)), strategies_scored=int(len(board)), self_grade=g, note=" ".join(note))
+    out["retired"] = update_retired(board, out_dir, last)
+    if out["retired"]:
+        out["note"] = (out["note"] + f" {len(out['retired'])} rule set(s) retired (no new entries): " + ", ".join(sorted(out["retired"])) + ".").strip()
     with open(os.path.join(out_dir, "selector_chosen.json"), "w") as f:
         json.dump(out, f, indent=1, default=str)
     board.to_csv(os.path.join(out_dir, "selector_board.csv"), index=False)
@@ -244,3 +274,4 @@ if __name__ == "__main__":
     print("self-grade:", o["self_grade"]["verdict"])
     if o["note"]:
         print(o["note"])
+    print("retired:", sorted(o["retired"]) or "none")
