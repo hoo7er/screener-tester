@@ -13,6 +13,9 @@ Safety caps (a capped order is written as `blocked` and would NOT be sent): MAX_
 only the paper URL below is ever allowed.
 When two chosen rule sets hold the same contract on the same day Alpaca would see ONE net position, so both rows are flagged `shared_contract` (decide before real sending).
 
+Which rule sets: when the nightly selector (dash/selector.py) wrote selector_chosen.json for THIS day, those rule sets (labelled PROVEN or PROVISIONAL in the `tier` column) are logged;
+otherwise the default ST1, ST2, STC are logged and the reason is printed.
+
 Usage: python3 alpaca_bridge.py <paper_dir> <out_dir> [RULESETS, comma separated; default ST1,ST2,STC] [day YYYY-MM-DD; default all days in the data]
 """
 import json
@@ -78,10 +81,25 @@ def contracts(paper_dir, sets, day=None):
     return df[df.day == day] if day else df
 
 
-def plan_orders(paper_dir, sets=DEFAULT_SETS, day=None):
+def chosen_info(paper_dir, day):
+    """(sets, tiers, reason) for `day`: the selector's choice if selector_chosen.json is valid for that day, else the defaults. Local file only."""
+    f = os.path.join(paper_dir, "selector_chosen.json")
+    try:
+        j = json.load(open(f))
+        if str(j.get("valid_for")) == str(day) and j.get("chosen"):
+            tiers = {c: (j.get("detail", {}).get(c, {}) or {}).get("tier", "PROVISIONAL") for c in j["chosen"]}
+            return tuple(j["chosen"]), tiers, f"selector choice made after {j.get('as_of')} ({j.get('version')})"
+        why = f"selector_chosen.json is for {j.get('valid_for')}, not {day}" if j.get("chosen") else "the selector chose nothing"
+    except Exception as e:
+        why = f"no usable selector_chosen.json ({type(e).__name__})"
+    return DEFAULT_SETS, {}, f"default rule sets ({why})"
+
+
+def plan_orders(paper_dir, sets=DEFAULT_SETS, day=None, tiers=None):
     """The orders the bridge would send, as a DataFrame (one BUY per contract entry, one SELL once the trader sold it)."""
     c = contracts(paper_dir, tuple(sets), day)
-    cols = ["day", "rule_set", "ticker", "occ_symbol", "action", "qty", "type", "limit_price", "time_in_force", "decided_pt", "premium_usd", "status", "note", "trader_reason", "trader_ret_pct"]
+    tiers = tiers or {}
+    cols = ["day", "rule_set", "tier", "ticker", "occ_symbol", "action", "qty", "type", "limit_price", "time_in_force", "decided_pt", "premium_usd", "status", "note", "trader_reason", "trader_ret_pct"]
     if c.empty:
         return pd.DataFrame(columns=cols)
     out, per_day = [], {}
@@ -95,7 +113,7 @@ def plan_orders(paper_dir, sets=DEFAULT_SETS, day=None):
         elif r.entry_px * 100 * QTY > MAX_PREMIUM_PER_ORDER: status, note = "blocked", [f"premium over ${MAX_PREMIUM_PER_ORDER:.0f}"]
         if share.get((r.day, r.symbol), 1) > 1: note.append("shared_contract (another chosen rule set holds it too: Alpaca would net them)")
         if status == "would_send": per_day[(r.day, r.rule_set)] = n + 1
-        base = dict(day=r.day, rule_set=r.rule_set, ticker=r.ticker, occ_symbol=sym, qty=QTY, type="limit", time_in_force="day", status=status, note="; ".join(note))
+        base = dict(day=r.day, rule_set=r.rule_set, tier=tiers.get(r.rule_set, ""), ticker=r.ticker, occ_symbol=sym, qty=QTY, type="limit", time_in_force="day", status=status, note="; ".join(note))
         out.append(dict(base, action="BUY", limit_price=round(r.entry_px, 2), decided_pt=r.entry_pt, premium_usd=round(r.entry_px * 100 * QTY, 2), trader_reason="", trader_ret_pct=None))
         if r.exit_px is not None and r.exit_px == r.exit_px:
             out.append(dict(base, action="SELL", limit_price=round(r.exit_px, 2), decided_pt=r.exit_pt, premium_usd=round(r.exit_px * 100 * QTY, 2),
@@ -103,14 +121,17 @@ def plan_orders(paper_dir, sets=DEFAULT_SETS, day=None):
     return pd.DataFrame(out)[cols]
 
 
-def write_logs(paper_dir, out_dir, sets=DEFAULT_SETS, day=None):
+def write_logs(paper_dir, out_dir, sets=DEFAULT_SETS, day=None, tiers=None):
     os.makedirs(out_dir, exist_ok=True)
-    o = plan_orders(paper_dir, sets, day)
+    o = plan_orders(paper_dir, sets, day, tiers)
     for d, g in o.groupby("day"):
         g.to_csv(os.path.join(out_dir, f"alpaca_dryrun_{d}.csv"), index=False)
-    if o.empty:
+    allo = [pd.read_csv(os.path.join(out_dir, f)) for f in sorted(os.listdir(out_dir)) if re.match(r"alpaca_dryrun_\d{4}-\d\d-\d\d\.csv$", f)]    # the summary covers every logged day
+    o_all = pd.concat(allo, ignore_index=True) if allo else o
+    if o_all.empty:
         s = pd.DataFrame(columns=["rule_set", "days", "buy_orders", "sell_orders", "blocked", "sold_trades", "avg_ret_pct"])
     else:
+        o = o_all
         sells = o[o.action == "SELL"]
         s = o.groupby("rule_set").agg(days=("day", "nunique"), buy_orders=("action", lambda x: int((x == "BUY").sum())), sell_orders=("action", lambda x: int((x == "SELL").sum())),
                                        blocked=("status", lambda x: int((x == "blocked").sum()))).reset_index()
@@ -123,7 +144,14 @@ def write_logs(paper_dir, out_dir, sets=DEFAULT_SETS, day=None):
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)
-    sets = tuple(sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[3] else DEFAULT_SETS
-    o, s = write_logs(sys.argv[1], sys.argv[2], sets, sys.argv[4] if len(sys.argv) > 4 else None)
-    print(f"alpaca dry run: {len(o)} orders (nothing sent) for {','.join(sets)}")
+    day = sys.argv[4] if len(sys.argv) > 4 else None
+    tiers, why = {}, "rule sets given on the command line"
+    if len(sys.argv) > 3 and sys.argv[3]:
+        sets = tuple(sys.argv[3].split(","))
+    elif day:
+        sets, tiers, why = chosen_info(sys.argv[1], day)
+    else:
+        sets = DEFAULT_SETS
+    o, s = write_logs(sys.argv[1], sys.argv[2], sets, day, tiers)
+    print(f"alpaca dry run: {len(o)} orders (nothing sent) for {','.join(sets)} -- {why}")
     print(s.to_string(index=False))

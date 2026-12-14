@@ -123,10 +123,18 @@ def main():
         if now_pt().time() >= dt.time(12, 50):
             try:                                   # log-only Alpaca bridge: writes the paper orders it WOULD send (nothing is sent, no keys)
                 import alpaca_bridge
-                o, _ = alpaca_bridge.write_logs(f"{DATA}/paper", f"{DATA}/paper")
-                print(f"alpaca dry run: {len(o)} orders logged (nothing sent)", flush=True)
+                sets, tiers, why = alpaca_bridge.chosen_info(f"{DATA}/paper", str(today))     # last night's selector choice for today, else ST1/ST2/STC
+                o, _ = alpaca_bridge.write_logs(f"{DATA}/paper", f"{DATA}/paper", sets, str(today), tiers)
+                print(f"alpaca dry run: {len(o)} orders logged for {','.join(sets)} (nothing sent) -- {why}", flush=True)
             except Exception as e:
                 print("alpaca dry run failed (harmless):", type(e).__name__, str(e)[:150], flush=True)
+            try:                                   # nightly strategy selector: learns from the real paper results, picks up to 3 rule sets for tomorrow (read-only, orders nothing)
+                sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dash"))
+                import selector
+                sel = selector.run(f"{DATA}/paper", f"{DATA}/paper")
+                print(f"selector: chosen for {sel['valid_for']}: {sel['chosen']} | proven {sel['proven']} | {sel['self_grade']['verdict']}", flush=True)
+            except Exception as e:
+                print("selector failed (harmless):", type(e).__name__, str(e)[:150], flush=True)
         if now_pt().time() >= SESSION_END and not glob.glob(f"{DATA}/options_flow/flow_{today}.csv.gz"):
             run_cell("colab_options_flow_logger.py")
     finally:

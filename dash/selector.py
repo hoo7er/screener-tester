@@ -1,0 +1,246 @@
+"""Nightly strategy selector for the paper trader (read-only on trades: it only writes its own report files; it places no orders and changes no rule set).
+
+Question it answers every night: "which of our rule sets should the live paper trading follow tomorrow?" It learns only from the paper trader's REAL option results
+(paper/trades.csv), never from hindsight, and it is honest about how much evidence there is.
+
+How it works (all numbers are the average result per day of a rule set, % of premium, one contract = one unit):
+  * Outage rows (a session that did not run at the close) and unfilled orders are left out, exactly as paper_bench does.
+  * Rule sets with identical daily results are twins; they count once (the first name alphabetically stands for the group).
+  * Score = the rule set's average day shrunk toward the average of all rule sets (K_SHRINK imaginary days), so 3 lucky days cannot beat 40 good ones.
+  * PROVISIONAL (early weeks, always labelled so): at least PROV_MIN_DAYS days and PROV_MIN_TRADES trades. Best score first.
+  * PROVEN: at least PROVEN_MIN_DAYS days and PROVEN_MIN_TRADES trades, a positive score, a better average day than the RANDOM CONTROL (RC; STC for the S&P 500 scan sets) with a
+    Benjamini-Hochberg-adjusted one-sided p below PROVEN_P over the days they share (at least CTRL_MIN_DAYS), and a positive average in both halves of its history.
+  * Up to TOP_K rule sets are chosen: proven ones first, then provisional ones.
+  * SELF-GRADE: every night it replays itself walk-forward (choosing each day using only the days before it) and compares what it would have chosen with the average rule set that day.
+    Until GRADE_MIN_DAYS graded days exist the verdict is "too early".
+If none of the chosen rule sets is profitable the report says so plainly: they are then only the best of a losing field.
+
+Usage: python3 selector.py <paper_dir (paper-data:paper)> <out_dir> [as_of YYYY-MM-DD]
+Writes in <out_dir>: selector_chosen.json, selector_board.csv, selector_track.csv.
+"""
+import datetime as dt
+import json
+import math
+import os
+import re
+import sys
+
+import numpy as np
+import pandas as pd
+
+try:
+    from scipy import stats as _st
+except Exception:                                    # scipy missing: normal approximation (fine from about 20 days)
+    _st = None
+
+VERSION = "selector v1 (2026-12-14)"
+K_SHRINK = 5
+PROV_MIN_DAYS, PROV_MIN_TRADES = 5, 20
+PROVEN_MIN_DAYS, PROVEN_MIN_TRADES = 20, 100
+CTRL_MIN_DAYS = 15
+PROVEN_P = 0.05
+TOP_K = 3
+GRADE_MIN_DAYS = 20
+CONTROLS = ("RC", "STC")
+
+
+def control_for(rs):
+    return "STC" if rs.startswith("ST") else "RC"
+
+
+def load(paper_dir):
+    """Closed, filled trades without outage rows. Overnight sets (P4 / P5 families) may legitimately close on a later day; every other set closing later is an outage."""
+    t = pd.read_csv(os.path.join(paper_dir, "trades.csv"))
+    t = t[t.ret_pct.notna() & t.exit_px.notna()].copy()
+    t["rs"] = t.variant.astype(str).str.split(" ").str[0]
+    fam = t.rs.str.extract(r"^P(\d+)")[0]
+    later = t.exit_pt.astype(str).str[:10] > t.day.astype(str)
+    outage = t.exit_reason.astype(str).str.contains("left open overnight") | (later & ~fam.isin(["4", "5"]))
+    return t[~outage].copy()
+
+
+def tables(t):
+    """D = days x rule sets, average ret_pct of that rule set's trades that day; N = same shape, trade counts."""
+    if t.empty:
+        return pd.DataFrame(), pd.DataFrame()
+    g = t.groupby(["day", "rs"]).ret_pct.agg(["mean", "size"]).reset_index()
+    D = g.pivot(index="day", columns="rs", values="mean").sort_index()
+    N = g.pivot(index="day", columns="rs", values="size").reindex_like(D).fillna(0)
+    return D, N
+
+
+def clusters(D):
+    """Group rule sets whose daily series are identical (twins). Returns {representative: [members]}; the representative is the first name alphabetically."""
+    groups = {}
+    for c in sorted(D.columns):
+        s = D[c]
+        if s.notna().sum() == 0:
+            continue
+        key = tuple(None if v != v else round(float(v), 6) for v in s.values)
+        groups.setdefault(key, []).append(c)
+    return {m[0]: m for m in groups.values()}
+
+
+def _p_greater(x):
+    x = np.asarray(x, float)
+    n = len(x)
+    if n < 3:
+        return 1.0
+    sd = x.std(ddof=1)
+    if sd == 0:
+        return 0.0 if x.mean() > 0 else 1.0
+    t = x.mean() / (sd / math.sqrt(n))
+    return float(_st.t.sf(t, n - 1)) if _st is not None else 0.5 * math.erfc(t / math.sqrt(2))
+
+
+def _bh(p):
+    """Benjamini-Hochberg adjusted p-values."""
+    p = np.asarray(p, float)
+    m = len(p)
+    if m == 0:
+        return p
+    o = np.argsort(p)
+    adj = np.empty(m)
+    run = 1.0
+    for rank, i in zip(range(m, 0, -1), o[::-1]):
+        run = min(run, p[i] * m / rank)
+        adj[i] = run
+    return adj
+
+
+def choose(D, N):
+    """Score every (twin-grouped) rule set from the days in D only. Returns a DataFrame sorted best first with a `tier` column."""
+    cols = [c for c in D.columns if c not in CONTROLS]
+    reps = clusters(D[cols]) if cols else {}
+    if not reps:
+        return pd.DataFrame(columns=["rule_set", "members", "tier", "days", "trades", "avg_day_ret", "score", "profitable", "diff_vs_control", "control_days", "p_adj", "why"])
+    means = {c: D[c].mean() for c in reps}
+    field = float(np.nanmean(list(means.values())))
+    rows = []
+    for c, mem in reps.items():
+        s = D[c].dropna()
+        n = len(s)
+        trades = int(N[c].sum())
+        m = float(s.mean())
+        score = (n * m + K_SHRINK * field) / (n + K_SHRINK)
+        ctl = D[control_for(c)] if control_for(c) in D.columns else pd.Series(dtype=float)
+        both = pd.concat([D[c], ctl], axis=1, keys=["a", "b"]).dropna() if len(ctl) else pd.DataFrame(columns=["a", "b"])
+        diff = (both.a - both.b).values
+        half = n // 2
+        pos_halves = bool(n >= 4 and s.iloc[:half].mean() > 0 and s.iloc[half:].mean() > 0)
+        rows.append(dict(rule_set=c, members=",".join(mem), days=n, trades=trades, avg_day_ret=round(m, 3), score=round(score, 3), profitable=bool(m > 0),
+                         diff_vs_control=round(float(diff.mean()), 3) if len(diff) else np.nan, control_days=len(diff),
+                         _p=_p_greater(diff) if len(diff) >= 3 else 1.0, _pos_halves=pos_halves))
+    df = pd.DataFrame(rows)
+    elig = (df.days >= PROVEN_MIN_DAYS) & (df.trades >= PROVEN_MIN_TRADES) & (df.control_days >= CTRL_MIN_DAYS)
+    df["p_adj"] = np.nan
+    if elig.any():
+        df.loc[elig, "p_adj"] = _bh(df.loc[elig, "_p"].values)
+    proven = elig & (df.score > 0) & (df.p_adj < PROVEN_P) & (df.diff_vs_control > 0) & df._pos_halves
+    prov = (df.days >= PROV_MIN_DAYS) & (df.trades >= PROV_MIN_TRADES)
+    df["tier"] = np.where(proven, "PROVEN", np.where(prov, "PROVISIONAL", "NONE"))
+    why = []
+    for r in df.itertuples():
+        if r.tier == "PROVEN":
+            why.append(f"beats the random control by {r.diff_vs_control:+.2f}%/day over {r.control_days} shared days (adjusted p {r.p_adj:.3f})")
+        elif r.tier == "PROVISIONAL":
+            why.append(f"early evidence only: {r.days} days, {r.trades} trades" + ("" if r.profitable else "; NOT profitable yet, best of a losing field"))
+        else:
+            why.append(f"not enough data yet ({r.days} days, {r.trades} trades; needs {PROV_MIN_DAYS} days and {PROV_MIN_TRADES} trades)")
+    df["why"] = why
+    df = df.drop(columns=["_p", "_pos_halves"]).sort_values(["score", "rule_set"], ascending=[False, True]).reset_index(drop=True)
+    return df
+
+
+def pick(df):
+    """Up to TOP_K: proven first, then provisional, best score first."""
+    if df.empty:
+        return df
+    a = df[df.tier == "PROVEN"].sort_values(["score", "rule_set"], ascending=[False, True])
+    b = df[df.tier == "PROVISIONAL"].sort_values(["score", "rule_set"], ascending=[False, True])
+    return pd.concat([a, b]).head(TOP_K)
+
+
+def replay(D, N):
+    """Walk-forward self-grade: for each day, choose using only the days before it, then score the choice on that day against the average rule set."""
+    days = list(D.index)
+    cand = [c for c in D.columns if c not in CONTROLS]
+    rows = []
+    for i in range(1, len(days)):
+        ch = pick(choose(D.iloc[:i], N.iloc[:i]))
+        if ch.empty:
+            continue
+        d = days[i]
+        vals = [D.loc[d, c] for c in ch.rule_set if D.loc[d, c] == D.loc[d, c]]
+        field = D.loc[d, cand].mean()
+        if not vals or field != field:
+            continue
+        rows.append(dict(day=d, chosen=",".join(ch.rule_set), chosen_avg=round(float(np.mean(vals)), 3), field_avg=round(float(field), 3), diff=round(float(np.mean(vals) - field), 3)))
+    return pd.DataFrame(rows, columns=["day", "chosen", "chosen_avg", "field_avg", "diff"])
+
+
+def grade(track):
+    n = len(track)
+    if n == 0:
+        return dict(graded_days=0, mean_diff=None, t=None, verdict="too early: the selector has not been graded on any day yet")
+    m = float(track["diff"].mean())
+    sd = float(track["diff"].std(ddof=1)) if n > 1 else float("nan")
+    t = m / (sd / math.sqrt(n)) if n > 1 and sd and sd == sd else float("nan")
+    if n < GRADE_MIN_DAYS:
+        v = f"too early: {n} graded days of {GRADE_MIN_DAYS} needed (running average: chosen {m:+.2f}%/day vs the average rule set)"
+    elif t == t and t > 2:
+        v = "the selector beats the average rule set"
+    elif t == t and t < 0.5:
+        v = "no better than the average rule set: the choices are fitting noise"
+    else:
+        v = "inconclusive"
+    return dict(graded_days=n, mean_diff=round(m, 3), t=None if t != t else round(t, 2), verdict=v)
+
+
+def next_weekday(d):
+    d = pd.Timestamp(d).date() + dt.timedelta(days=1)
+    while d.weekday() >= 5:
+        d += dt.timedelta(days=1)
+    return str(d)
+
+
+def run(paper_dir, out_dir, as_of=None):
+    os.makedirs(out_dir, exist_ok=True)
+    t = load(paper_dir)
+    D, N = tables(t)
+    if as_of:
+        D, N = D[D.index <= as_of], N[N.index <= as_of]
+    empty = D.empty
+    board = choose(D, N) if not empty else choose(pd.DataFrame(), pd.DataFrame())
+    ch = pick(board)
+    track = replay(D, N) if not empty else pd.DataFrame(columns=["day", "chosen", "chosen_avg", "field_avg", "diff"])
+    g = grade(track)
+    last = (as_of or (D.index.max() if not empty else dt.date.today().isoformat()))
+    detail = {r.rule_set: dict(tier=r.tier, days=int(r.days), trades=int(r.trades), avg_day_ret=float(r.avg_day_ret), score=float(r.score), profitable=bool(r.profitable), why=r.why,
+                               twins=[m for m in r.members.split(",") if m != r.rule_set]) for r in ch.itertuples()}
+    note = []
+    if ch.empty:
+        note.append("No rule set has enough evidence yet (needs " + f"{PROV_MIN_DAYS} days and {PROV_MIN_TRADES} trades); nothing is chosen.")
+    else:
+        if (ch.tier == "PROVISIONAL").any():
+            note.append("PROVISIONAL picks are early evidence only: do not treat them as proven.")
+        if not ch.profitable.any():
+            note.append("None of the chosen rule sets is profitable yet: they are the best of a losing field.")
+    out = dict(version=VERSION, as_of=str(last), valid_for=next_weekday(last), chosen=list(ch.rule_set), proven=list(ch[ch.tier == "PROVEN"].rule_set) if not ch.empty else [],
+               provisional=list(ch[ch.tier == "PROVISIONAL"].rule_set) if not ch.empty else [], members={r.rule_set: r.members.split(",") for r in ch.itertuples()}, detail=detail,
+               days_of_data=int(len(D)), strategies_scored=int(len(board)), self_grade=g, note=" ".join(note))
+    with open(os.path.join(out_dir, "selector_chosen.json"), "w") as f:
+        json.dump(out, f, indent=1, default=str)
+    board.to_csv(os.path.join(out_dir, "selector_board.csv"), index=False)
+    track.to_csv(os.path.join(out_dir, "selector_track.csv"), index=False)
+    return out
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        raise SystemExit(__doc__)
+    o = run(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+    print(f"{o['version']} | as of {o['as_of']}, chosen for {o['valid_for']}: {o['chosen']} (proven {o['proven']}, provisional {o['provisional']})")
+    print("self-grade:", o["self_grade"]["verdict"])
+    if o["note"]:
+        print(o["note"])
