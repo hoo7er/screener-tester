@@ -239,11 +239,25 @@ def _is_client(v):
 cl = globals().get(SCHWAB_CLIENT) if SCHWAB_CLIENT else next((v for v in list(globals().values()) if _is_client(v)), None)
 if cl is None: raise SystemExit('No logged-in Schwab client found. Run your Schwab login cell first, then this cell.')
 LIB = 'schwab-py' if hasattr(cl, 'get_quotes') else 'schwabdev'
+AUTH_WORDS = ('unsupported_token_type', 'invalid_grant', 'invalid_client')       # the Schwab login itself is rejected (not a passing hiccup)
+def auth_seen(ex=None):
+    """Call with the exception of a failed Schwab call (counts login rejections) or with nothing after a success (resets the count)."""
+    if ex is None: AUTH_ERR['n'] = 0; return
+    if any(w in str(ex) for w in AUTH_WORDS):
+        AUTH_ERR['n'] += 1; AUTH_ERR['first'] = AUTH_ERR['first'] or dt.datetime.now(PT); AUTH_ERR['last'] = str(ex)[:300]
+def auth_watch():
+    """Main loop, every 5 min: after 10 login rejections in a row (nothing succeeded in between) the run FAILS LOUDLY (red job, GitHub e-mail, ALERT file in the paper folder)."""
+    if AUTH_ERR['n'] < 10: return
+    msg = f"ALERT {dt.datetime.now(PT):%Y-%m-%d %H:%M} PT: Schwab login rejected {AUTH_ERR['n']} times in a row since {AUTH_ERR['first']:%H:%M} PT -- renew the Schwab login and update the SCHWAB_REFRESH_TOKEN secret. Last error: {AUTH_ERR['last']}"
+    try: open(f'{OUT}/ALERT_{today}.txt', 'a').write(msg + '\n')
+    except Exception: pass
+    save(); print('##[error]' + msg, flush=True)
+    raise RuntimeError(msg)
 def q_quotes(syms):
     out = {}
     for i in range(0, len(syms), 40):
-        try: out.update(cl.get_quotes(syms[i:i + 40]).json() if LIB == 'schwab-py' else cl.quotes(syms[i:i + 40]).json())
-        except Exception as ex: print('quote error', str(ex)[:80])
+        try: out.update(cl.get_quotes(syms[i:i + 40]).json() if LIB == 'schwab-py' else cl.quotes(syms[i:i + 40]).json()); auth_seen()
+        except Exception as ex: print('quote error', str(ex)[:80]); auth_seen(ex)
     return out
 def q_hist5(sym, days):
     st, en = dt.datetime.now(ET) - dt.timedelta(days=days), dt.datetime.now(ET)
@@ -251,7 +265,8 @@ def q_hist5(sym, days):
         if LIB == 'schwab-py': js = cl.get_price_history_every_five_minutes(sym, start_datetime=st, end_datetime=en, need_extended_hours_data=False).json()
         else: js = cl.price_history(sym, periodType='day', frequencyType='minute', frequency=5, startDate=int(st.timestamp() * 1000), endDate=int(en.timestamp() * 1000), needExtendedHoursData=False).json()
     except Exception as ex:
-        print('history error', sym, str(ex)[:80]); return None
+        print('history error', sym, str(ex)[:80]); auth_seen(ex); return None
+    auth_seen()
     c = pd.DataFrame(js.get('candles', []))
     if c.empty: return None
     c.index = pd.to_datetime(c.datetime, unit='ms', utc=True).dt.tz_convert(ET); c = c.rename(columns=str.capitalize)[['Open', 'High', 'Low', 'Close', 'Volume']]
@@ -263,7 +278,8 @@ def q_chain(sym, side, d0, d1):
             js = cl.get_option_chain(sym, contract_type=ct, from_date=d0, to_date=d1, strike_count=40).json()
         else: js = cl.option_chains(sym, contractType=side, fromDate=d0.isoformat(), toDate=d1.isoformat(), strikeCount=40).json()
     except Exception as ex:
-        print('chain error', sym, str(ex)[:80]); return []
+        print('chain error', sym, str(ex)[:80]); auth_seen(ex); return []
+    auth_seen()
     rows = []
     for ek, strikes in (js.get('callExpDateMap' if side == 'CALL' else 'putExpDateMap') or {}).items():
         for k, lst in strikes.items():
@@ -487,6 +503,11 @@ def atr10(tk):
 
 today = dt.datetime.now(PT).date()
 if dt.date.weekday(today) >= 5: raise SystemExit('weekend -- nothing to do')
+# NO FRIDAY ENTRIES / NO WEEKEND HOLDS (added 2026-12-14, user: 'no option entries on Fridays, only Mon-Thu (weekend theta)'; 'not holding positions over the weekend on these short-DTE options'):
+#   on a Friday every scan still runs and is logged, but NO rule set enters (day_ok() is False for all of them, the S&P 500 scan logs its signals only); anything still open at 12:45 PT
+#   on a Friday is sold at the bid; and the overnight sets (P4 / P5 and their twins) now have a 1-DAY max hold: sold at 12:45 PT on the next trading day (was the third trading day).
+NO_ENTRY_TODAY = dt.date.weekday(today) == 4
+AUTH_ERR = dict(n=0, first=None, last='')    # consecutive Schwab LOGIN rejections (expired / wrong refresh token); see auth_watch()
 print('Schwab client:', LIB, '| open positions carried over:', sum(p['status'] == 'open' for p in pos), '| rule sets:', len(VARIANTS))
 PICKS = f'{OUT}/picks_{today}.csv'
 SPY_GAP_SKIP = 1.0      # P0 sits out days when SPY opens >= 1 % above or below its prior close (research: worse on those days)
@@ -496,6 +517,7 @@ def spy_gap(sym='SPY'):
     return (o / pc - 1) * 100 if o and pc else float('nan')
 def day_ok(cfg, g, gq):
     """Day filter per rule set: ...g twins need BOTH SPY and QQQ gaps within their window; the others keep the frozen 1 % SPY-gap skip (if gapskip)."""
+    if NO_ENTRY_TODAY: return False                    # Friday: no new entries (weekend theta); scans and logs continue
     if cfg.get('daywin'): lo, hi = cfg['daywin']; return all(x == x and lo <= abs(x) <= hi for x in (g, gq))
     return not (g == g and abs(g) >= SPY_GAP_SKIP and cfg['gapskip'])
 def rand_picks(P, g, gq, late):
@@ -529,6 +551,7 @@ def do_picks():
     if late: print('Started after 07:15 PT: picks are logged; the 07:00 rule sets do NOT enter' + ('' if wlate else ', the ...w twins (entries until 10:00 PT) do') + '.', flush=True)
     print(f'SPY opening gap {g:+.2f}% | QQQ {gq:+.2f}%', '-> SPY-gap day: the 1 %-skip rule sets sit out' if gapday else '',
           '| 0.5-5 % window met: ...g twins enter' if day_ok({'daywin': (0.5, 5.0)}, g, gq) else '| 0.5-5 % window not met: ...g twins sit out', flush=True)
+    if NO_ENTRY_TODAY: print('FRIDAY: no new entries today in any rule set (weekend theta); picks are logged only.', flush=True)
     print('v2 top 5:', [] if P.empty else list(zip(P.ticker, P.side)), flush=True)
     for r in (P.itertuples() if not P.empty else []):
         hv = hv20(r.ticker); a10 = atr10(r.ticker)
@@ -541,7 +564,8 @@ def do_picks():
                                **({'entry_px': round(mid + cfg['buy_frac'] * (ask - bid), 4)} if 'buy_frac' in cfg else {}))
                           if cfg.get('limit_only') else dict(status='open', held=False))
                      for vn, cfg in VARIANTS.items() if not cfg.get('late') and not cfg.get('fast') and not cfg.get('mtf') and not cfg.get('rand') and not cfg.get('st') and day_ok(cfg, g, gq) and (not late or (cfg.get('window') and not wlate))} if ok else {}
-            if ok and late and not vars_: ok, why = False, 'started too late (after 07:15 PT), not entered'
+            if ok and NO_ENTRY_TODAY: ok, why = False, 'Friday: no new entries (weekend theta)'
+            elif ok and late and not vars_: ok, why = False, 'started too late (after 07:15 PT), not entered'
             elif ok and not vars_: ok, why = False, f'day filters (SPY {g:+.2f}%, QQQ {gq:+.2f}%)'
             elif ok and late: why = f'started {dt.datetime.now(PT):%H:%M} PT: taken by the ...w twins only'
             elif ok and gapday: why = f'taken by {", ".join(v.split(" ")[0] for v in vars_)} only (SPY gap day {g:+.2f}%)'
@@ -601,7 +625,8 @@ def check(now):
                 if cfg['sameday']:
                     if bd > 0: sell(p, vn, cfg, bid, ask, 'left open overnight (Colab missed the 12:45 close)', now); continue
                     if now.time() >= dt.time(12, 45): sell(p, vn, cfg, bid, ask, 'same-day close 12:45 PT', now); continue
-                elif bd >= 2 and now.time() >= dt.time(12, 45): sell(p, vn, cfg, bid, ask, 'time stop day 2', now); continue
+                elif (bd >= 1 or NO_ENTRY_TODAY) and now.time() >= dt.time(12, 45):       # overnight sets: 1-day max hold (12:45 PT on the next trading day); Friday: nothing stays over the weekend
+                    sell(p, vn, cfg, bid, ask, 'time stop day 2 (1-day max hold)' if bd >= 1 else 'Friday close 12:45 PT (no weekend hold)', now); continue
                 if bid <= (1 - cfg['cat'] / 100) * e0: sell(p, vn, cfg, bid, ask, f"option stop -{cfg['cat']}%", now); continue
                 if v['held']:
                     if not strong: sell(p, vn, cfg, bid, ask, '5m trend faded after +15%', now); continue
@@ -894,6 +919,7 @@ def st_round(B, B_pt):
         else:
             cand = panel[win & ST_MASKS[cfg['strat']](panel)].sort_values(['opp', 'ticker'], ascending=[False, True])
         out[sid + '_signals'] = len(cand)
+        if NO_ENTRY_TODAY: out[sid] = 'Friday: signals logged, no entries (weekend theta)'; continue
         if lag > ST_MAX_LAG: out[sid] = f'too late ({lag:.0f} min after the bar): signals logged, no entries'; print('ST', sid, 'signals', list(cand.ticker)[:10], '-> too late', flush=True); continue
         n = 0
         for r in cand.itertuples():
@@ -933,6 +959,7 @@ while True:
     if not os.path.exists(PICKS) and now.time() >= dt.time(7, 0, 40):
         do_picks(); continue
     if now.time() >= dt.time(6, 35): check(now)
+    auth_watch()
     if dt.time(6, 45) <= now.time() <= dt.time(10, 1) and now.strftime('%H:%M') not in FAST_DONE:
         FAST_DONE.add(now.strftime('%H:%M')); fast_scan(now); mtf_scan(now)
     if dt.time(7, 15) <= now.time() <= dt.time(10, 1) and now.minute % 15 == 0 and now.strftime('%H:%M') not in DONE_SCANS and os.path.exists(PICKS):

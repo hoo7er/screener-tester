@@ -24,7 +24,7 @@ for n in tree.body:
 G = {}; exec('\n'.join(code), G); V = G['VARIANTS']
 tok = lambda name: str(name).split(' ')[0]
 BASE_EXIT = {'P0': 'VWAP stop + hold while the 5-min trend fires, flat 12:45', 'P1': 'as P0, also trades SPY-gap days', 'P2': 'as P0, fixed +15 % target',
-             'P3': 'as P0, 0.25 x ATR10 stock stop', 'P4': 'as P0, holds overnight (day-2 12:45)', 'P5': '+15 % target / -20 % stop, day-2 time stop',
+             'P3': 'as P0, 0.25 x ATR10 stock stop', 'P4': 'as P0, holds overnight (sold 12:45 PT next trading day; 1-day max hold since 2026-12-15)', 'P5': '+15 % target / -20 % stop, sold 12:45 PT next trading day (1-day max hold since 2026-12-15)',
              'P6': 'as P0 (late-scan entries)', 'P7': 'as P0 + -20 % daily loss limit', 'P8': 'as P0', 'P9': 'as P0', 'P10': 'as P0',
              'P11': '-8 % option stop from the first check (no VWAP stop), +25 % target at the bid, flat 12:45',
              'RC': 'as P0 (random control: random same-side stock instead of the v2 pick)',
