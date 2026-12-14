@@ -518,6 +518,7 @@ def spy_gap(sym='SPY'):
 def day_ok(cfg, g, gq):
     """Day filter per rule set: ...g twins need BOTH SPY and QQQ gaps within their window; the others keep the frozen 1 % SPY-gap skip (if gapskip)."""
     if NO_ENTRY_TODAY: return False                    # Friday: no new entries (weekend theta); scans and logs continue
+    if cfg.get('retired'): return False                # retired by the nightly selector (clear loser): no NEW entries; open positions are still managed
     if cfg.get('daywin'): lo, hi = cfg['daywin']; return all(x == x and lo <= abs(x) <= hi for x in (g, gq))
     return not (g == g and abs(g) >= SPY_GAP_SKIP and cfg['gapskip'])
 def rand_picks(P, g, gq, late):
@@ -911,6 +912,7 @@ def st_round(B, B_pt):
     lag = (dt.datetime.now(PT) - B_pt).total_seconds() / 60; out = dict(bar=B_pt.strftime('%H:%M'), stocks=len(ST_HIST), rows=len(panel), nobar=nobar, failed=fail, seconds=round(fetched), calls=ST_STATS['calls'] - c0, bad=ST_STATS['bad'], lag_min=round(lag, 1))
     for vn, cfg in VARIANTS.items():
         if not cfg.get('st'): continue
+        if cfg.get('retired'): out[vn.split(' ')[0]] = 'retired: no entries'; continue
         sid = vn.split(' ')[0]; held = {p['ticker'] for p in pos if p['day'] == str(today) and vn in p.get('vars', {})}; tries = ST_DAY.setdefault(sid, {})
         if cfg.get('rand'):
             if B_pt.time() != dt.time(7, 0) or ST_DAY.get('ctrl_done') or held: out[sid] = 'control: first bar only'; continue
@@ -948,6 +950,14 @@ def st_worker():
             except Exception as ex: st_log(bar=B_pt.strftime('%H:%M'), error=f'{type(ex).__name__}: {str(ex)[:150]}')
     except Exception as ex:
         print('ST worker stopped:', type(ex).__name__, str(ex)[:200], flush=True)
+# RETIRED RULE SETS (added 2026-12-14, user: 'retire clear losers, but slowly'): dash/selector.py writes retired.json (sticky) for rule sets that, after >= 20 days and >= 100 trades, are negative AND
+#   below the random control (adjusted p < 0.10). They stop opening NEW positions; positions they already hold are still managed and closed. P0 and the controls are never retired.
+RETIRED = {}
+try: RETIRED = json.load(open(f'{OUT}/retired.json')).get('retired', {}) or {}
+except Exception: RETIRED = {}
+for _vn, _cfg in VARIANTS.items():
+    if _vn.split(' ')[0] in RETIRED and not _cfg.get('rand'): _cfg['retired'] = True
+if RETIRED: print('RETIRED rule sets (no new entries):', sorted(RETIRED), flush=True)
 ST_THREAD = threading.Thread(target=st_worker, daemon=True) if (ST_ENABLED and not TEST_MODE) else None
 if ST_THREAD is not None: ST_THREAD.start()
 
