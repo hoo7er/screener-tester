@@ -1,0 +1,29 @@
+name: rehearsal
+# One-off manual rehearsal of the morning start (copy of paper-data, no orders, no push). See paper/rehearsal.py.
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "trading day to prepare (YYYY-MM-DD)"
+        default: "2026-12-15"
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: paper-data
+          path: paperdata
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Rehearse
+        env:
+          PYTHONUNBUFFERED: "1"
+          ALPACA_PAPER_KEY_ID: ${{ secrets.ALPACA_PAPER_KEY_ID }}
+          ALPACA_PAPER_SECRET_KEY: ${{ secrets.ALPACA_PAPER_SECRET_KEY }}
+        run: python paper/rehearsal.py paperdata/paper "${{ github.event.inputs.day }}"
