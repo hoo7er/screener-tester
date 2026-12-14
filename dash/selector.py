@@ -266,6 +266,29 @@ def run(paper_dir, out_dir, as_of=None):
     return out
 
 
+def ensure_choice(paper_dir, today):
+    """Safety net for the morning start: make sure selector_chosen.json holds a choice valid for `today`. If the nightly step did not run (or the file is stale), choose from the days
+    BEFORE today only and stamp the result valid_for today. Returns a short text for the log. Never touches a file that is already valid for today."""
+    today = str(today); p = os.path.join(paper_dir, "selector_chosen.json")
+    try:
+        with open(p) as f:
+            if str(json.load(f).get("valid_for")) == today:
+                return f"selector choice for {today} already present"
+    except Exception:
+        pass
+    t = load(paper_dir)
+    days = sorted(d for d in t.day.astype(str).unique() if d < today)
+    if not days:
+        return "no earlier trading days: nothing chosen"
+    o = run(paper_dir, paper_dir, days[-1])
+    if str(o.get("valid_for")) != today:                       # a market holiday sits between the last traded day and today
+        o["valid_for"] = today
+        o["note"] = (o.get("note", "") + " (made at the morning start from days up to " + days[-1] + ")").strip()
+        with open(p, "w") as f:
+            json.dump(o, f, indent=1, default=str)
+    return f"selector choice made at the start for {today} from days up to {days[-1]}: {o['chosen']}"
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)

@@ -114,6 +114,12 @@ def main():
         if EARLIEST <= now_pt().time() < dt.time(6, 25) and not os.path.exists(f"{DATA}/morning/morning_{today}.json"):
             run_cell("colab_morning_snapshot.py")
         if dt.time(5, 50) <= now_pt().time() < SESSION_END:
+            try:                                   # make sure a strategy choice valid for today exists (the nightly step may not have run): chosen from earlier days only
+                sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dash"))
+                import selector
+                print("selector:", selector.ensure_choice(f"{DATA}/paper", today), flush=True)
+            except Exception as e:
+                print("##[error]selector choice could not be prepared:", type(e).__name__, str(e)[:150], flush=True)
             try:                                   # Alpaca PAPER order sender (OFF unless ALPACA_EXECUTE=paper and the key secrets exist; never raises into the trader)
                 import alpaca_exec
                 os.makedirs(f"{DATA}/paper", exist_ok=True)
