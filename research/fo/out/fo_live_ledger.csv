@@ -6,3 +6,5 @@ date,all_n,all_win_pct,all_avg_net_pct,fo_n,fo_win_pct,fo_avg_net_pct,fo_trades,
 2026-12-09,55,21.818,-0.639,2,0.0,-0.781,C-P@10:00 ANET-P@07:00,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
 2026-12-10,55,47.273,-0.759,4,50.0,0.862,MRK-P@07:00 GILD-P@07:00 CRWD-P@07:00 ACN-P@07:00,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
 2026-12-11,52,32.692,-1.001,1,0.0,-0.6,KLAC-C@10:00,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
+2026-12-12,6,66.667,0.561,0,,,,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
+2026-12-14,51,23.529,-1.268,4,75.0,0.918,MRNA-P@06:45 NXPI-P@06:45 RKLB-P@07:30 INTC-P@08:30,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
