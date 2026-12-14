@@ -46,6 +46,12 @@ OCC = re.compile(r"^[A-Z]{1,6}\d{6}[CP]\d{8}$")
 AUTH_CODES = (401, 403)
 
 
+def is_auth_error(code, msg=""):
+    """401 is always a login problem. Alpaca also answers 403 when an order is refused for lack of buying power or shares: that is an order problem, not a login problem (it must not stop all trading)."""
+    m = str(msg).lower()
+    return code == 401 or (code == 403 and "buying power" not in m and "insufficient" not in m and "not enough" not in m)
+
+
 def overnight(rs):
     """P4 and P5 families hold to 12:45 PM PT of the next trading day (suffix letters w/f/g/m and cN twins ignored)."""
     b = rs[:-2] if (rs[-2:-1] == "c" and rs[-1:].isdigit()) else rs
@@ -140,7 +146,7 @@ class Executor:
             self.errs = 0
             return r
         except ApiError as e:
-            if e.code in AUTH_CODES:
+            if is_auth_error(e.code, e.msg):
                 self.dead = True
                 self.alert(now, "auth", f"Alpaca paper login rejected ({e.code}). Check the secrets ALPACA_PAPER_KEY_ID / ALPACA_PAPER_SECRET_KEY. No more orders will be sent today.")
             elif e.code in (0, 429) or e.code >= 500:
@@ -191,8 +197,9 @@ class Executor:
                     lead = next((x for x in vs if x[1] == st["leader"]), None)
                     if lead:
                         self.advance(now, p, key, st, lead[3])
-            except ApiError:
-                pass                                                              # already counted / alerted in api_call; retried next cycle
+            except ApiError as e:                                                 # login / outage errors were already counted and alerted in api_call; retried next cycle
+                if 400 <= e.code < 500 and not is_auth_error(e.code, e.msg) and e.code != 429:       # the order itself was refused (contract not tradable, not enough buying power, ...): say so once
+                    self.alert(now, "rej:" + key, f"Alpaca refused an order on {p.get('ticker')} {p.get('symbol')}: HTTP {e.code} {str(e.msg)[:100]}")
             except Exception as e:
                 self.alert(now, "bug:" + key, f"executor error on {p.get('ticker')} {type(e).__name__}: {str(e)[:120]}")
             if self.dead:
