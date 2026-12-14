@@ -10,6 +10,7 @@ Rules
   * One Alpaca position per contract per entry day: when two chosen rule sets hold the same contract, the first (best-ranked) one that entered is the LEADER; the others are ignored and the exit follows the leader.
   * A BUY that has not filled after 10 minutes (or when the trader has already sold) is cancelled. A SELL is placed only for what actually filled.
   * Entries the executor sees more than 20 minutes after the trader entered (for example after a restart) are skipped as stale.
+  * Overnight rule sets (P4/P5 families, which hold to 12:45 PM PT the next trading day) are never mirrored: such an entry is logged as skipped, and if a same-day rule set entered the same contract the buy follows that one.
   * Spread: only entries whose option bid-ask spread (spread_pct in positions.json, measured by the trader at entry) is 5 % or less are mirrored; a missing value is skipped.
   * Caps: MAX_BUYS_PER_DAY, MAX_PREMIUM_PER_ORDER, MAX_DAY_PREMIUM, MAX_OPEN_CONTRACTS. Kill switch: a file alpaca_halt.txt in the paper folder stops new BUY orders (SELL orders still go out).
   * Idempotent: deterministic client_order_id per contract, state kept in alpaca_state.json, so a restarted run never buys the same contract twice.
@@ -43,6 +44,14 @@ SELL_FLOOR = 0.5
 POLL_S = 20
 OCC = re.compile(r"^[A-Z]{1,6}\d{6}[CP]\d{8}$")
 AUTH_CODES = (401, 403)
+
+
+def overnight(rs):
+    """P4 and P5 families hold to 12:45 PM PT of the next trading day (suffix letters w/f/g/m and cN twins ignored)."""
+    b = rs[:-2] if (rs[-2:-1] == "c" and rs[-1:].isdigit()) else rs
+    while b and b[-1] in "wfgm" and b != "P":
+        b = b[:-1]
+    return b in ("P4", "P5")
 
 
 def tok(v):
@@ -196,6 +205,14 @@ class Executor:
         entered = [x for x in vs if x[3].get("status") in ("open", "closed") and not (x[3].get("status") == "closed" and x[3].get("exit_px") is None)]
         if not entered:
             return
+        same_day = [x for x in entered if not overnight(x[1])]
+        if not same_day:                                                           # only overnight rule sets (P4/P5 families) entered it: they hold past the close, so they are not mirrored (1-day max hold, no unattended overnight)
+            _, rs0, _, v0 = entered[0]
+            self.state[key] = dict(day=self.day, leader=rs0, symbol=p["symbol"], occ=occ_symbol(p["symbol"]), buy_px=float(v0.get("entry_px", p["entry_px"])), t0=now.isoformat(),
+                                   status="skipped", note="overnight rule set: not mirrored on Alpaca yet")
+            self.row(now, rs0, occ_symbol(p["symbol"]) or p["symbol"], "BUY", round(float(v0.get("entry_px", p["entry_px"])), 2), "skipped", "overnight rule set: not mirrored on Alpaca yet")
+            return
+        entered = same_day
         _, rs, vn, v = entered[0]
         px = float(v.get("entry_px", p["entry_px"]))
         occ, t0 = occ_symbol(p["symbol"]), parse_pt(v.get("entry_pt") or p.get("entry_pt"))
@@ -251,7 +268,7 @@ class Executor:
         elif st["status"] == "sell_sent":
             o = self.api_call(now, "GET", f"/v2/orders/{st['sell_id']}")
             if o["status"] == "filled" or int(float(o.get("filled_qty") or 0)) >= QTY:
-                st["status"] = "done"; fp = float(o.get("filled_avg_price") or st["sell_px"])
+                st["status"] = "done"; fp = float(o.get("filled_avg_price") or st["sell_px"]); st["sell_fill"] = fp
                 st["ret_pct"] = round((fp / st["filled_px"] - 1) * 100, 2) if st.get("filled_px") else None
                 self.row(now, rs, occ, "SELL", st["sell_px"], "filled", f"avg {fp}, result {st['ret_pct']}%", st["sell_id"])
             elif o["status"] in ("canceled", "expired", "rejected", "done_for_day") or (now - dt.datetime.fromisoformat(st["sell_t"])).total_seconds() > SELL_WAIT_S:

@@ -1,0 +1,146 @@
+"""Page data for the "Live Paper" dashboard (read-only; changes no trade, order or rule).
+Reads the paper-data folder `paper/`: alpaca_exec_<day>.csv (every order action the Alpaca PAPER sender took), alpaca_state.json (one record per mirrored contract),
+trades.csv (the paper trader's own results), selector_chosen.json (today's strategies), ALERT_alpaca_<day>.txt, and writes four small JSON files:
+  lp_status.json      one row: what the sender is doing today, the live tally, alerts
+  lp_strategies.json  one row per strategy used (chosen today or ever mirrored): description, Alpaca wins/losses (live) and paper-trader wins/losses (simulated, all days)
+  lp_trades.json      one row per mirrored contract: buy, sell, result in % and in dollars (1 contract = 100 shares), the paper trader's result for the same trade, skipped ones with the reason
+  lp_orders.json      every order action as logged
+Usage: python3 live_paper_to_json.py <paper_dir> <out_dir> [today YYYY-MM-DD, default today in Pacific time]
+A win is a trade with a result above 0 %. Results are limit-order fills on the Alpaca PAPER account (simulated money)."""
+import datetime as dt
+import glob
+import json
+import os
+import re
+import sys
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import selector as S  # noqa: E402
+
+PT = ZoneInfo("America/Los_Angeles")
+ENTRY = {"f": "5-minute rescans from 6:45 to 10:00 AM PT", "w": "15-minute rescans until 10:00 AM PT", "g": "only on days SPY and QQQ gap 0.5 to 5 %", "m": "buys at the mid price and sells at the ask"}
+EXIT = {"P0": "VWAP stop, holds while the 5-minute trend fires, +15 % profit lock, -40 % option stop, flat at 12:45 PM PT",
+        "P1": "same exits as P0, also trades SPY-gap days", "P2": "same as P0 but a fixed +15 % target", "P3": "same as P0 with a 0.25 x ATR(10) stock stop",
+        "P4": "same as P0 but holds overnight and sells at 12:45 PM PT the next trading day (1-day maximum)",
+        "P5": "+15 % target or -20 % stop, sold at 12:45 PM PT the next trading day (1-day maximum)",
+        "P6": "same exits as P0, late-scan entries", "P7": "same as P0 plus a -20 % daily loss limit",
+        "P11": "-8 % option stop, +25 % target at the bid, flat at 12:45 PM PT"}
+
+
+def num(v, nd=2):
+    return None if v is None or (isinstance(v, float) and v != v) else round(float(v), nd)
+
+
+def base_of(t):
+    b = t[:-2] if (t[-2:-1] == "c" and t[-1:].isdigit()) else t
+    while b and b[-1] in "wfgm" and b != "P":
+        b = b[:-1]
+    return b
+
+
+def describe(rs):
+    b = base_of(rs); suf = rs[len(b):]
+    parts = ["Picks from the 7:00 AM PT screener scan"] + [ENTRY[c] for c in suf if c in ENTRY]
+    return ", ".join(parts) + ". Buys an ATM and a ~0.30-delta contract. Exits: " + EXIT.get(b, "as P0") + "."
+
+
+def contract(occ):
+    m = re.match(r"^([A-Z]+)(\d{2})(\d{2})(\d{2})([CP])(\d{8})$", str(occ or ""))
+    if not m:
+        return str(occ)
+    d = dt.date(2000 + int(m[2]), int(m[3]), int(m[4]))
+    k = int(m[6]) / 1000
+    return f"{m[1]} {d:%b} {d.day} ${k:g} {'call' if m[5] == 'C' else 'put'}"
+
+
+def build(paper_dir, out_dir, today=None):
+    os.makedirs(out_dir, exist_ok=True)
+    today = today or dt.datetime.now(PT).strftime("%Y-%m-%d")
+    paper = S.load(paper_dir) if os.path.exists(os.path.join(paper_dir, "trades.csv")) else pd.DataFrame(columns=["rs", "day", "ret_pct", "symbol"])
+    state = json.load(open(os.path.join(paper_dir, "alpaca_state.json"))) if os.path.exists(os.path.join(paper_dir, "alpaca_state.json")) else {}
+    logs = [pd.read_csv(f) for f in sorted(glob.glob(os.path.join(paper_dir, "alpaca_exec_*.csv")))]
+    orders = []
+    for f in sorted(glob.glob(os.path.join(paper_dir, "alpaca_exec_*.csv"))):
+        d = re.search(r"alpaca_exec_(\d{4}-\d\d-\d\d)\.csv", f)[1]
+        for r in pd.read_csv(f).fillna("").itertuples():
+            orders.append(dict(day=d, time_pt=r.time_pt, rule_set=r.rule_set, occ_symbol=r.occ_symbol, contract=contract(r.occ_symbol), action=r.action, limit_price=num(r.limit_price) if r.limit_price != "" else None,
+                               status=r.status, note=str(r.note)))
+    orders.sort(key=lambda o: (o["day"], o["time_pt"]), reverse=True)
+    for i, o in enumerate(orders):
+        o["id"] = i + 1
+    # chosen today
+    chosen, tiers, valid = [], {}, None
+    try:
+        j = json.load(open(os.path.join(paper_dir, "selector_chosen.json")))
+        valid = str(j.get("valid_for"))
+        if valid == today:
+            chosen = list(j.get("chosen") or [])
+            tiers = {c: (j.get("detail", {}).get(c, {}) or {}).get("tier", "PROVISIONAL") for c in chosen}
+        next_chosen = list(j.get("chosen") or []) if valid > today else []
+        if valid > today:
+            tiers = {c: (j.get("detail", {}).get(c, {}) or {}).get("tier", "PROVISIONAL") for c in next_chosen}
+    except Exception:
+        next_chosen = []
+    # trades
+    pm = {}
+    for r in paper.itertuples():
+        pm[(str(r.day), str(r.symbol).replace(" ", ""), r.rs)] = r.ret_pct
+    trades = []
+    for key, st in state.items():
+        sym, leader = st.get("occ"), st.get("leader")
+        status = st.get("status")
+        label = {"buy_sent": "buying", "held": "open", "sell_sent": "selling", "done": "closed", "no_buy": "not filled", "skipped": "skipped"}.get(status, status)
+        bf, sf, ret = st.get("filled_px"), st.get("sell_fill"), st.get("ret_pct")
+        if sf is None and status == "done" and bf and ret is not None:
+            sf = round(bf * (1 + ret / 100), 2)
+        usd = round((sf - bf) * 100, 2) if (sf is not None and bf) else None
+        trades.append(dict(day=st.get("day"), contract=contract(sym), occ_symbol=sym, rule_set=leader, state=label, buy_limit=num(st.get("buy_px")), buy_fill=num(bf), sell_fill=num(sf),
+                           result_pct=num(ret), result_usd=usd, paper_result_pct=num(pm.get((st.get("day"), str(sym), leader))), note=st.get("note", "") or ""))
+    trades.sort(key=lambda t: (t["day"], t["contract"]), reverse=True)
+    closed = [t for t in trades if t["state"] == "closed" and t["result_pct"] is not None]
+    wins = [t for t in closed if t["result_pct"] > 0]
+    # strategies
+    used = set(chosen) | set(next_chosen) | {t["rule_set"] for t in trades if t["rule_set"]} | {o["rule_set"] for o in orders if o["rule_set"]}
+    strategies = []
+    for rs in sorted(used):
+        pc = paper[paper.rs == rs]
+        ac = [t for t in closed if t["rule_set"] == rs]
+        strategies.append(dict(rule_set=rs, today="today" if rs in chosen else "next day" if rs in next_chosen else "", tier=tiers.get(rs, ""), description=describe(rs),
+                               live_trades=len(ac), live_wins=sum(1 for t in ac if t["result_pct"] > 0), live_losses=sum(1 for t in ac if t["result_pct"] <= 0),
+                               live_avg_pct=num(sum(t["result_pct"] for t in ac) / len(ac)) if ac else None,
+                               paper_trades=int(len(pc)), paper_wins=int((pc.ret_pct > 0).sum()), paper_losses=int((pc.ret_pct <= 0).sum()),
+                               paper_avg_pct=num(pc.ret_pct.mean()) if len(pc) else None, paper_days=int(pc.day.nunique())))
+    strategies.sort(key=lambda s: (s["today"] == "", s["rule_set"]))
+    alerts = []
+    for f in sorted(glob.glob(os.path.join(paper_dir, "ALERT_alpaca_*.txt"))):
+        alerts += [f"{os.path.basename(f)[13:23]} {ln.strip()}" for ln in open(f) if ln.strip()]
+    todays = [o for o in orders if o["day"] == today]
+    if alerts and any(a.startswith(today) for a in alerts):
+        sender = "ALERT: see below"
+    elif chosen and todays:
+        sender = f"Active today: {sum(1 for o in todays if o['action'] == 'BUY' and o['status'] == 'sent')} buys sent"
+    elif chosen:
+        sender = "Ready: waiting for the first trade that passes the rules"
+    elif next_chosen:
+        sender = "Waiting for the next trading day (first live orders are sent then)"
+    else:
+        sender = "No strategy chosen for today: nothing is sent"
+    head = dict(as_of=dt.datetime.now(PT).strftime("%Y-%m-%d %H:%M PT"), today=today, sender=sender, strategies_today=", ".join(chosen) or "none", 
+                next_strategies=", ".join(next_chosen), first_live_day=min([o["day"] for o in orders], default=None),
+                live_closed=len(closed), live_wins=len(wins), live_losses=len(closed) - len(wins), live_open=sum(1 for t in trades if t["state"] in ("open", "buying", "selling")),
+                live_skipped=sum(1 for t in trades if t["state"] == "skipped"), live_not_filled=sum(1 for t in trades if t["state"] == "not filled"),
+                live_usd=round(sum(t["result_usd"] for t in closed if t["result_usd"] is not None), 2), live_avg_pct=num(sum(t["result_pct"] for t in closed) / len(closed)) if closed else None,
+                alerts=" | ".join(alerts[-3:]), alert_count=len(alerts))
+    for name, rows in (("lp_status", [head]), ("lp_strategies", strategies), ("lp_trades", trades), ("lp_orders", orders)):
+        json.dump(rows, open(os.path.join(out_dir, name + ".json"), "w"), indent=1)
+    return head, strategies, trades, orders
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        raise SystemExit(__doc__)
+    h, s, t, o = build(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+    print(f"live paper data: {len(s)} strategies, {len(t)} mirrored contracts ({h['live_closed']} closed, {h['live_wins']} wins, {h['live_losses']} losses), {len(o)} order actions | {h['sender']} | strategies today: {h['strategies_today']}")
