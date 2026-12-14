@@ -1,0 +1,26 @@
+name: alpaca-mirror-now
+# One-off (2026-12-14): copy one open paper-trader trade into the Alpaca PAPER account and follow its exit. Reads paper-data, writes nothing to any branch.
+on:
+  workflow_dispatch:
+concurrency:
+  group: alpaca-mirror-now
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: paper-data
+          path: paperdata
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Mirror
+        env:
+          PYTHONUNBUFFERED: "1"
+          ALPACA_PAPER_KEY_ID: ${{ secrets.ALPACA_PAPER_KEY_ID }}
+          ALPACA_PAPER_SECRET_KEY: ${{ secrets.ALPACA_PAPER_SECRET_KEY }}
+        run: python paper/alpaca_mirror_now.py
