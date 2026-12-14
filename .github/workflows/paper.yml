@@ -46,6 +46,9 @@ jobs:
           SCHWAB_APP_KEY: ${{ secrets.SCHWAB_APP_KEY || secrets.SCHWAB_KEY }}
           SCHWAB_APP_SECRET: ${{ secrets.SCHWAB_APP_SECRET || secrets.SCHWAB_SECRET }}
           SCHWAB_REFRESH_TOKEN: ${{ secrets.SCHWAB_REFRESH_TOKEN }}
+          ALPACA_EXECUTE: paper                      # sends the selector's chosen trades to the Alpaca PAPER account (simulated money); remove this line to turn it off
+          ALPACA_PAPER_KEY_ID: ${{ secrets.ALPACA_PAPER_KEY_ID }}
+          ALPACA_PAPER_SECRET_KEY: ${{ secrets.ALPACA_PAPER_SECRET_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: |
           git -C paperdata config user.name "paper-bot"

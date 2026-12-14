@@ -1,7 +1,7 @@
 """Runs the Colab cells unattended on GitHub Actions (workflow .github/workflows/paper.yml), so the paper test no longer needs a browser tab.
 The cells are taken UNCHANGED from branch research-log (research/scripts/colab_*.py, the frozen rule sets) and executed with three mechanical patches:
 no Google Drive mount, outputs to the checked-out branch paper-data instead of Drive screener_results/, and a run-time cap so a GitHub job
-(max 6 h) stops cleanly; the next scheduled trigger resumes from positions.json, exactly like a Colab restart. Places NO orders.
+(max 6 h) stops cleanly; the next scheduled trigger resumes from positions.json, exactly like a Colab restart. Places NO orders itself; the optional Alpaca PAPER order sender (paper/alpaca_exec.py) is a separate thread, off unless switched on.
 
 What it does, by Pacific time, on NYSE trading days (Schwab market-hours check, holiday list as fallback):
   05:35-06:25 PT   morning snapshot (if today's is missing)          -> paper-data:morning/
@@ -114,6 +114,12 @@ def main():
         if EARLIEST <= now_pt().time() < dt.time(6, 25) and not os.path.exists(f"{DATA}/morning/morning_{today}.json"):
             run_cell("colab_morning_snapshot.py")
         if dt.time(5, 50) <= now_pt().time() < SESSION_END:
+            try:                                   # Alpaca PAPER order sender (OFF unless ALPACA_EXECUTE=paper and the key secrets exist; never raises into the trader)
+                import alpaca_exec
+                os.makedirs(f"{DATA}/paper", exist_ok=True)
+                alpaca_exec.start(f"{DATA}/paper", today, stop, log=lambda m: print(m, flush=True))
+            except Exception as e:
+                print("##[error]alpaca order sender could not start:", type(e).__name__, str(e)[:150], flush=True)
             run_cell("colab_paper_trader.py", patches=[(
                 "    if now.time() >= dt.time(13, 5): break\n",
                 "    if now.time() >= dt.time(13, 5) or time.time() - _RUN_T0 > _RUN_MAX: break\n")])

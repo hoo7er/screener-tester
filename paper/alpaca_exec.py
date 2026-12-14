@@ -1,0 +1,329 @@
+"""Alpaca PAPER order sender (added 2026-12-14). Mirrors the paper trader's trades for the selector's chosen rule sets into the user's Alpaca PAPER account (simulated money).
+
+OFF unless the environment variable ALPACA_EXECUTE is exactly "paper" AND the secrets ALPACA_PAPER_KEY_ID and ALPACA_PAPER_SECRET_KEY are present.
+Only https://paper-api.alpaca.markets is ever called (anything else is refused). The keys are read from the environment, sent only in the two request headers and never printed or written.
+It reads the trader's positions.json (read-only) and never changes the paper trader, its rule sets or its results.
+
+Rules
+  * Which rule sets: only the selector's choice for TODAY (selector_chosen.json with valid_for = today). No choice for today -> nothing is sent (the ST1/ST2/STC fallback of the dry-run log is NOT used for real orders).
+  * Limit orders only, day orders, 1 contract. BUY at the trader's entry price; SELL at the trader's exit price when it sells (stepped down 3 % every 2 minutes if not filled, never below half the trader's price).
+  * One Alpaca position per contract per entry day: when two chosen rule sets hold the same contract, the first (best-ranked) one that entered is the LEADER; the others are ignored and the exit follows the leader.
+  * A BUY that has not filled after 10 minutes (or when the trader has already sold) is cancelled. A SELL is placed only for what actually filled.
+  * Entries the executor sees more than 20 minutes after the trader entered (for example after a restart) are skipped as stale.
+  * Caps: MAX_BUYS_PER_DAY, MAX_PREMIUM_PER_ORDER, MAX_DAY_PREMIUM, MAX_OPEN_CONTRACTS. Kill switch: a file alpaca_halt.txt in the paper folder stops new BUY orders (SELL orders still go out).
+  * Idempotent: deterministic client_order_id per contract, state kept in alpaca_state.json, so a restarted run never buys the same contract twice.
+Outputs in the paper folder: alpaca_exec_<day>.csv (every order action and its result), alpaca_state.json, ALERT_alpaca_<day>.txt when something is wrong (login rejected, repeated API errors, a position that could not be sold).
+Nothing here can raise into the trader: the loop runs in its own thread and catches everything.
+"""
+import csv
+import datetime as dt
+import hashlib
+import json
+import math
+import os
+import re
+import threading
+import time
+from zoneinfo import ZoneInfo
+
+PT = ZoneInfo("America/Los_Angeles")
+ALPACA_BASE = "https://paper-api.alpaca.markets"
+QTY = 1
+MAX_BUYS_PER_DAY = 8
+MAX_PREMIUM_PER_ORDER = 1000.0
+MAX_DAY_PREMIUM = 4000.0
+MAX_OPEN_CONTRACTS = 6
+STALE_ENTRY_MIN = 20
+BUY_WAIT_MIN = 10
+SELL_WAIT_S = 120
+SELL_STEP = 0.03
+SELL_FLOOR = 0.5
+POLL_S = 20
+OCC = re.compile(r"^[A-Z]{1,6}\d{6}[CP]\d{8}$")
+AUTH_CODES = (401, 403)
+
+
+def tok(v):
+    return str(v).split(" ")[0]
+
+
+def occ_symbol(s):
+    s = re.sub(r"\s+", "", str(s or "")).upper()
+    return s if OCC.match(s) else None
+
+
+def tick(price):
+    return 0.05 if price >= 3 else 0.01
+
+
+def round_px(price, side, step=None):
+    """Whole ticks: BUY rounds up (a marketable limit never rounds against a fill), SELL rounds down."""
+    t = step or tick(price)
+    n = price / t
+    n = math.ceil(n - 1e-9) if side == "buy" else math.floor(n + 1e-9)
+    return round(max(n * t, 0.01), 2)
+
+
+def parse_pt(s):
+    m = re.match(r"(\d{4}-\d\d-\d\d) (\d\d):(\d\d)", str(s))
+    return dt.datetime(int(m[1][:4]), int(m[1][5:7]), int(m[1][8:10]), int(m[2]), int(m[3]), tzinfo=PT) if m else None
+
+
+class ApiError(Exception):
+    def __init__(self, code, msg):
+        super().__init__(f"HTTP {code}: {msg}")
+        self.code, self.msg = code, msg
+
+
+class Api:
+    def __init__(self, key_id, secret, base=None):
+        base = base or ALPACA_BASE
+        if base.rstrip("/") != ALPACA_BASE:
+            raise SystemExit(f"refusing {base}: only {ALPACA_BASE} (paper) is allowed")
+        self.base, self._h = base.rstrip("/"), {"APCA-API-KEY-ID": key_id, "APCA-API-SECRET-KEY": secret}
+
+    def call(self, method, path, body=None, params=None):
+        import requests
+        try:
+            r = requests.request(method, self.base + path, headers=self._h, json=body, params=params, timeout=12)
+        except Exception as e:
+            raise ApiError(0, type(e).__name__)
+        if r.status_code >= 300:
+            raise ApiError(r.status_code, (r.text or "")[:200])
+        return r.json() if r.text else {}
+
+
+class Executor:
+    def __init__(self, api, paper_dir, day, sets, tiers=None, log=print):
+        self.api, self.dir, self.day, self.sets, self.tiers, self.log = api, paper_dir, str(day), tuple(sets), tiers or {}, log
+        self.sp, self.lp = os.path.join(paper_dir, "alpaca_state.json"), os.path.join(paper_dir, f"alpaca_exec_{self.day}.csv")
+        self.state = json.load(open(self.sp)) if os.path.exists(self.sp) else {}
+        self.errs, self.alerted, self.dead = 0, set(), False
+
+    # ---------- bookkeeping ----------
+    def save(self):
+        tmp = self.sp + ".tmp"
+        json.dump(self.state, open(tmp, "w"), indent=1)
+        os.replace(tmp, self.sp)
+
+    def row(self, now, rs, sym, action, px, status, note="", oid=""):
+        new = not os.path.exists(self.lp)
+        with open(self.lp, "a", newline="") as f:
+            w = csv.writer(f)
+            if new:
+                w.writerow(["time_pt", "rule_set", "tier", "occ_symbol", "action", "limit_price", "status", "order_id", "note"])
+            w.writerow([now.strftime("%H:%M:%S"), rs, self.tiers.get(rs, ""), sym, action, px, status, oid, note])
+        self.log(f"alpaca {action} {sym} {px} {status} {note}".strip())
+
+    def alert(self, now, key, text):
+        if key in self.alerted:
+            return
+        self.alerted.add(key)
+        with open(os.path.join(self.dir, f"ALERT_alpaca_{self.day}.txt"), "a") as f:
+            f.write(f"{now:%H:%M} PT {text}\n")
+        self.log(f"##[error]ALERT alpaca: {text}")
+
+    def api_call(self, now, *a, **k):
+        try:
+            r = self.api.call(*a, **k)
+            self.errs = 0
+            return r
+        except ApiError as e:
+            if e.code in AUTH_CODES:
+                self.dead = True
+                self.alert(now, "auth", f"Alpaca paper login rejected ({e.code}). Check the secrets ALPACA_PAPER_KEY_ID / ALPACA_PAPER_SECRET_KEY. No more orders will be sent today.")
+            elif e.code in (0, 429) or e.code >= 500:
+                self.errs += 1
+                if self.errs >= 5:
+                    self.alert(now, "errs", f"Alpaca API failing repeatedly (last: HTTP {e.code}).")
+            raise
+
+    # ---------- orders ----------
+    def place(self, now, rs, occ, side, px, cid):
+        body = dict(symbol=occ, qty=str(QTY), side=side, type="limit", time_in_force="day", limit_price=f"{px:.2f}", client_order_id=cid)
+        try:
+            return self.api_call(now, "POST", "/v2/orders", body=body)
+        except ApiError as e:
+            m = e.msg.lower()
+            if e.code == 422 and "client_order_id" in m:                       # already sent before a restart: pick the existing order up
+                return self.api_call(now, "GET", "/v2/orders:by_client_order_id", params={"client_order_id": cid})
+            if e.code == 422 and "price" in m and "increment" in m or e.code == 422 and "tick" in m:
+                px2 = round_px(px, side, 0.05 if tick(px) < 0.05 else 0.10)
+                body.update(limit_price=f"{px2:.2f}", client_order_id=cid + "x")
+                return self.api_call(now, "POST", "/v2/orders", body=body)
+            raise
+
+    def cid(self, key, tag):
+        return f"scr-{self.day}-{hashlib.sha1(key.encode()).hexdigest()[:12]}-{tag}"
+
+    def totals(self):
+        buys = [s for s in self.state.values() if s.get("day") == self.day and s.get("buy_id")]
+        return len(buys), sum(s["buy_px"] * 100 * QTY for s in buys), sum(1 for s in self.state.values() if s["status"] in ("buy_sent", "held", "sell_sent"))
+
+    # ---------- the loop body ----------
+    def step(self, now, positions):
+        if self.dead:
+            return
+        halted = os.path.exists(os.path.join(self.dir, "alpaca_halt.txt"))
+        order = {rs: i for i, rs in enumerate(self.sets)}
+        for p in positions:
+            vs = [(order[tok(vn)], tok(vn), vn, v) for vn, v in (p.get("vars") or {}).items() if tok(vn) in order]
+            if not vs:
+                continue
+            vs.sort()
+            key = f"{p['day']}|{p['symbol']}"
+            st = self.state.get(key)
+            try:
+                if st is None:
+                    self.consider(now, p, key, vs, halted)
+                else:
+                    lead = next((x for x in vs if x[1] == st["leader"]), None)
+                    if lead:
+                        self.advance(now, p, key, st, lead[3])
+            except ApiError:
+                pass                                                              # already counted / alerted in api_call; retried next cycle
+            except Exception as e:
+                self.alert(now, "bug:" + key, f"executor error on {p.get('ticker')} {type(e).__name__}: {str(e)[:120]}")
+            if self.dead:
+                break
+        self.save()
+
+    def consider(self, now, p, key, vs, halted):
+        if p["day"] != self.day:
+            return
+        entered = [x for x in vs if x[3].get("status") in ("open", "closed") and not (x[3].get("status") == "closed" and x[3].get("exit_px") is None)]
+        if not entered:
+            return
+        _, rs, vn, v = entered[0]
+        px = float(v.get("entry_px", p["entry_px"]))
+        occ, t0 = occ_symbol(p["symbol"]), parse_pt(v.get("entry_pt") or p.get("entry_pt"))
+        base = dict(day=self.day, leader=rs, symbol=p["symbol"], occ=occ, buy_px=px, t0=now.isoformat())
+        n, prem, openc = self.totals()
+        why = None
+        if os.environ.get("ALPACA_EXECUTE") != "paper": why = "ALPACA_EXECUTE is not 'paper'"
+        elif halted: why = "halted (alpaca_halt.txt)"
+        elif occ is None: why = "invalid contract symbol"
+        elif t0 is None or (now - t0).total_seconds() > STALE_ENTRY_MIN * 60: why = "stale entry (seen more than 20 min after the trader entered)"
+        elif px * 100 * QTY > MAX_PREMIUM_PER_ORDER: why = f"premium over ${MAX_PREMIUM_PER_ORDER:.0f}"
+        elif n >= MAX_BUYS_PER_DAY: why = f"already {MAX_BUYS_PER_DAY} buys today"
+        elif prem + px * 100 * QTY > MAX_DAY_PREMIUM: why = f"day premium cap ${MAX_DAY_PREMIUM:.0f}"
+        elif openc >= MAX_OPEN_CONTRACTS: why = f"already {MAX_OPEN_CONTRACTS} open contracts"
+        if why:
+            if "ALPACA_EXECUTE" not in why and "halted" not in why:
+                self.state[key] = dict(base, status="skipped", note=why)
+                self.row(now, rs, occ or p["symbol"], "BUY", round(px, 2), "skipped", why)
+            return
+        lim = round_px(px, "buy")
+        o = self.place(now, rs, occ, "buy", lim, self.cid(key, "B"))
+        self.state[key] = dict(base, status="buy_sent", buy_px=lim, buy_id=o["id"], buy_t=now.isoformat())
+        self.row(now, rs, occ, "BUY", lim, "sent", "leader of " + ",".join(x[1] for x in entered), o["id"])
+
+    def advance(self, now, p, key, st, v):
+        rs, occ = st["leader"], st["occ"]
+        sold = v.get("status") == "closed" and v.get("exit_px") is not None
+        gone = v.get("status") == "closed" and v.get("exit_px") is None            # the trader's own 'no fill'
+        if st["status"] == "held" and gone:
+            self.alert(now, "gone:" + key, f"{occ}: held at Alpaca paper but the trader has no position (its own no-fill). Check it by hand.")
+        if st["status"] == "buy_sent":
+            o = self.api_call(now, "GET", f"/v2/orders/{st['buy_id']}")
+            fq = int(float(o.get("filled_qty") or 0))
+            if o["status"] == "filled" or fq >= QTY:
+                st.update(status="held", filled_px=float(o.get("filled_avg_price") or st["buy_px"]))
+                self.row(now, rs, occ, "BUY", st["buy_px"], "filled", f"avg {st['filled_px']}", st["buy_id"])
+            elif o["status"] in ("canceled", "expired", "rejected", "done_for_day"):
+                st["status"] = "no_buy"; self.row(now, rs, occ, "BUY", st["buy_px"], o["status"], "never held", st["buy_id"])
+            elif sold or gone or (now - dt.datetime.fromisoformat(st["buy_t"])).total_seconds() > BUY_WAIT_MIN * 60:
+                self.api_call(now, "DELETE", f"/v2/orders/{st['buy_id']}")
+                o = self.api_call(now, "GET", f"/v2/orders/{st['buy_id']}")
+                if int(float(o.get("filled_qty") or 0)) >= QTY:
+                    st.update(status="held", filled_px=float(o.get("filled_avg_price") or st["buy_px"]))
+                    self.row(now, rs, occ, "BUY", st["buy_px"], "filled", "filled while cancelling", st["buy_id"])
+                else:
+                    st["status"] = "no_buy"; self.row(now, rs, occ, "BUY", st["buy_px"], "cancelled", "not filled in time or trader already sold", st["buy_id"])
+        if st["status"] == "held" and sold:
+            lim = round_px(float(v["exit_px"]), "sell")
+            o = self.place(now, rs, occ, "sell", lim, self.cid(key, "S0"))
+            st.update(status="sell_sent", sell_px0=lim, sell_px=lim, sell_id=o["id"], sell_t=now.isoformat(), sell_n=0)
+            self.row(now, rs, occ, "SELL", lim, "sent", str(v.get("exit_reason")), o["id"])
+        elif st["status"] == "sell_sent":
+            o = self.api_call(now, "GET", f"/v2/orders/{st['sell_id']}")
+            if o["status"] == "filled" or int(float(o.get("filled_qty") or 0)) >= QTY:
+                st["status"] = "done"; fp = float(o.get("filled_avg_price") or st["sell_px"])
+                st["ret_pct"] = round((fp / st["filled_px"] - 1) * 100, 2) if st.get("filled_px") else None
+                self.row(now, rs, occ, "SELL", st["sell_px"], "filled", f"avg {fp}, result {st['ret_pct']}%", st["sell_id"])
+            elif o["status"] in ("canceled", "expired", "rejected", "done_for_day") or (now - dt.datetime.fromisoformat(st["sell_t"])).total_seconds() > SELL_WAIT_S:
+                if o["status"] not in ("canceled", "expired", "rejected", "done_for_day"):
+                    self.api_call(now, "DELETE", f"/v2/orders/{st['sell_id']}")
+                    o = self.api_call(now, "GET", f"/v2/orders/{st['sell_id']}")
+                    if o["status"] == "filled":
+                        return self.advance(now, p, key, st, v)
+                n = st["sell_n"] + 1
+                floor = round_px(st["sell_px0"] * SELL_FLOOR, "sell")
+                px = round_px(st["sell_px"] * (1 - SELL_STEP), "sell")
+                if px >= st["sell_px"]:
+                    px = round(st["sell_px"] - tick(st["sell_px"]), 2)
+                px = max(px, floor)                                                   # never below half the trader's exit price (re-posted at the floor)
+                o = self.place(now, rs, occ, "sell", px, self.cid(key, f"S{n}"))
+                st.update(sell_px=px, sell_id=o["id"], sell_t=now.isoformat(), sell_n=n)
+                self.row(now, rs, occ, "SELL", px, "re-sent lower", f"step {n}", o["id"])
+
+    def finish(self, now):
+        """End of the session: cancel unfilled BUYs; flag contracts still held at Alpaca."""
+        for key, st in self.state.items():
+            if st.get("day") != self.day and st["status"] != "sell_sent":
+                continue
+            if st["status"] == "buy_sent":
+                try:
+                    self.api_call(now, "DELETE", f"/v2/orders/{st['buy_id']}")
+                    st["status"] = "no_buy"; self.row(now, st["leader"], st["occ"], "BUY", st["buy_px"], "cancelled", "session end", st["buy_id"])
+                except ApiError:
+                    pass
+            if st["status"] == "sell_sent":
+                self.alert(now, "unsold:" + key, f"{st['occ']}: sell order not filled by the close; position may still be open at Alpaca paper.")
+        self.save()
+
+
+def start(paper_dir, day, stop, log=print, now_fn=lambda: dt.datetime.now(PT), end=dt.time(13, 4), poll=POLL_S):
+    """Start the executor thread if switched on and allowed; returns the thread or None. Never raises."""
+    try:
+        if os.environ.get("ALPACA_EXECUTE") != "paper":
+            log("alpaca orders: OFF (ALPACA_EXECUTE is not 'paper'); dry-run log only"); return None
+        kid, sec = os.environ.get("ALPACA_PAPER_KEY_ID", "").strip(), os.environ.get("ALPACA_PAPER_SECRET_KEY", "").strip()
+        if not kid or not sec:
+            log("##[error]alpaca orders: ALPACA_EXECUTE=paper but the key secrets are missing; no orders will be sent"); return None
+        import alpaca_bridge
+        sets, tiers, why = alpaca_bridge.chosen_info(paper_dir, str(day))
+        if not why.startswith("selector choice"):
+            log(f"alpaca orders: no selector choice for {day} ({why}); no orders will be sent today"); return None
+        ex = Executor(Api(kid, sec), paper_dir, day, sets, tiers, log)
+        acct = ex.api_call(now_fn(), "GET", "/v2/account")
+        if acct.get("status") != "ACTIVE" or acct.get("trading_blocked") or acct.get("account_blocked"):
+            ex.alert(now_fn(), "acct", f"Alpaca paper account not tradable (status {acct.get('status')}, trading_blocked {acct.get('trading_blocked')})"); return None
+        log(f"alpaca orders: ON (PAPER account, 1 contract per trade) for {','.join(sets)} -- {why}")
+    except SystemExit:
+        raise
+    except Exception as e:
+        log(f"##[error]alpaca orders: could not start ({type(e).__name__}: {str(e)[:150]}); no orders will be sent")
+        return None
+
+    def loop():
+        pp = os.path.join(paper_dir, "positions.json")
+        while not stop.is_set():
+            now = now_fn()
+            try:
+                if os.path.exists(pp):
+                    try:
+                        data = json.load(open(pp))
+                    except ValueError:                                                 # the trader was writing the file at that moment: read it next cycle
+                        data = None
+                    if data is not None:
+                        ex.step(now, data)
+                if now.time() >= end:
+                    ex.finish(now); break
+            except Exception as e:
+                try: ex.alert(now, "loop", f"executor loop error {type(e).__name__}: {str(e)[:120]}")
+                except Exception: pass
+            stop.wait(poll)
+    th = threading.Thread(target=loop, daemon=True)
+    th.start()
+    return th
