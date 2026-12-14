@@ -96,7 +96,7 @@ def main():
 
     # Part B: buy at the ask (fills), then sell at the bid (fills)
     ex.state.clear()
-    q = data_get("/v1beta1/options/snapshots/SPY", feed="indicative", symbols=occ)["snapshots"][occ]["latestQuote"]
+    q = data_get("/v1beta1/options/snapshots", feed="indicative", symbols=occ)["snapshots"][occ]["latestQuote"]
     bid, ask = q["bp"], q["ap"]
     pb = mkpos(occ, ask, dict(status="open", held=False), day)
     ex.step(now(), [pb]); key = next(iter(ex.state), None); st = ex.state.get(key, {})
@@ -106,7 +106,7 @@ def main():
         if ex.state[key]["status"] == "held": break
     check(ex.state[key]["status"] == "held", f"B: buy filled (avg price {ex.state[key].get('filled_px')}); state {ex.state[key]['status']}")
     if ex.state[key]["status"] == "held":
-        q = data_get("/v1beta1/options/snapshots/SPY", feed="indicative", symbols=occ)["snapshots"][occ]["latestQuote"]
+        q = data_get("/v1beta1/options/snapshots", feed="indicative", symbols=occ)["snapshots"][occ]["latestQuote"]
         exit_px = q["bp"]
         pb["vars"]["TEST = real alpaca test"] = dict(status="closed", exit_px=exit_px, exit_pt=f"{day} {now():%H:%M} PT", exit_reason="real test exit at the bid")
         ex.step(now(), [pb])
