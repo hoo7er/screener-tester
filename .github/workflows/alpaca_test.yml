@@ -1,0 +1,22 @@
+name: alpaca-test
+# One-off manual test of the Alpaca PAPER order sender with 1 SPY option contract of simulated money. Does not touch the paper trader or any data branch.
+on:
+  workflow_dispatch:
+concurrency:
+  group: alpaca-test
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Real Alpaca paper test
+        env:
+          PYTHONUNBUFFERED: "1"
+          ALPACA_PAPER_KEY_ID: ${{ secrets.ALPACA_PAPER_KEY_ID }}
+          ALPACA_PAPER_SECRET_KEY: ${{ secrets.ALPACA_PAPER_SECRET_KEY }}
+        run: python paper/alpaca_selftest.py
