@@ -16,3 +16,4 @@ pt,bar,stocks,rows,nobar,failed,seconds,calls,bad,lag_min,skipped,error,ST1_sign
 09:00:18,08:00,,,,,,,,,started too late for this bar,,,,,,,,,,
 09:00:18,08:15,,,,,,,,,started too late for this bar,,,,,,,,,,
 09:00:18,08:30,,,,,,,,,started too late for this bar,,,,,,,,,,
+09:11:10,08:45,500,497,3,0,652,500,0,26.2,,,39,,"too late (26 min after the bar): signals logged, no entries",25,,"too late (26 min after the bar): signals logged, no entries",,,control: first bar only
