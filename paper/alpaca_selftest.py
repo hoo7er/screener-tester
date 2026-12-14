@@ -44,19 +44,20 @@ def pick_contract():
     today = dt.date.today()
     snaps = data_get("/v1beta1/options/snapshots/SPY", feed="indicative", type="call", limit=1000, strike_price_gte=round(px * 0.995), strike_price_lte=round(px * 1.02),
                      expiration_date_gte=str(today + dt.timedelta(days=3)), expiration_date_lte=str(today + dt.timedelta(days=12))).get("snapshots", {})
-    best = None
+    cands = []
     for sym, s in snaps.items():
         q = s.get("latestQuote") or {}
         bid, ask = q.get("bp"), q.get("ap")
         if not bid or not ask or ask <= bid or not (0.40 <= ask <= 4.0):
             continue
         spr = (ask - bid) / ((ask + bid) / 2)
-        if best is None or spr < best[0]:
-            best = (spr, sym, bid, ask)
-    if not best:
-        raise SystemExit("no suitable SPY option quote found (market closed?)")
-    print(f"test contract {best[1]} bid {best[2]} ask {best[3]} spread {best[0]*100:.1f}%", flush=True)
-    return best[1], best[2], best[3]
+        cands.append((spr, sym, bid, ask))
+    cands.sort()
+    if len(cands) < 2:
+        raise SystemExit("no suitable SPY option quotes found (market closed?)")
+    for c in cands[:2]:
+        print(f"test contract {c[1]} bid {c[2]} ask {c[3]} spread {c[0]*100:.1f}%", flush=True)
+    return [(c[1], c[2], c[3]) for c in cands[:2]]
 
 
 def mkpos(occ, entry_px, vars_state, day):
@@ -76,7 +77,7 @@ def main():
         check(clock.get("is_open"), f"market open: {clock.get('is_open')}")
     except A.ApiError as e:
         print("clock check failed:", e)
-    occ, bid, ask = pick_contract()
+    (occ, bid, ask), (occ2, _, _) = pick_contract()
     d = tempfile.mkdtemp(); logs = []
     ex = A.Executor(api, d, day, ("TEST",), {"TEST": "REAL TEST"}, lambda m: (print(m, flush=True), logs.append(m)))
     now = lambda: dt.datetime.now(A.PT)
@@ -95,7 +96,7 @@ def main():
         check(o["status"] == "canceled" and st["status"] == "no_buy", f"A: after the simulated 11 minutes the unfilled buy is cancelled at Alpaca (status {o['status']})")
 
     # Part B: buy at the ask (fills), then sell at the bid (fills)
-    ex.state.clear()
+    occ = occ2                                   # a different contract: the order id is fixed per contract and day, so Part A's cancelled order must not be reused
     q = data_get("/v1beta1/options/snapshots", feed="indicative", symbols=occ)["snapshots"][occ]["latestQuote"]
     bid, ask = q["bp"], q["ap"]
     pb = mkpos(occ, ask, dict(status="open", held=False), day)
