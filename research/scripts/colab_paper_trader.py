@@ -642,7 +642,9 @@ def check(now):
 def late_scan(now):
     """P6: at each 15-min bar close 07:15-09:30 PT, enter up to 2 NEW v2 top setups (tickers not already picked today), same contract / cost / SPY-gap rules, P0 exits."""
     t_end = pd.Timestamp(now.astimezone(ET).replace(second=0, microsecond=0, minute=(now.astimezone(ET).minute // 15) * 15))
-    picked = {p['ticker'] for p in pos if p['day'] == str(today)} | set(pd.read_csv(PICKS).ticker) if os.path.exists(PICKS) else set()
+    try: _pk = set(pd.read_csv(PICKS).ticker) if os.path.exists(PICKS) and os.path.getsize(PICKS) > 0 else set()   # an empty picks file (no picks today) has no columns: never let that stop the trader
+    except Exception: _pk = set()
+    picked = {p['ticker'] for p in pos if p['day'] == str(today)} | _pk
     g = spy_gap(); gq = spy_gap('QQQ'); lates = [vn for vn in LATES if day_ok(VARIANTS[vn], g, gq)] if now.time() <= dt.time(9, 31) else []
     wins = [vn for vn in WINS if day_ok(VARIANTS[vn], g, gq)] if now.time() <= dt.time(10, 1) else []
     if not lates and not wins: print('late scan', now.strftime('%H:%M'), f': day filters (SPY {g:+.2f}%, QQQ {gq:+.2f}%) / window over, no entries', flush=True); return
