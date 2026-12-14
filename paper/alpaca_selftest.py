@@ -60,6 +60,25 @@ def pick_contract():
     return [(c[1], c[2], c[3]) for c in cands[:2]]
 
 
+def flatten(api):
+    """Sell (limit, at the bid) any SPY option left over from an earlier test run, so the paper account ends flat. Only SPY option positions are touched."""
+    for p in api.call("GET", "/v2/positions"):
+        sym = p.get("symbol", "")
+        if not (sym.startswith("SPY") and len(sym) > 10 and float(p.get("qty", 0)) > 0):
+            continue
+        q = data_get("/v1beta1/options/snapshots", feed="indicative", symbols=sym)["snapshots"][sym]["latestQuote"]
+        px = A.round_px(max(q["bp"] - 0.05, 0.01), "sell")
+        o = api.call("POST", "/v2/orders", body=dict(symbol=sym, qty=str(int(float(p["qty"]))), side="sell", type="limit", time_in_force="day", limit_price=f"{px:.2f}",
+                                                      client_order_id=f"scr-test-flatten-{sym}-{int(time.time())}"))
+        print(f"flatten leftover {sym}: SELL limit {px} order {o['id']}", flush=True)
+        for _ in range(12):
+            time.sleep(5)
+            if api.call("GET", f"/v2/orders/{o['id']}")["status"] == "filled":
+                print("flatten: filled", flush=True); break
+        else:
+            check(False, f"leftover {sym} not sold")
+
+
 def mkpos(occ, entry_px, vars_state, day):
     return dict(day=day, ticker="SPY", side="CALL", symbol=occ, entry_px=entry_px, entry_pt=f"{day} {A.dt.datetime.now(A.PT):%H:%M} PT", vars={"TEST = real alpaca test": vars_state})
 
@@ -77,10 +96,12 @@ def main():
         check(clock.get("is_open"), f"market open: {clock.get('is_open')}")
     except A.ApiError as e:
         print("clock check failed:", e)
+    flatten(api)
     (occ, bid, ask), (occ2, _, _) = pick_contract()
     d = tempfile.mkdtemp(); logs = []
     ex = A.Executor(api, d, day, ("TEST",), {"TEST": "REAL TEST"}, lambda m: (print(m, flush=True), logs.append(m)))
     now = lambda: dt.datetime.now(A.PT)
+    ex.salt = f"-t{int(time.time())}"                                        # test orders get their own ids
 
     # Part A: far-below buy, accepted, then cancelled by the 10-minute rule
     lowpx = A.round_px(max(bid * 0.5, 0.02), "buy")
@@ -100,7 +121,7 @@ def main():
     q = data_get("/v1beta1/options/snapshots", feed="indicative", symbols=occ)["snapshots"][occ]["latestQuote"]
     bid, ask = q["bp"], q["ap"]
     pb = mkpos(occ, ask, dict(status="open", held=False), day)
-    ex.step(now(), [pb]); key = next(iter(ex.state), None); st = ex.state.get(key, {})
+    ex.step(now(), [pb]); key = f"{day}|{occ}"; st = ex.state.get(key, {})
     check(st.get("status") == "buy_sent", f"B: BUY limit {st.get('buy_px')} (the ask) sent")
     for _ in range(18):
         time.sleep(5); ex.step(now(), [pb])

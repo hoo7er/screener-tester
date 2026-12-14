@@ -98,7 +98,7 @@ class Executor:
         self.api, self.dir, self.day, self.sets, self.tiers, self.log = api, paper_dir, str(day), tuple(sets), tiers or {}, log
         self.sp, self.lp = os.path.join(paper_dir, "alpaca_state.json"), os.path.join(paper_dir, f"alpaca_exec_{self.day}.csv")
         self.state = json.load(open(self.sp)) if os.path.exists(self.sp) else {}
-        self.errs, self.alerted, self.dead = 0, set(), False
+        self.errs, self.alerted, self.dead, self.salt = 0, set(), False, ""
 
     # ---------- bookkeeping ----------
     def save(self):
@@ -154,7 +154,7 @@ class Executor:
             raise
 
     def cid(self, key, tag):
-        return f"scr-{self.day}-{hashlib.sha1(key.encode()).hexdigest()[:12]}-{tag}"
+        return f"scr-{self.day}{self.salt}-{hashlib.sha1(key.encode()).hexdigest()[:12]}-{tag}"
 
     def totals(self):
         buys = [s for s in self.state.values() if s.get("day") == self.day and s.get("buy_id")]
