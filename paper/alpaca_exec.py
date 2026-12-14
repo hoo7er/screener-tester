@@ -10,6 +10,7 @@ Rules
   * One Alpaca position per contract per entry day: when two chosen rule sets hold the same contract, the first (best-ranked) one that entered is the LEADER; the others are ignored and the exit follows the leader.
   * A BUY that has not filled after 10 minutes (or when the trader has already sold) is cancelled. A SELL is placed only for what actually filled.
   * Entries the executor sees more than 20 minutes after the trader entered (for example after a restart) are skipped as stale.
+  * Spread: only entries whose option bid-ask spread (spread_pct in positions.json, measured by the trader at entry) is 5 % or less are mirrored; a missing value is skipped.
   * Caps: MAX_BUYS_PER_DAY, MAX_PREMIUM_PER_ORDER, MAX_DAY_PREMIUM, MAX_OPEN_CONTRACTS. Kill switch: a file alpaca_halt.txt in the paper folder stops new BUY orders (SELL orders still go out).
   * Idempotent: deterministic client_order_id per contract, state kept in alpaca_state.json, so a restarted run never buys the same contract twice.
 Outputs in the paper folder: alpaca_exec_<day>.csv (every order action and its result), alpaca_state.json, ALERT_alpaca_<day>.txt when something is wrong (login rejected, repeated API errors, a position that could not be sold).
@@ -33,6 +34,7 @@ MAX_BUYS_PER_DAY = 8
 MAX_PREMIUM_PER_ORDER = 1000.0
 MAX_DAY_PREMIUM = 4000.0
 MAX_OPEN_CONTRACTS = 6
+MAX_SPREAD_PCT = 5.0                       # user, 2026-12-14: only mirror entries whose option bid-ask spread was 5 % or less (the paper trader itself still allows 8 %)
 STALE_ENTRY_MIN = 20
 BUY_WAIT_MIN = 10
 SELL_WAIT_S = 120
@@ -204,6 +206,7 @@ class Executor:
         elif halted: why = "halted (alpaca_halt.txt)"
         elif occ is None: why = "invalid contract symbol"
         elif t0 is None or (now - t0).total_seconds() > STALE_ENTRY_MIN * 60: why = "stale entry (seen more than 20 min after the trader entered)"
+        elif not isinstance(p.get("spread_pct"), (int, float)) or p["spread_pct"] > MAX_SPREAD_PCT: why = f"spread {p.get('spread_pct')} % is over the {MAX_SPREAD_PCT:.0f} % limit"
         elif px * 100 * QTY > MAX_PREMIUM_PER_ORDER: why = f"premium over ${MAX_PREMIUM_PER_ORDER:.0f}"
         elif n >= MAX_BUYS_PER_DAY: why = f"already {MAX_BUYS_PER_DAY} buys today"
         elif prem + px * 100 * QTY > MAX_DAY_PREMIUM: why = f"day premium cap ${MAX_DAY_PREMIUM:.0f}"
