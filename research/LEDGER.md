@@ -2857,3 +2857,69 @@ No credential file was opened.
 **Automatic pull:** OK after a manual dispatch, the eighth run in a row. The scheduled research_pull still doesn't fire after the close (last scheduled run Sat 02:43 PT). It also now writes weekend files (see above).
 **Next:** F1 / F3 Dec 14 signals and Dec 14 P2 (top 5 / H13-H14) score Tue Dec 15; H18 MRNA / GILD close Dec 17, NFLX Dec 18. No PR (nothing at a decision point).
 Files: `research/results/2026-12-14_1424_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`, `research/WINNERS.md`, `research/results/winners_catalog.csv`, `research/data/paper_trades.csv`.
+
+## Run 2026-12-15 14:23 PT (daily forward run; scripts `top5_fwd_h8.py`, `h10_h11_fwd.py`, `h9_fwd.py`, `fwd_tally.py`, `schwab_spreads.py`, `checklist_v2_fwd.py`, `daily_winners.py`, `stock_fwd.py`, `pullback_fwd.py`, `compress_fwd.py`, `rsi2_fwd.py`, `implied_fwd.py`, `flow_fwd.py`; same arguments as Dec 3)
+**Data.** No research_pull run after 13:05 PT (only the 07:06 PT scheduled run), so this run dispatched one at 14:24 PT; it succeeded in ~3 min: `schwab5_2026-12-15`, `schwab30_`, `daily_`, `options_flow/flow_2026-12-15`. The Dec 12 / 13 weekend files were again set aside in the scratch copy only (repo untouched). `assemble`: 55 Schwab 5-min NYSE days through Dec 15. Flow: Dec 2 from Drive (only copy), Dec 3-15 from the repo; one source per day. data/bars Dec 15 complete.
+Paper inputs from `paper-data` (`trades.csv` 3,713 rows; `picks_2026-12-15` has 5 picks) plus Drive `picks_2026-12-02`; the empty `picks_2026-12-14` was set aside as yesterday (`implied_fwd.py` crashes on it; script not edited). Cell-48 quotes, tradability logs and multi_entries_v2 re-downloaded from Drive, unchanged since Nov 24-25. All selftests pass; all scripts ran.
+
+**Top-5 direction, forward (frozen; qualifying after 2026-11-18): 18 days, 90 signals. Too early, no conclusion.**
+| entry | subset | n | P1 right / wrong first [Wilson 95 % of right] | random right / wrong | P1 edge vs random (pt) | P2 right / wrong (n) | random P2 |
+|---|---|---|---|---|---|---|---|
+| 07:00 PT | all | 90 | 25.6 / 37.8 % [18-35] | 25.6 / 44.4 % | +13.1 (p 0.13) | 36 / 51 % (85) | 38 / 52 % |
+| 08:00 PT | all | 90 | 22.2 / 35.6 % [15-32] | 24.4 / 27.8 % | +2.8 | 39 / 49 % (85) | 46 / 42 % |
+| 09:00 PT | all | 90 | 21.1 / 28.9 % [14-31] | 36.7 / 22.2 % | -8.7 | 38 / 45 % (85) | 48 / 40 % |
+| 07:00 PT | H7 | 36 | 33.3 / 33.3 % [20-50] | 27.4 / 40.3 % | +28.6 (p 0.10) | 45 / 36 % (33) | 42 / 48 % |
+| 07:00 PT | H8 | 22 | 13.6 / 40.9 % [5-33] | 18.2 / 27.3 % | -25.0 | 25 / 65 % (20) | 33 / 43 % |
+Dec 15 (all PUT: IBM, GLW, C, BKNG, TJX): 2 right (BKNG, TJX) / 1 wrong (GLW). H7 (GLW, C, TJX) 1 / 1. H8 (IBM, GLW) 0 / 1. Random 2 / 1. Dec 14 P2 scored: 2 / 3 (SPCX, MRNA right).
+
+**H13 / H14 / H13b (checklist v2; qualifying from 2026-11-23): 16 forward days. Too early, no conclusion (decision at 60 days, 44 to go).**
+- H13: 79 picks; P1 right 31.6 % [22-43] / wrong 31.6 %; edge vs baseline +12.4 pt (p 0.12); P2 edge +13.5 (n 74). Dec 15: HPE, RKLB CALL; MCD, IBM, BKNG PUT -> 3 / 0.
+- H14: 71 picks; P1 right 32.4 % [23-44] / wrong 33.8 %; edge +20.3 pt (p 0.03); P2 edge +24.6 (n 67). Dec 15: HPE, RKLB CALL; MCD, MRVL PUT -> 2 / 1.
+- H13b: 77 picks; P1 right 29.9 % [21-41] / wrong 29.9 %; edge +17.0 pt (p 0.03); P2 edge +19.7 (n 72). Dec 15: CSCO, ADBE, TJX, MCD, MRNA PUT -> 2 / 1.
+- Dec 14 P2: H13 2 / 3, H14 1 / 4, H13b 1 / 4. Right-first still only equals wrong-first; the "edge" is vs the baseline, and p 0.03 on 16 of 60 days is not a decision.
+
+**H15-H18 shares.** All too early, no conclusion (49 days to the H15-H17 decision).
+- **H15** (v2 picks, VWAP-close exit): 11 days, 55 trades. Avg net -0.41 % (stress -0.46), win 29 %; random -0.37 %; per-day difference -0.04 pt (p 0.59). Dec 15: +0.28 % (BKNG PUT +1.55 %, MCD PUT +0.53 % held to 12:45; HPE +0.65 %; IBM -0.71 %, RKLB -0.64 % VWAP-closed).
+  Descriptive, same rule: H14 picks -0.09 % (53; control -0.18; diff +0.10, p 0.26); OLD top 5 -0.48 % (control -0.50; diff +0.02, p 0.45).
+- **H16** (pullback limit): 11 days, 55 picks, 30 filled (55 %), 21 no order. Filled avg +0.18 % (stress +0.13), win 47 %, target 13 % / stop 33 %; per pick +0.10 %; control fills -0.18 %; per-day difference +0.33 pt (p 0.10). 30 of the >= 100 fills.
+  Dec 15: RKLB CALL filled 07:05, target 07:55 PT (+3.41 % net); IBM PUT filled 08:15, -0.61 % at 12:45; MCD / BKNG unfilled; HPE no order.
+- **H17** (compression at a level): 11 days, 55 trades. Avg +0.10 % (stress +0.05), win 45 %, target 31 % / stop 53 %; control +0.21 %; per-day difference -0.11 pt (p 0.69). Dec 15: INTC, CRWD, ANET SHORT and TJX LONG stopped, LRCX -0.61 % at 12:45; avg net -0.82 % (control -0.35 %).
+- H16 / H17: 0 pending days; newest Schwab 5-min bar is today.
+- **H18** (RSI(2)): 11 signal dates, 23 signals; 18 closed (unchanged: mean net +2.63 %, excess +0.78 pt, win 72 %, block p 0.75 on 3 signal dates), 5 pending (MRNA, GILD LONG Dec 10; NFLX SHORT Dec 11; new Dec 15: ORCL SHORT, IBM LONG).
+**H19** (realized vs implied): Dec 15 picks scored (CSCO 1.42, TJX 0.70, MCD 0.58, ADBE 0.41, MRNA 0.32; day mean 0.68). Qualifying 07:00 PT days: 5 (Dec 2, 9, 10, 11, 15), 25 rows; mean ratio 0.69, median 0.58. Script count incl. the late Dec 7-8 picks: 7 days, 35 rows, mean 0.66, median 0.62, p 0.97. Too early, no conclusion (>= 175 rows to go).
+**F1-F4: 10 logged days (Dec 2 Drive, Dec 3-15 repo).**
+- F1: 200 signals, 180 scored: P1 right 35.6 % / wrong 37.2 %, edge -1.7 pt (p 0.77); S5 excess +1.17 (n 100, p 0.06). Dec 14 -> Dec 15: 6 / 4. 20 pending.
+- F2: warm-up (needs 20 logged days).
+- F3: 180 signals, 160 scored: right 40.0 % / wrong 36.9 %, edge +3.1 pt (p 0.38); S5 excess +0.65 (n 80, p 0.19). Dec 15 outcome: 7 / 6. 20 pending.
+- F4: 441 scored. Net < 0: 238 tickers, hit 77.3 %; net > 0: 203, hit 62.1 %; two-proportion p 0.0002. Dec 15's 49 pending.
+- Too early, no conclusion (50 signal days to go).
+**H9:** 13 qualifying days of 17 (Dec 15 gap +0.53 %, SHORT -> right-first; SPY +1.80 % in the short's favour by 13:00 PT), 8 right-first / 5 wrong-first; 13:00 PT signed mean -0.05 %.
+**H10:** 9 triggers / 5 days (none Dec 15); P1 33.3 [12-65] / 33.3 %.
+**H11:** GV-A 2 triggers, 0 / 0. GV-B 160 / 13 days (Dec 15: ORCL CALL -> wrong-first): P1 45.6 [38-53] / 29.4 %, -6.0 pt vs base; P2 48.4 / 45.3 (n 159). Too early, no conclusion.
+
+**Forward tally:** 22 forward days (Nov 13-Dec 15).
+- control_random -0.02 ATR (win 42 %, n 110); screener_top5 -0.06 ATR (win 37 %, n 105; -0.03 vs control).
+- Above control: `time_1300-1500` (+0.03), `dot_compressing_black` (+0.02), `time_1130-1300` (+0.01), `dot_fire_after_black` (n 32), `exit_x4`, `dot_fire_after_hot` (each +0.01).
+- H1 / H2 / H4: 2,214 rows, no forward option prices, not testable.
+
+**Real spreads (cumulative).**
+- Cell-48 logger: no new file (2 days, 3,120 quotes). Profile x kind median / p75 / p90 unchanged: A ATM 8.8 / 12.5 / 18.2; A delta 12.6 / 16.4 / 22.0; B ATM 6.1 / 9.3 / 12.8; B delta 9.7 / 12.7 / 18.6. By PT slot (median / p90): 06:30-07:30 14.2 / 31.8; 07:30-09:00 11.1 / 18.9; 09:00-11:00 9.1 / 17.7; 11:00-13:00 8.1 / 15.5. Zero-bid 0 %.
+- data/quotes (19 days to Dec 15): entry median A 10.3 % / B 10.9 % (p75 18.2 / 18.8, p90 33.3 / 29.6); +1 h A 8.3 / B 8.2; next day A 10.6 / B 10.0.
+- By slot (A / B median): 06:30-07:30 11.4 / 13.7; 07:30-09:00 9.9 / 9.2; 09:00-11:00 8.6 / 8.9; 11:00-13:00 8.3 / 7.5. Joined to forward entries: A 10.3 % (n 336), B 11.0 % (n 335).
+- Tradability logs unchanged.
+- Implication unchanged: ~10-11 % at the ~7-DTE entries, at or above the 10 % stress case and ~2x the 5 % base. 8 % is reached only after ~09:00 PT.
+
+**Paper bench** (paper-data `trades.csv`; bookkeeping only). 07:00 PT picks today (CSCO, ADBE, TJX, MCD, MRNA PUT); entries 06:47-10:04 PT; last exit 13:00 PT. SPY gap +0.53 %.
+- 691 Dec 15 rows across 70 rule sets: 575 filled, 116 'entry limit not filled in 15 min'.
+- By family (filled, mean ret): w twins 0.0 % (127); originals -4.9 % (7); c1 -5.2 % (19); c2 -6.3 % (18); c3 -9.0 % (17); f twins -9.4 % (387).
+- Best P4mw / P4mgw +9.1 %, P5c1 +3.9 %; worst P5c3 -16.1 %, P5mf -15.7 %, P5f -15.3 %. By ticker: AMZN PUT, PLTR CALL, VRT PUT won; CRWD CALL, SPCX PUT, COHR PUT lost most.
+- Dec 14 now has 248 rows (was 239 at yesterday's run); the catalog is rebuilt from the full file.
+**Day winners (descriptive only, `research/WINNERS.md`):**
+- Dec 15 direction: H9 (SPY SHORT, 1 / 0); H13 3 / 0; H14, H13b, OLD top 5, random 2 / 1; H7 1 / 1; H8 0 / 1; H11 GV-B 0 / 1. F1 6 / 4, F3 7 / 6 (own category).
+- Dec 15 shares: H16 +1.40 % (2 fills); H15 +0.28 %; H17 -0.82 %. Paper: P4mw / P4mgw +9.1 %.
+- Leaderboard (P1 net per signal): H9 +0.23 (13), H11 GV-B +0.16 (160), F3 +0.03 (160), H7 0.00 (36), H10 0.00 (9), H13 0.00 (79), H13b 0.00 (77), H14 -0.01 (71), F1 -0.02 (180), OLD top 5 -0.12 (90), random -0.19 (90), H8 -0.27 (22). Scoreboard only.
+**New-data check** (Drive since Dec 14 14:24 PT; not used or tested): 'DIRECTIONAL EDGE' notebook re-run ~10:16 PT, with a new `others_regime_by_day.csv` and a re-saved `daily_universe.csv.gz`; `morning_2026-12-15.json` / `.csv` (06:35 PT); 'morning snapshot' notebook edited; Schwab token file re-saved 06:35 PT (not opened). paper-data: new `selector_board.csv`, `selector_chosen.json`, `selector_track.csv`, `alpaca_state.json` (from 06:29 PT), `alpaca_exec_2026-12-15.csv` and `rc_picks_2026-12-15.csv` (new file types), plus the usual Dec 15 picks / quotes / states files. main: Alpaca sender commits (13:18-13:35 PT). These are paper-side changes made outside this run; frozen forward streams are unaffected.
+No credential file was opened.
+**Automatic pull:** OK after a manual dispatch, the ninth run in a row. The scheduled research_pull still doesn't fire after the close (today's only scheduled run was 07:06 PT).
+**Next:** F1 / F3 Dec 15 signals and Dec 15 P2 (top 5 / H13-H14) score Wed Dec 16; H18 MRNA / GILD close Dec 17, NFLX Dec 18, ORCL / IBM Dec 22. No PR (nothing at a decision point).
+Files: `research/results/2026-12-15_1423_forward.csv.gz`, `research/results/checklist_v2_fwd_latest.csv`, `research/WINNERS.md`, `research/results/winners_catalog.csv`, `research/data/paper_trades.csv`.
