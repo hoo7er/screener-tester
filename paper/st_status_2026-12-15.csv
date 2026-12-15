@@ -11,3 +11,4 @@ pt,bar,stocks,rows,nobar,failed,seconds,calls,bad,lag_min,skipped,error,ST1_sign
 09:12:50,09:00,500,496,4,0,700,500,0,12.1,,,76,2,,47,1,,,,control: first bar only
 09:27:42,09:15,500,496,4,0,692,500,0,12.0,,,63,2,,41,1,,,,control: first bar only
 09:42:45,09:30,500,496,4,0,695,500,0,12.0,,,73,3,,48,2,,,,control: first bar only
+09:57:38,09:45,500,497,3,0,689,500,0,11.9,,,56,4,,39,2,,,,control: first bar only
