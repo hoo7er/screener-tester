@@ -13,6 +13,7 @@ Rules
   * Overnight rule sets (P4/P5 families, which hold to 12:45 PM PT the next trading day) are never mirrored: such an entry is logged as skipped, and if a same-day rule set entered the same contract the buy follows that one.
   * Spread: only entries whose option bid-ask spread (spread_pct in positions.json, measured by the trader at entry) is 5 % or less are mirrored; a missing value is skipped.
   * Caps: MAX_BUYS_PER_DAY, MAX_PREMIUM_PER_ORDER, MAX_DAY_PREMIUM, MAX_OPEN_CONTRACTS. Kill switch: a file alpaca_halt.txt in the paper folder stops new BUY orders (SELL orders still go out).
+  * Position check (added 2026-12-15 after AMZN261224P00255000: a hand-sold position was sold again by the sender and opened a short): before ANY sell the sender asks Alpaca how many contracts it really holds. Less than 1 -> nothing is sold, the contract is marked closed outside the sender and an ALERT is written. A short (negative quantity) is never touched, only alerted. If Alpaca cannot answer, nothing is sold this cycle and the check is retried. Every poll-minute the sender also compares Alpaca's option positions with its own state: a held contract that vanished is marked closed outside; a position the sender did not open (opened by hand) or any short raises an ALERT and is never touched. Sell orders also carry position_intent=sell_to_close, so Alpaca itself refuses a sell that would open a short.
   * Idempotent: deterministic client_order_id per contract, state kept in alpaca_state.json, so a restarted run never buys the same contract twice.
 Outputs in the paper folder: alpaca_exec_<day>.csv (every order action and its result), alpaca_state.json, ALERT_alpaca_<day>.txt when something is wrong (login rejected, repeated API errors, a position that could not be sold).
 Nothing here can raise into the trader: the loop runs in its own thread and catches everything.
@@ -156,12 +157,16 @@ class Executor:
             raise
 
     # ---------- orders ----------
-    def place(self, now, rs, occ, side, px, cid):
+    def place(self, now, rs, occ, side, px, cid, intent=True):
         body = dict(symbol=occ, qty=str(QTY), side=side, type="limit", time_in_force="day", limit_price=f"{px:.2f}", client_order_id=cid)
+        if intent:                                                                 # server-side guard: a sell_to_close that has nothing to close is refused by Alpaca instead of opening a short
+            body["position_intent"] = "buy_to_open" if side == "buy" else "sell_to_close"
         try:
             return self.api_call(now, "POST", "/v2/orders", body=body)
         except ApiError as e:
             m = e.msg.lower()
+            if e.code == 422 and "position_intent" in m and intent:                 # Alpaca did not accept the field: send without it (the position check above still protects every sell)
+                return self.place(now, rs, occ, side, px, cid, intent=False)
             if e.code == 422 and "client_order_id" in m:                       # already sent before a restart: pick the existing order up
                 return self.api_call(now, "GET", "/v2/orders:by_client_order_id", params={"client_order_id": cid})
             if e.code == 422 and "price" in m and "increment" in m or e.code == 422 and "tick" in m:
@@ -169,6 +174,56 @@ class Executor:
                 body.update(limit_price=f"{px2:.2f}", client_order_id=cid + "x")
                 return self.api_call(now, "POST", "/v2/orders", body=body)
             raise
+
+    def held_qty(self, now, occ):
+        """Contracts Alpaca really holds for occ: >0 long, <0 short, 0 none. Raises ApiError when Alpaca cannot answer (the caller must then NOT sell)."""
+        try:
+            p = self.api_call(now, "GET", f"/v2/positions/{occ}")
+        except ApiError as e:
+            if e.code == 404:
+                return 0.0
+            raise
+        return self._signed_qty(p)
+
+    @staticmethod
+    def _signed_qty(p):
+        q = float(p.get("qty") or 0)
+        return -abs(q) if str(p.get("side", "")).lower() == "short" else q
+
+    def closed_outside(self, now, key, st, why):
+        """The position is gone at Alpaca (closed by hand): stop managing it, send no sell, tell the owner."""
+        st["status"] = "closed_outside"
+        self.row(now, st["leader"], st["occ"], "SELL", st.get("sell_px", st.get("buy_px")), "skipped", why, st.get("sell_id") or st.get("buy_id") or "")
+        self.alert(now, "outside:" + key, f"{st['occ']}: {why} The sender sent no sell. Check the account.")
+
+    def reconcile(self, now):
+        """At most once a minute: compare Alpaca's option positions with the sender's state. Never sends an order."""
+        last = getattr(self, "_rec_t", None)
+        if last is not None and (now - last).total_seconds() < 60:
+            return
+        self._rec_t = now
+        try:
+            pos = self.api_call(now, "GET", "/v2/positions")
+        except ApiError:
+            return
+        held = {}
+        for p in pos or []:
+            sym = str(p.get("symbol", "")).upper()
+            if OCC.match(sym):
+                held[sym] = self._signed_qty(p)
+        mine = {st["occ"]: (k, st) for k, st in self.state.items() if st.get("occ") and st.get("day") == self.day}
+        for sym, q in held.items():
+            if q < 0:
+                self.alert(now, "short:" + sym, f"{sym}: Alpaca paper shows a SHORT position ({q:g}). The sender never opens shorts and will not touch it. Close it by hand (buy to close).")
+            elif sym not in mine or mine[sym][1]["status"] in ("done", "no_buy", "skipped", "closed_outside"):
+                if q > 0:
+                    self.alert(now, "unknown:" + sym, f"{sym}: Alpaca paper holds {q:g} contract(s) the sender did not open or has already finished with (opened by hand?). The sender will not touch it.")
+        for sym, (key, st) in mine.items():
+            if st["status"] == "held" and held.get(sym, 0.0) < QTY:
+                t = st.get("held_t")
+                if t and (now - dt.datetime.fromisoformat(t)).total_seconds() < 60:   # a fill can take a moment to show as a position
+                    continue
+                self.closed_outside(now, key, st, f"Alpaca shows {held.get(sym, 0.0):g} contracts held but the sender thought it held 1 (sold or closed by hand?).")
 
     def cid(self, key, tag):
         return f"scr-{self.day}{self.salt}-{hashlib.sha1(key.encode()).hexdigest()[:12]}-{tag}"
@@ -182,6 +237,9 @@ class Executor:
         if self.dead:
             return
         halted = os.path.exists(os.path.join(self.dir, "alpaca_halt.txt"))
+        self.reconcile(now)
+        if self.dead:
+            return
         order = {rs: i for i, rs in enumerate(self.sets)}
         for p in positions:
             vs = [(order[tok(vn)], tok(vn), vn, v) for vn, v in (p.get("vars") or {}).items() if tok(vn) in order]
@@ -255,7 +313,7 @@ class Executor:
             o = self.api_call(now, "GET", f"/v2/orders/{st['buy_id']}")
             fq = int(float(o.get("filled_qty") or 0))
             if o["status"] == "filled" or fq >= QTY:
-                st.update(status="held", filled_px=float(o.get("filled_avg_price") or st["buy_px"]))
+                st.update(status="held", held_t=now.isoformat(), filled_px=float(o.get("filled_avg_price") or st["buy_px"]))
                 self.row(now, rs, occ, "BUY", st["buy_px"], "filled", f"avg {st['filled_px']}", st["buy_id"])
             elif o["status"] in ("canceled", "expired", "rejected", "done_for_day"):
                 st["status"] = "no_buy"; self.row(now, rs, occ, "BUY", st["buy_px"], o["status"], "never held", st["buy_id"])
@@ -263,11 +321,15 @@ class Executor:
                 self.api_call(now, "DELETE", f"/v2/orders/{st['buy_id']}")
                 o = self.api_call(now, "GET", f"/v2/orders/{st['buy_id']}")
                 if int(float(o.get("filled_qty") or 0)) >= QTY:
-                    st.update(status="held", filled_px=float(o.get("filled_avg_price") or st["buy_px"]))
+                    st.update(status="held", held_t=now.isoformat(), filled_px=float(o.get("filled_avg_price") or st["buy_px"]))
                     self.row(now, rs, occ, "BUY", st["buy_px"], "filled", "filled while cancelling", st["buy_id"])
                 else:
                     st["status"] = "no_buy"; self.row(now, rs, occ, "BUY", st["buy_px"], "cancelled", "not filled in time or trader already sold", st["buy_id"])
         if st["status"] == "held" and sold:
+            q = self.held_qty(now, occ)                                            # raises ApiError if Alpaca cannot answer: no sell this cycle, retried at the next poll
+            if q < QTY:
+                self.closed_outside(now, key, st, f"the trader sold, but Alpaca shows {q:g} contracts held (already closed by hand?).")
+                return
             lim = round_px(float(v["exit_px"]), "sell")
             o = self.place(now, rs, occ, "sell", lim, self.cid(key, "S0"))
             st.update(status="sell_sent", sell_px0=lim, sell_px=lim, sell_id=o["id"], sell_t=now.isoformat(), sell_n=0)
@@ -284,6 +346,10 @@ class Executor:
                     o = self.api_call(now, "GET", f"/v2/orders/{st['sell_id']}")
                     if o["status"] == "filled":
                         return self.advance(now, p, key, st, v)
+                q = self.held_qty(now, occ)                                        # the position may have been closed by hand since the first sell: never re-send then
+                if q < QTY:
+                    self.closed_outside(now, key, st, f"re-sell cancelled: Alpaca shows {q:g} contracts held (closed by hand?).")
+                    return
                 n = st["sell_n"] + 1
                 floor = round_px(st["sell_px0"] * SELL_FLOOR, "sell")
                 px = round_px(st["sell_px"] * (1 - SELL_STEP), "sell")
