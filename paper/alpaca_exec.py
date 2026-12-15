@@ -232,6 +232,7 @@ class Executor:
                 held[sym] = self._signed_qty(p)
                 if held[sym] > 0:
                     self._alp_long.add(sym)
+        self.record_fills(now)
         mine = {st["occ"]: (k, st) for k, st in self.state.items() if st.get("occ") and st.get("day") == self.day}
         for sym, q in held.items():
             if q < 0:
@@ -245,6 +246,18 @@ class Executor:
                 if t and (now - dt.datetime.fromisoformat(t)).total_seconds() < 60:   # a fill can take a moment to show as a position
                     continue
                 self.closed_outside(now, key, st, f"Alpaca shows {held.get(sym, 0.0):g} contracts held but the sender thought it held 1 (sold or closed by hand?).")
+
+    def record_fills(self, now):
+        """Write every fill Alpaca shows for today (the sender's own and any made by hand) to alpaca_fills_<day>.json, for the Live Paper page. Best effort, never required."""
+        try:
+            acts = self.api.call("GET", "/v2/account/activities/FILL", params={"date": self.day})
+            rows = [dict(time=str(a.get("transaction_time", "")), symbol=a.get("symbol"), side=a.get("side"), qty=a.get("qty"), price=a.get("price"), order_id=a.get("order_id"))
+                    for a in (acts or []) if OCC.match(str(a.get("symbol", "")).upper())]
+            tmp = os.path.join(self.dir, f"alpaca_fills_{self.day}.json.tmp")
+            json.dump(dict(day=self.day, updated=now.isoformat(), fills=rows), open(tmp, "w"), indent=1)
+            os.replace(tmp, os.path.join(self.dir, f"alpaca_fills_{self.day}.json"))
+        except Exception:
+            pass
 
     def cid(self, key, tag):
         return f"scr-{self.day}{self.salt}-{hashlib.sha1(key.encode()).hexdigest()[:12]}-{tag}"

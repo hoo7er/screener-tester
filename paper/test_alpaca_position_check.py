@@ -28,6 +28,9 @@ class Fake:
             raise A.ApiError(503, "down")
         if method == "GET" and path == "/v2/positions":
             return [dict(symbol=s, qty=str(abs(q)), side="long" if q > 0 else "short") for s, q in self.pos.items() if q]
+        if method == "GET" and path == "/v2/account/activities/FILL":
+            return [dict(transaction_time="2026-12-15T15:00:00Z", symbol=o["symbol"], side=o["side"], qty="1", price=o.get("filled_avg_price"), order_id=o["id"])
+                    for o in self.orders.values() if o["status"] == "filled"]
         if method == "GET" and path.startswith("/v2/positions/"):
             s = path.rsplit("/", 1)[1]
             if not self.pos.get(s):
@@ -220,6 +223,23 @@ ex, f, d = make()
 ex.quote_fn = lambda occ: None
 ex.step(t(7, 46), positions())
 check(f.posted and f.posted[0]["side"] == "buy", "no Alpaca quote available -> buy still sent")
+
+# 16) real Alpaca fills are written to a file for the dashboard (including the sender's own)
+ex, f, d = make()
+ex.step(t(7, 46), positions()); ex.step(t(7, 47), positions())
+ex._rec_t = None; ex.step(t(7, 49), positions())
+p = os.path.join(d, "alpaca_fills_2026-12-15.json")
+j = json.load(open(p)) if os.path.exists(p) else {}
+check(os.path.exists(p) and len(j.get("fills", [])) == 1 and j["fills"][0]["side"] == "buy", "fills file written with the buy")
+f.down = False
+class Boom(Fake):
+    def call(self, method, path, body=None, params=None):
+        if path.startswith("/v2/account/activities"):
+            raise A.ApiError(500, "boom")
+        return super().call(method, path, body, params)
+d2 = tempfile.mkdtemp(); f2 = Boom(); ex2 = A.Executor(f2, d2, "2026-12-15", ("P2f",), {}, log=lambda *a: None)
+ex2.step(t(7, 46), positions())
+check(f2.posted and f2.posted[0]["side"] == "buy", "activities endpoint failing never blocks trading")
 
 print("\nALL PASSED" if not FAILS else f"\n{len(FAILS)} FAILED: {FAILS}")
 sys.exit(1 if FAILS else 0)

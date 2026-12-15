@@ -159,7 +159,17 @@ def build(paper_dir, out_dir, today=None):
         sender = "Waiting for the next trading day (first live orders are sent then)"
     else:
         sender = "No strategy chosen for today: nothing is sent"
-    head = dict(as_of=dt.datetime.now(PT).strftime("%Y-%m-%d %H:%M PT"), today=today, sender=sender, strategies_today=", ".join(chosen) or "none", 
+    real_line = ""                                                             # what Alpaca itself shows for today (the sender's fills and any made by hand)
+    try:
+        fj = json.load(open(os.path.join(paper_dir, f"alpaca_fills_{today}.json")))
+        mine_ids = {str(o.get("order_id", "")) for o in pd.read_csv(os.path.join(paper_dir, f"alpaca_exec_{today}.csv")).fillna("").to_dict("records")}
+        fills = fj.get("fills") or []
+        cash = sum((1 if str(x.get("side")).startswith("sell") else -1) * float(x.get("price") or 0) * float(x.get("qty") or 0) * 100 for x in fills)
+        outside = [x for x in fills if str(x.get("order_id")) not in mine_ids]
+        real_line = f"Alpaca account today: {len(fills)} fills, net cash {cash:+,.2f} USD (contracts still open count as money out); {len(outside)} fill(s) not sent by the bot (by hand)" if fills else "Alpaca account today: no fills yet"
+    except Exception:
+        real_line = ""
+    head = dict(real_account=real_line, as_of=dt.datetime.now(PT).strftime("%Y-%m-%d %H:%M PT"), today=today, sender=sender, strategies_today=", ".join(chosen) or "none", 
                 next_strategies=", ".join(next_chosen), first_live_day=min([o["day"] for o in orders], default=None),
                 live_closed=len(closed), live_wins=len(wins), live_losses=len(closed) - len(wins), live_open=sum(1 for t in trades if t["state"] in ("open", "buying", "selling")),
                 live_skipped=sum(1 for t in trades if t["state"] == "skipped"), live_not_filled=sum(1 for t in trades if t["state"] == "not filled"),
