@@ -22,3 +22,6 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 08:32:42,P2f,PROVISIONAL,INTC261224C00056000,BUY,1.28,skipped,,spread 7.17 % is over the 5 % limit
 08:32:42,P2f,PROVISIONAL,VRT261224P00172500,BUY,9.04,skipped,,spread 7.32 % is over the 5 % limit
 08:33:22,P2f,PROVISIONAL,SMCI261224C00021500,BUY,1.09,filled,e79fb869-dda0-47b1-bcdb-e006cb2052c4,avg 1.09
+08:40:44,P2f,PROVISIONAL,SMCI261224C00021500,SELL,1.02,sent,78da7b10-5bd1-4dc4-937d-239366340d05,VWAP stop
+08:41:04,P2f,PROVISIONAL,SMCI261224C00021500,SELL,1.02,filled,78da7b10-5bd1-4dc4-937d-239366340d05,"avg 1.02, result -6.42%"
+08:42:04,P2f,PROVISIONAL,IBM261224C00265000,BUY,6.78,skipped,,spread 7.52 % is over the 5 % limit
