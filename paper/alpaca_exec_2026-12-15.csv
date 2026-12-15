@@ -11,3 +11,6 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 07:52:17,P2f,PROVISIONAL,CRWV261224C00041000,BUY,3.35,filled,5b1cfdbd-8f9e-4d55-a831-508bc90631b9,avg 3.35
 08:06:58,P2f,PROVISIONAL,SPCX261224P00148000,BUY,4.96,skipped,,spread 7.18 % is over the 5 % limit
 08:06:58,P2f,PROVISIONAL,ANET261224C00192500,BUY,8.55,skipped,,spread 7.14 % is over the 5 % limit
+08:11:59,P2f,PROVISIONAL,MRVL261224C00152500,BUY,9.04,skipped,,spread 7.32 % is over the 5 % limit
+08:16:59,P2f,PROVISIONAL,NBIS261224C00087000,BUY,6.6,sent,b474c0f2-3608-4eea-bc7f-025cb862038d,"leader of P2f,P0f"
+08:17:19,P2f,PROVISIONAL,NBIS261224C00087000,BUY,6.6,filled,b474c0f2-3608-4eea-bc7f-025cb862038d,avg 6.6
