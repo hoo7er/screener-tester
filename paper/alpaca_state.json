@@ -17,5 +17,15 @@
   "sell_n": 0,
   "sell_fill": 6.35,
   "ret_pct": -13.61
+ },
+ "2026-12-15|COHR  261224P00250000": {
+  "day": "2026-12-15",
+  "leader": "P2f",
+  "symbol": "COHR  261224P00250000",
+  "occ": "COHR261224P00250000",
+  "buy_px": 15.625,
+  "t0": "2026-12-15T07:16:51.503176-08:00",
+  "status": "skipped",
+  "note": "spread 7.17 % is over the 5 % limit"
  }
 }
