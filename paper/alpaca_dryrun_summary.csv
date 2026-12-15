@@ -1,3 +1,6 @@
 rule_set,days,buy_orders,sell_orders,blocked,sold_trades,avg_ret_pct
+P0f,1,17,17,14,17,-7.71
+P2f,1,17,17,14,17,-7.71
+P4f,1,17,16,13,16,-7.8
 ST1,1,2,2,0,2,-7.42
 ST2,1,2,2,0,2,-7.44
