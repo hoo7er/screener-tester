@@ -1,0 +1,67 @@
+name: minute_backfill
+# One-off, MANUAL ONLY: 1-minute stock bars for the past paper trades (trades.csv on branch paper-data) -> branch minute-data, folder
+# data/research/bars_1min/. Never writes main or paper-data, places no orders. See paper/minute_backfill.py.
+# Run it after 13:15 PT (the script refuses to run 05:30-13:15 PT on weekdays so it cannot compete with the live trader for the Schwab rate limit).
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "first trading day (YYYY-MM-DD)"
+        default: "2026-12-07"
+      to:
+        description: "last trading day (YYYY-MM-DD)"
+        default: "2026-12-15"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: minute-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: paper-data
+          path: paperdata
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Check out branch minute-data (created empty the first time)
+        run: |
+          if git ls-remote --exit-code --heads origin minute-data >/dev/null; then
+            git fetch -q --depth=1 origin minute-data
+            git worktree add -q --detach minutedata FETCH_HEAD
+          else
+            git worktree add -q --detach minutedata
+            git -C minutedata checkout -q --orphan minute-data-new
+            git -C minutedata rm -rfq .
+          fi
+      - name: Pull 1-minute bars from Schwab
+        env:
+          PYTHONUNBUFFERED: "1"
+          SCHWAB_APP_KEY: ${{ secrets.SCHWAB_APP_KEY || secrets.SCHWAB_KEY }}
+          SCHWAB_APP_SECRET: ${{ secrets.SCHWAB_APP_SECRET || secrets.SCHWAB_SECRET }}
+          SCHWAB_REFRESH_TOKEN: ${{ secrets.SCHWAB_REFRESH_TOKEN }}
+          D0: ${{ github.event.inputs.from }}
+          D1: ${{ github.event.inputs.to }}
+        run: python paper/minute_backfill.py paperdata/paper/trades.csv minutedata/data/research/bars_1min --from "$D0" --to "$D1" --positions paperdata/paper/positions.json
+      - name: Commit to branch minute-data (never main)
+        env:
+          D0: ${{ github.event.inputs.from }}
+          D1: ${{ github.event.inputs.to }}
+        run: |
+          cd minutedata
+          git config user.name "paper-bot"
+          git config user.email "paper-bot@users.noreply.github.com"
+          git add -A data/research/bars_1min
+          if git diff --cached --quiet; then echo "nothing new to commit"; exit 0; fi
+          git commit -q -m "1-minute bars backfill $D0..$D1"
+          git push -q origin HEAD:refs/heads/minute-data

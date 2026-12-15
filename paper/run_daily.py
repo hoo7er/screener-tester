@@ -2,6 +2,7 @@
 The cells are taken UNCHANGED from branch research-log (research/scripts/colab_*.py, the frozen rule sets) and executed with three mechanical patches:
 no Google Drive mount, outputs to the checked-out branch paper-data instead of Drive screener_results/, and a run-time cap so a GitHub job
 (max 6 h) stops cleanly; the next scheduled trigger resumes from positions.json, exactly like a Colab restart. Places NO orders itself; the optional Alpaca PAPER order sender (paper/alpaca_exec.py) is a separate thread, off unless switched on.
+A 1-minute logger of the open contracts (paper/minute_logger.py, research data only) is another separate thread; MINUTE_LOG=0 turns it off.
 
 What it does, by Pacific time, on NYSE trading days (Schwab market-hours check, holiday list as fallback):
   05:35-06:25 PT   morning snapshot (if today's is missing)          -> paper-data:morning/
@@ -126,6 +127,12 @@ def main():
                 alpaca_exec.start(f"{DATA}/paper", today, stop, log=lambda m: print(m, flush=True))
             except Exception as e:
                 print("##[error]alpaca order sender could not start:", type(e).__name__, str(e)[:150], flush=True)
+            try:                                   # 1-minute logger of the open contracts (research data only: reads positions.json, writes paper/minute_*.csv*; no orders; own daemon thread, never raises into the trader; MINUTE_LOG=0 turns it off)
+                if os.environ.get("MINUTE_LOG", "1").strip() != "0":
+                    import minute_logger
+                    minute_logger.start(f"{DATA}/paper", today, stop, log=lambda m: print(m, flush=True))
+            except Exception as e:
+                print("##[error]minute logger could not start (harmless, trader unaffected):", type(e).__name__, str(e)[:150], flush=True)
             run_cell("colab_paper_trader.py", patches=[(
                 "    if now.time() >= dt.time(13, 5): break\n",
                 "    if now.time() >= dt.time(13, 5) or time.time() - _RUN_T0 > _RUN_MAX: break\n")])

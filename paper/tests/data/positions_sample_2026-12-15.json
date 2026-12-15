@@ -1,0 +1,2822 @@
+[
+{
+"day": "2026-12-14",
+"ticker": "MCHP",
+"side": "PUT",
+"chk": 6,
+"kind": "ATM",
+"symbol": "MCHP  261218P00057500",
+"exp": "2026-12-18",
+"strike": 57.5,
+"delta": -0.475,
+"bid": 1.7,
+"ask": 1.8,
+"spread_pct": 5.71,
+"iv": 0.7353,
+"hv20": 0.8141,
+"decision": "taken",
+"spy_gap": null,
+"entry_px": 1.775,
+"entry_pt": "2026-12-14 09:43 PT",
+"stock_entry": 57.66,
+"atr10": 3.3754900000000005,
+"qqq_gap": null,
+"status": "closed",
+"st": true,
+"control": false,
+"signal_end": "2026-12-14 09:30",
+"vars": {
+"ST2 = S&P 500 scan, tester dot_fire_after_hot (screener setup + squeeze fired after orange/red compression)  | exits as P0": {
+"status": "closed",
+"held": false,
+"exit_px": 1.7,
+"exit_pt": "2026-12-14 12:45 PT",
+"exit_reason": "same-day close 12:45 PT",
+"ret_pct": -4.23
+}
+}
+},
+{
+"day": "2026-12-14",
+"ticker": "KLAC",
+"side": "PUT",
+"chk": 4,
+"kind": "ATM",
+"symbol": "KLAC  261218P00138000",
+"exp": "2026-12-18",
+"strike": 138.0,
+"delta": -0.479,
+"bid": 5.0,
+"ask": 5.2,
+"spread_pct": 3.92,
+"iv": 0.872,
+"hv20": 0.906,
+"decision": "taken (late scan: 0 P6-family, 16 ...w rule sets)",
+"spy_gap": 0.32,
+"entry_px": 5.15,
+"entry_pt": "2026-12-14 09:48 PT",
+"stock_entry": 137.88,
+"atr10": 8.122650000000002,
+"scan": "09:45",
+"status": "open",
+"vars": {
+"P0w = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"exit_px": 5.1,
+"exit_pt": "2026-12-14 12:45 PT",
+"exit_reason": "same-day close 12:45 PT",
+"ret_pct": -0.97
+},
+"P1w = P0 but also trades SPY-gap days | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"exit_px": 5.1,
+"exit_pt": "2026-12-14 12:45 PT",
+"exit_reason": "same-day close 12:45 PT",
+"ret_pct": -0.97
+},
+"P2w = P0 but fixed +15% target (no hold) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"exit_px": 5.1,
+"exit_pt": "2026-12-14 12:45 PT",
+"exit_reason": "same-day close 12:45 PT",
+"ret_pct": -0.97
+},
+"P3w = P0 but 0.25 x ATR10 stock stop instead of VWAP | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"exit_px": 5.1,
+"exit_pt": "2026-12-14 12:45 PT",
+"exit_reason": "same-day close 12:45 PT",
+"ret_pct": -0.97
+},
+"P4w = P0 but holds overnight (time stop day 2 12:45) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P5w = original rule: +15% target / -20% option stop, day-2 time stop | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"exit_px": 3.6,
+"exit_pt": "2026-12-14 12:55 PT",
+"exit_reason": "option stop -20%",
+"ret_pct": -30.1
+},
+"P7w = P0 + daily loss limit: sell everything when the day is down 20% | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"exit_px": 5.1,
+"exit_pt": "2026-12-14 12:45 PT",
+"exit_reason": "same-day close 12:45 PT",
+"ret_pct": -0.97
+},
+"P8w = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"buy_lim": 5.15,
+"buy_until": "2026-12-14 10:03",
+"exit_reason": "entry limit not filled in 15 min",
+"ret_pct": null
+},
+"P9w = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"buy_lim": 5.1,
+"buy_until": "2026-12-14 10:03",
+"entry_px": 5.1,
+"exit_reason": "entry limit not filled in 15 min",
+"ret_pct": null
+},
+"P10w = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"buy_lim": 5.1,
+"buy_until": "2026-12-14 10:03",
+"entry_px": 5.1,
+"exit_reason": "entry limit not filled in 15 min",
+"ret_pct": null
+},
+"P1mw = P0 but also trades SPY-gap days | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"buy_lim": 5.1,
+"buy_until": "2026-12-14 10:03",
+"entry_px": 5.1,
+"exit_reason": "entry limit not filled in 15 min",
+"ret_pct": null
+},
+"P2mw = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"buy_lim": 5.1,
+"buy_until": "2026-12-14 10:03",
+"entry_px": 5.1,
+"exit_reason": "entry limit not filled in 15 min",
+"ret_pct": null
+},
+"P3mw = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"buy_lim": 5.1,
+"buy_until": "2026-12-14 10:03",
+"entry_px": 5.1,
+"exit_reason": "entry limit not filled in 15 min",
+"ret_pct": null
+},
+"P4mw = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"buy_lim": 5.1,
+"buy_until": "2026-12-14 10:03",
+"entry_px": 5.1,
+"exit_reason": "entry limit not filled in 15 min",
+"ret_pct": null
+},
+"P5mw = original rule: +15% target / -20% option stop, day-2 time stop | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"buy_lim": 5.1,
+"buy_until": "2026-12-14 10:03",
+"entry_px": 5.1,
+"exit_reason": "entry limit not filled in 15 min",
+"ret_pct": null
+},
+"P7mw = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "closed",
+"held": false,
+"buy_lim": 5.1,
+"buy_until": "2026-12-14 10:03",
+"entry_px": 5.1,
+"exit_reason": "entry limit not filled in 15 min",
+"ret_pct": null
+}
+}
+},
+{
+"day": "2026-12-14",
+"ticker": "MCHP",
+"side": "PUT",
+"chk": 6,
+"kind": "ATM",
+"symbol": "MCHP  261218P00057500",
+"exp": "2026-12-18",
+"strike": 57.5,
+"delta": -0.483,
+"bid": 1.75,
+"ask": 1.85,
+"spread_pct": 5.56,
+"iv": 0.7415,
+"hv20": 0.8146,
+"decision": "taken",
+"spy_gap": null,
+"entry_px": 1.825,
+"entry_pt": "2026-12-14 09:56 PT",
+"stock_entry": 57.48,
+"atr10": 3.3754900000000005,
+"qqq_gap": null,
+"status": "closed",
+"st": true,
+"control": false,
+"signal_end": "2026-12-14 09:45",
+"vars": {
+"ST1 = S&P 500 scan, tester mom_run_3plus (screener setup + 3 or more momentum bars in the trade direction)  | exits as P0": {
+"status": "closed",
+"held": false,
+"exit_px": 1.7,
+"exit_pt": "2026-12-14 12:45 PT",
+"exit_reason": "same-day close 12:45 PT",
+"ret_pct": -6.85
+}
+}
+},
+{
+"day": "2026-12-14",
+"ticker": "ON",
+"side": "PUT",
+"chk": 5,
+"kind": "ATM",
+"symbol": "ON    261218P00062000",
+"exp": "2026-12-18",
+"strike": 62.0,
+"delta": -0.507,
+"bid": 2.08,
+"ask": 2.19,
+"spread_pct": 5.15,
+"iv": 0.768,
+"hv20": 0.7887,
+"decision": "taken",
+"spy_gap": null,
+"entry_px": 2.1625,
+"entry_pt": "2026-12-14 09:56 PT",
+"stock_entry": 61.66,
+"atr10": 3.4953899999999996,
+"qqq_gap": null,
+"status": "closed",
+"st": true,
+"control": false,
+"signal_end": "2026-12-14 09:45",
+"vars": {
+"ST1 = S&P 500 scan, tester mom_run_3plus (screener setup + 3 or more momentum bars in the trade direction)  | exits as P0": {
+"status": "closed",
+"held": false,
+"exit_px": 1.99,
+"exit_pt": "2026-12-14 12:45 PT",
+"exit_reason": "same-day close 12:45 PT",
+"ret_pct": -7.98
+}
+}
+},
+{
+"day": "2026-12-14",
+"ticker": "ON",
+"side": "PUT",
+"chk": 5,
+"kind": "ATM",
+"symbol": "ON    261218P00062000",
+"exp": "2026-12-18",
+"strike": 62.0,
+"delta": -0.509,
+"bid": 2.1,
+"ask": 2.27,
+"spread_pct": 7.78,
+"iv": 0.768,
+"hv20": 0.7887,
+"decision": "taken",
+"spy_gap": null,
+"entry_px": 2.2275,
+"entry_pt": "2026-12-14 09:56 PT",
+"stock_entry": 61.63,
+"atr10": 3.4953899999999996,
+"qqq_gap": null,
+"status": "closed",
+"st": true,
+"control": false,
+"signal_end": "2026-12-14 09:45",
+"vars": {
+"ST2 = S&P 500 scan, tester dot_fire_after_hot (screener setup + squeeze fired after orange/red compression)  | exits as P0": {
+"status": "closed",
+"held": false,
+"exit_px": 1.99,
+"exit_pt": "2026-12-14 12:45 PT",
+"exit_reason": "same-day close 12:45 PT",
+"ret_pct": -10.66
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "PLTR",
+"side": "CALL",
+"chk": 39,
+"kind": "ATM",
+"symbol": "PLTR  261224C00180000",
+"exp": "2026-12-24",
+"strike": 180.0,
+"delta": 0.472,
+"bid": 5.55,
+"ask": 5.85,
+"spread_pct": 5.26,
+"iv": 0.5847,
+"hv20": 0.618,
+"decision": "taken (MTF c1)",
+"spy_gap": 0.533,
+"entry_px": 5.775,
+"entry_pt": "2026-12-15 06:47 PT",
+"stock_entry": 178.83,
+"atr10": 8.05656,
+"scan": "06:45",
+"combo": "c1",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0c1 = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 5.15,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -10.82
+},
+"P4c1 = P0 but holds overnight (time stop day 2 12:45) | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 5.15,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -10.82
+},
+"P5c1 = original rule: +15% target / -20% option stop, day-2 time stop | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P10c1 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"buy_lim": 5.7,
+"buy_until": "2026-12-15 07:02",
+"entry_px": 5.7,
+"entry_fill_pt": "2026-12-15 07:00 PT",
+"ask_lim": 5.75,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:15",
+"exit_px": 5.75,
+"exit_pt": "2026-12-15 07:20 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": 0.88
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "PLTR",
+"side": "CALL",
+"chk": 39,
+"kind": "d30",
+"symbol": "PLTR  261224C00187500",
+"exp": "2026-12-24",
+"strike": 187.5,
+"delta": 0.296,
+"bid": 2.72,
+"ask": 2.9,
+"spread_pct": 6.41,
+"iv": 0.5572,
+"hv20": 0.618,
+"decision": "taken (MTF c1)",
+"spy_gap": 0.533,
+"entry_px": 2.855,
+"entry_pt": "2026-12-15 06:47 PT",
+"stock_entry": 178.83,
+"atr10": 8.05656,
+"scan": "06:45",
+"combo": "c1",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0c1 = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 2.5,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -12.43
+},
+"P4c1 = P0 but holds overnight (time stop day 2 12:45) | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 2.5,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -12.43
+},
+"P5c1 = original rule: +15% target / -20% option stop, day-2 time stop | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P10c1 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"buy_lim": 2.81,
+"buy_until": "2026-12-15 07:02",
+"entry_px": 2.81,
+"entry_fill_pt": "2026-12-15 07:00 PT",
+"ask_lim": 2.95,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:15",
+"exit_px": 2.95,
+"exit_pt": "2026-12-15 07:20 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": 4.98
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "PLTR",
+"side": "CALL",
+"chk": 39,
+"kind": "ATM",
+"symbol": "PLTR  261224C00180000",
+"exp": "2026-12-24",
+"strike": 180.0,
+"delta": 0.473,
+"bid": 5.6,
+"ask": 5.9,
+"spread_pct": 5.22,
+"iv": 0.5847,
+"hv20": 0.618,
+"decision": "taken (MTF c2)",
+"spy_gap": 0.533,
+"entry_px": 5.825,
+"entry_pt": "2026-12-15 06:48 PT",
+"stock_entry": 178.83,
+"atr10": 8.05656,
+"scan": "06:45",
+"combo": "c2",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0c2 = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 5.15,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -11.59
+},
+"P4c2 = P0 but holds overnight (time stop day 2 12:45) | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 5.15,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -11.59
+},
+"P5c2 = original rule: +15% target / -20% option stop, day-2 time stop | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P10c2 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"buy_lim": 5.75,
+"buy_until": "2026-12-15 07:03",
+"entry_px": 5.75,
+"entry_fill_pt": "2026-12-15 07:00 PT",
+"ask_lim": 5.75,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:15",
+"exit_px": 5.75,
+"exit_pt": "2026-12-15 07:20 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": 0.0
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "PLTR",
+"side": "CALL",
+"chk": 39,
+"kind": "d30",
+"symbol": "PLTR  261224C00187500",
+"exp": "2026-12-24",
+"strike": 187.5,
+"delta": 0.299,
+"bid": 2.76,
+"ask": 2.97,
+"spread_pct": 7.33,
+"iv": 0.5628,
+"hv20": 0.618,
+"decision": "taken (MTF c2)",
+"spy_gap": 0.533,
+"entry_px": 2.9175,
+"entry_pt": "2026-12-15 06:48 PT",
+"stock_entry": 178.83,
+"atr10": 8.05656,
+"scan": "06:45",
+"combo": "c2",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0c2 = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 2.5,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -14.31
+},
+"P4c2 = P0 but holds overnight (time stop day 2 12:45) | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 2.5,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -14.31
+},
+"P5c2 = original rule: +15% target / -20% option stop, day-2 time stop | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P10c2 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"buy_lim": 2.865,
+"buy_until": "2026-12-15 07:03",
+"entry_px": 2.865,
+"entry_fill_pt": "2026-12-15 07:00 PT",
+"ask_lim": 2.95,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:15",
+"exit_px": 2.95,
+"exit_pt": "2026-12-15 07:20 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": 2.97
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "PLTR",
+"side": "CALL",
+"chk": 39,
+"kind": "ATM",
+"symbol": "PLTR  261224C00180000",
+"exp": "2026-12-24",
+"strike": 180.0,
+"delta": 0.473,
+"bid": 5.6,
+"ask": 5.9,
+"spread_pct": 5.22,
+"iv": 0.5847,
+"hv20": 0.618,
+"decision": "taken (MTF c3)",
+"spy_gap": 0.533,
+"entry_px": 5.825,
+"entry_pt": "2026-12-15 06:48 PT",
+"stock_entry": 178.83,
+"atr10": 8.05656,
+"scan": "06:45",
+"combo": "c3",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0c3 = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 5.15,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -11.59
+},
+"P4c3 = P0 but holds overnight (time stop day 2 12:45) | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 5.15,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -11.59
+},
+"P5c3 = original rule: +15% target / -20% option stop, day-2 time stop | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P10c3 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"buy_lim": 5.75,
+"buy_until": "2026-12-15 07:03",
+"entry_px": 5.75,
+"entry_fill_pt": "2026-12-15 07:00 PT",
+"ask_lim": 5.75,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:15",
+"exit_px": 5.75,
+"exit_pt": "2026-12-15 07:20 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": 0.0
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "GOOG",
+"side": "CALL",
+"chk": 3,
+"kind": "d30",
+"symbol": "GOOG  261224C00275000",
+"exp": "2026-12-24",
+"strike": 275.0,
+"delta": 0.285,
+"bid": 2.65,
+"ask": 2.8,
+"spread_pct": 5.5,
+"iv": 0.391,
+"hv20": 0.4139,
+"decision": "taken (MTF c3)",
+"spy_gap": 0.533,
+"entry_px": 2.7625,
+"entry_pt": "2026-12-15 06:48 PT",
+"stock_entry": 265.66,
+"atr10": 7.87399999999999,
+"scan": "06:45",
+"combo": "c3",
+"qqq_gap": 0.874,
+"status": "closed",
+"vars": {
+"P0c3 = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 2.65,
+"exit_pt": "2026-12-15 06:55 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -4.07
+},
+"P4c3 = P0 but holds overnight (time stop day 2 12:45) | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 2.65,
+"exit_pt": "2026-12-15 06:55 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -4.07
+},
+"P5c3 = original rule: +15% target / -20% option stop, day-2 time stop | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 2.0,
+"exit_pt": "2026-12-15 07:15 PT",
+"exit_reason": "option stop -20%",
+"ret_pct": -27.6
+},
+"P10c3 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"buy_lim": 2.725,
+"buy_until": "2026-12-15 07:03",
+"entry_px": 2.725,
+"entry_fill_pt": "2026-12-15 07:00 PT",
+"ask_lim": 2.4,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:04",
+"exit_px": 2.4,
+"exit_pt": "2026-12-15 07:25 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": -11.93
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "PLTR",
+"side": "CALL",
+"chk": 5,
+"kind": "ATM",
+"symbol": "PLTR  261224C00177500",
+"exp": "2026-12-24",
+"strike": 177.5,
+"delta": 0.543,
+"bid": 7.05,
+"ask": 7.4,
+"spread_pct": 4.84,
+"iv": 0.5786,
+"hv20": 0.618,
+"decision": "taken (fast 5-min scan: 28 f rule sets)",
+"spy_gap": 0.533,
+"entry_px": 7.3125,
+"entry_pt": "2026-12-15 06:51 PT",
+"stock_entry": 178.28,
+"atr10": 8.05656,
+"scan": "06:50",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0f = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 6.35,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -13.16
+},
+"P1f = P0 but also trades SPY-gap days | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 6.35,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -13.16
+},
+"P2f = P0 but fixed +15% target (no hold) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 6.35,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -13.16
+},
+"P3f = P0 but 0.25 x ATR10 stock stop instead of VWAP | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P4f = P0 but holds overnight (time stop day 2 12:45) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 6.35,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -13.16
+},
+"P5f = original rule: +15% target / -20% option stop, day-2 time stop | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P7f = P0 + daily loss limit: sell everything when the day is down 20% | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 6.35,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -13.16
+},
+"P8f = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 7.3125,
+"buy_until": "2026-12-15 07:06",
+"entry_fill_pt": "2026-12-15 06:55 PT",
+"sell_lim": 6.4375,
+"sell_why": "VWAP stop",
+"exit_px": 6.4375,
+"exit_pt": "2026-12-15 07:04 PT",
+"exit_reason": "VWAP stop (limit mid-1/4 filled)",
+"ret_pct": -11.97
+},
+"P9f = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 7.225,
+"buy_until": "2026-12-15 07:06",
+"entry_px": 7.225,
+"entry_fill_pt": "2026-12-15 06:55 PT",
+"sell_lim": 6.525,
+"sell_why": "VWAP stop",
+"exit_px": 6.525,
+"exit_pt": "2026-12-15 07:04 PT",
+"exit_reason": "VWAP stop (limit mid filled)",
+"ret_pct": -9.69
+},
+"P10f = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 7.225,
+"buy_until": "2026-12-15 07:06",
+"entry_px": 7.225,
+"entry_fill_pt": "2026-12-15 06:55 PT",
+"ask_lim": 6.7,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:00",
+"exit_px": 6.7,
+"exit_pt": "2026-12-15 07:04 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": -7.27
+},
+"P1mf = P0 but also trades SPY-gap days | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 7.225,
+"buy_until": "2026-12-15 07:06",
+"entry_px": 7.225,
+"entry_fill_pt": "2026-12-15 06:55 PT",
+"ask_lim": 6.7,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:00",
+"exit_px": 6.7,
+"exit_pt": "2026-12-15 07:04 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": -7.27
+},
+"P2mf = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 7.225,
+"buy_until": "2026-12-15 07:06",
+"entry_px": 7.225,
+"entry_fill_pt": "2026-12-15 06:55 PT",
+"ask_lim": 6.7,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:00",
+"exit_px": 6.7,
+"exit_pt": "2026-12-15 07:04 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": -7.27
+},
+"P3mf = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 7.225,
+"buy_until": "2026-12-15 07:06",
+"entry_px": 7.225,
+"entry_fill_pt": "2026-12-15 06:55 PT"
+},
+"P4mf = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 7.225,
+"buy_until": "2026-12-15 07:06",
+"entry_px": 7.225,
+"entry_fill_pt": "2026-12-15 06:55 PT",
+"ask_lim": 6.7,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:00",
+"exit_px": 6.7,
+"exit_pt": "2026-12-15 07:04 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": -7.27
+},
+"P5mf = original rule: +15% target / -20% option stop, day-2 time stop | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 7.225,
+"buy_until": "2026-12-15 07:06",
+"entry_px": 7.225,
+"entry_fill_pt": "2026-12-15 06:55 PT"
+},
+"P7mf = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 7.225,
+"buy_until": "2026-12-15 07:06",
+"entry_px": 7.225,
+"entry_fill_pt": "2026-12-15 06:55 PT",
+"ask_lim": 6.7,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:00",
+"exit_px": 6.7,
+"exit_pt": "2026-12-15 07:04 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": -7.27
+},
+"P0gf = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 6.35,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -13.16
+},
+"P2gf = P0 but fixed +15% target (no hold) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 6.35,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -13.16
+},
+"P3gf = P0 but 0.25 x ATR10 stock stop instead of VWAP | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P4gf = P0 but holds overnight (time stop day 2 12:45) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 6.35,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -13.16
+},
+"P7gf = P0 + daily loss limit: sell everything when the day is down 20% | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 6.35,
+"exit_pt": "2026-12-15 07:00 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -13.16
+},
+"P8gf = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 7.3125,
+"buy_until": "2026-12-15 07:06",
+"entry_fill_pt": "2026-12-15 06:55 PT",
+"sell_lim": 6.4375,
+"sell_why": "VWAP stop",
+"exit_px": 6.4375,
+"exit_pt": "2026-12-15 07:04 PT",
+"exit_reason": "VWAP stop (limit mid-1/4 filled)",
+"ret_pct": -11.97
+},
+"P9gf = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 7.225,
+"buy_until": "2026-12-15 07:06",
+"entry_px": 7.225,
+"entry_fill_pt": "2026-12-15 06:55 PT",
+"sell_lim": 6.525,
+"sell_why": "VWAP stop",
+"exit_px": 6.525,
+"exit_pt": "2026-12-15 07:04 PT",
+"exit_reason": "VWAP stop (limit mid filled)",
+"ret_pct": -9.69
+},
+"P10gf = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 7.225,
+"buy_until": "2026-12-15 07:06",
+"entry_px": 7.225,
+"entry_fill_pt": "2026-12-15 06:55 PT",
+"ask_lim": 6.7,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:00",
+"exit_px": 6.7,
+"exit_pt": "2026-12-15 07:04 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": -7.27
+},
+"P2mgf = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 7.225,
+"buy_until": "2026-12-15 07:06",
+"entry_px": 7.225,
+"entry_fill_pt": "2026-12-15 06:55 PT",
+"ask_lim": 6.7,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:00",
+"exit_px": 6.7,
+"exit_pt": "2026-12-15 07:04 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": -7.27
+},
+"P3mgf = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 7.225,
+"buy_until": "2026-12-15 07:06",
+"entry_px": 7.225,
+"entry_fill_pt": "2026-12-15 06:55 PT"
+},
+"P4mgf = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 7.225,
+"buy_until": "2026-12-15 07:06",
+"entry_px": 7.225,
+"entry_fill_pt": "2026-12-15 06:55 PT",
+"ask_lim": 6.7,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:00",
+"exit_px": 6.7,
+"exit_pt": "2026-12-15 07:04 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": -7.27
+},
+"P7mgf = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 7.225,
+"buy_until": "2026-12-15 07:06",
+"entry_px": 7.225,
+"entry_fill_pt": "2026-12-15 06:55 PT",
+"ask_lim": 6.7,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:00",
+"exit_px": 6.7,
+"exit_pt": "2026-12-15 07:04 PT",
+"exit_reason": "VWAP stop (ask limit filled)",
+"ret_pct": -7.27
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "BE",
+"side": "CALL",
+"chk": 20,
+"kind": "ATM",
+"symbol": "BE    261224C00180000",
+"exp": "2026-12-24",
+"strike": 180.0,
+"delta": 0.524,
+"bid": 10.55,
+"ask": 11.3,
+"spread_pct": 6.86,
+"iv": 0.9658,
+"hv20": 1.3761,
+"decision": "taken (MTF c1)",
+"spy_gap": 0.533,
+"entry_px": 11.1125,
+"entry_pt": "2026-12-15 07:10 PT",
+"stock_entry": 179.625,
+"atr10": 13.546199999999995,
+"scan": "07:07",
+"combo": "c1",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0c1 = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 9.8,
+"exit_pt": "2026-12-15 07:15 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -11.81
+},
+"P4c1 = P0 but holds overnight (time stop day 2 12:45) | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 9.8,
+"exit_pt": "2026-12-15 07:15 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -11.81
+},
+"P5c1 = original rule: +15% target / -20% option stop, day-2 time stop | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P10c1 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"buy_lim": 10.925,
+"buy_until": "2026-12-15 07:25",
+"entry_px": 10.925,
+"exit_reason": "entry limit not filled in 15 min",
+"ret_pct": null
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "TSLA",
+"side": "CALL",
+"chk": 5,
+"kind": "ATM",
+"symbol": "TSLA  261224C00372500",
+"exp": "2026-12-24",
+"strike": 372.5,
+"delta": 0.526,
+"bid": 12.2,
+"ask": 12.85,
+"spread_pct": 5.19,
+"iv": 0.5132,
+"hv20": 0.7309,
+"decision": "taken",
+"spy_gap": null,
+"entry_px": 12.6875,
+"entry_pt": "2026-12-15 07:12 PT",
+"stock_entry": 372.552,
+"atr10": 17.40093999999999,
+"qqq_gap": null,
+"status": "closed",
+"st": true,
+"control": false,
+"signal_end": "2026-12-15 07:00",
+"vars": {
+"ST2 = S&P 500 scan, tester dot_fire_after_hot (screener setup + squeeze fired after orange/red compression)  | exits as P0": {
+"status": "closed",
+"held": false,
+"exit_px": 12.0,
+"exit_pt": "2026-12-15 07:20 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -5.42
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "COHR",
+"side": "PUT",
+"chk": 4,
+"kind": "ATM",
+"symbol": "COHR  261224P00250000",
+"exp": "2026-12-24",
+"strike": 250.0,
+"delta": -0.46,
+"bid": 14.8,
+"ask": 15.9,
+"spread_pct": 7.17,
+"iv": 0.997,
+"hv20": 1.1576,
+"decision": "taken (fast 5-min scan: 28 f rule sets)",
+"spy_gap": 0.533,
+"entry_px": 15.625,
+"entry_pt": "2026-12-15 07:16 PT",
+"stock_entry": 249.9,
+"atr10": 21.20073,
+"scan": "07:15",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0f = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P1f = P0 but also trades SPY-gap days | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P2f = P0 but fixed +15% target (no hold) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P3f = P0 but 0.25 x ATR10 stock stop instead of VWAP | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P4f = P0 but holds overnight (time stop day 2 12:45) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P5f = original rule: +15% target / -20% option stop, day-2 time stop | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P7f = P0 + daily loss limit: sell everything when the day is down 20% | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P8f = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.625,
+"buy_until": "2026-12-15 07:31",
+"entry_fill_pt": "2026-12-15 07:25 PT"
+},
+"P9f = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.35,
+"buy_until": "2026-12-15 07:31",
+"entry_px": 15.35,
+"entry_fill_pt": "2026-12-15 07:35 PT"
+},
+"P10f = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.35,
+"buy_until": "2026-12-15 07:31",
+"entry_px": 15.35,
+"entry_fill_pt": "2026-12-15 07:35 PT"
+},
+"P1mf = P0 but also trades SPY-gap days | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.35,
+"buy_until": "2026-12-15 07:31",
+"entry_px": 15.35,
+"entry_fill_pt": "2026-12-15 07:35 PT"
+},
+"P2mf = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.35,
+"buy_until": "2026-12-15 07:31",
+"entry_px": 15.35,
+"entry_fill_pt": "2026-12-15 07:35 PT"
+},
+"P3mf = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.35,
+"buy_until": "2026-12-15 07:31",
+"entry_px": 15.35,
+"entry_fill_pt": "2026-12-15 07:35 PT"
+},
+"P4mf = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.35,
+"buy_until": "2026-12-15 07:31",
+"entry_px": 15.35,
+"entry_fill_pt": "2026-12-15 07:35 PT"
+},
+"P5mf = original rule: +15% target / -20% option stop, day-2 time stop | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.35,
+"buy_until": "2026-12-15 07:31",
+"entry_px": 15.35,
+"entry_fill_pt": "2026-12-15 07:35 PT"
+},
+"P7mf = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.35,
+"buy_until": "2026-12-15 07:31",
+"entry_px": 15.35,
+"entry_fill_pt": "2026-12-15 07:35 PT"
+},
+"P0gf = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P2gf = P0 but fixed +15% target (no hold) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P3gf = P0 but 0.25 x ATR10 stock stop instead of VWAP | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P4gf = P0 but holds overnight (time stop day 2 12:45) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P7gf = P0 + daily loss limit: sell everything when the day is down 20% | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P8gf = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.625,
+"buy_until": "2026-12-15 07:31",
+"entry_fill_pt": "2026-12-15 07:25 PT"
+},
+"P9gf = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.35,
+"buy_until": "2026-12-15 07:31",
+"entry_px": 15.35,
+"entry_fill_pt": "2026-12-15 07:35 PT"
+},
+"P10gf = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.35,
+"buy_until": "2026-12-15 07:31",
+"entry_px": 15.35,
+"entry_fill_pt": "2026-12-15 07:35 PT"
+},
+"P2mgf = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.35,
+"buy_until": "2026-12-15 07:31",
+"entry_px": 15.35,
+"entry_fill_pt": "2026-12-15 07:35 PT"
+},
+"P3mgf = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.35,
+"buy_until": "2026-12-15 07:31",
+"entry_px": 15.35,
+"entry_fill_pt": "2026-12-15 07:35 PT"
+},
+"P4mgf = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.35,
+"buy_until": "2026-12-15 07:31",
+"entry_px": 15.35,
+"entry_fill_pt": "2026-12-15 07:35 PT"
+},
+"P7mgf = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 15.35,
+"buy_until": "2026-12-15 07:31",
+"entry_px": 15.35,
+"entry_fill_pt": "2026-12-15 07:35 PT"
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "GOOG",
+"side": "PUT",
+"chk": 9,
+"kind": "ATM",
+"symbol": "GOOG  261224P00262500",
+"exp": "2026-12-24",
+"strike": 262.5,
+"delta": -0.477,
+"bid": 6.25,
+"ask": 6.7,
+"spread_pct": 6.95,
+"iv": 0.4015,
+"hv20": 0.4139,
+"decision": "taken (MTF c1)",
+"spy_gap": 0.533,
+"entry_px": 6.5875,
+"entry_pt": "2026-12-15 07:18 PT",
+"stock_entry": 262.57,
+"atr10": 7.87399999999999,
+"scan": "07:15",
+"combo": "c1",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0c1 = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P4c1 = P0 but holds overnight (time stop day 2 12:45) | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P5c1 = original rule: +15% target / -20% option stop, day-2 time stop | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P10c1 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.475,
+"buy_until": "2026-12-15 07:33",
+"entry_px": 6.475,
+"entry_fill_pt": "2026-12-15 07:25 PT"
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "BE",
+"side": "PUT",
+"chk": 4,
+"kind": "ATM",
+"symbol": "BE    261224P00180000",
+"exp": "2026-12-24",
+"strike": 180.0,
+"delta": -0.464,
+"bid": 10.55,
+"ask": 11.05,
+"spread_pct": 4.63,
+"iv": 0.962,
+"hv20": 1.3761,
+"decision": "taken (fast 5-min scan: 28 f rule sets)",
+"spy_gap": 0.533,
+"entry_px": 10.925,
+"entry_pt": "2026-12-15 07:26 PT",
+"stock_entry": 180.5801,
+"atr10": 13.546199999999995,
+"scan": "07:25",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0f = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 10.25,
+"exit_pt": "2026-12-15 07:45 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -6.18
+},
+"P1f = P0 but also trades SPY-gap days | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 10.25,
+"exit_pt": "2026-12-15 07:45 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -6.18
+},
+"P2f = P0 but fixed +15% target (no hold) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 10.25,
+"exit_pt": "2026-12-15 07:45 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -6.18
+},
+"P3f = P0 but 0.25 x ATR10 stock stop instead of VWAP | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P4f = P0 but holds overnight (time stop day 2 12:45) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 10.25,
+"exit_pt": "2026-12-15 07:45 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -6.18
+},
+"P5f = original rule: +15% target / -20% option stop, day-2 time stop | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P7f = P0 + daily loss limit: sell everything when the day is down 20% | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 10.25,
+"exit_pt": "2026-12-15 07:45 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -6.18
+},
+"P8f = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 10.925,
+"buy_until": "2026-12-15 07:41",
+"entry_fill_pt": "2026-12-15 07:45 PT",
+"sell_lim": 10.2625,
+"sell_why": "VWAP stop",
+"exit_px": 9.35,
+"exit_pt": "2026-12-15 07:55 PT",
+"exit_reason": "VWAP stop (limit moved to the bid)",
+"ret_pct": -14.42
+},
+"P9f = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 10.8,
+"buy_until": "2026-12-15 07:41",
+"entry_px": 10.8,
+"entry_fill_pt": "2026-12-15 07:45 PT",
+"sell_lim": 10.475,
+"sell_why": "VWAP stop",
+"exit_px": 9.35,
+"exit_pt": "2026-12-15 07:55 PT",
+"exit_reason": "VWAP stop (limit moved to the bid)",
+"ret_pct": -13.43
+},
+"P10f = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 10.8,
+"buy_until": "2026-12-15 07:41",
+"entry_px": 10.8,
+"entry_fill_pt": "2026-12-15 07:45 PT",
+"ask_lim": 10.25,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:50"
+},
+"P1mf = P0 but also trades SPY-gap days | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 10.8,
+"buy_until": "2026-12-15 07:41",
+"entry_px": 10.8,
+"entry_fill_pt": "2026-12-15 07:45 PT",
+"ask_lim": 10.25,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:50"
+},
+"P2mf = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 10.8,
+"buy_until": "2026-12-15 07:41",
+"entry_px": 10.8,
+"entry_fill_pt": "2026-12-15 07:45 PT",
+"ask_lim": 10.25,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:50"
+},
+"P3mf = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 10.8,
+"buy_until": "2026-12-15 07:41",
+"entry_px": 10.8,
+"entry_fill_pt": "2026-12-15 07:45 PT"
+},
+"P4mf = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 10.8,
+"buy_until": "2026-12-15 07:41",
+"entry_px": 10.8,
+"entry_fill_pt": "2026-12-15 07:45 PT",
+"ask_lim": 10.25,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:50"
+},
+"P5mf = original rule: +15% target / -20% option stop, day-2 time stop | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 10.8,
+"buy_until": "2026-12-15 07:41",
+"entry_px": 10.8,
+"entry_fill_pt": "2026-12-15 07:45 PT"
+},
+"P7mf = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 10.8,
+"buy_until": "2026-12-15 07:41",
+"entry_px": 10.8,
+"entry_fill_pt": "2026-12-15 07:45 PT",
+"ask_lim": 10.25,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:50"
+},
+"P0gf = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 10.25,
+"exit_pt": "2026-12-15 07:45 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -6.18
+},
+"P2gf = P0 but fixed +15% target (no hold) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 10.25,
+"exit_pt": "2026-12-15 07:45 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -6.18
+},
+"P3gf = P0 but 0.25 x ATR10 stock stop instead of VWAP | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P4gf = P0 but holds overnight (time stop day 2 12:45) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 10.25,
+"exit_pt": "2026-12-15 07:45 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -6.18
+},
+"P7gf = P0 + daily loss limit: sell everything when the day is down 20% | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"exit_px": 10.25,
+"exit_pt": "2026-12-15 07:45 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -6.18
+},
+"P8gf = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 10.925,
+"buy_until": "2026-12-15 07:41",
+"entry_fill_pt": "2026-12-15 07:45 PT",
+"sell_lim": 10.2625,
+"sell_why": "VWAP stop",
+"exit_px": 9.35,
+"exit_pt": "2026-12-15 07:55 PT",
+"exit_reason": "VWAP stop (limit moved to the bid)",
+"ret_pct": -14.42
+},
+"P9gf = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "closed",
+"held": false,
+"buy_lim": 10.8,
+"buy_until": "2026-12-15 07:41",
+"entry_px": 10.8,
+"entry_fill_pt": "2026-12-15 07:45 PT",
+"sell_lim": 10.475,
+"sell_why": "VWAP stop",
+"exit_px": 9.35,
+"exit_pt": "2026-12-15 07:55 PT",
+"exit_reason": "VWAP stop (limit moved to the bid)",
+"ret_pct": -13.43
+},
+"P10gf = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 10.8,
+"buy_until": "2026-12-15 07:41",
+"entry_px": 10.8,
+"entry_fill_pt": "2026-12-15 07:45 PT",
+"ask_lim": 10.25,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:50"
+},
+"P2mgf = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 10.8,
+"buy_until": "2026-12-15 07:41",
+"entry_px": 10.8,
+"entry_fill_pt": "2026-12-15 07:45 PT",
+"ask_lim": 10.25,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:50"
+},
+"P3mgf = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 10.8,
+"buy_until": "2026-12-15 07:41",
+"entry_px": 10.8,
+"entry_fill_pt": "2026-12-15 07:45 PT"
+},
+"P4mgf = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 10.8,
+"buy_until": "2026-12-15 07:41",
+"entry_px": 10.8,
+"entry_fill_pt": "2026-12-15 07:45 PT",
+"ask_lim": 10.25,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:50"
+},
+"P7mgf = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 10.8,
+"buy_until": "2026-12-15 07:41",
+"entry_px": 10.8,
+"entry_fill_pt": "2026-12-15 07:45 PT",
+"ask_lim": 10.25,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:50"
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "TSLA",
+"side": "CALL",
+"chk": 5,
+"kind": "ATM",
+"symbol": "TSLA  261224C00370000",
+"exp": "2026-12-24",
+"strike": 370.0,
+"delta": 0.53,
+"bid": 12.85,
+"ask": 13.2,
+"spread_pct": 2.69,
+"iv": 0.516,
+"hv20": 0.7279,
+"decision": "taken",
+"spy_gap": null,
+"entry_px": 13.1125,
+"entry_pt": "2026-12-15 07:27 PT",
+"stock_entry": 370.975,
+"atr10": 17.40093999999999,
+"qqq_gap": null,
+"status": "closed",
+"st": true,
+"control": false,
+"signal_end": "2026-12-15 07:15",
+"vars": {
+"ST1 = S&P 500 scan, tester mom_run_3plus (screener setup + 3 or more momentum bars in the trade direction)  | exits as P0": {
+"status": "closed",
+"held": false,
+"exit_px": 12.55,
+"exit_pt": "2026-12-15 07:35 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -4.29
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "TSLA",
+"side": "CALL",
+"chk": 5,
+"kind": "d30",
+"symbol": "TSLA  261224C00387500",
+"exp": "2026-12-24",
+"strike": 387.5,
+"delta": 0.312,
+"bid": 5.6,
+"ask": 6.0,
+"spread_pct": 6.9,
+"iv": 0.5135,
+"hv20": 0.7279,
+"decision": "taken",
+"spy_gap": null,
+"entry_px": 5.9,
+"entry_pt": "2026-12-15 07:27 PT",
+"stock_entry": 370.975,
+"atr10": 17.40093999999999,
+"qqq_gap": null,
+"status": "closed",
+"st": true,
+"control": false,
+"signal_end": "2026-12-15 07:15",
+"vars": {
+"ST1 = S&P 500 scan, tester mom_run_3plus (screener setup + 3 or more momentum bars in the trade direction)  | exits as P0": {
+"status": "closed",
+"held": false,
+"exit_px": 5.35,
+"exit_pt": "2026-12-15 07:35 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -9.32
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "BE",
+"side": "CALL",
+"chk": 25,
+"kind": "ATM",
+"symbol": "BE    261224C00180000",
+"exp": "2026-12-24",
+"strike": 180.0,
+"delta": 0.529,
+"bid": 10.75,
+"ask": 11.6,
+"spread_pct": 7.61,
+"iv": 0.9507,
+"hv20": 1.3761,
+"decision": "taken (MTF c2)",
+"spy_gap": 0.533,
+"entry_px": 11.3875,
+"entry_pt": "2026-12-15 07:33 PT",
+"stock_entry": 180.025,
+"atr10": 13.546199999999995,
+"scan": "07:30",
+"combo": "c2",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0c2 = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 10.5,
+"exit_pt": "2026-12-15 07:40 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -7.79
+},
+"P4c2 = P0 but holds overnight (time stop day 2 12:45) | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 10.5,
+"exit_pt": "2026-12-15 07:40 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -7.79
+},
+"P5c2 = original rule: +15% target / -20% option stop, day-2 time stop | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P10c2 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"buy_lim": 11.175,
+"buy_until": "2026-12-15 07:48",
+"entry_px": 11.175,
+"exit_reason": "entry limit not filled in 15 min",
+"ret_pct": null
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "MRVL",
+"side": "CALL",
+"chk": 7,
+"kind": "ATM",
+"symbol": "MRVL  261224C00152500",
+"exp": "2026-12-24",
+"strike": 152.5,
+"delta": 0.52,
+"bid": 8.1,
+"ask": 8.6,
+"spread_pct": 5.99,
+"iv": 0.8889,
+"hv20": 1.0338,
+"decision": "taken (MTF c2)",
+"spy_gap": 0.533,
+"entry_px": 8.475,
+"entry_pt": "2026-12-15 07:33 PT",
+"stock_entry": 151.95,
+"atr10": 10.670739999999995,
+"scan": "07:30",
+"combo": "c2",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0c2 = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 7.6,
+"exit_pt": "2026-12-15 07:40 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -10.32
+},
+"P4c2 = P0 but holds overnight (time stop day 2 12:45) | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 7.6,
+"exit_pt": "2026-12-15 07:40 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -10.32
+},
+"P5c2 = original rule: +15% target / -20% option stop, day-2 time stop | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P10c2 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false,
+"buy_lim": 8.35,
+"buy_until": "2026-12-15 07:48",
+"entry_px": 8.35,
+"entry_fill_pt": "2026-12-15 07:40 PT",
+"ask_lim": 8.75,
+"sell_why": "VWAP stop",
+"ask_posted": "2026-12-15 07:45"
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "BE",
+"side": "CALL",
+"chk": 25,
+"kind": "ATM",
+"symbol": "BE    261224C00180000",
+"exp": "2026-12-24",
+"strike": 180.0,
+"delta": 0.529,
+"bid": 10.75,
+"ask": 11.6,
+"spread_pct": 7.61,
+"iv": 0.9507,
+"hv20": 1.3761,
+"decision": "taken (MTF c3)",
+"spy_gap": 0.533,
+"entry_px": 11.3875,
+"entry_pt": "2026-12-15 07:33 PT",
+"stock_entry": 180.025,
+"atr10": 13.546199999999995,
+"scan": "07:30",
+"combo": "c3",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0c3 = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 10.5,
+"exit_pt": "2026-12-15 07:40 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -7.79
+},
+"P4c3 = P0 but holds overnight (time stop day 2 12:45) | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 10.5,
+"exit_pt": "2026-12-15 07:40 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -7.79
+},
+"P5c3 = original rule: +15% target / -20% option stop, day-2 time stop | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P10c3 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"buy_lim": 11.175,
+"buy_until": "2026-12-15 07:48",
+"entry_px": 11.175,
+"exit_reason": "entry limit not filled in 15 min",
+"ret_pct": null
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "SMCI",
+"side": "PUT",
+"chk": 28,
+"kind": "ATM",
+"symbol": "SMCI  261224P00021000",
+"exp": "2026-12-24",
+"strike": 21.0,
+"delta": -0.442,
+"bid": 1.02,
+"ask": 1.07,
+"spread_pct": 4.78,
+"iv": 0.8621,
+"hv20": 0.8735,
+"decision": "taken (MTF c1)",
+"spy_gap": 0.533,
+"entry_px": 1.0575,
+"entry_pt": "2026-12-15 07:38 PT",
+"stock_entry": 21.23,
+"atr10": 1.71534,
+"scan": "07:35",
+"combo": "c1",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0c1 = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P4c1 = P0 but holds overnight (time stop day 2 12:45) | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P5c1 = original rule: +15% target / -20% option stop, day-2 time stop | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P10c1 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | MTF entry: 5-min squeeze + 15m & 1H coiled (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false,
+"buy_lim": 1.045,
+"buy_until": "2026-12-15 07:53",
+"entry_px": 1.045,
+"entry_fill_pt": "2026-12-15 07:50 PT"
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "AMZN",
+"side": "PUT",
+"chk": 5,
+"kind": "ATM",
+"symbol": "AMZN  261224P00255000",
+"exp": "2026-12-24",
+"strike": 255.0,
+"delta": -0.494,
+"bid": 6.1,
+"ask": 6.4,
+"spread_pct": 4.8,
+"iv": 0.3795,
+"hv20": 0.3801,
+"decision": "taken (fast 5-min scan: 28 f rule sets)",
+"spy_gap": 0.533,
+"entry_px": 6.325,
+"entry_pt": "2026-12-15 07:46 PT",
+"stock_entry": 254.8208,
+"atr10": 7.02483,
+"scan": "07:45",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0f = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P1f = P0 but also trades SPY-gap days | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P2f = P0 but fixed +15% target (no hold) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P3f = P0 but 0.25 x ATR10 stock stop instead of VWAP | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P4f = P0 but holds overnight (time stop day 2 12:45) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P5f = original rule: +15% target / -20% option stop, day-2 time stop | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P7f = P0 + daily loss limit: sell everything when the day is down 20% | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P8f = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 6.325,
+"buy_until": "2026-12-15 08:01",
+"entry_fill_pt": "2026-12-15 07:50 PT"
+},
+"P9f = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 6.25,
+"buy_until": "2026-12-15 08:01",
+"entry_px": 6.25
+},
+"P10f = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 6.25,
+"buy_until": "2026-12-15 08:01",
+"entry_px": 6.25
+},
+"P1mf = P0 but also trades SPY-gap days | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 6.25,
+"buy_until": "2026-12-15 08:01",
+"entry_px": 6.25
+},
+"P2mf = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 6.25,
+"buy_until": "2026-12-15 08:01",
+"entry_px": 6.25
+},
+"P3mf = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 6.25,
+"buy_until": "2026-12-15 08:01",
+"entry_px": 6.25
+},
+"P4mf = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 6.25,
+"buy_until": "2026-12-15 08:01",
+"entry_px": 6.25
+},
+"P5mf = original rule: +15% target / -20% option stop, day-2 time stop | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 6.25,
+"buy_until": "2026-12-15 08:01",
+"entry_px": 6.25
+},
+"P7mf = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 6.25,
+"buy_until": "2026-12-15 08:01",
+"entry_px": 6.25
+},
+"P0gf = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P2gf = P0 but fixed +15% target (no hold) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P3gf = P0 but 0.25 x ATR10 stock stop instead of VWAP | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P4gf = P0 but holds overnight (time stop day 2 12:45) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P7gf = P0 + daily loss limit: sell everything when the day is down 20% | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P8gf = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false,
+"buy_lim": 6.325,
+"buy_until": "2026-12-15 08:01",
+"entry_fill_pt": "2026-12-15 07:50 PT"
+},
+"P9gf = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 6.25,
+"buy_until": "2026-12-15 08:01",
+"entry_px": 6.25
+},
+"P10gf = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 6.25,
+"buy_until": "2026-12-15 08:01",
+"entry_px": 6.25
+},
+"P2mgf = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 6.25,
+"buy_until": "2026-12-15 08:01",
+"entry_px": 6.25
+},
+"P3mgf = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 6.25,
+"buy_until": "2026-12-15 08:01",
+"entry_px": 6.25
+},
+"P4mgf = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 6.25,
+"buy_until": "2026-12-15 08:01",
+"entry_px": 6.25
+},
+"P7mgf = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 6.25,
+"buy_until": "2026-12-15 08:01",
+"entry_px": 6.25
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "SMCI",
+"side": "CALL",
+"chk": 30,
+"kind": "ATM",
+"symbol": "SMCI  261224C00021500",
+"exp": "2026-12-24",
+"strike": 21.5,
+"delta": 0.502,
+"bid": 0.99,
+"ask": 1.06,
+"spread_pct": 6.83,
+"iv": 0.8211,
+"hv20": 0.8735,
+"decision": "taken (MTF c2)",
+"spy_gap": 0.533,
+"entry_px": 1.0425,
+"entry_pt": "2026-12-15 07:48 PT",
+"stock_entry": 21.335,
+"atr10": 1.71534,
+"scan": "07:45",
+"combo": "c2",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0c2 = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 1.0,
+"exit_pt": "2026-12-15 07:55 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -4.08
+},
+"P4c2 = P0 but holds overnight (time stop day 2 12:45) | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 1.0,
+"exit_pt": "2026-12-15 07:55 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -4.08
+},
+"P5c2 = original rule: +15% target / -20% option stop, day-2 time stop | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P10c2 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | MTF entry: 5-min squeeze + 15m & 1H turning (5-min scans 06:45-10:00 PT)": {
+"status": "pending",
+"held": false,
+"buy_lim": 1.025,
+"buy_until": "2026-12-15 08:03",
+"entry_px": 1.025
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "SMCI",
+"side": "CALL",
+"chk": 30,
+"kind": "ATM",
+"symbol": "SMCI  261224C00021500",
+"exp": "2026-12-24",
+"strike": 21.5,
+"delta": 0.502,
+"bid": 0.99,
+"ask": 1.06,
+"spread_pct": 6.83,
+"iv": 0.8211,
+"hv20": 0.8735,
+"decision": "taken (MTF c3)",
+"spy_gap": 0.533,
+"entry_px": 1.0425,
+"entry_pt": "2026-12-15 07:48 PT",
+"stock_entry": 21.335,
+"atr10": 1.71534,
+"scan": "07:45",
+"combo": "c3",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0c3 = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 1.0,
+"exit_pt": "2026-12-15 07:55 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -4.08
+},
+"P4c3 = P0 but holds overnight (time stop day 2 12:45) | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "closed",
+"held": false,
+"exit_px": 1.0,
+"exit_pt": "2026-12-15 07:55 PT",
+"exit_reason": "VWAP stop",
+"ret_pct": -4.08
+},
+"P5c3 = original rule: +15% target / -20% option stop, day-2 time stop | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "open",
+"held": false
+},
+"P10c3 = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | MTF entry: 5-min squeeze + 15m & 1H coiled AND turning (5-min scans 06:45-10:00 PT)": {
+"status": "pending",
+"held": false,
+"buy_lim": 1.025,
+"buy_until": "2026-12-15 08:03",
+"entry_px": 1.025
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "PLTR",
+"side": "CALL",
+"chk": 5,
+"kind": "ATM",
+"symbol": "PLTR  261224C00180000",
+"exp": "2026-12-24",
+"strike": 180.0,
+"delta": 0.503,
+"bid": 6.4,
+"ask": 6.6,
+"spread_pct": 3.08,
+"iv": 0.5931,
+"hv20": 0.6196,
+"decision": "taken (late scan: 0 P6-family, 28 ...w rule sets)",
+"spy_gap": 0.533,
+"entry_px": 6.55,
+"entry_pt": "2026-12-15 07:49 PT",
+"stock_entry": 178.8,
+"atr10": 8.05656,
+"scan": "07:45",
+"status": "open",
+"vars": {
+"P0w = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P1w = P0 but also trades SPY-gap days | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P2w = P0 but fixed +15% target (no hold) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P3w = P0 but 0.25 x ATR10 stock stop instead of VWAP | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P4w = P0 but holds overnight (time stop day 2 12:45) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P5w = original rule: +15% target / -20% option stop, day-2 time stop | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P7w = P0 + daily loss limit: sell everything when the day is down 20% | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P8w = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.55,
+"buy_until": "2026-12-15 08:04",
+"entry_fill_pt": "2026-12-15 07:50 PT"
+},
+"P9w = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.5,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 6.5,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P10w = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.5,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 6.5,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P1mw = P0 but also trades SPY-gap days | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.5,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 6.5,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P2mw = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.5,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 6.5,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P3mw = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.5,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 6.5,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P4mw = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.5,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 6.5,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P5mw = original rule: +15% target / -20% option stop, day-2 time stop | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.5,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 6.5,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P7mw = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.5,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 6.5,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P0gw = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P2gw = P0 but fixed +15% target (no hold) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P3gw = P0 but 0.25 x ATR10 stock stop instead of VWAP | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P4gw = P0 but holds overnight (time stop day 2 12:45) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P7gw = P0 + daily loss limit: sell everything when the day is down 20% | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P8gw = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.55,
+"buy_until": "2026-12-15 08:04",
+"entry_fill_pt": "2026-12-15 07:50 PT"
+},
+"P9gw = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.5,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 6.5,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P10gw = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.5,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 6.5,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P2mgw = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.5,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 6.5,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P3mgw = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.5,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 6.5,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P4mgw = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.5,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 6.5,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P7mgw = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 6.5,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 6.5,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "PLTR",
+"side": "CALL",
+"chk": 5,
+"kind": "d30",
+"symbol": "PLTR  261224C00187500",
+"exp": "2026-12-24",
+"strike": 187.5,
+"delta": 0.327,
+"bid": 3.2,
+"ask": 3.4,
+"spread_pct": 6.06,
+"iv": 0.5674,
+"hv20": 0.6196,
+"decision": "taken (late scan: 0 P6-family, 28 ...w rule sets)",
+"spy_gap": 0.533,
+"entry_px": 3.35,
+"entry_pt": "2026-12-15 07:49 PT",
+"stock_entry": 178.8,
+"atr10": 8.05656,
+"scan": "07:45",
+"status": "open",
+"vars": {
+"P0w = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P1w = P0 but also trades SPY-gap days | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P2w = P0 but fixed +15% target (no hold) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P3w = P0 but 0.25 x ATR10 stock stop instead of VWAP | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P4w = P0 but holds overnight (time stop day 2 12:45) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P5w = original rule: +15% target / -20% option stop, day-2 time stop | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P7w = P0 + daily loss limit: sell everything when the day is down 20% | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P8w = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.35,
+"buy_until": "2026-12-15 08:04",
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P9w = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 3.3,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P10w = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 3.3,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P1mw = P0 but also trades SPY-gap days | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 3.3,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P2mw = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 3.3,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P3mw = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 3.3,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P4mw = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 3.3,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P5mw = original rule: +15% target / -20% option stop, day-2 time stop | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 3.3,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P7mw = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 3.3,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P0gw = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P2gw = P0 but fixed +15% target (no hold) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P3gw = P0 but 0.25 x ATR10 stock stop instead of VWAP | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P4gw = P0 but holds overnight (time stop day 2 12:45) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P7gw = P0 + daily loss limit: sell everything when the day is down 20% | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false
+},
+"P8gw = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.35,
+"buy_until": "2026-12-15 08:04",
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P9gw = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 3.3,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P10gw = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 3.3,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P2mgw = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 3.3,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P3mgw = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 3.3,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P4mgw = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 3.3,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+},
+"P7mgw = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | entries until 10:00 PT (07:00 top 5, then new top-5 setups every 15 min)": {
+"status": "open",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:04",
+"entry_px": 3.3,
+"entry_fill_pt": "2026-12-15 07:55 PT"
+}
+}
+},
+{
+"day": "2026-12-15",
+"ticker": "CRWV",
+"side": "CALL",
+"chk": 5,
+"kind": "ATM",
+"symbol": "CRWV  261224C00041000",
+"exp": "2026-12-24",
+"strike": 41.0,
+"delta": 0.544,
+"bid": 3.25,
+"ask": 3.35,
+"spread_pct": 3.03,
+"iv": 1.1208,
+"hv20": 1.309,
+"decision": "taken (fast 5-min scan: 28 f rule sets)",
+"spy_gap": 0.533,
+"entry_px": 3.325,
+"entry_pt": "2026-12-15 07:51 PT",
+"stock_entry": 41.18,
+"atr10": 3.97891,
+"scan": "07:50",
+"qqq_gap": 0.874,
+"status": "open",
+"vars": {
+"P0f = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P1f = P0 but also trades SPY-gap days | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P2f = P0 but fixed +15% target (no hold) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P3f = P0 but 0.25 x ATR10 stock stop instead of VWAP | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P4f = P0 but holds overnight (time stop day 2 12:45) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P5f = original rule: +15% target / -20% option stop, day-2 time stop | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P7f = P0 + daily loss limit: sell everything when the day is down 20% | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P8f = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.325,
+"buy_until": "2026-12-15 08:06"
+},
+"P9f = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:06",
+"entry_px": 3.3
+},
+"P10f = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:06",
+"entry_px": 3.3
+},
+"P1mf = P0 but also trades SPY-gap days | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:06",
+"entry_px": 3.3
+},
+"P2mf = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:06",
+"entry_px": 3.3
+},
+"P3mf = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:06",
+"entry_px": 3.3
+},
+"P4mf = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:06",
+"entry_px": 3.3
+},
+"P5mf = original rule: +15% target / -20% option stop, day-2 time stop | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:06",
+"entry_px": 3.3
+},
+"P7mf = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:06",
+"entry_px": 3.3
+},
+"P0gf = main: VWAP stop + hold while 5m fires, sell by 12:45, skip SPY-gap days | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P2gf = P0 but fixed +15% target (no hold) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P3gf = P0 but 0.25 x ATR10 stock stop instead of VWAP | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P4gf = P0 but holds overnight (time stop day 2 12:45) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P7gf = P0 + daily loss limit: sell everything when the day is down 20% | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "open",
+"held": false
+},
+"P8gf = P0 with limit orders only (buy mid+1/4 if the ask comes down to it; sell mid-1/4, then at the bid) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.325,
+"buy_until": "2026-12-15 08:06"
+},
+"P9gf = P8 with limits AT THE MID (buy at mid if the ask comes down to it; sell at mid, then at the bid) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:06",
+"entry_px": 3.3
+},
+"P10gf = P9 buy at mid, SELL ONLY AT THE ASK (re-posted every 5 min; bid only if unfilled at 12:45 PT) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:06",
+"entry_px": 3.3
+},
+"P2mgf = P0 but fixed +15% target (no hold) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:06",
+"entry_px": 3.3
+},
+"P3mgf = P0 but 0.25 x ATR10 stock stop instead of VWAP | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:06",
+"entry_px": 3.3
+},
+"P4mgf = P0 but holds overnight (time stop day 2 12:45) | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:06",
+"entry_px": 3.3
+},
+"P7mgf = P0 + daily loss limit: sell everything when the day is down 20% | buy at mid, sell only at the ask (bid at 12:45 if unfilled) | ONLY days SPY and QQQ open 0.5-5 % from prior close | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT": {
+"status": "pending",
+"held": false,
+"buy_lim": 3.3,
+"buy_until": "2026-12-15 08:06",
+"entry_px": 3.3
+}
+}
+}
+]
