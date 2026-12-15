@@ -110,5 +110,57 @@
   "sell_n": 0,
   "sell_fill": 6.3,
   "ret_pct": -4.55
+ },
+ "2026-12-15|SMCI  261224C00021500": {
+  "day": "2026-12-15",
+  "leader": "P2f",
+  "symbol": "SMCI  261224C00021500",
+  "occ": "SMCI261224C00021500",
+  "buy_px": 1.09,
+  "t0": "2026-12-15T08:32:42.048967-08:00",
+  "status": "held",
+  "buy_id": "e79fb869-dda0-47b1-bcdb-e006cb2052c4",
+  "buy_t": "2026-12-15T08:32:42.048967-08:00",
+  "filled_px": 1.09
+ },
+ "2026-12-15|SMCI  261224C00023000": {
+  "day": "2026-12-15",
+  "leader": "P2f",
+  "symbol": "SMCI  261224C00023000",
+  "occ": "SMCI261224C00023000",
+  "buy_px": 0.5125,
+  "t0": "2026-12-15T08:32:42.048967-08:00",
+  "status": "skipped",
+  "note": "spread 5.94 % is over the 5 % limit"
+ },
+ "2026-12-15|INTC  261224C00052000": {
+  "day": "2026-12-15",
+  "leader": "P2f",
+  "symbol": "INTC  261224C00052000",
+  "occ": "INTC261224C00052000",
+  "buy_px": 2.9525,
+  "t0": "2026-12-15T08:32:42.048967-08:00",
+  "status": "skipped",
+  "note": "spread 5.15 % is over the 5 % limit"
+ },
+ "2026-12-15|INTC  261224C00056000": {
+  "day": "2026-12-15",
+  "leader": "P2f",
+  "symbol": "INTC  261224C00056000",
+  "occ": "INTC261224C00056000",
+  "buy_px": 1.2775,
+  "t0": "2026-12-15T08:32:42.048967-08:00",
+  "status": "skipped",
+  "note": "spread 7.17 % is over the 5 % limit"
+ },
+ "2026-12-15|VRT   261224P00172500": {
+  "day": "2026-12-15",
+  "leader": "P2f",
+  "symbol": "VRT   261224P00172500",
+  "occ": "VRT261224P00172500",
+  "buy_px": 9.0375,
+  "t0": "2026-12-15T08:32:42.048967-08:00",
+  "status": "skipped",
+  "note": "spread 7.32 % is over the 5 % limit"
  }
 }
