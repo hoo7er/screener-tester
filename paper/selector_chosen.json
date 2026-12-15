@@ -1,0 +1,74 @@
+{
+ "version": "selector v1 (2026-12-14)",
+ "as_of": "2026-12-14",
+ "valid_for": "2026-12-15",
+ "chosen": [
+  "P4f",
+  "P2f",
+  "P0f"
+ ],
+ "proven": [],
+ "provisional": [
+  "P4f",
+  "P2f",
+  "P0f"
+ ],
+ "members": {
+  "P4f": [
+   "P4f"
+  ],
+  "P2f": [
+   "P2f"
+  ],
+  "P0f": [
+   "P0f",
+   "P1f",
+   "P7f"
+  ]
+ },
+ "detail": {
+  "P4f": {
+   "tier": "PROVISIONAL",
+   "days": 6,
+   "trades": 91,
+   "avg_day_ret": 1.254,
+   "score": -3.105,
+   "profitable": true,
+   "why": "early evidence only: 6 days, 91 trades",
+   "twins": []
+  },
+  "P2f": {
+   "tier": "PROVISIONAL",
+   "days": 6,
+   "trades": 93,
+   "avg_day_ret": 0.066,
+   "score": -3.753,
+   "profitable": true,
+   "why": "early evidence only: 6 days, 93 trades",
+   "twins": []
+  },
+  "P0f": {
+   "tier": "PROVISIONAL",
+   "days": 6,
+   "trades": 93,
+   "avg_day_ret": -0.049,
+   "score": -3.816,
+   "profitable": false,
+   "why": "early evidence only: 6 days, 93 trades; NOT profitable yet, best of a losing field",
+   "twins": [
+    "P1f",
+    "P7f"
+   ]
+  }
+ },
+ "days_of_data": 9,
+ "strategies_scored": 65,
+ "self_grade": {
+  "graded_days": 1,
+  "mean_diff": 20.06,
+  "t": null,
+  "verdict": "too early: 1 graded days of 20 needed (running average: chosen +20.06%/day vs the average rule set)"
+ },
+ "note": "PROVISIONAL picks are early evidence only: do not treat them as proven.",
+ "retired": {}
+}
