@@ -37,3 +37,4 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 09:18:14,P2f,PROVISIONAL,NVDA261224C00129000,SELL,2.11,filled,92f8b269-abcc-4345-861a-2ff1c680a9e5,"avg 2.11, result -8.66%"
 12:20:59,P2f,PROVISIONAL,CRWV261224C00041000,SELL,3.0,sent,f24b48ae-e114-427f-8770-1d9a24eebed7,VWAP stop
 12:21:19,P2f,PROVISIONAL,CRWV261224C00041000,SELL,3.0,filled,f24b48ae-e114-427f-8770-1d9a24eebed7,"avg 3.0, result -10.45%"
+12:46:00,P2f,PROVISIONAL,AMZN261224P00255000,SELL,7.0,sent,e4af7a60-822a-4d08-a965-f6cc0a459e9c,same-day close 12:45 PT
