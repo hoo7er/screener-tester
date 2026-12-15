@@ -41,6 +41,9 @@ STALE_ENTRY_MIN = 20
 BUY_WAIT_MIN = 10
 SELL_WAIT_S = 120
 SELL_STEP = 0.03
+SELL_WAIT_STOP_S = 30                     # stop-loss exits: get out fast (waits 30 s, i.e. 1-2 polls, then steps down 5 %); profit targets and the close keep the patient 120 s / 3 %
+SELL_STEP_STOP = 0.05
+QUOTE_SANITY = 0.80                        # an Alpaca bid is used for a stop-loss sell only if it is within 20 % below the trader's exit price (otherwise the data is distrusted)
 SELL_FLOOR = 0.5
 POLL_S = 20
 OCC = re.compile(r"^[A-Z]{1,6}\d{6}[CP]\d{8}$")
@@ -175,6 +178,21 @@ class Executor:
                 return self.api_call(now, "POST", "/v2/orders", body=body)
             raise
 
+    def alp_quote(self, occ):
+        """Alpaca's own latest (bid, ask) for the contract, or None. Best effort: any failure returns None and nothing depends on it being there."""
+        try:
+            if getattr(self, "quote_fn", None):
+                return self.quote_fn(occ)
+            import requests
+            r = requests.get("https://data.alpaca.markets/v1beta1/options/quotes/latest", headers=self.api._h, params={"symbols": occ, "feed": "indicative"}, timeout=6)
+            if r.status_code >= 300:
+                return None
+            q = (r.json().get("quotes") or {}).get(occ) or {}
+            b, a = float(q.get("bp") or 0), float(q.get("ap") or 0)
+            return (b, a) if b > 0 and a > 0 else None
+        except Exception:
+            return None
+
     def held_qty(self, now, occ):
         """Contracts Alpaca really holds for occ: >0 long, <0 short, 0 none. Raises ApiError when Alpaca cannot answer (the caller must then NOT sell)."""
         try:
@@ -207,10 +225,13 @@ class Executor:
         except ApiError:
             return
         held = {}
+        self._alp_long = set()
         for p in pos or []:
             sym = str(p.get("symbol", "")).upper()
             if OCC.match(sym):
                 held[sym] = self._signed_qty(p)
+                if held[sym] > 0:
+                    self._alp_long.add(sym)
         mine = {st["occ"]: (k, st) for k, st in self.state.items() if st.get("occ") and st.get("day") == self.day}
         for sym, q in held.items():
             if q < 0:
@@ -293,15 +314,23 @@ class Executor:
         elif n >= MAX_BUYS_PER_DAY: why = f"already {MAX_BUYS_PER_DAY} buys today"
         elif prem + px * 100 * QTY > MAX_DAY_PREMIUM: why = f"day premium cap ${MAX_DAY_PREMIUM:.0f}"
         elif openc >= MAX_OPEN_CONTRACTS: why = f"already {MAX_OPEN_CONTRACTS} open contracts"
+        if not why:                                                                # buy-side position check: never stack on, or fight, something Alpaca already holds (opened by hand, or a leftover short)
+            q = self.held_qty(now, occ)                                            # raises ApiError if Alpaca cannot answer: no buy this cycle, retried at the next poll
+            if q != 0:
+                why = f"Alpaca already shows {q:g} contracts of this contract (opened by hand or a leftover): no buy"
+            elif max(openc, len(getattr(self, "_alp_long", ()))) >= MAX_OPEN_CONTRACTS:
+                why = f"Alpaca already holds {MAX_OPEN_CONTRACTS} option contracts"
         if why:
             if "ALPACA_EXECUTE" not in why and "halted" not in why:
                 self.state[key] = dict(base, status="skipped", note=why)
                 self.row(now, rs, occ or p["symbol"], "BUY", round(px, 2), "skipped", why)
             return
         lim = round_px(px, "buy")
+        aq = self.alp_quote(occ)
+        qnote = f" | Alpaca quote bid {aq[0]:.2f} ask {aq[1]:.2f} (ask vs our limit {aq[1] / lim - 1:+.1%})" if aq else " | Alpaca quote n/a"
         o = self.place(now, rs, occ, "buy", lim, self.cid(key, "B"))
         self.state[key] = dict(base, status="buy_sent", buy_px=lim, buy_id=o["id"], buy_t=now.isoformat())
-        self.row(now, rs, occ, "BUY", lim, "sent", "leader of " + ",".join(x[1] for x in entered), o["id"])
+        self.row(now, rs, occ, "BUY", lim, "sent", "leader of " + ",".join(x[1] for x in entered) + qnote, o["id"])
 
     def advance(self, now, p, key, st, v):
         rs, occ = st["leader"], st["occ"]
@@ -331,16 +360,22 @@ class Executor:
                 self.closed_outside(now, key, st, f"the trader sold, but Alpaca shows {q:g} contracts held (already closed by hand?).")
                 return
             lim = round_px(float(v["exit_px"]), "sell")
+            urgent = "stop" in str(v.get("exit_reason") or "").lower()
+            aq = self.alp_quote(occ)
+            qnote = f" | Alpaca quote bid {aq[0]:.2f} ask {aq[1]:.2f}" if aq else " | Alpaca quote n/a"
+            if urgent and aq and lim * QUOTE_SANITY <= aq[0] < lim:                # stop-loss: Alpaca's own bid is lower than the trader's price, so price at it and fill now
+                lim = round_px(aq[0], "sell")
+                qnote += " (stop: priced at Alpaca's bid)"
             o = self.place(now, rs, occ, "sell", lim, self.cid(key, "S0"))
-            st.update(status="sell_sent", sell_px0=lim, sell_px=lim, sell_id=o["id"], sell_t=now.isoformat(), sell_n=0)
-            self.row(now, rs, occ, "SELL", lim, "sent", str(v.get("exit_reason")), o["id"])
+            st.update(status="sell_sent", sell_px0=lim, sell_px=lim, sell_id=o["id"], sell_t=now.isoformat(), sell_n=0, urgent=urgent)
+            self.row(now, rs, occ, "SELL", lim, "sent", str(v.get("exit_reason")) + qnote, o["id"])
         elif st["status"] == "sell_sent":
             o = self.api_call(now, "GET", f"/v2/orders/{st['sell_id']}")
             if o["status"] == "filled" or int(float(o.get("filled_qty") or 0)) >= QTY:
                 st["status"] = "done"; fp = float(o.get("filled_avg_price") or st["sell_px"]); st["sell_fill"] = fp
                 st["ret_pct"] = round((fp / st["filled_px"] - 1) * 100, 2) if st.get("filled_px") else None
                 self.row(now, rs, occ, "SELL", st["sell_px"], "filled", f"avg {fp}, result {st['ret_pct']}%", st["sell_id"])
-            elif o["status"] in ("canceled", "expired", "rejected", "done_for_day") or (now - dt.datetime.fromisoformat(st["sell_t"])).total_seconds() > SELL_WAIT_S:
+            elif o["status"] in ("canceled", "expired", "rejected", "done_for_day") or (now - dt.datetime.fromisoformat(st["sell_t"])).total_seconds() > (SELL_WAIT_STOP_S if st.get("urgent") else SELL_WAIT_S):
                 if o["status"] not in ("canceled", "expired", "rejected", "done_for_day"):
                     self.api_call(now, "DELETE", f"/v2/orders/{st['sell_id']}")
                     o = self.api_call(now, "GET", f"/v2/orders/{st['sell_id']}")
@@ -352,7 +387,7 @@ class Executor:
                     return
                 n = st["sell_n"] + 1
                 floor = round_px(st["sell_px0"] * SELL_FLOOR, "sell")
-                px = round_px(st["sell_px"] * (1 - SELL_STEP), "sell")
+                px = round_px(st["sell_px"] * (1 - (SELL_STEP_STOP if st.get("urgent") else SELL_STEP)), "sell")
                 if px >= st["sell_px"]:
                     px = round(st["sell_px"] - tick(st["sell_px"]), 2)
                 px = max(px, floor)                                                   # never below half the trader's exit price (re-posted at the floor)

@@ -21,6 +21,7 @@ class Fake:
     def __init__(self):
         self.pos, self.orders, self.n, self.down, self.reject_intent = {}, {}, 0, False, False
         self.posted = []
+        self.hold_sells = False
 
     def call(self, method, path, body=None, params=None):
         if self.down and path.startswith("/v2/positions"):
@@ -39,6 +40,9 @@ class Fake:
             self.posted.append(dict(body))
             self.n += 1
             oid = f"o{self.n}"
+            if self.hold_sells and body["side"] == "sell":                  # resting, unfilled
+                self.orders[oid] = dict(id=oid, status="new", filled_qty="0", side="sell", symbol=body["symbol"])
+                return self.orders[oid]
             self.orders[oid] = dict(id=oid, status="filled", filled_qty="1", filled_avg_price=body["limit_price"], side=body["side"], symbol=body["symbol"])
             self.pos[body["symbol"]] = self.pos.get(body["symbol"], 0) + (1 if body["side"] == "buy" else -1)
             return self.orders[oid]
@@ -138,6 +142,84 @@ ex, f, d = make()
 f.reject_intent = True
 ex.step(t(7, 46), positions())
 check(f.posted and "position_intent" not in f.posted[0], "intent field refused -> order resent without it")
+
+def stop_pos(reason):
+    p = positions("closed", 6.00)
+    p[0]["vars"]["P2f x"]["exit_reason"] = reason
+    return p
+
+
+def sells(f):
+    return [float(x["limit_price"]) for x in f.posted if x["side"] == "sell"]
+
+
+# 9) stop-loss exit: re-sent after 30 s (not 120 s) and stepped down 5 % (not 3 %)
+ex, f, d = make()
+ex.step(t(7, 46), positions()); ex.step(t(7, 47), positions())
+f.hold_sells = True
+ex.step(t(10, 0, 0), stop_pos("VWAP stop"))
+ex.step(t(10, 0, 20), stop_pos("VWAP stop"))
+check(len(sells(f)) == 1, "stop: nothing re-sent after 20 s")
+ex.step(t(10, 0, 40), stop_pos("VWAP stop"))
+s9 = sells(f)
+check(len(s9) == 2 and abs(s9[1] / s9[0] - 0.95) < 0.01, f"stop: re-sent lower by ~5 % after 40 s {s9}")
+
+# 10) profit target / close exit keeps the patient timing (120 s, 3 %)
+ex, f, d = make()
+ex.step(t(7, 46), positions()); ex.step(t(7, 47), positions())
+f.hold_sells = True
+ex.step(t(10, 0, 0), stop_pos("same-day close 12:45 PT"))
+ex.step(t(10, 0, 40), stop_pos("same-day close 12:45 PT"))
+check(len(sells(f)) == 1, "non-stop exit: still waiting at 40 s")
+ex.step(t(10, 2, 10), stop_pos("same-day close 12:45 PT"))
+s10 = sells(f)
+check(len(s10) == 2 and abs(s10[1] / s10[0] - 0.97) < 0.01, f"non-stop exit: re-sent ~3 % lower after 2 min {s10}")
+
+# 11) stop uses Alpaca's own bid when it is lower than the trader's price (within the sanity band); ignores a crazy one
+for bid, want in ((5.70, 5.70), (2.00, 6.00), (6.50, 6.00)):
+    ex, f, d = make()
+    ex.step(t(7, 46), positions()); ex.step(t(7, 47), positions())
+    ex.quote_fn = lambda occ, b=bid: (b, b + 0.2)
+    ex.step(t(10, 0, 0), stop_pos("VWAP stop"))
+    check(abs(sells(f)[0] - want) < 0.011, f"stop with Alpaca bid {bid}: first sell at {want} (got {sells(f)[0]})")
+
+# 12) buy-side: Alpaca already holds the contract (bought by hand) -> no buy, no stacking
+ex, f, d = make()
+f.pos[OCC] = 1
+ex.step(t(7, 46), positions())
+check(not f.posted, "already long at Alpaca -> no buy sent")
+check("already shows" in open(ex.lp).read(), "and the skip is logged with the reason")
+ex, f, d = make()
+f.pos[OCC] = -1
+ex.step(t(7, 46), positions())
+check(not [x for x in f.posted if x["side"] == "buy"], "short left at Alpaca -> no buy sent")
+
+# 13) buy-side: Alpaca position lookup down -> no buy this cycle, buys once it is back
+ex, f, d = make()
+f.down = True
+ex.step(t(7, 46), positions())
+check(not f.posted, "lookup down -> no buy sent")
+f.down = False
+ex.step(t(7, 46, 20), positions())
+check(len(f.posted) == 1 and f.posted[0]["side"] == "buy", "lookup back -> buy goes out")
+
+# 14) buy-side: 6 option contracts already at Alpaca (e.g. by hand) -> cap counts them
+ex, f, d = make()
+for i in range(6):
+    f.pos[f"IBM2612{10 + i}C00265000"] = 1
+ex.step(t(7, 45), [])                                             # reconcile sees them
+ex.step(t(7, 46), positions())
+check(not [x for x in f.posted if x["side"] == "buy"], "6 contracts already at Alpaca -> open-contract cap blocks the buy")
+
+# 15) Alpaca quote logged with the buy; no quote -> still buys
+ex, f, d = make()
+ex.quote_fn = lambda occ: (6.30, 6.42)
+ex.step(t(7, 46), positions())
+check("Alpaca quote bid 6.30 ask 6.42" in open(ex.lp).read(), "buy row logs Alpaca's bid/ask next to our limit")
+ex, f, d = make()
+ex.quote_fn = lambda occ: None
+ex.step(t(7, 46), positions())
+check(f.posted and f.posted[0]["side"] == "buy", "no Alpaca quote available -> buy still sent")
 
 print("\nALL PASSED" if not FAILS else f"\n{len(FAILS)} FAILED: {FAILS}")
 sys.exit(1 if FAILS else 0)
