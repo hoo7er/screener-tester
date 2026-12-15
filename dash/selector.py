@@ -47,6 +47,7 @@ PROVEN_P = 0.05
 TOP_K = 3
 GRADE_MIN_DAYS = 20
 CONTROLS = ("RC", "STC")
+LEDGER_PREFIXES = ("ST", "RC")                         # ST1 / ST2 trade the Forward Ledger testers; STC / RC are controls: never chosen for live orders
 RETIRE_MIN_DAYS, RETIRE_MIN_TRADES, RETIRE_P = 20, 100, 0.10
 PROTECTED = ("P0",) + CONTROLS                       # never retired
 
@@ -164,7 +165,11 @@ def choose(D, N):
 
 
 def pick(df):
-    """Up to TOP_K: proven first, then provisional, best score first."""
+    """Up to TOP_K: proven first, then provisional, best score first. Rule sets built on the Forward Ledger's testers (ST1, ST2) and the controls are scored on the board but never chosen:
+    the live Alpaca test trades only the paper trader's own rule sets (owner's rule, 2026-12-14)."""
+    if df.empty:
+        return df
+    df = df[~df.rule_set.astype(str).str.startswith(LEDGER_PREFIXES)]
     if df.empty:
         return df
     a = df[df.tier == "PROVEN"].sort_values(["score", "rule_set"], ascending=[False, True])
