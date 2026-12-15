@@ -5,6 +5,8 @@ trades.csv (the paper trader's own results), selector_chosen.json (today's strat
   lp_strategies.json  one row per strategy used (chosen today or ever mirrored): description, Alpaca wins/losses (live) and paper-trader wins/losses (simulated, all days)
   lp_trades.json      one row per mirrored contract: buy, sell, result in % and in dollars (1 contract = 100 shares), the paper trader's result for the same trade, skipped ones with the reason
   lp_orders.json      every order action as logged
+  lp_days.json        one row per live day: trades, wins, losses, the day's average, and the running total (each trade counted equally, no compounding)
+  lp_card.json        the selector's report card (rows: all rule sets, the selector's graded picks, the random control), from dash/selector_to_json.py
 Usage: python3 live_paper_to_json.py <paper_dir> <out_dir> [today YYYY-MM-DD, default today in Pacific time]
 A win is a trade with a result above 0 %. Results are limit-order fills on the Alpaca PAPER account (simulated money)."""
 import datetime as dt
@@ -114,6 +116,28 @@ def build(paper_dir, out_dir, today=None):
                                paper_trades=int(len(pc)), paper_wins=int((pc.ret_pct > 0).sum()), paper_losses=int((pc.ret_pct <= 0).sum()),
                                paper_avg_pct=num(pc.ret_pct.mean()) if len(pc) else None, paper_days=int(pc.day.nunique())))
     strategies.sort(key=lambda s: (s["today"] == "", s["rule_set"]))
+    days = []
+    cp = cu = cw = cl = 0
+    for d in sorted({t["day"] for t in closed}):
+        g = [t for t in closed if t["day"] == d]
+        w = sum(1 for t in g if t["result_pct"] > 0)
+        cp += sum(t["result_pct"] for t in g); cu += sum(t["result_usd"] or 0 for t in g); cw += w; cl += len(g) - w
+        days.append(dict(day=d, trades=len(g), wins=w, losses=len(g) - w, day_avg_pct=num(sum(t["result_pct"] for t in g) / len(g)), day_usd=round(sum(t["result_usd"] or 0 for t in g), 2),
+                         cum_pct=round(cp, 2), cum_usd=round(cu, 2), cum_wins=cw, cum_losses=cl))
+    both = [t for t in closed if t["paper_result_pct"] is not None]
+    card = []
+    try:
+        import selector_to_json as STJ
+        import tempfile
+        h, _rows, _tr = STJ.build(paper_dir, tempfile.mkdtemp())
+        ctl = f"{h['control_trades']} trades over {h['control_days']} days" if h["control_trades"] else "no data yet"
+        def pc(v, unit):
+            return "—" if v is None else f"{v:+.2f} % {unit}"
+        card = [dict(item="All rule sets (average)", result=pc(h["all_avg_trade"], "per trade"), basis=f"{h['all_trades']} trades", note=f"{h['all_win_pct']} % of trades won"),
+                dict(item="Selector's picks, graded day by day", result=pc(h["selector_graded_avg"], "per day"), basis=f"{h['graded_days']} of {h['graded_needed']} graded days",
+                     note=f"average rule set {pc(h['field_graded_avg'], 'per day')}. " + ("Too early to judge." if h["graded_days"] < h["graded_needed"] else str(h["verdict"])))]
+    except Exception as e:
+        card = [dict(item="Selector report card", result="—", basis="", note="could not be built: " + type(e).__name__)]
     alerts = []
     for f in sorted(glob.glob(os.path.join(paper_dir, "ALERT_alpaca_*.txt"))):
         alerts += [f"{os.path.basename(f)[13:23]} {ln.strip()}" for ln in open(f) if ln.strip()]
@@ -133,8 +157,10 @@ def build(paper_dir, out_dir, today=None):
                 live_closed=len(closed), live_wins=len(wins), live_losses=len(closed) - len(wins), live_open=sum(1 for t in trades if t["state"] in ("open", "buying", "selling")),
                 live_skipped=sum(1 for t in trades if t["state"] == "skipped"), live_not_filled=sum(1 for t in trades if t["state"] == "not filled"),
                 live_usd=round(sum(t["result_usd"] for t in closed if t["result_usd"] is not None), 2), live_avg_pct=num(sum(t["result_pct"] for t in closed) / len(closed)) if closed else None,
-                alerts=" | ".join(alerts[-3:]), alert_count=len(alerts))
-    for name, rows in (("lp_status", [head]), ("lp_strategies", strategies), ("lp_trades", trades), ("lp_orders", orders)):
+                alerts=" | ".join(alerts[-3:]), alert_count=len(alerts),
+                matched_n=len(both), matched_live_avg=num(sum(t["result_pct"] for t in both) / len(both)) if both else None,
+                matched_paper_avg=num(sum(t["paper_result_pct"] for t in both) / len(both)) if both else None)
+    for name, rows in (("lp_status", [head]), ("lp_strategies", strategies), ("lp_trades", trades), ("lp_orders", orders), ("lp_days", days), ("lp_card", card)):
         json.dump(rows, open(os.path.join(out_dir, name + ".json"), "w"), indent=1)
     return head, strategies, trades, orders
 
