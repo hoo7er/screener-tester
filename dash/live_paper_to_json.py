@@ -43,7 +43,14 @@ def base_of(t):
     return b
 
 
+LEDGER_TRIAL = {"ST1": "the screener setup plus 3 or more momentum bars in the trade direction (Forward Ledger tester mom_run_3plus)",
+                "ST2": "the screener setup plus a squeeze that fired after orange/red compression (Forward Ledger tester dot_fire_after_hot)"}
+
+
 def describe(rs):
+    if rs in LEDGER_TRIAL:
+        return ("Trial slot from the Forward Ledger. Scans all 500 S&P 500 stocks every 15 minutes from 7:00 to 10:00 AM PT for " + LEDGER_TRIAL[rs] + ". Entries come about 12 minutes after each bar closes. "
+                "Buys an ATM and a ~0.30-delta contract. Exits: " + EXIT.get("P0", "as P0") + ". No fixed hold time.")
     b = base_of(rs); suf = rs[len(b):]
     parts = ["Picks from the 7:00 AM PT screener scan"] + [ENTRY[c] for c in suf if c in ENTRY]
     return ", ".join(parts) + ". Buys an ATM and a ~0.30-delta contract. Exits: " + EXIT.get(b, "as P0") + "."

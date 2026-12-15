@@ -47,7 +47,8 @@ PROVEN_P = 0.05
 TOP_K = 3
 GRADE_MIN_DAYS = 20
 CONTROLS = ("RC", "STC")
-LEDGER_PREFIXES = ("ST", "RC")                         # ST1 / ST2 trade the Forward Ledger testers; STC / RC are controls: never chosen for live orders
+NEVER_LIVE = ("RC", "STC")                             # the random controls exist only to be compared against: never chosen for live orders
+TRIAL_SETS = ("ST1", "ST2")                            # the Forward Ledger's best strategies (S&P 500 scan, P0 exits): get a trial slot on top of the TOP_K until the track record decides (owner, 2026-12-15)
 RETIRE_MIN_DAYS, RETIRE_MIN_TRADES, RETIRE_P = 20, 100, 0.10
 PROTECTED = ("P0",) + CONTROLS                       # never retired
 
@@ -165,11 +166,11 @@ def choose(D, N):
 
 
 def pick(df):
-    """Up to TOP_K: proven first, then provisional, best score first. Rule sets built on the Forward Ledger's testers (ST1, ST2) and the controls are scored on the board but never chosen:
-    the live Alpaca test trades only the paper trader's own rule sets (owner's rule, 2026-12-14)."""
+    """Up to TOP_K: proven first, then provisional, best score first. The random controls are scored on the board but never chosen. The Forward Ledger's ST1 / ST2 compete like any
+    other rule set here; run() adds them as extra TRIAL slots while they have no track record (owner, 2026-12-15)."""
     if df.empty:
         return df
-    df = df[~df.rule_set.astype(str).str.startswith(LEDGER_PREFIXES)]
+    df = df[~df.rule_set.astype(str).str.startswith(NEVER_LIVE)]
     if df.empty:
         return df
     a = df[df.tier == "PROVEN"].sort_values(["score", "rule_set"], ascending=[False, True])
@@ -258,10 +259,22 @@ def run(paper_dir, out_dir, as_of=None):
             note.append("PROVISIONAL picks are early evidence only: do not treat them as proven.")
         if not ch.profitable.any():
             note.append("None of the chosen rule sets is profitable yet: they are the best of a losing field.")
-    out = dict(version=VERSION, as_of=str(last), valid_for=next_weekday(last), chosen=list(ch.rule_set), proven=list(ch[ch.tier == "PROVEN"].rule_set) if not ch.empty else [],
+    out = dict(version=VERSION, as_of=str(last), valid_for=next_weekday(last), chosen=list(ch.rule_set), trial=[], proven=list(ch[ch.tier == "PROVEN"].rule_set) if not ch.empty else [],
                provisional=list(ch[ch.tier == "PROVISIONAL"].rule_set) if not ch.empty else [], members={r.rule_set: r.members.split(",") for r in ch.itertuples()}, detail=detail,
                days_of_data=int(len(D)), strategies_scored=int(len(board)), self_grade=g, note=" ".join(note))
     out["retired"] = update_retired(board, out_dir, last)
+    for ts in TRIAL_SETS:                                   # trial slots: Forward Ledger strategies without a ranking yet, unless retired or already chosen on merit
+        if ts in out["chosen"] or ts in out["retired"]:
+            continue
+        row = board[board.rule_set == ts] if not board.empty else board
+        r = row.iloc[0] if len(row) else None
+        out["chosen"].append(ts); out["trial"].append(ts)
+        out["detail"][ts] = dict(tier="TRIAL", days=int(r.days) if r is not None else 0, trades=int(r.trades) if r is not None else 0,
+                                 avg_day_ret=float(r.avg_day_ret) if r is not None else 0.0, score=float(r.score) if r is not None else 0.0, profitable=bool(r.profitable) if r is not None else False,
+                                 why="trial slot: Forward Ledger strategy, track record too short to rank", twins=[])
+        out["members"][ts] = [ts]
+    if out["trial"]:
+        out["note"] = (out["note"] + " TRIAL slots (" + ", ".join(out["trial"]) + "): Forward Ledger strategies traded on Alpaca paper while their track record builds; they are not ranked evidence.").strip()
     if out["retired"]:
         out["note"] = (out["note"] + f" {len(out['retired'])} rule set(s) retired (no new entries): " + ", ".join(sorted(out["retired"])) + ".").strip()
     with open(os.path.join(out_dir, "selector_chosen.json"), "w") as f:

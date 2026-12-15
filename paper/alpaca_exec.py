@@ -324,9 +324,9 @@ def start(paper_dir, day, stop, log=print, now_fn=lambda: dt.datetime.now(PT), e
         sets, tiers, why = alpaca_bridge.chosen_info(paper_dir, str(day))
         if not why.startswith("selector choice"):
             log(f"alpaca orders: no selector choice for {day} ({why}); no orders will be sent today"); return None
-        sets = tuple(x for x in sets if not str(x).startswith(("ST", "RC")))          # never the Forward Ledger testers (ST1/ST2) or the controls
+        sets = tuple(x for x in sets if not str(x).startswith(("RC", "STC")))          # never the random controls (ST1/ST2, the Forward Ledger strategies, may trade: owner 2026-12-15)
         if not sets:
-            log(f"alpaca orders: the choice for {day} holds only ledger-tester or control rule sets; no orders will be sent today"); return None
+            log(f"alpaca orders: the choice for {day} holds only control rule sets; no orders will be sent today"); return None
         ex = Executor(Api(kid, sec), paper_dir, day, sets, tiers, log)
         acct = ex.api_call(now_fn(), "GET", "/v2/account")
         if acct.get("status") != "ACTIVE" or acct.get("trading_blocked") or acct.get("account_blocked"):
