@@ -14,6 +14,8 @@ Rules
   * Spread: only entries whose option bid-ask spread (spread_pct in positions.json, measured by the trader at entry) is 5 % or less are mirrored; a missing value is skipped.
   * Caps: MAX_BUYS_PER_DAY, MAX_PREMIUM_PER_ORDER, MAX_DAY_PREMIUM, MAX_OPEN_CONTRACTS. Kill switch: a file alpaca_halt.txt in the paper folder stops new BUY orders (SELL orders still go out).
   * Position check (added 2026-12-15 after AMZN261224P00255000: a hand-sold position was sold again by the sender and opened a short): before ANY sell the sender asks Alpaca how many contracts it really holds. Less than 1 -> nothing is sold, the contract is marked closed outside the sender and an ALERT is written. A short (negative quantity) is never touched, only alerted. If Alpaca cannot answer, nothing is sold this cycle and the check is retried. Every poll-minute the sender also compares Alpaca's option positions with its own state: a held contract that vanished is marked closed outside; a position the sender did not open (opened by hand) or any short raises an ALERT and is never touched. Sell orders also carry position_intent=sell_to_close, so Alpaca itself refuses a sell that would open a short.
+  * BUY price (owner, 2026-12-15): starts at the mid price (rounded down to a tick), cancelled and re-sent higher about every 75 s up to the trader's entry price, never at the ask; cancelled after 10 minutes.
+  * Profit ladder (owner, 2026-12-15): target 15 % in hour 1 after the fill, 8 % in hour 2, 5 % in hour 3, any profit from hour 4; once reached, hold while the bid rises and sell when it turns down (see ladder()).
   * Idempotent: deterministic client_order_id per contract, state kept in alpaca_state.json, so a restarted run never buys the same contract twice.
 Outputs in the paper folder: alpaca_exec_<day>.csv (every order action and its result), alpaca_state.json, ALERT_alpaca_<day>.txt when something is wrong (login rejected, repeated API errors, a position that could not be sold).
 Nothing here can raise into the trader: the loop runs in its own thread and catches everything.
@@ -39,6 +41,10 @@ MAX_OPEN_CONTRACTS = 6
 MAX_SPREAD_PCT = 5.0                       # user, 2026-12-14: only mirror entries whose option bid-ask spread was 5 % or less (the paper trader itself still allows 8 %)
 STALE_ENTRY_MIN = 20
 BUY_WAIT_MIN = 10
+BUY_STEP_S = 75                            # owner, 2026-12-15 (option 2): a BUY starts at the mid price; about every 75 s it is cancelled and re-sent higher (about 4 steps) up to the trader's entry price, never above it and never at the ask
+BUY_STEPS = 4
+LADDER = (15.0, 8.0, 5.0, 0.0)             # owner, 2026-12-15: profit target by hour since the fill: hour 1 15 %, hour 2 8 %, hour 3 5 %, hour 4 and later any profit (the trader's +15 % lock, VWAP stop, -40 % and the 12:45 flat still apply)
+LADDER_DROP = 0.02                         # 1-minute data only: sell when the bid is this far (2 %) under the highest bid since the target was reached; provisional, to be tuned on the minute log
 SELL_WAIT_S = 120
 SELL_STEP = 0.03
 SELL_WAIT_STOP_S = 30                     # stop-loss exits: get out fast (waits 30 s, i.e. 1-2 polls, then steps down 5 %); profit targets and the close keep the patient 120 s / 3 %
@@ -173,7 +179,7 @@ class Executor:
             if e.code == 422 and "client_order_id" in m:                       # already sent before a restart: pick the existing order up
                 return self.api_call(now, "GET", "/v2/orders:by_client_order_id", params={"client_order_id": cid})
             if e.code == 422 and "price" in m and "increment" in m or e.code == 422 and "tick" in m:
-                px2 = round_px(px, side, 0.05 if tick(px) < 0.05 else 0.10)
+                px2 = round_px(px, "sell", 0.05 if tick(px) < 0.05 else 0.10)   # always rounds DOWN: a buy is never pushed above the mid
                 body.update(limit_price=f"{px2:.2f}", client_order_id=cid + "x")
                 return self.api_call(now, "POST", "/v2/orders", body=body)
             raise
@@ -263,7 +269,7 @@ class Executor:
         return f"scr-{self.day}{self.salt}-{hashlib.sha1(key.encode()).hexdigest()[:12]}-{tag}"
 
     def totals(self):
-        buys = [s for s in self.state.values() if s.get("day") == self.day and s.get("buy_id")]
+        buys = [s for s in self.state.values() if s.get("day") == self.day and s.get("buy_id") and s["status"] != "no_buy"]
         return len(buys), sum(s["buy_px"] * 100 * QTY for s in buys), sum(1 for s in self.state.values() if s["status"] in ("buy_sent", "held", "sell_sent"))
 
     # ---------- the loop body ----------
@@ -338,12 +344,74 @@ class Executor:
                 self.state[key] = dict(base, status="skipped", note=why)
                 self.row(now, rs, occ or p["symbol"], "BUY", round(px, 2), "skipped", why)
             return
-        lim = round_px(px, "buy")
+        bid, ask = p.get("bid"), p.get("ask")
+        if not (isinstance(bid, (int, float)) and isinstance(ask, (int, float)) and 0 < bid <= ask):
+            self.state[key] = dict(base, status="skipped", note="no bid/ask to price the buy at the mid")
+            self.row(now, rs, occ or p["symbol"], "BUY", round(px, 2), "skipped", "no bid/ask to price the buy at the mid")
+            return
+        lim = round_px(min((bid + ask) / 2, px), "sell")                          # starts at the mid price (rounded DOWN to a whole tick)
+        cap = max(lim, min(round_px(px, "buy"), round(ask - tick(ask), 2)))       # most we will pay: the trader's entry price, but always at least one tick under the ask
+        inc = max(tick(lim), round_px((cap - lim) / BUY_STEPS, "buy", tick(lim)))  # step size: reaches the cap in about 4 steps
         aq = self.alp_quote(occ)
         qnote = f" | Alpaca quote bid {aq[0]:.2f} ask {aq[1]:.2f} (ask vs our limit {aq[1] / lim - 1:+.1%})" if aq else " | Alpaca quote n/a"
         o = self.place(now, rs, occ, "buy", lim, self.cid(key, "B"))
-        self.state[key] = dict(base, status="buy_sent", buy_px=lim, buy_id=o["id"], buy_t=now.isoformat())
-        self.row(now, rs, occ, "BUY", lim, "sent", "leader of " + ",".join(x[1] for x in entered) + qnote, o["id"])
+        self.state[key] = dict(base, status="buy_sent", buy_px=lim, buy_cap=cap, buy_inc=inc, buy_id=o["id"], buy_t=now.isoformat(), buy_step_t=now.isoformat(), buy_n=0)
+        self.row(now, rs, occ, "BUY", lim, "sent", "leader of " + ",".join(x[1] for x in entered) + f"; starts at the mid price {lim}, steps up to at most {cap}" + qnote, o["id"])
+
+    def ladder_rows(self, st):
+        """(time PT 'HH:MM', bid, source) rows newer than the last one looked at. Prefers the 1-minute log (minute_<day>.csv, written by the minute logger); else the trader's 5-minute quote log."""
+        last = st.get("lad_pt", "")
+        mf = os.path.join(self.dir, f"minute_{self.day}.csv")
+        if os.path.exists(mf):
+            with open(mf, newline="") as fh:
+                allm = [r for r in csv.DictReader(fh) if r.get("symbol") == st["symbol"] and r.get("opt_bid") not in (None, "")]
+            if allm:
+                return sorted(((r["ts_pt"][-5:], float(r["opt_bid"]), "1m") for r in allm if r["ts_pt"][-5:] > last))
+        f = os.path.join(self.dir, f"quotes_{self.day}.csv")
+        if not os.path.exists(f):
+            return []
+        with open(f, newline="") as fh:
+            return sorted(((r["pt"], float(r["bid"]), "5m") for r in csv.DictReader(fh) if r.get("symbol") == st["symbol"] and r.get("pt", "") > last))
+
+    def ladder(self, now, rs, occ, key, st):
+        """Owner rule (2026-12-15): the profit target falls by the hour. Once the bid reaches the current hour's target we keep holding while it rises and sell when it turns down
+        (5-minute log: the first check lower than the one before; 1-minute log: lower than the minute before AND 2 % or more under the highest bid since the target was reached, so one-tick wiggles do not sell)."""
+        try:
+            if not (st.get("filled_px") and st.get("symbol")):
+                return
+            ft = dt.datetime.fromisoformat(st.get("fill_t") or st["buy_t"]); fm = ft.hour * 60 + ft.minute
+            for pt, bid, src in self.ladder_rows(st):
+                m = int(pt[:2]) * 60 + int(pt[3:5])
+                st["lad_pt"] = pt
+                if m <= fm:
+                    continue
+                g = (bid / st["filled_px"] - 1) * 100
+                T = LADDER[min((m - fm) // 60, 3)]
+                prev = st.get("lad_prev"); st["lad_prev"] = bid
+                if st.get("lad_armed"):
+                    st["lad_peak"] = max(st.get("lad_peak", bid), bid)
+                if g >= 15.0:
+                    return                                                         # the trader's own +15 % lock handles it
+                turned = st.get("lad_armed") and prev is not None and bid < prev and (src == "5m" or bid <= st["lad_peak"] * (1 - LADDER_DROP))
+                if turned:
+                    reason = f"ladder exit: bid turned down to {bid} at {pt} PT after reaching the hour target (peak {st['lad_peak']})"
+                elif T == 0.0 and g > 0:
+                    reason = f"ladder exit: hour 4, sell at any profit ({g:+.1f} %)"
+                else:
+                    if g >= T and (T > 0 or g > 0) and not st.get("lad_armed"):
+                        st["lad_armed"] = True; st["lad_peak"] = bid
+                    continue
+                q = self.held_qty(now, occ)                                        # same check as every sell: Alpaca must really hold it
+                if q < QTY:
+                    self.closed_outside(now, key, st, f"ladder sale cancelled: Alpaca shows {q:g} contracts held (closed by hand?).")
+                    return
+                lim = round_px(bid, "sell")
+                o = self.place(now, rs, occ, "sell", lim, self.cid(key, "S0"))
+                st.update(status="sell_sent", sell_px0=lim, sell_px=lim, sell_id=o["id"], sell_t=now.isoformat(), sell_n=0, urgent=False)
+                self.row(now, rs, occ, "SELL", lim, "sent", reason, o["id"])
+                return
+        except (OSError, ValueError, KeyError):
+            return
 
     def advance(self, now, p, key, st, v):
         rs, occ = st["leader"], st["occ"]
@@ -355,7 +423,7 @@ class Executor:
             o = self.api_call(now, "GET", f"/v2/orders/{st['buy_id']}")
             fq = int(float(o.get("filled_qty") or 0))
             if o["status"] == "filled" or fq >= QTY:
-                st.update(status="held", held_t=now.isoformat(), filled_px=float(o.get("filled_avg_price") or st["buy_px"]))
+                st.update(status="held", held_t=now.isoformat(), fill_t=now.isoformat(), filled_px=float(o.get("filled_avg_price") or st["buy_px"]))
                 self.row(now, rs, occ, "BUY", st["buy_px"], "filled", f"avg {st['filled_px']}", st["buy_id"])
             elif o["status"] in ("canceled", "expired", "rejected", "done_for_day"):
                 st["status"] = "no_buy"; self.row(now, rs, occ, "BUY", st["buy_px"], o["status"], "never held", st["buy_id"])
@@ -363,10 +431,27 @@ class Executor:
                 self.api_call(now, "DELETE", f"/v2/orders/{st['buy_id']}")
                 o = self.api_call(now, "GET", f"/v2/orders/{st['buy_id']}")
                 if int(float(o.get("filled_qty") or 0)) >= QTY:
-                    st.update(status="held", held_t=now.isoformat(), filled_px=float(o.get("filled_avg_price") or st["buy_px"]))
+                    st.update(status="held", held_t=now.isoformat(), fill_t=now.isoformat(), filled_px=float(o.get("filled_avg_price") or st["buy_px"]))
                     self.row(now, rs, occ, "BUY", st["buy_px"], "filled", "filled while cancelling", st["buy_id"])
                 else:
                     st["status"] = "no_buy"; self.row(now, rs, occ, "BUY", st["buy_px"], "cancelled", "not filled in time or trader already sold", st["buy_id"])
+            elif st["buy_px"] < st.get("buy_cap", st["buy_px"]) and (now - dt.datetime.fromisoformat(st.get("buy_step_t", st["buy_t"]))).total_seconds() >= BUY_STEP_S:
+                try:
+                    self.api_call(now, "DELETE", f"/v2/orders/{st['buy_id']}")
+                except ApiError:
+                    pass                                                           # it may have filled a moment ago: the read below tells us
+                o = self.api_call(now, "GET", f"/v2/orders/{st['buy_id']}")
+                if o["status"] == "filled" or int(float(o.get("filled_qty") or 0)) >= QTY:
+                    st.update(status="held", held_t=now.isoformat(), fill_t=now.isoformat(), filled_px=float(o.get("filled_avg_price") or st["buy_px"]))
+                    self.row(now, rs, occ, "BUY", st["buy_px"], "filled", f"avg {st['filled_px']}", st["buy_id"])
+                else:
+                    n = st.get("buy_n", 0) + 1
+                    px = min(st["buy_cap"], round(st["buy_px"] + st.get("buy_inc", tick(st["buy_px"])), 2))
+                    o = self.place(now, rs, occ, "buy", px, self.cid(key, f"B{n}"))
+                    st.update(buy_px=px, buy_id=o["id"], buy_step_t=now.isoformat(), buy_n=n)
+                    self.row(now, rs, occ, "BUY", px, "re-sent higher", f"step {n}", o["id"])
+        if st["status"] == "held" and not sold and not gone:
+            self.ladder(now, rs, occ, key, st)
         if st["status"] == "held" and sold:
             q = self.held_qty(now, occ)                                            # raises ApiError if Alpaca cannot answer: no sell this cycle, retried at the next poll
             if q < QTY:

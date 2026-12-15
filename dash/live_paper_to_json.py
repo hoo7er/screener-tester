@@ -101,7 +101,7 @@ def build(paper_dir, out_dir, today=None):
     for key, st in state.items():
         sym, leader = st.get("occ"), st.get("leader")
         status = st.get("status")
-        label = {"buy_sent": "buying", "held": "open", "sell_sent": "selling", "done": "closed", "no_buy": "not filled", "skipped": "skipped"}.get(status, status)
+        label = {"buy_sent": "buying", "held": "open", "sell_sent": "selling", "done": "closed", "no_buy": "not filled", "skipped": "skipped", "closed_outside": "closed by hand"}.get(status, status)
         bf, sf, ret = st.get("filled_px"), st.get("sell_fill"), st.get("ret_pct")
         if sf is None and status == "done" and bf and ret is not None:
             sf = round(bf * (1 + ret / 100), 2)

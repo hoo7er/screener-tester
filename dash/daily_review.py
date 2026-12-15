@@ -100,7 +100,7 @@ def reviews(paper, paper_dir, trades):
         ent = _t(pr.entry_pt) if pr is not None else pd.NaT
         ext = _t(pr.exit_pt) if (pr is not None and pr.exit_pt == pr.exit_pt) else pd.NaT
         held = round((ext - ent).total_seconds() / 60) if ent == ent and ext == ext else None
-        best = worst = None
+        best = worst = after = after_pt = None
         q = _quotes(paper_dir, day)
         if q is not None and pr is not None and ent == ent:
             g = q[q.sym == str(occ)]
@@ -109,12 +109,17 @@ def reviews(paper, paper_dir, trades):
             g = g[g.pt.map(hh).between(lo, hi)]
             if len(g) and pr.entry_px:
                 best, worst = round((g.bid.max() / pr.entry_px - 1) * 100, 1), round((g.bid.min() / pr.entry_px - 1) * 100, 1)
+            if ext == ext and pr.entry_px:  # what the contract did AFTER we sold (other rule sets keep it quoted); read-only hindsight
+                ga = q[q.sym == str(occ)]
+                ga = ga[ga.pt.map(hh) > ext.hour * 60 + ext.minute]
+                if len(ga):
+                    k = ga.bid.idxmax(); after, after_pt = round((ga.bid.max() / pr.entry_px - 1) * 100, 1), str(ga.loc[k, "pt"])[:5]
         res, pres = t.get("result_pct"), t.get("paper_result_pct")
         reason = str(pr.exit_reason) if pr is not None and pr.exit_reason == pr.exit_reason else ("still open" if t["state"] != "closed" else "")
         bits = []
         if t["state"] == "closed" and res is not None:
             if res <= 0 and held is not None and held <= 10 and "VWAP" in reason:
-                bits.append(f"Stopped out {held} minutes after entry: the stock came back through VWAP almost at once")
+                bits.append(f"Stopped out {held} minutes after entry at the first VWAP check" + (", and the contract never traded above our entry price" if best is not None and best <= 0 else ""))
             elif res <= 0 and best is not None and best <= 0:
                 bits.append("Never traded above the entry price on the 5-minute checks")
             elif res <= 0 and best is not None and best >= 8:
@@ -123,6 +128,10 @@ def reviews(paper, paper_dir, trades):
                 bits.append("Never got near the +15 % lock")
             else:
                 bits.append("Reached the profit target" if "profit" in reason else "Closed with a gain")
+            if after is not None and after >= 15 and res <= 0:
+                bits.append(f"after we sold, the contract's bid rose to {after:+.0f} % of our entry price by {after_pt} PT (hindsight only: this stop cut a trade that later reached the +15 % target)")
+            elif after is not None and after >= 5 and res <= 0:
+                bits.append(f"after we sold, the bid recovered to {after:+.0f} % by {after_pt} PT")
             if pres is not None and res - pres <= -3:
                 bits.append(f"the live fill was {pres - res:.1f} points worse than the paper trader")
             elif pres is not None and res - pres >= 3:
@@ -130,7 +139,7 @@ def reviews(paper, paper_dir, trades):
         else:
             bits.append("Still open: reviewed after the close")
         rows.append(dict(id=len(rows) + 1, day=day, contract=t.get("contract"), rule_set=rs, result_pct=res, result_usd=t.get("result_usd"), exit_reason=reason, held_min=held,
-                         best_pct=best, worst_pct=worst, paper_result_pct=pres, takeaway="; ".join(bits) + "."))
+                         best_pct=best, worst_pct=worst, after_exit_best_pct=after, after_exit_best_pt=after_pt, paper_result_pct=pres, takeaway="; ".join(bits) + "."))
     rows.sort(key=lambda r: (r["day"], r["id"]), reverse=True)
     for i, r in enumerate(rows):
         r["id"] = i + 1
