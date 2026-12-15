@@ -9,3 +9,5 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 07:49:16,P2f,PROVISIONAL,AMZN261224P00255000,BUY,6.35,filled,81f9ee7f-424a-49d6-bb6b-4d7dcfae175c,avg 6.35
 07:51:56,P2f,PROVISIONAL,CRWV261224C00041000,BUY,3.35,sent,5b1cfdbd-8f9e-4d55-a831-508bc90631b9,"leader of P2f,P0f"
 07:52:17,P2f,PROVISIONAL,CRWV261224C00041000,BUY,3.35,filled,5b1cfdbd-8f9e-4d55-a831-508bc90631b9,avg 3.35
+08:06:58,P2f,PROVISIONAL,SPCX261224P00148000,BUY,4.96,skipped,,spread 7.18 % is over the 5 % limit
+08:06:58,P2f,PROVISIONAL,ANET261224C00192500,BUY,8.55,skipped,,spread 7.14 % is over the 5 % limit
