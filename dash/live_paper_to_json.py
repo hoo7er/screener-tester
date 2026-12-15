@@ -167,6 +167,16 @@ def build(paper_dir, out_dir, today=None):
                 alerts=" | ".join(alerts[-3:]), alert_count=len(alerts),
                 matched_n=len(both), matched_live_avg=num(sum(t["result_pct"] for t in both) / len(both)) if both else None,
                 matched_paper_avg=num(sum(t["paper_result_pct"] for t in both) / len(both)) if both else None)
+    review_rows = []
+    try:
+        import daily_review as DR
+        loss, review_rows, hypo = DR.build(paper, paper_dir, trades, out_dir, os.path.dirname(os.path.abspath(__file__)))
+        head["post_mortem"] = DR.post_mortem(review_rows, loss, today)
+    except Exception as e:
+        loss, hypo = [], []
+        for nm in ("lp_loss", "lp_review", "lp_hypo"):
+            json.dump([], open(os.path.join(out_dir, nm + ".json"), "w"))
+        head["post_mortem"] = "Daily review could not be built: " + type(e).__name__ + " " + str(e)[:120]
     for name, rows in (("lp_status", [head]), ("lp_strategies", strategies), ("lp_trades", trades), ("lp_orders", orders), ("lp_days", days), ("lp_card", card)):
         json.dump(rows, open(os.path.join(out_dir, name + ".json"), "w"), indent=1)
     return head, strategies, trades, orders

@@ -1,0 +1,10 @@
+[
+ {"id": "H1", "noticed": "2026-12-15", "loss_seen": "25 of 96 trades (P0f, 6 days) hit the VWAP stop within 10 minutes of entry and averaged -6 %.",
+  "idea": "Wait one more 5-minute bar after the signal and enter only if the stock is still on the right side of VWAP.", "test": "paper-trader twin of P0f/P2f: confirmation bar before entry (not built yet)", "status": "proposed", "result": "not started"},
+ {"id": "H2", "noticed": "2026-12-15", "loss_seen": "Calls averaged -5.1 % and puts +5.6 % on P0f over 6 days, which looks like one market mood, not a rule.",
+  "idea": "Trade a pick only when its side agrees with the market (SPY and QQQ pre-market move).", "test": "paper-trader twins using the 6:20 AM snapshot (not built yet)", "status": "proposed", "result": "not started"},
+ {"id": "H3", "noticed": "2026-12-15", "loss_seen": "Contracts expiring in 9 days or more averaged -2.8 %; up to 5 days averaged +4.9 % (few days of data, expiry depends on the weekday).",
+  "idea": "Prefer expiries 3 to 7 days out, as in your own rules, instead of the Friday 8 to 10 days away.", "test": "paper-trader twin with 3 to 7 day expiries (not built yet)", "status": "proposed", "result": "not started"},
+ {"id": "H4", "noticed": "2026-12-15", "loss_seen": "The universe is the 49 research stocks, which were picked on the same history.",
+  "idea": "Run the same setup over the S&P 500 and compare.", "test": "ST1 and ST2 trial slots (running from the next choice); plain screener twin not built yet", "status": "running (ST1, ST2)", "result": "first entries Dec 15"}
+]
