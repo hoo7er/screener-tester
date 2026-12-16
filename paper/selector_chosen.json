@@ -3,75 +3,89 @@
  "as_of": "2026-12-16",
  "valid_for": "2026-12-17",
  "chosen": [
-  "P2f",
-  "P0f",
-  "P3f",
   "ST1",
-  "ST2"
+  "ST2",
+  "ST_t0945",
+  "ST_t1030",
+  "ST_t1130",
+  "ST_dfb",
+  "ST_dch",
+  "ST_dcb",
+  "ST_mom1",
+  "ST_mom2",
+  "ST_s70",
+  "ST_s85",
+  "ST_s92",
+  "ST_su70",
+  "ST_hiatr"
  ],
  "trial": [
   "ST1",
-  "ST2"
+  "ST2",
+  "ST_t0945",
+  "ST_t1030",
+  "ST_t1130",
+  "ST_dfb",
+  "ST_dch",
+  "ST_dcb",
+  "ST_mom1",
+  "ST_mom2",
+  "ST_s70",
+  "ST_s85",
+  "ST_s92",
+  "ST_su70",
+  "ST_hiatr"
  ],
  "proven": [],
- "provisional": [
-  "P2f",
-  "P0f",
-  "P3f"
- ],
+ "provisional": [],
  "members": {
-  "P2f": [
-   "P2f"
-  ],
-  "P0f": [
-   "P0f",
-   "P1f",
-   "P7f"
-  ],
-  "P3f": [
-   "P3f"
-  ],
   "ST1": [
    "ST1"
   ],
   "ST2": [
    "ST2"
+  ],
+  "ST_t0945": [
+   "ST_t0945"
+  ],
+  "ST_t1030": [
+   "ST_t1030"
+  ],
+  "ST_t1130": [
+   "ST_t1130"
+  ],
+  "ST_dfb": [
+   "ST_dfb"
+  ],
+  "ST_dch": [
+   "ST_dch"
+  ],
+  "ST_dcb": [
+   "ST_dcb"
+  ],
+  "ST_mom1": [
+   "ST_mom1"
+  ],
+  "ST_mom2": [
+   "ST_mom2"
+  ],
+  "ST_s70": [
+   "ST_s70"
+  ],
+  "ST_s85": [
+   "ST_s85"
+  ],
+  "ST_s92": [
+   "ST_s92"
+  ],
+  "ST_su70": [
+   "ST_su70"
+  ],
+  "ST_hiatr": [
+   "ST_hiatr"
   ]
  },
  "detail": {
-  "P2f": {
-   "tier": "PROVISIONAL",
-   "days": 8,
-   "trades": 121,
-   "avg_day_ret": -1.966,
-   "score": -4.81,
-   "profitable": false,
-   "why": "early evidence only: 8 days, 121 trades; NOT profitable yet, best of a losing field",
-   "twins": []
-  },
-  "P0f": {
-   "tier": "PROVISIONAL",
-   "days": 8,
-   "trades": 121,
-   "avg_day_ret": -2.052,
-   "score": -4.863,
-   "profitable": false,
-   "why": "early evidence only: 8 days, 121 trades; NOT profitable yet, best of a losing field",
-   "twins": [
-    "P1f",
-    "P7f"
-   ]
-  },
-  "P3f": {
-   "tier": "PROVISIONAL",
-   "days": 8,
-   "trades": 106,
-   "avg_day_ret": -3.036,
-   "score": -5.468,
-   "profitable": false,
-   "why": "early evidence only: 8 days, 106 trades; NOT profitable yet, best of a losing field",
-   "twins": []
-  },
   "ST1": {
    "tier": "TRIAL",
    "days": 3,
@@ -91,16 +105,146 @@
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
+  },
+  "ST_t0945": {
+   "tier": "TRIAL",
+   "days": 0,
+   "trades": 0,
+   "avg_day_ret": 0.0,
+   "score": 0.0,
+   "profitable": false,
+   "why": "trial slot: Forward Ledger strategy, track record too short to rank",
+   "twins": []
+  },
+  "ST_t1030": {
+   "tier": "TRIAL",
+   "days": 0,
+   "trades": 0,
+   "avg_day_ret": 0.0,
+   "score": 0.0,
+   "profitable": false,
+   "why": "trial slot: Forward Ledger strategy, track record too short to rank",
+   "twins": []
+  },
+  "ST_t1130": {
+   "tier": "TRIAL",
+   "days": 0,
+   "trades": 0,
+   "avg_day_ret": 0.0,
+   "score": 0.0,
+   "profitable": false,
+   "why": "trial slot: Forward Ledger strategy, track record too short to rank",
+   "twins": []
+  },
+  "ST_dfb": {
+   "tier": "TRIAL",
+   "days": 0,
+   "trades": 0,
+   "avg_day_ret": 0.0,
+   "score": 0.0,
+   "profitable": false,
+   "why": "trial slot: Forward Ledger strategy, track record too short to rank",
+   "twins": []
+  },
+  "ST_dch": {
+   "tier": "TRIAL",
+   "days": 0,
+   "trades": 0,
+   "avg_day_ret": 0.0,
+   "score": 0.0,
+   "profitable": false,
+   "why": "trial slot: Forward Ledger strategy, track record too short to rank",
+   "twins": []
+  },
+  "ST_dcb": {
+   "tier": "TRIAL",
+   "days": 0,
+   "trades": 0,
+   "avg_day_ret": 0.0,
+   "score": 0.0,
+   "profitable": false,
+   "why": "trial slot: Forward Ledger strategy, track record too short to rank",
+   "twins": []
+  },
+  "ST_mom1": {
+   "tier": "TRIAL",
+   "days": 0,
+   "trades": 0,
+   "avg_day_ret": 0.0,
+   "score": 0.0,
+   "profitable": false,
+   "why": "trial slot: Forward Ledger strategy, track record too short to rank",
+   "twins": []
+  },
+  "ST_mom2": {
+   "tier": "TRIAL",
+   "days": 0,
+   "trades": 0,
+   "avg_day_ret": 0.0,
+   "score": 0.0,
+   "profitable": false,
+   "why": "trial slot: Forward Ledger strategy, track record too short to rank",
+   "twins": []
+  },
+  "ST_s70": {
+   "tier": "TRIAL",
+   "days": 0,
+   "trades": 0,
+   "avg_day_ret": 0.0,
+   "score": 0.0,
+   "profitable": false,
+   "why": "trial slot: Forward Ledger strategy, track record too short to rank",
+   "twins": []
+  },
+  "ST_s85": {
+   "tier": "TRIAL",
+   "days": 0,
+   "trades": 0,
+   "avg_day_ret": 0.0,
+   "score": 0.0,
+   "profitable": false,
+   "why": "trial slot: Forward Ledger strategy, track record too short to rank",
+   "twins": []
+  },
+  "ST_s92": {
+   "tier": "TRIAL",
+   "days": 0,
+   "trades": 0,
+   "avg_day_ret": 0.0,
+   "score": 0.0,
+   "profitable": false,
+   "why": "trial slot: Forward Ledger strategy, track record too short to rank",
+   "twins": []
+  },
+  "ST_su70": {
+   "tier": "TRIAL",
+   "days": 0,
+   "trades": 0,
+   "avg_day_ret": 0.0,
+   "score": 0.0,
+   "profitable": false,
+   "why": "trial slot: Forward Ledger strategy, track record too short to rank",
+   "twins": []
+  },
+  "ST_hiatr": {
+   "tier": "TRIAL",
+   "days": 0,
+   "trades": 0,
+   "avg_day_ret": 0.0,
+   "score": 0.0,
+   "profitable": false,
+   "why": "trial slot: Forward Ledger strategy, track record too short to rank",
+   "twins": []
   }
  },
  "days_of_data": 11,
  "strategies_scored": 72,
  "self_grade": {
-  "graded_days": 3,
-  "mean_diff": 6.495,
-  "t": 1.16,
-  "verdict": "too early: 3 graded days of 20 needed (running average: chosen +6.49%/day vs the average rule set)"
+  "graded_days": 0,
+  "mean_diff": null,
+  "t": null,
+  "verdict": "too early: the selector has not been graded on any day yet"
  },
- "note": "PROVISIONAL picks are early evidence only: do not treat them as proven. None of the chosen rule sets is profitable yet: they are the best of a losing field. TRIAL slots (ST1, ST2): Forward Ledger strategies traded on Alpaca paper while their track record builds; they are not ranked evidence.",
+ "note": "No rule set has enough evidence yet (needs 5 days and 20 trades); nothing is chosen. TRIAL slots (ST1, ST2, ST_t0945, ST_t1030, ST_t1130, ST_dfb, ST_dch, ST_dcb, ST_mom1, ST_mom2, ST_s70, ST_s85, ST_s92, ST_su70, ST_hiatr): Forward Ledger strategies traded on Alpaca paper while their track record builds; they are not ranked evidence.",
  "retired": {}
 }
