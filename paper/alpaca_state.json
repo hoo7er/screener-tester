@@ -325,7 +325,7 @@
   "occ": "PLTR261224C00182500",
   "buy_px": 6.5,
   "t0": "2026-12-16T07:11:49.126714-08:00",
-  "status": "held",
+  "status": "done",
   "buy_cap": 6.6,
   "buy_inc": 0.05,
   "buy_id": "b8826e73-d1ec-4576-8be3-0aaaf489abde",
@@ -335,8 +335,16 @@
   "held_t": "2026-12-16T07:12:50.831464-08:00",
   "fill_t": "2026-12-16T07:12:50.831464-08:00",
   "filled_px": 6.5,
-  "lad_pt": "07:29",
-  "lad_prev": 5.4
+  "lad_pt": "07:35",
+  "lad_prev": 5.25,
+  "sell_px0": 5.15,
+  "sell_px": 5.15,
+  "sell_id": "b9538b84-6a72-47ac-b18c-934c87d8c090",
+  "sell_t": "2026-12-16T07:35:40.300081-08:00",
+  "sell_n": 0,
+  "urgent": true,
+  "sell_fill": 5.25,
+  "ret_pct": -19.23
  },
  "2026-12-16|PLTR  261224C00190000": {
   "day": "2026-12-16",
@@ -372,5 +380,15 @@
   "t0": "2026-12-16T07:13:10.949566-08:00",
   "status": "skipped",
   "note": "overnight rule set: not mirrored on Alpaca yet"
+ },
+ "2026-12-16|SPCX  261224P00149000": {
+  "day": "2026-12-16",
+  "leader": "P2f",
+  "symbol": "SPCX  261224P00149000",
+  "occ": "SPCX261224P00149000",
+  "buy_px": 4.3375,
+  "t0": "2026-12-16T07:31:59.371340-08:00",
+  "status": "skipped",
+  "note": "spread 5.85 % is over the 5 % limit"
  }
 }

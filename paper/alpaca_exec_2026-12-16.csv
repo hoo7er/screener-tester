@@ -17,3 +17,6 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 07:13:10,P2f,PROVISIONAL,COIN261224P00088000,BUY,4.2,re-sent higher,ef31fb96-966b-4c5e-bd3e-d7f663d62361,step 1
 07:13:10,P5c1,PROVISIONAL,HOOD261224C00064000,BUY,3.06,skipped,,overnight rule set: not mirrored on Alpaca yet
 07:15:53,P2f,PROVISIONAL,COIN261224P00088000,BUY,4.2,cancelled,ef31fb96-966b-4c5e-bd3e-d7f663d62361,not filled in time or trader already sold
+07:31:59,P2f,PROVISIONAL,SPCX261224P00149000,BUY,4.34,skipped,,spread 5.85 % is over the 5 % limit
+07:35:40,P2f,PROVISIONAL,PLTR261224C00182500,SELL,5.15,sent,b9538b84-6a72-47ac-b18c-934c87d8c090,VWAP stop | Alpaca quote bid 5.15 ask 5.40 (stop: priced at Alpaca's bid)
+07:36:00,P2f,PROVISIONAL,PLTR261224C00182500,SELL,5.15,filled,b9538b84-6a72-47ac-b18c-934c87d8c090,"avg 5.25, result -19.23%"
