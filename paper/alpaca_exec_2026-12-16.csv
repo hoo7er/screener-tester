@@ -33,3 +33,4 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 09:31:08,ST1,TRIAL,INTC261224P00052000,BUY,2.38,re-sent higher,2fc5eb16-1216-489c-8e30-13a47738bec6,step 3
 09:35:53,ST1,TRIAL,F261224C00011500,BUY,0.21,cancelled,e033ab33-0973-4bad-b966-8d354f8f0b8c,not filled in time or trader already sold
 09:37:14,ST1,TRIAL,INTC261224P00052000,BUY,2.38,cancelled,2fc5eb16-1216-489c-8e30-13a47738bec6,not filled in time or trader already sold
+09:41:56,ST1,TRIAL,FCX261224C00048000,BUY,1.59,skipped,,spread 7.69 % is over the 5 % limit

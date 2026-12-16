@@ -480,5 +480,15 @@
   "t0": "2026-12-16T09:27:01.217845-08:00",
   "status": "skipped",
   "note": "spread 5.76 % is over the 5 % limit"
+ },
+ "2026-12-16|FCX   261224C00048000": {
+  "day": "2026-12-16",
+  "leader": "ST1",
+  "symbol": "FCX   261224C00048000",
+  "occ": "FCX261224C00048000",
+  "buy_px": 1.59,
+  "t0": "2026-12-16T09:41:56.561045-08:00",
+  "status": "skipped",
+  "note": "spread 7.69 % is over the 5 % limit"
  }
 }
