@@ -231,5 +231,25 @@
   "sell_n": 1,
   "sell_fill": 2.11,
   "ret_pct": -8.66
+ },
+ "2026-12-16|MRVL  261224C00155000": {
+  "day": "2026-12-16",
+  "leader": "P2f",
+  "symbol": "MRVL  261224C00155000",
+  "occ": "MRVL261224C00155000",
+  "buy_px": 8.275,
+  "t0": "2026-12-16T06:47:16.513988-08:00",
+  "status": "skipped",
+  "note": "spread 6.13 % is over the 5 % limit"
+ },
+ "2026-12-16|PLTR  261224P00180000": {
+  "day": "2026-12-16",
+  "leader": "P5c1",
+  "symbol": "PLTR  261224P00180000",
+  "occ": "PLTR261224P00180000",
+  "buy_px": 7.2,
+  "t0": "2026-12-16T06:48:36.830171-08:00",
+  "status": "skipped",
+  "note": "overnight rule set: not mirrored on Alpaca yet"
  }
 }

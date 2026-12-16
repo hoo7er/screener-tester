@@ -1,0 +1,3 @@
+time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
+06:47:16,P2f,PROVISIONAL,MRVL261224C00155000,BUY,8.28,skipped,,spread 6.13 % is over the 5 % limit
+06:48:36,P5c1,PROVISIONAL,PLTR261224P00180000,BUY,7.2,skipped,,overnight rule set: not mirrored on Alpaca yet
