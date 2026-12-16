@@ -1,3 +1,7 @@
 time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 06:47:16,P2f,PROVISIONAL,MRVL261224C00155000,BUY,8.28,skipped,,spread 6.13 % is over the 5 % limit
 06:48:36,P5c1,PROVISIONAL,PLTR261224P00180000,BUY,7.2,skipped,,overnight rule set: not mirrored on Alpaca yet
+06:56:59,P2f,PROVISIONAL,NVDA261224C00122000,BUY,4.85,sent,c6fb6e2f-32ff-4270-9853-c3a0c039f34e,"leader of P2f; starts at the mid price 4.85, steps up to at most 4.85 | Alpaca quote bid 4.60 ask 4.75 (ask vs our limit -2.1%)"
+06:56:59,P2f,PROVISIONAL,NVDA261224C00129000,BUY,2.07,sent,ae27c6d2-be14-4997-ba01-78827aafa24e,"leader of P2f; starts at the mid price 2.07, steps up to at most 2.09 | Alpaca quote bid 1.95 ask 1.99 (ask vs our limit -3.9%)"
+06:57:20,P2f,PROVISIONAL,NVDA261224C00122000,BUY,4.85,filled,c6fb6e2f-32ff-4270-9853-c3a0c039f34e,avg 4.8
+06:57:20,P2f,PROVISIONAL,NVDA261224C00129000,BUY,2.07,filled,ae27c6d2-be14-4997-ba01-78827aafa24e,avg 2.04
