@@ -1,11 +1,11 @@
 {
  "version": "selector v1 (2026-12-14)",
- "as_of": "2026-12-15",
- "valid_for": "2026-12-16",
+ "as_of": "2026-12-16",
+ "valid_for": "2026-12-17",
  "chosen": [
-  "P4f",
-  "P5c1",
   "P2f",
+  "P0f",
+  "P3f",
   "ST1",
   "ST2"
  ],
@@ -15,19 +15,21 @@
  ],
  "proven": [],
  "provisional": [
-  "P4f",
-  "P5c1",
-  "P2f"
+  "P2f",
+  "P0f",
+  "P3f"
  ],
  "members": {
-  "P4f": [
-   "P4f"
-  ],
-  "P5c1": [
-   "P5c1"
-  ],
   "P2f": [
    "P2f"
+  ],
+  "P0f": [
+   "P0f",
+   "P1f",
+   "P7f"
+  ],
+  "P3f": [
+   "P3f"
   ],
   "ST1": [
    "ST1"
@@ -37,64 +39,67 @@
   ]
  },
  "detail": {
-  "P4f": {
-   "tier": "PROVISIONAL",
-   "days": 7,
-   "trades": 111,
-   "avg_day_ret": -0.221,
-   "score": -3.413,
-   "profitable": false,
-   "why": "early evidence only: 7 days, 111 trades; NOT profitable yet, best of a losing field",
-   "twins": []
-  },
-  "P5c1": {
-   "tier": "PROVISIONAL",
-   "days": 6,
-   "trades": 23,
-   "avg_day_ret": -0.568,
-   "score": -3.893,
-   "profitable": false,
-   "why": "early evidence only: 6 days, 23 trades; NOT profitable yet, best of a losing field",
-   "twins": []
-  },
   "P2f": {
    "tier": "PROVISIONAL",
-   "days": 7,
-   "trades": 110,
-   "avg_day_ret": -1.045,
-   "score": -3.894,
+   "days": 8,
+   "trades": 121,
+   "avg_day_ret": -1.966,
+   "score": -4.81,
    "profitable": false,
-   "why": "early evidence only: 7 days, 110 trades; NOT profitable yet, best of a losing field",
+   "why": "early evidence only: 8 days, 121 trades; NOT profitable yet, best of a losing field",
+   "twins": []
+  },
+  "P0f": {
+   "tier": "PROVISIONAL",
+   "days": 8,
+   "trades": 121,
+   "avg_day_ret": -2.052,
+   "score": -4.863,
+   "profitable": false,
+   "why": "early evidence only: 8 days, 121 trades; NOT profitable yet, best of a losing field",
+   "twins": [
+    "P1f",
+    "P7f"
+   ]
+  },
+  "P3f": {
+   "tier": "PROVISIONAL",
+   "days": 8,
+   "trades": 106,
+   "avg_day_ret": -3.036,
+   "score": -5.468,
+   "profitable": false,
+   "why": "early evidence only: 8 days, 106 trades; NOT profitable yet, best of a losing field",
    "twins": []
   },
   "ST1": {
    "tier": "TRIAL",
-   "days": 2,
-   "trades": 7,
-   "avg_day_ret": -5.518,
-   "score": -7.208,
+   "days": 3,
+   "trades": 13,
+   "avg_day_ret": -5.484,
+   "score": -7.907,
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
   },
   "ST2": {
    "tier": "TRIAL",
-   "days": 2,
-   "trades": 4,
-   "avg_day_ret": -7.855,
-   "score": -7.875,
+   "days": 3,
+   "trades": 7,
+   "avg_day_ret": -5.881,
+   "score": -8.055,
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
   }
  },
- "days_of_data": 10,
- "strategies_scored": 67,
+ "days_of_data": 11,
+ "strategies_scored": 72,
  "self_grade": {
-  "graded_days": 2,
-  "mean_diff": 8.316,
-  "t": 0.75,
-  "verdict": "too early: 2 graded days of 20 needed (running average: chosen +8.32%/day vs the average rule set)"
+  "graded_days": 3,
+  "mean_diff": 6.495,
+  "t": 1.16,
+  "verdict": "too early: 3 graded days of 20 needed (running average: chosen +6.49%/day vs the average rule set)"
  },
  "note": "PROVISIONAL picks are early evidence only: do not treat them as proven. None of the chosen rule sets is profitable yet: they are the best of a losing field. TRIAL slots (ST1, ST2): Forward Ledger strategies traded on Alpaca paper while their track record builds; they are not ranked evidence.",
  "retired": {}
