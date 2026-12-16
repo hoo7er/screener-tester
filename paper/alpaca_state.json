@@ -400,5 +400,15 @@
   "t0": "2026-12-16T08:08:11.040488-08:00",
   "status": "skipped",
   "note": "overnight rule set: not mirrored on Alpaca yet"
+ },
+ "2026-12-16|NBIS  261224P00086000": {
+  "day": "2026-12-16",
+  "leader": "P2f",
+  "symbol": "NBIS  261224P00086000",
+  "occ": "NBIS261224P00086000",
+  "buy_px": 6.6875,
+  "t0": "2026-12-16T08:11:51.922192-08:00",
+  "status": "skipped",
+  "note": "spread 6.84 % is over the 5 % limit"
  }
 }
