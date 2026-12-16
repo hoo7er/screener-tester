@@ -455,6 +455,25 @@ RAND = [k for k, v in VARIANTS.items() if v.get('rand')][0]
 VARIANTS['ST1 = S&P 500 scan, tester mom_run_3plus (screener setup + 3 or more momentum bars in the trade direction)  | exits as P0'] = dict(stop='vwap', hold=True, sameday=True, gapskip=False, cat=40, st=True, strat='mom_run_3plus')
 VARIANTS['ST2 = S&P 500 scan, tester dot_fire_after_hot (screener setup + squeeze fired after orange/red compression)  | exits as P0'] = dict(stop='vwap', hold=True, sameday=True, gapskip=False, cat=40, st=True, strat='dot_fire_after_hot')
 VARIANTS['STC = RANDOM CONTROL for ST1 / ST2: 5 random S&P 500 stocks at 07:00 PT, side = 1-hour ribbon, same contracts, filters and exits as P0'] = dict(stop='vwap', hold=True, sameday=True, gapskip=False, cat=40, st=True, strat='control_random', rand=True)
+# ST_* (added 2026-12-16, user: 'revamp the forward ledger to fully support live paper'): the Forward Ledger's other ENTRY types, scanned on the S&P 500 exactly like ST1 / ST2 and traded on paper with the real option
+# quote at the signal and P0's exits, so the Paper optimizer can learn which entry types make money in OPTIONS. (The ledger's seven 'exit_*' testers share one entry, score_setup_70, so they are one set; the screener top-5 and the
+# controls are not repeated.) Smaller caps than ST1 / ST2 (3 per day, 4 tries per round) and they come after ST1 / ST2 in the loop, so a slow round never delays those two. Paper only until the selector picks one.
+_ST_NEW = {  # token: (tester name, plain words, bar-close window in minutes ET or None)
+    'ST_t0945': ('time_0945-1030', 'setups scored 70+ whose 15-min bar closes 7:00-7:30 AM PT', (600, 630)),
+    'ST_t1030': ('time_1030-1130', 'setups scored 70+ whose bar closes 7:30-8:30 AM PT', (630, 690)),
+    'ST_t1130': ('time_1130-1300', 'setups scored 70+ whose bar closes 8:30-10:00 AM PT', (690, 780)),
+    'ST_dfb': ('dot_fire_after_black', 'screener setup plus a squeeze that fired after only black compression', None),
+    'ST_dch': ('dot_compressing_hot', 'screener setup plus a squeeze still compressing orange/red', None),
+    'ST_dcb': ('dot_compressing_black', 'screener setup plus a squeeze compressing black', None),
+    'ST_mom1': ('mom_run_1', 'screener setup plus exactly 1 momentum bar in the trade direction', None),
+    'ST_mom2': ('mom_run_2', 'screener setup plus exactly 2 momentum bars in the trade direction', None),
+    'ST_s70': ('score_70', 'opportunity score 70 or more', None),
+    'ST_s85': ('score_85', 'opportunity score 85 or more', None),
+    'ST_s92': ('score_92', 'opportunity score 92 or more', None),
+    'ST_su70': ('score_setup_70', 'a full screener setup with score 70 or more', None),
+    'ST_hiatr': ('hot_fire_hiatr', 'squeeze fired after orange/red compression in a high-volatility stock (top third by ATR)', None)}
+for _tok, (_strat, _txt, _w) in _ST_NEW.items():
+    VARIANTS[f"{_tok} = S&P 500 scan, tester {_strat} ({_txt})  | exits as P0"] = dict(stop='vwap', hold=True, sameday=True, gapskip=False, cat=40, st=True, strat=_strat, max_day=3, tries=4)
 WIN_END = dt.time(10, 0)
 def entry_vars(vns, mid, bid, ask):
     """Per-rule-set entry state for a new contract (P8 / P9 / P10 / m twins: pending buy limit; others: open at mid + 1/4)."""
@@ -813,6 +832,17 @@ SP500 = ['MMM', 'AOS', 'ABT', 'ABBV', 'ACN', 'ADBE', 'AMD', 'AES', 'AFL', 'A', '
 ST_MASKS = {'mom_run_3plus': lambda d: _st_base0(d) & (d.fresh == 1) & (d.run_dir >= 3),
             'dot_fire_after_hot': lambda d: _st_base0(d) & (d.fired <= FIRE_WINDOW) & (d.tight >= MIN_TIGHT_BARS)}
 def _st_base0(df): return (df.agree5 >= 4) & (((df['dir'] == 1) & (df.rib_1h == 'lime')) | ((df['dir'] == -1) & (df.rib_1h == 'red')))
+def _st_hot(d): return (d.fired <= FIRE_WINDOW) & (d.tight >= MIN_TIGHT_BARS)
+def _st_black(d): return (d.fired <= FIRE_WINDOW) & (d.tight == 0) & (d.pre_black >= MIN_TIGHT_BARS)
+def _st_ok(d): return d.setup & (d.opp >= 70)
+ST_MASKS.update({'time_0945-1030': _st_ok, 'time_1030-1130': _st_ok, 'time_1130-1300': _st_ok, 'score_setup_70': _st_ok,
+                 'dot_fire_after_black': lambda d: _st_base0(d) & _st_black(d), 'dot_compressing_hot': lambda d: _st_base0(d) & d.sq.isin(['orange', 'red']),
+                 'dot_compressing_black': lambda d: _st_base0(d) & (d.sq == 'black'),
+                 'mom_run_1': lambda d: _st_base0(d) & (d.fresh == 1) & (d.run_dir == 1), 'mom_run_2': lambda d: _st_base0(d) & (d.fresh == 1) & (d.run_dir == 2),
+                 'score_70': lambda d: d.opp >= 70, 'score_85': lambda d: d.opp >= 85, 'score_92': lambda d: d.opp >= 92,
+                 'hot_fire_hiatr': lambda d: _st_hot(d) & pd.Series((d.atr.rank(pct=True) >= 2 / 3).values, index=d.index)})
+ST_WINDOWS = {v[0]: v[2] for v in _ST_NEW.values() if v[2]}          # tester name -> (lo, hi) bar-close minutes ET
+ST_CACHE = {}                                                        # (ticker, side, bar) -> (spot, contracts): several rule sets often signal the same stock in one round
 def st_score_panel(df, atr_rank):
     """Copy of tester.core.score_panel (checklist + opp score)."""
     fw, mt = FIRE_WINDOW, MIN_TIGHT_BARS
@@ -853,6 +883,7 @@ def st_row(tk, d5, B):
 ST_HIST = {}; ST_STATS = dict(calls=0, bad=0); ST_DAY = {}
 ST_SIGS = f'{OUT}/st_picks_{today}.csv'; ST_STAT = f'{OUT}/st_status_{today}.csv'
 ST_COLS = ['pt', 'bar', 'stocks', 'rows', 'nobar', 'failed', 'seconds', 'calls', 'bad', 'lag_min', 'skipped', 'error', 'ST1_signals', 'ST1_entered_today', 'ST1', 'ST2_signals', 'ST2_entered_today', 'ST2', 'STC_signals', 'STC_entered_today', 'STC']
+ST_COLS += [c for _t in _ST_NEW for c in (_t, _t + '_signals', _t + '_entered_today')]          # status columns for the 13 added sets
 def st_log(**kw):
     kw = dict(pt=dt.datetime.now(PT).strftime('%H:%M:%S'), **kw); print('ST', {k: v for k, v in kw.items()}, flush=True)
     pd.DataFrame([kw]).reindex(columns=ST_COLS).to_csv(ST_STAT, mode='a', header=not os.path.exists(ST_STAT), index=False)
@@ -878,9 +909,12 @@ def st_atr10(d5):
     return float(tr.iloc[:-1].tail(10).mean()) if len(tr) > 11 else np.nan
 def st_try(vn, r, side, B, lag):
     """One signal -> look at its option contracts, log every one, enter those that pass the P0 filters. True if at least one contract was entered."""
-    tk = r.ticker; cfg = VARIANTS[vn]; q = (q_quotes([tk]).get(tk) or {}).get('quote', {}); spot = float(q.get('lastPrice') or q.get('mark') or r.close)
+    tk = r.ticker; cfg = VARIANTS[vn]; _ck = (tk, side, B.value)
+    if _ck not in ST_CACHE:
+        q = (q_quotes([tk]).get(tk) or {}).get('quote', {}); _spot = float(q.get('lastPrice') or q.get('mark') or r.close); ST_CACHE[_ck] = (_spot, list(pick_contracts(tk, side, _spot, today)))
+    spot, _cons = ST_CACHE[_ck]
     d5 = ST_HIST[tk]; hv = st_hv20(d5); a10 = st_atr10(d5); rows = []; got = False; sid = vn.split(' ')[0]
-    for kind, o in pick_contracts(tk, side, spot, today):
+    for kind, o in _cons:
         bid, ask = o.bid or 0, o.ask or 0; mid = (bid + ask) / 2 if ask else np.nan
         spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
         ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
@@ -925,13 +959,13 @@ def st_round(B, B_pt):
             ST_DAY['ctrl_done'] = True; ids = sorted(panel[win].ticker); order = np.random.default_rng(zlib.crc32(f'{today}'.encode())).permutation(len(ids))
             cand = panel[win].set_index('ticker').loc[[ids[i] for i in order]].reset_index()
         else:
-            cand = panel[win & ST_MASKS[cfg['strat']](panel)].sort_values(['opp', 'ticker'], ascending=[False, True])
+            cand = panel[win & panel.mins.between(*ST_WINDOWS.get(cfg['strat'], (0, 10 ** 6))) & ST_MASKS[cfg['strat']](panel)].sort_values(['opp', 'ticker'], ascending=[False, True])
         out[sid + '_signals'] = len(cand)
         if NO_ENTRY_TODAY: out[sid] = 'Friday: signals logged, no entries (weekend theta)'; continue
         if lag > ST_MAX_LAG: out[sid] = f'too late ({lag:.0f} min after the bar): signals logged, no entries'; print('ST', sid, 'signals', list(cand.ticker)[:10], '-> too late', flush=True); continue
         n = 0
         for r in cand.itertuples():
-            if len(held) >= ST_MAX_PER_DAY or n >= ST_TRY_PER_ROUND: break
+            if len(held) >= cfg.get('max_day', ST_MAX_PER_DAY) or n >= cfg.get('tries', ST_TRY_PER_ROUND): break
             if r.ticker in held or tries.get(r.ticker, 0) >= 3: continue
             tries[r.ticker] = tries.get(r.ticker, 0) + 1; n += 1
             if st_try(vn, r, ('CALL' if r.rib_1h == 'lime' else 'PUT') if cfg.get('rand') else ('CALL' if r.dir == 1 else 'PUT'), B, lag): held.add(r.ticker)
