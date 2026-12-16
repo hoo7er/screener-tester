@@ -382,6 +382,31 @@ def v2_picks_fast(today, t_end):
         if len(keep) == 5: break
     return S.loc[keep]
 
+# FOUNDATION ENTRY RULE (owner, 2026-12-16): do not enter unless the stock's last closed 5-min bar is at least VWAP_MIN_PCT on the RIGHT side of session VWAP for the trade
+# (call: close above VWAP, put: close below). VWAP_MIN_PCT = 1.6 (owner, 2026-12-16; chosen between 1.5 and 1.75 on the Dec 7-16 data, re-check after a week of vwap_gate logs). It is the same test the VWAP stop uses, so an entry that
+# the stop would sell on the first check can no longer happen. Applies to every rule set except the random controls (RC, STC), which stay unchanged as the baseline.
+# Missing data = no entry (logged). Every decision is logged to vwap_gate_<day>.csv (the evidence for tuning the number).
+VWAP_MIN_PCT = 1.6
+VWAP_WHY = f'stock not at least {VWAP_MIN_PCT} % on the right side of VWAP'
+_VG = {}
+def vwap_gate(tk, side):
+    now = dt.datetime.now(PT); k = (tk, side, now.hour, now.minute // 5)
+    if k in _VG: return _VG[k][0]
+    ok, dist, why = False, None, 'no data'
+    try:
+        d5 = q_hist5(tk, 4); td = None if d5 is None else d5[d5.index.date == now.astimezone(ET).date()]
+        if td is not None and len(td) >= 2:
+            a5 = core.build_tf(d5, 5, FAR); last = a5.iloc[-1]
+            tp = (td.High + td.Low + td.Close) / 3; vw = float((tp * td.Volume).sum() / max(td.Volume.sum(), 1))
+            dist = (1 if side == 'CALL' else -1) * (float(last.close) - vw) / vw * 100; ok = bool(dist >= VWAP_MIN_PCT); why = 'ok' if ok else 'too close or wrong side'
+    except Exception as ex:
+        why = f'error {type(ex).__name__}'
+    _VG[k] = (ok, dist)
+    try:
+        pd.DataFrame([dict(pt=now.strftime('%H:%M'), ticker=tk, side=side, dist_pct=None if dist is None else round(dist, 3), min_pct=VWAP_MIN_PCT, passed=ok, why=why)]).to_csv(
+            f'{OUT}/vwap_gate_{today}.csv', mode='a', header=not os.path.exists(f'{OUT}/vwap_gate_{today}.csv'), index=False)
+    except Exception: pass
+    return ok
 def hv20(tk):
     d5 = q_hist5(tk, 45)
     if d5 is None: return np.nan
@@ -562,7 +587,7 @@ def rand_picks(P, g, gq, late):
             bid, ask = o.bid or 0, o.ask or 0; mid = (bid + ask) / 2 if ask else np.nan
             spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
             ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
-            why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
+            why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else ('IV >= HV' if not (iv > 0 and iv < hv) else VWAP_WHY))
             rec = dict(day=str(today), ticker=tk, side=side, chk=0, kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta, bid=bid, ask=ask,
                        spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why, spy_gap=round(g, 3) if g == g else None,
                        entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
@@ -584,8 +609,8 @@ def do_picks():
         for kind, o in pick_contracts(r.ticker, r.side, r.close, today):
             bid, ask = o.bid or 0, o.ask or 0; mid = (bid + ask) / 2 if ask else np.nan
             spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
-            ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
-            why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
+            ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv and vwap_gate(r.ticker, r.side))
+            why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else ('IV >= HV' if not (iv > 0 and iv < hv) else VWAP_WHY))
             vars_ = {vn: (dict(status='pending', held=False, buy_lim=round(mid + cfg.get('buy_frac', 0.25) * (ask - bid), 4), buy_until=(dt.datetime.now(PT) + dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M'),
                                **({'entry_px': round(mid + cfg['buy_frac'] * (ask - bid), 4)} if 'buy_frac' in cfg else {}))
                           if cfg.get('limit_only') else dict(status='open', held=False))
@@ -710,9 +735,9 @@ def late_scan(now):
         for kind, o in pick_contracts(r.ticker, r.side, r.close, today):
             bid, ask = o.bid or 0, o.ask or 0; mid = (bid + ask) / 2 if ask else np.nan
             spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
-            ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
+            ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv and vwap_gate(r.ticker, r.side))
             nw = sum(bool(VARIANTS[v].get('window')) for v in vns)
-            why = f'taken (late scan: {len(vns) - nw} P6-family, {nw} ...w rule sets)' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
+            why = f'taken (late scan: {len(vns) - nw} P6-family, {nw} ...w rule sets)' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else ('IV >= HV' if not (iv > 0 and iv < hv) else VWAP_WHY))
             rec = dict(day=str(today), ticker=r.ticker, side=r.side, chk=r.chk, kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta,
                        bid=bid, ask=ask, spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why, spy_gap=round(g, 3) if g == g else None,
                        entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
@@ -779,8 +804,8 @@ def mtf_scan(now):
             for kind, o in pick_contracts(r.ticker, r.side, r.close, today):
                 bid, ask = o.bid or 0, o.ask or 0; mid = (bid + ask) / 2 if ask else np.nan
                 spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
-                ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
-                why = f'taken (MTF {c})' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
+                ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv and vwap_gate(r.ticker, r.side))
+                why = f'taken (MTF {c})' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else ('IV >= HV' if not (iv > 0 and iv < hv) else VWAP_WHY))
                 rec = dict(day=str(today), ticker=r.ticker, side=r.side, chk=int(r.sq5_run), kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta,
                            bid=bid, ask=ask, spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why, spy_gap=round(g, 3) if g == g else None,
                            entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
@@ -808,8 +833,8 @@ def fast_scan(now):
         for kind, o in pick_contracts(r.ticker, r.side, r.close, today):
             bid, ask = o.bid or 0, o.ask or 0; mid = (bid + ask) / 2 if ask else np.nan
             spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
-            ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
-            why = f'taken (fast 5-min scan: {len(fv)} f rule sets)' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
+            ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv and vwap_gate(r.ticker, r.side))
+            why = f'taken (fast 5-min scan: {len(fv)} f rule sets)' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else ('IV >= HV' if not (iv > 0 and iv < hv) else VWAP_WHY))
             rec = dict(day=str(today), ticker=r.ticker, side=r.side, chk=r.chk, kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta,
                        bid=bid, ask=ask, spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why, spy_gap=round(g, 3) if g == g else None,
                        entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
@@ -917,8 +942,8 @@ def st_try(vn, r, side, B, lag):
     for kind, o in _cons:
         bid, ask = o.bid or 0, o.ask or 0; mid = (bid + ask) / 2 if ask else np.nan
         spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
-        ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv)
-        why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else 'IV >= HV')
+        ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv and (cfg.get('rand') or vwap_gate(tk, side)))
+        why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else ('IV >= HV' if not (iv > 0 and iv < hv) else VWAP_WHY))
         rec = dict(day=str(today), ticker=tk, side=side, chk=int(r.chk), kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta, bid=bid, ask=ask,
                    spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why, spy_gap=None,
                    entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
