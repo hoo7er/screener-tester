@@ -60,7 +60,7 @@ def positions(status="open", exit_px=None):
     v = dict(status=status, entry_px=6.35, entry_pt="2026-12-15 07:46")
     if exit_px is not None:
         v.update(exit_px=exit_px, exit_reason="same-day close 12:45 PT")
-    return [dict(day="2026-12-15", symbol="AMZN  261224P00255000", ticker="AMZN", entry_px=6.35, entry_pt="2026-12-15 07:46", spread_pct=3.0, vars={"P2f x": v})]
+    return [dict(day="2026-12-15", symbol="AMZN  261224P00255000", ticker="AMZN", entry_px=6.35, entry_pt="2026-12-15 07:46", spread_pct=3.0, bid=6.30, ask=6.40, vars={"P2f x": v})]
 
 
 def make():
@@ -208,11 +208,11 @@ check(len(f.posted) == 1 and f.posted[0]["side"] == "buy", "lookup back -> buy g
 
 # 14) buy-side: 6 option contracts already at Alpaca (e.g. by hand) -> cap counts them
 ex, f, d = make()
-for i in range(6):
-    f.pos[f"IBM2612{10 + i}C00265000"] = 1
+for i in range(A.MAX_OPEN_CONTRACTS):
+    f.pos[f"IBM261210C{i:02d}265000"] = 1
 ex.step(t(7, 45), [])                                             # reconcile sees them
 ex.step(t(7, 46), positions())
-check(not [x for x in f.posted if x["side"] == "buy"], "6 contracts already at Alpaca -> open-contract cap blocks the buy")
+check(not [x for x in f.posted if x["side"] == "buy"], "cap-many contracts already at Alpaca -> open-contract cap blocks the buy")
 
 # 15) Alpaca quote logged with the buy; no quote -> still buys
 ex, f, d = make()

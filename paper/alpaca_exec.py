@@ -34,10 +34,10 @@ from zoneinfo import ZoneInfo
 PT = ZoneInfo("America/Los_Angeles")
 ALPACA_BASE = "https://paper-api.alpaca.markets"
 QTY = 1
-MAX_BUYS_PER_DAY = 8
-MAX_PREMIUM_PER_ORDER = 1000.0
-MAX_DAY_PREMIUM = 4000.0
-MAX_OPEN_CONTRACTS = 6
+MAX_BUYS_PER_DAY = 25                      # user, 2026-12-16: paper money, collect more data (was 8)
+MAX_PREMIUM_PER_ORDER = 2500.0              # was 1000
+MAX_DAY_PREMIUM = 15000.0                # was 4000, raised so 25 buys fit
+MAX_OPEN_CONTRACTS = 15                     # was 6
 MAX_SPREAD_PCT = 5.0                       # user, 2026-12-14: only mirror entries whose option bid-ask spread was 5 % or less (the paper trader itself still allows 8 %)
 STALE_ENTRY_MIN = 20
 BUY_WAIT_MIN = 10
