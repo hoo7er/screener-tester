@@ -9,3 +9,11 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 07:00:42,P2f,PROVISIONAL,NVDA261224C00129000,SELL,1.92,sent,cfb93f9e-fe53-4d62-8607-c034a701b001,VWAP stop | Alpaca quote bid 1.92 ask 1.97 (stop: priced at Alpaca's bid)
 07:01:03,P2f,PROVISIONAL,NVDA261224C00122000,SELL,4.5,filled,b1f5c217-6d6c-432b-b458-a3144417062c,"avg 4.6, result -4.17%"
 07:01:03,P2f,PROVISIONAL,NVDA261224C00129000,SELL,1.92,filled,cfb93f9e-fe53-4d62-8607-c034a701b001,"avg 1.96, result -3.92%"
+07:11:49,P2f,PROVISIONAL,BE261224C00190000,BUY,11.43,skipped,,premium over $1000
+07:11:49,P2f,PROVISIONAL,PLTR261224C00182500,BUY,6.5,sent,b8826e73-d1ec-4576-8be3-0aaaf489abde,"leader of P2f; starts at the mid price 6.5, steps up to at most 6.6 | Alpaca quote bid 6.45 ask 6.75 (ask vs our limit +3.8%)"
+07:11:49,P2f,PROVISIONAL,PLTR261224C00190000,BUY,3.3,skipped,,spread 6.15 % is over the 5 % limit
+07:11:49,P2f,PROVISIONAL,COIN261224P00088000,BUY,4.15,sent,ef4ce3ff-82f9-44bb-916a-b408efa6a13a,"leader of P2f; starts at the mid price 4.15, steps up to at most 4.2 | Alpaca quote bid 4.10 ask 4.35 (ask vs our limit +4.8%)"
+07:12:50,P2f,PROVISIONAL,PLTR261224C00182500,BUY,6.5,filled,b8826e73-d1ec-4576-8be3-0aaaf489abde,avg 6.5
+07:13:10,P2f,PROVISIONAL,COIN261224P00088000,BUY,4.2,re-sent higher,ef31fb96-966b-4c5e-bd3e-d7f663d62361,step 1
+07:13:10,P5c1,PROVISIONAL,HOOD261224C00064000,BUY,3.06,skipped,,overnight rule set: not mirrored on Alpaca yet
+07:15:53,P2f,PROVISIONAL,COIN261224P00088000,BUY,4.2,cancelled,ef31fb96-966b-4c5e-bd3e-d7f663d62361,not filled in time or trader already sold
