@@ -430,5 +430,15 @@
   "t0": "2026-12-16T08:57:28.842613-08:00",
   "status": "skipped",
   "note": "spread 7.07 % is over the 5 % limit"
+ },
+ "2026-12-16|AMD   261224C00470000": {
+  "day": "2026-12-16",
+  "leader": "ST2",
+  "symbol": "AMD   261224C00470000",
+  "occ": "AMD261224C00470000",
+  "buy_px": 9.2125,
+  "t0": "2026-12-16T09:12:16.193344-08:00",
+  "status": "skipped",
+  "note": "spread 6.06 % is over the 5 % limit"
  }
 }

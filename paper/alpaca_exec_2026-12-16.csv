@@ -24,3 +24,4 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 08:11:51,P2f,PROVISIONAL,NBIS261224P00086000,BUY,6.69,skipped,,spread 6.84 % is over the 5 % limit
 08:26:55,P2f,PROVISIONAL,GOOG261224C00257500,BUY,7.12,skipped,,spread 7.14 % is over the 5 % limit
 08:57:28,ST1,TRIAL,ANET261224C00200000,BUY,7.91,skipped,,spread 7.07 % is over the 5 % limit
+09:12:16,ST2,TRIAL,AMD261224C00470000,BUY,9.21,skipped,,spread 6.06 % is over the 5 % limit
