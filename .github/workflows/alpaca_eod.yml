@@ -1,0 +1,54 @@
+name: alpaca-eod
+# After the close (about 1:25 PM PT, again at 4:00 PM PT): read-only copy of the REAL Alpaca paper account for the day (fills, equity, positions) into branch paper-data,
+# so the Live Paper page shows what Alpaca itself shows, including trades made by hand. Sends no orders.
+on:
+  schedule:
+    - cron: "25 21 * * 1-5"                 # 1:25 PM PT (winter)
+    - cron: "25 20 * * 1-5"                 # 1:25 PM PT (summer time)
+    - cron: "5 0 * * 2-6"                   # 4:05 PM PT (winter) the same day, UTC date after
+    - cron: "5 23 * * 1-5"                  # 4:05 PM PT (summer time)
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Pacific day YYYY-MM-DD (default: today)"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: alpaca-eod
+  cancel-in-progress: false
+jobs:
+  eod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: code
+      - uses: actions/checkout@v4
+        with:
+          ref: paper-data
+          path: data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Copy the Alpaca account state for the day
+        env:
+          ALPACA_PAPER_KEY_ID: ${{ secrets.ALPACA_PAPER_KEY_ID }}
+          ALPACA_PAPER_SECRET_KEY: ${{ secrets.ALPACA_PAPER_SECRET_KEY }}
+          DAY: ${{ github.event.inputs.day }}
+        run: |
+          D="${DAY:-$(TZ=America/Los_Angeles date +%F)}"
+          if [ "$(TZ=America/Los_Angeles date +%u)" -ge 6 ] && [ -z "${DAY}" ]; then echo "weekend, nothing to copy"; exit 0; fi
+          python code/paper/alpaca_eod.py data/paper "$D"
+      - name: Commit to paper-data
+        run: |
+          cd data
+          git config user.name "alpaca-eod"
+          git config user.email "alpaca-eod@users.noreply.github.com"
+          git add paper/alpaca_fills_*.json paper/alpaca_account_*.json paper/alpaca_equity.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "alpaca eod $(TZ=America/Los_Angeles date +%F_%H:%M)"
+            for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break || sleep 8; done
+          fi

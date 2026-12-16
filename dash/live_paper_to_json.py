@@ -169,7 +169,16 @@ def build(paper_dir, out_dir, today=None):
         real_line = f"Alpaca account today: {len(fills)} fills, net cash {cash:+,.2f} USD (contracts still open count as money out); {len(outside)} fill(s) not sent by the bot (by hand)" if fills else "Alpaca account today: no fills yet"
     except Exception:
         real_line = ""
-    head = dict(real_account=real_line, as_of=dt.datetime.now(PT).strftime("%Y-%m-%d %H:%M PT"), today=today, sender=sender, strategies_today=", ".join(chosen) or "none", 
+    alpaca_json = ""                                                           # the account's own numbers (paper/alpaca_eod.py), per contract, FIFO-matched
+    try:
+        import alpaca_truth as AT
+        at = AT.build(paper_dir, today)
+        if at["today_fills"] or at["equity"]:
+            alpaca_json = json.dumps(at)
+            real_line = AT.summary(at) or real_line
+    except Exception as e:
+        alpaca_json = ""
+    head = dict(real_account=real_line, alpaca_json=alpaca_json, as_of=dt.datetime.now(PT).strftime("%Y-%m-%d %H:%M PT"), today=today, sender=sender, strategies_today=", ".join(chosen) or "none", 
                 next_strategies=", ".join(next_chosen), first_live_day=min([o["day"] for o in orders], default=None),
                 live_closed=len(closed), live_wins=len(wins), live_losses=len(closed) - len(wins), live_open=sum(1 for t in trades if t["state"] in ("open", "buying", "selling")),
                 live_skipped=sum(1 for t in trades if t["state"] == "skipped"), live_not_filled=sum(1 for t in trades if t["state"] == "not filled"),

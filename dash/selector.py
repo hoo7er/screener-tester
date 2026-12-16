@@ -50,6 +50,7 @@ CONTROLS = ("RC", "STC")
 NEVER_LIVE = ("RC", "STC")                             # the random controls exist only to be compared against: never chosen for live orders
 TRIAL_SETS = ("ST1", "ST2")                            # the Forward Ledger's best strategies (S&P 500 scan, P0 exits): get a trial slot on top of the TOP_K until the track record decides (owner, 2026-12-15)
 RETIRE_MIN_DAYS, RETIRE_MIN_TRADES, RETIRE_P = 20, 100, 0.10
+SAME_DAY_ONLY = True                                   # the Alpaca sender does not hold overnight (P4/P5 families sell the next day), so only same-day sets can fill the live slots (owner, 2026-12-16); they stay on the board
 PROTECTED = ("P0",) + CONTROLS                       # never retired
 
 
@@ -165,12 +166,23 @@ def choose(D, N):
     return df
 
 
+def overnight(rs):
+    """P4 and P5 families hold to 12:45 PM PT of the next trading day (same rule as paper/alpaca_exec.overnight; suffix letters w/f/g/m and cN twins ignored)."""
+    rs = str(rs)
+    b = rs[:-2] if (rs[-2:-1] == "c" and rs[-1:].isdigit()) else rs
+    while b and b[-1] in "wfgm" and b != "P":
+        b = b[:-1]
+    return b in ("P4", "P5")
+
+
 def pick(df):
     """Up to TOP_K: proven first, then provisional, best score first. The random controls are scored on the board but never chosen. The Forward Ledger's ST1 / ST2 compete like any
     other rule set here; run() adds them as extra TRIAL slots while they have no track record (owner, 2026-12-15)."""
     if df.empty:
         return df
     df = df[~df.rule_set.astype(str).str.startswith(NEVER_LIVE)]
+    if SAME_DAY_ONLY:
+        df = df[~df.rule_set.map(overnight)]
     if df.empty:
         return df
     a = df[df.tier == "PROVEN"].sort_values(["score", "rule_set"], ascending=[False, True])
