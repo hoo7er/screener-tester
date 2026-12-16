@@ -410,5 +410,15 @@
   "t0": "2026-12-16T08:11:51.922192-08:00",
   "status": "skipped",
   "note": "spread 6.84 % is over the 5 % limit"
+ },
+ "2026-12-16|GOOG  261224C00257500": {
+  "day": "2026-12-16",
+  "leader": "P2f",
+  "symbol": "GOOG  261224C00257500",
+  "occ": "GOOG261224C00257500",
+  "buy_px": 7.125,
+  "t0": "2026-12-16T08:26:55.647057-08:00",
+  "status": "skipped",
+  "note": "spread 7.14 % is over the 5 % limit"
  }
 }

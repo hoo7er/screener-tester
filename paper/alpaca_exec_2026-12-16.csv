@@ -22,3 +22,4 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 07:36:00,P2f,PROVISIONAL,PLTR261224C00182500,SELL,5.15,filled,b9538b84-6a72-47ac-b18c-934c87d8c090,"avg 5.25, result -19.23%"
 08:08:11,P5c1,PROVISIONAL,IBM261224C00267500,BUY,7.22,skipped,,overnight rule set: not mirrored on Alpaca yet
 08:11:51,P2f,PROVISIONAL,NBIS261224P00086000,BUY,6.69,skipped,,spread 6.84 % is over the 5 % limit
+08:26:55,P2f,PROVISIONAL,GOOG261224C00257500,BUY,7.12,skipped,,spread 7.14 % is over the 5 % limit
