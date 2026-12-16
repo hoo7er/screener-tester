@@ -25,3 +25,8 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 08:26:55,P2f,PROVISIONAL,GOOG261224C00257500,BUY,7.12,skipped,,spread 7.14 % is over the 5 % limit
 08:57:28,ST1,TRIAL,ANET261224C00200000,BUY,7.91,skipped,,spread 7.07 % is over the 5 % limit
 09:12:16,ST2,TRIAL,AMD261224C00470000,BUY,9.21,skipped,,spread 6.06 % is over the 5 % limit
+09:27:01,ST1,TRIAL,F261224C00011500,BUY,0.21,sent,e033ab33-0973-4bad-b966-8d354f8f0b8c,"leader of ST1; starts at the mid price 0.21, steps up to at most 0.21 | Alpaca quote bid 0.17 ask 0.18 (ask vs our limit -14.3%)"
+09:27:01,ST1,TRIAL,INTC261224P00052000,BUY,2.35,sent,2c12c713-efab-4377-b643-550cc197d5c8,"leader of ST1; starts at the mid price 2.35, steps up to at most 2.38 | Alpaca quote bid 2.27 ask 2.36 (ask vs our limit +0.4%)"
+09:27:01,ST1,TRIAL,INTC261224P00049000,BUY,1.23,skipped,,spread 5.76 % is over the 5 % limit
+09:28:22,ST1,TRIAL,INTC261224P00052000,BUY,2.36,re-sent higher,39ea260d-0480-4d1d-87a6-aa67ceb20885,step 1
+09:29:44,ST1,TRIAL,INTC261224P00052000,BUY,2.37,re-sent higher,3edec849-de2f-40c4-93ad-ac553aaafc0b,step 2
