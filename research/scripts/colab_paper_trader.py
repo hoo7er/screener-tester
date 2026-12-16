@@ -474,7 +474,7 @@ _ST_NEW = {  # token: (tester name, plain words, bar-close window in minutes ET 
     'ST_hiatr': ('hot_fire_hiatr', 'squeeze fired after orange/red compression in a high-volatility stock (top third by ATR)', None)}
 for _tok, (_strat, _txt, _w) in _ST_NEW.items():
     VARIANTS[f"{_tok} = S&P 500 scan, tester {_strat} ({_txt})  | exits as P0"] = dict(stop='vwap', hold=True, sameday=True, gapskip=False, cat=40, st=True, strat=_strat, max_day=3, tries=4)
-WIN_END = dt.time(10, 0)
+WIN_END = dt.time(10, 20)                                    # owner, 2026-12-16: entries until 10:20 PT (was 10:00)
 def entry_vars(vns, mid, bid, ask):
     """Per-rule-set entry state for a new contract (P8 / P9 / P10 / m twins: pending buy limit; others: open at mid + 1/4)."""
     out = {}
@@ -697,7 +697,7 @@ def late_scan(now):
     except Exception: _pk = set()
     picked = {p['ticker'] for p in pos if p['day'] == str(today)} | _pk
     g = spy_gap(); gq = spy_gap('QQQ'); lates = [vn for vn in LATES if day_ok(VARIANTS[vn], g, gq)] if now.time() <= dt.time(9, 31) else []
-    wins = [vn for vn in WINS if day_ok(VARIANTS[vn], g, gq)] if now.time() <= dt.time(10, 1) else []
+    wins = [vn for vn in WINS if day_ok(VARIANTS[vn], g, gq)] if now.time() <= dt.time(10, 21) else []
     if not lates and not wins: print('late scan', now.strftime('%H:%M'), f': day filters (SPY {g:+.2f}%, QQQ {gq:+.2f}%) / window over, no entries', flush=True); return
     PA = v2_picks(today, t_end)
     P = PA[~PA.ticker.isin(picked)].head(2) if (lates and not PA.empty) else PA.iloc[0:0]          # P6 family: as frozen (2 new per scan, not picked today)
@@ -1010,11 +1010,11 @@ while True:
         do_picks(); continue
     if now.time() >= dt.time(6, 35): check(now)
     auth_watch()
-    if dt.time(6, 45) <= now.time() <= dt.time(10, 1) and now.strftime('%H:%M') not in FAST_DONE:
+    if dt.time(6, 45) <= now.time() <= dt.time(10, 21) and now.strftime('%H:%M') not in FAST_DONE:
         FAST_DONE.add(now.strftime('%H:%M')); fast_scan(now); mtf_scan(now)
-    if dt.time(7, 15) <= now.time() <= dt.time(10, 1) and now.minute % 15 == 0 and now.strftime('%H:%M') not in DONE_SCANS and os.path.exists(PICKS):
+    if dt.time(7, 15) <= now.time() <= dt.time(10, 21) and now.minute % 15 == 0 and now.strftime('%H:%M') not in DONE_SCANS and os.path.exists(PICKS):
         DONE_SCANS.add(now.strftime('%H:%M')); late_scan(now)
-    if os.path.exists(PICKS) and now.time() > dt.time(10, 5) and not any(p['status'] == 'open' for p in pos) and not (ST_THREAD is not None and ST_THREAD.is_alive()): break
+    if os.path.exists(PICKS) and now.time() > dt.time(10, 26) and not any(p['status'] == 'open' for p in pos) and not (ST_THREAD is not None and ST_THREAD.is_alive()): break
     nxt = (now + dt.timedelta(minutes=5 - now.minute % 5)).replace(second=25, microsecond=0)
     if not os.path.exists(PICKS) and nxt.time() > dt.time(7, 0, 40) and now.time() < dt.time(7, 0, 40): nxt = dt.datetime.combine(today, dt.time(7, 0, 40), PT)
     sleep_until(nxt)
