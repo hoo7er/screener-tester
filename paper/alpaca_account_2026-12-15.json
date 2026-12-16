@@ -1,17 +1,8 @@
 {
  "day": "2026-12-15",
- "updated": "2026-12-16T07:12:54-08:00",
- "equity": 99588.61,
- "last_equity": 99656.74,
- "cash": 98978.61,
- "positions": [
-  {
-   "symbol": "PLTR261224C00182500",
-   "qty": "1",
-   "side": "long",
-   "avg_entry": "6.5",
-   "price": "6.1",
-   "unrealized": "-40"
-  }
- ]
+ "updated": "2026-12-16T15:04:08-08:00",
+ "equity": 99656.74,
+ "last_equity": null,
+ "cash": null,
+ "positions": []
 }
