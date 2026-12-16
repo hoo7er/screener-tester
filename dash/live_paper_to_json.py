@@ -29,7 +29,10 @@ EXIT = {"P0": "VWAP stop, holds while the 5-minute trend fires, +15 % profit loc
         "P4": "same as P0 but holds overnight and sells at 12:45 PM PT the next trading day (1-day maximum)",
         "P5": "+15 % target or -20 % stop, sold at 12:45 PM PT the next trading day (1-day maximum)",
         "P6": "same exits as P0, late-scan entries", "P7": "same as P0 plus a -20 % daily loss limit",
-        "P11": "-8 % option stop, +25 % target at the bid, flat at 12:45 PM PT"}
+        "P11": "-8 % option stop, +25 % target at the bid, flat at 12:45 PM PT",
+        "P12a": "same as P2f (fixed +15 % target) but the VWAP stop only fires once the stock closes 0.25 % beyond VWAP (breathing room)",
+        "P12b": "same as P2f but the VWAP stop only fires once the stock closes 0.5 % beyond VWAP (breathing room)",
+        "P12c": "same as P2f but the VWAP stop only fires once the stock closes 0.75 % beyond VWAP (breathing room)"}
 
 
 def num(v, nd=2):
