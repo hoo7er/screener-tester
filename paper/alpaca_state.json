@@ -420,5 +420,15 @@
   "t0": "2026-12-16T08:26:55.647057-08:00",
   "status": "skipped",
   "note": "spread 7.14 % is over the 5 % limit"
+ },
+ "2026-12-16|ANET  261224C00200000": {
+  "day": "2026-12-16",
+  "leader": "ST1",
+  "symbol": "ANET  261224C00200000",
+  "occ": "ANET261224C00200000",
+  "buy_px": 7.9125,
+  "t0": "2026-12-16T08:57:28.842613-08:00",
+  "status": "skipped",
+  "note": "spread 7.07 % is over the 5 % limit"
  }
 }
