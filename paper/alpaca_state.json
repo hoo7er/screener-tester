@@ -390,5 +390,15 @@
   "t0": "2026-12-16T07:31:59.371340-08:00",
   "status": "skipped",
   "note": "spread 5.85 % is over the 5 % limit"
+ },
+ "2026-12-16|IBM   261224C00267500": {
+  "day": "2026-12-16",
+  "leader": "P5c1",
+  "symbol": "IBM   261224C00267500",
+  "occ": "IBM261224C00267500",
+  "buy_px": 7.225,
+  "t0": "2026-12-16T08:08:11.040488-08:00",
+  "status": "skipped",
+  "note": "overnight rule set: not mirrored on Alpaca yet"
  }
 }

@@ -20,3 +20,4 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 07:31:59,P2f,PROVISIONAL,SPCX261224P00149000,BUY,4.34,skipped,,spread 5.85 % is over the 5 % limit
 07:35:40,P2f,PROVISIONAL,PLTR261224C00182500,SELL,5.15,sent,b9538b84-6a72-47ac-b18c-934c87d8c090,VWAP stop | Alpaca quote bid 5.15 ask 5.40 (stop: priced at Alpaca's bid)
 07:36:00,P2f,PROVISIONAL,PLTR261224C00182500,SELL,5.15,filled,b9538b84-6a72-47ac-b18c-934c87d8c090,"avg 5.25, result -19.23%"
+08:08:11,P5c1,PROVISIONAL,IBM261224C00267500,BUY,7.22,skipped,,overnight rule set: not mirrored on Alpaca yet
