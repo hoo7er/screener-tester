@@ -1,0 +1,134 @@
+{
+ "day": "2026-12-15",
+ "updated": "2026-12-16T07:12:54-08:00",
+ "fills": [
+  {
+   "time": "2026-12-15T14:52:59.335759Z",
+   "symbol": "PLTR261224C00177500",
+   "side": "buy",
+   "qty": "1",
+   "price": "7.35",
+   "order_id": "189b92f9-1834-4fd3-be3f-a8375b01a82c"
+  },
+  {
+   "time": "2026-12-15T15:00:29.136602Z",
+   "symbol": "PLTR261224C00177500",
+   "side": "sell",
+   "qty": "1",
+   "price": "6.35",
+   "order_id": "45f88e53-b8b7-4968-b15e-18b317284afd"
+  },
+  {
+   "time": "2026-12-15T15:49:16.361732Z",
+   "symbol": "AMZN261224P00255000",
+   "side": "buy",
+   "qty": "1",
+   "price": "6.35",
+   "order_id": "81f9ee7f-424a-49d6-bb6b-4d7dcfae175c"
+  },
+  {
+   "time": "2026-12-15T15:51:57.076315Z",
+   "symbol": "CRWV261224C00041000",
+   "side": "buy",
+   "qty": "1",
+   "price": "3.35",
+   "order_id": "5b1cfdbd-8f9e-4d55-a831-508bc90631b9"
+  },
+  {
+   "time": "2026-12-15T16:17:04.86685Z",
+   "symbol": "NBIS261224C00087000",
+   "side": "buy",
+   "qty": "1",
+   "price": "6.6",
+   "order_id": "b474c0f2-3608-4eea-bc7f-025cb862038d"
+  },
+  {
+   "time": "2026-12-15T16:20:40.845877Z",
+   "symbol": "NBIS261224C00087000",
+   "side": "sell",
+   "qty": "1",
+   "price": "6.3",
+   "order_id": "8f87f997-b2a2-4914-bf7b-736f1daf887d"
+  },
+  {
+   "time": "2026-12-15T16:33:20.018413Z",
+   "symbol": "SMCI261224C00021500",
+   "side": "buy",
+   "qty": "1",
+   "price": "1.09",
+   "order_id": "e79fb869-dda0-47b1-bcdb-e006cb2052c4"
+  },
+  {
+   "time": "2026-12-15T16:40:44.401274Z",
+   "symbol": "SMCI261224C00021500",
+   "side": "sell",
+   "qty": "1",
+   "price": "1.02",
+   "order_id": "78da7b10-5bd1-4dc4-937d-239366340d05"
+  },
+  {
+   "time": "2026-12-15T17:07:07.521857Z",
+   "symbol": "NVDA261224C00122000",
+   "side": "buy",
+   "qty": "1",
+   "price": "5.15",
+   "order_id": "55442260-9b7b-4208-8f5e-a3ce5264fa80"
+  },
+  {
+   "time": "2026-12-15T17:07:53.376169Z",
+   "symbol": "NVDA261224C00129000",
+   "side": "buy",
+   "qty": "1",
+   "price": "2.31",
+   "order_id": "2dc86da2-cac4-4b0e-90a0-3830e788291c"
+  },
+  {
+   "time": "2026-12-15T17:17:53.63619Z",
+   "symbol": "NVDA261224C00122000",
+   "side": "sell",
+   "qty": "1",
+   "price": "4.75",
+   "order_id": "64046056-2d5f-4362-acdc-00594ab9cd86"
+  },
+  {
+   "time": "2026-12-15T17:17:54.645837Z",
+   "symbol": "NVDA261224C00129000",
+   "side": "sell",
+   "qty": "1",
+   "price": "2.11",
+   "order_id": "92f8b269-abcc-4345-861a-2ff1c680a9e5"
+  },
+  {
+   "time": "2026-12-15T20:20:59.453586Z",
+   "symbol": "CRWV261224C00041000",
+   "side": "sell",
+   "qty": "1",
+   "price": "3",
+   "order_id": "f24b48ae-e114-427f-8770-1d9a24eebed7"
+  },
+  {
+   "time": "2026-12-15T20:36:36.525098Z",
+   "symbol": "AMZN261224P00255000",
+   "side": "sell",
+   "qty": "1",
+   "price": "6.95",
+   "order_id": "d66bb681-2ec9-4974-acc6-340dfe98b1be"
+  },
+  {
+   "time": "2026-12-15T20:46:00.877Z",
+   "symbol": "AMZN261224P00255000",
+   "side": "sell_short",
+   "qty": "1",
+   "price": "7",
+   "order_id": "e4af7a60-822a-4d08-a965-f6cc0a459e9c"
+  },
+  {
+   "time": "2026-12-15T20:55:45.047391Z",
+   "symbol": "AMZN261224P00255000",
+   "side": "buy",
+   "qty": "1",
+   "price": "8.45",
+   "order_id": "a157bf10-819d-43ed-b6f1-0a1d013347c0"
+  }
+ ]
+}
