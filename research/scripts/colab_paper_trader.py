@@ -429,6 +429,12 @@ for _k in [k for k, v in list(VARIANTS.items()) if not v.get('late') and not v.g
     _t, _r = _k.split(' ', 1); _r = _r[2:] if _r.startswith('= ') else _r
     VARIANTS[_t + 'f = ' + _r + ' | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT'] = dict(VARIANTS[_k], fast=True)
 FASTS = [k for k, v in VARIANTS.items() if v.get('fast')]
+# P12a / P12b / P12c (added 2026-12-16, user: 'distance the VWAP a bit to let the position run and breathe'): twins of P2f (FAST entries, fixed +15 % target, same contracts and fills),
+# identical except that the VWAP stop only fires when the 5-min close is more than 0.25 / 0.5 / 0.75 % (of the stock price) beyond session VWAP on the wrong side. Every other exit is unchanged. Paper only until the selector picks one.
+_P2KEY = [k for k in VARIANTS if k.split(' ')[0] == 'P2'][0]
+for _c, _b in (('a', 0.25), ('b', 0.5), ('c', 0.75)):
+    VARIANTS[f"P12{_c} = P2f twin: VWAP stop only when the 5-min close is {_b} % beyond VWAP (breathing room) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT"] = dict(VARIANTS[_P2KEY], fast=True, vbuf=_b)
+FASTS = [k for k, v in VARIANTS.items() if v.get('fast')]
 # ...c1 / c2 / c3: multi-timeframe entries on P0 and P10 (frozen 2026-12-07, before their first live day)
 for _k in [k for k in list(VARIANTS) if k.split(' ')[0] in ('P0', 'P10', 'P4', 'P5')]:   # P4 / P5 added at the user's request: the rule sets with the most losing trades so far
     _t, _r = _k.split(' ', 1); _r = _r[2:] if _r.startswith('= ') else _r
@@ -634,7 +640,7 @@ def check(now):
                     if bid <= 1.16 * e0: sell(p, vn, cfg, bid, ask, 'floor +16%', now); continue
                     continue
                 if first_bar: continue
-                if cfg['stop'] == 'vwap' and s * (float(last.close) - vwap) < 0: sell(p, vn, cfg, bid, ask, 'VWAP stop', now); continue
+                if cfg['stop'] == 'vwap' and s * (float(last.close) - vwap) < -cfg.get('vbuf', 0) / 100.0 * vwap: sell(p, vn, cfg, bid, ask, 'VWAP stop' + (f" (buffer {cfg['vbuf']} %)" if cfg.get('vbuf') else ''), now); continue
                 if cfg['stop'] == 'atr' and p.get('atr10') == p.get('atr10') and p.get('atr10'):
                     lvl = p['stock_entry'] - s * 0.25 * p['atr10']
                     if (s > 0 and lo5 <= lvl) or (s < 0 and hi5 >= lvl): sell(p, vn, cfg, bid, ask, '0.25 x ATR10 stock stop', now); continue
