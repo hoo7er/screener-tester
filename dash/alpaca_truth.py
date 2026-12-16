@@ -53,7 +53,7 @@ def build(paper_dir, today):
             pass
     eq = []
     try:
-        eq = [dict(day=r[0], equity=float(r[1]), last_equity=float(r[2]), cash=float(r[3])) for r in list(csv.reader(open(os.path.join(paper_dir, "alpaca_equity.csv"))))[1:] if r]
+        eq = [dict(day=r[0], equity=float(r[1]), last_equity=(float(r[2]) if r[2] else None), cash=(float(r[3]) if r[3] else None)) for r in list(csv.reader(open(os.path.join(paper_dir, "alpaca_equity.csv"))))[1:] if r]
     except Exception:
         pass
     acct = None
@@ -61,15 +61,16 @@ def build(paper_dir, today):
         acct = json.load(open(os.path.join(paper_dir, f"alpaca_account_{today}.json")))
     except Exception:
         pass
-    td = next((d for d in days if d["day"] == today), None)
+    td = next((d for d in days if d["day"] == today and d["fills"]), None) or (days[-1] if days else None)   # today's fills, else the latest day that has any
     for e in eq:                                               # equity change versus the previous row's equity (the first row uses Alpaca's own last close)
         pass
     prev = None
     for e in eq:
-        e["change"] = round(e["equity"] - (prev if prev is not None else e["last_equity"]), 2)
+        base = prev if prev is not None else e["last_equity"]
+        e["change"] = None if base is None else round(e["equity"] - base, 2)
         prev = e["equity"]
-    return dict(today=today, today_contracts=(td or {}).get("contracts", []), today_realized_usd=(td or {}).get("realized_usd"), today_fills=(td or {}).get("fills", 0),
-                fills_updated=(td or {}).get("updated", ""), equity_today=(acct or {}).get("equity"), last_close_equity=(acct or {}).get("last_equity"),
+    return dict(today=today, shown_day=(td or {}).get("day"), today_contracts=(td or {}).get("contracts", []), today_realized_usd=(td or {}).get("realized_usd"), today_fills=(td or {}).get("fills", 0),
+                fills_updated=(td or {}).get("updated", ""), equity_today=(acct or {}).get("equity") if (td or {}).get("day") == today else None, last_close_equity=(acct or {}).get("last_equity"),
                 open_positions=(acct or {}).get("positions", []), history=[dict(day=d["day"], realized_usd=d["realized_usd"], fills=d["fills"]) for d in days], equity=eq,
                 total_realized_usd=round(sum(d["realized_usd"] for d in days), 2))
 
@@ -78,7 +79,7 @@ def summary(a):
     """One line for the page head."""
     if not a or not a.get("today_fills"):
         return ""
-    s = f"Alpaca account today (real fills): {a['today_realized_usd']:+,.2f} USD realized on {len(a['today_contracts'])} contract(s), {a['today_fills']} fills"
+    s = f"Alpaca account {'today' if a.get('shown_day') == a.get('today') else a.get('shown_day')} (real fills): {a['today_realized_usd']:+,.2f} USD realized on {len(a['today_contracts'])} contract(s), {a['today_fills']} fills"
     if a.get("equity_today") is not None:
         s += f"; equity {a['equity_today']:,.2f}" + (f" ({a['equity_today'] - a['last_close_equity']:+,.2f} vs last close)" if a.get("last_close_equity") else "")
     return s

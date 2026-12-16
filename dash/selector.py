@@ -48,7 +48,8 @@ TOP_K = 3
 GRADE_MIN_DAYS = 20
 CONTROLS = ("RC", "STC")
 NEVER_LIVE = ("RC", "STC")                             # the random controls exist only to be compared against: never chosen for live orders
-TRIAL_SETS = ("ST1", "ST2")                            # the Forward Ledger's best strategies (S&P 500 scan, P0 exits): get a trial slot on top of the TOP_K until the track record decides (owner, 2026-12-15)
+SP500_SETS_ONLY = True                                 # Live Paper (Alpaca) trades only rule sets that scan the WHOLE S&P 500: ST1, ST2 and the ST_* ledger sets. The 49-stock P sets stay on the board for research only (owner, 2026-12-16)
+TRIAL_SETS = ("ST1", "ST2", "ST_t0945", "ST_t1030", "ST_t1130", "ST_dfb", "ST_dch", "ST_dcb", "ST_mom1", "ST_mom2", "ST_s70", "ST_s85", "ST_s92", "ST_su70", "ST_hiatr")   # all the S&P 500 scan sets get a trial slot until the track record ranks them (owner, 2026-12-16)
 RETIRE_MIN_DAYS, RETIRE_MIN_TRADES, RETIRE_P = 20, 100, 0.10
 SAME_DAY_ONLY = True                                   # the Alpaca sender does not hold overnight (P4/P5 families sell the next day), so only same-day sets can fill the live slots (owner, 2026-12-16); they stay on the board
 PROTECTED = ("P0",) + CONTROLS                       # never retired
@@ -183,6 +184,8 @@ def pick(df):
     df = df[~df.rule_set.astype(str).str.startswith(NEVER_LIVE)]
     if SAME_DAY_ONLY:
         df = df[~df.rule_set.map(overnight)]
+    if SP500_SETS_ONLY:
+        df = df[df.rule_set.astype(str).str.startswith("ST")]
     if df.empty:
         return df
     a = df[df.tier == "PROVEN"].sort_values(["score", "rule_set"], ascending=[False, True])

@@ -47,7 +47,13 @@ def base_of(t):
 
 
 LEDGER_TRIAL = {"ST1": "the screener setup plus 3 or more momentum bars in the trade direction (Forward Ledger tester mom_run_3plus)",
-                "ST2": "the screener setup plus a squeeze that fired after orange/red compression (Forward Ledger tester dot_fire_after_hot)"}
+                "ST2": "the screener setup plus a squeeze that fired after orange/red compression (Forward Ledger tester dot_fire_after_hot)",
+                "ST_t0945": "setups scored 70+ whose 15-min bar closes 7:00-7:30 AM PT", "ST_t1030": "setups scored 70+ whose bar closes 7:30-8:30 AM PT", "ST_t1130": "setups scored 70+ whose bar closes 8:30-10:00 AM PT",
+                "ST_dfb": "the screener setup plus a squeeze that fired after only black compression", "ST_dch": "the screener setup plus a squeeze still compressing orange/red",
+                "ST_dcb": "the screener setup plus a squeeze compressing black", "ST_mom1": "the screener setup plus exactly 1 momentum bar in the trade direction",
+                "ST_mom2": "the screener setup plus exactly 2 momentum bars in the trade direction", "ST_s70": "an opportunity score of 70 or more", "ST_s85": "an opportunity score of 85 or more",
+                "ST_s92": "an opportunity score of 92 or more", "ST_su70": "a full screener setup with a score of 70 or more",
+                "ST_hiatr": "a squeeze that fired after orange/red compression in a high-volatility stock (top third by ATR)"}
 
 
 def describe(rs):

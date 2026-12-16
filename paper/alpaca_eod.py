@@ -33,16 +33,31 @@ def run(paper_dir, day, api):
     fills = day_fills(api, day)
     json.dump(dict(day=day, updated=now, fills=fills), open(os.path.join(paper_dir, f"alpaca_fills_{day}.json"), "w"), indent=1)
     acct = api.call("GET", "/v2/account")
-    pos = [p for p in (api.call("GET", "/v2/positions") or []) if OCC.match(str(p.get("symbol", "")).upper())]
-    a = dict(day=day, updated=now, equity=float(acct.get("equity") or 0), last_equity=float(acct.get("last_equity") or 0), cash=float(acct.get("cash") or 0),
-             positions=[dict(symbol=p.get("symbol"), qty=p.get("qty"), side=p.get("side"), avg_entry=p.get("avg_entry_price"), price=p.get("current_price"), unrealized=p.get("unrealized_pl")) for p in pos])
-    json.dump(a, open(os.path.join(paper_dir, f"alpaca_account_{day}.json"), "w"), indent=1)
-    f = os.path.join(paper_dir, "alpaca_equity.csv")
-    old = [r for r in csv.reader(open(f))][1:] if os.path.exists(f) else []
-    old = [r for r in old if r and r[0] != day] + [[day, a["equity"], a["last_equity"], a["cash"]]]
-    with open(f, "w", newline="") as fh:
-        w = csv.writer(fh); w.writerow(["day", "equity", "last_equity", "cash"]); w.writerows(sorted(old))
-    print(f"alpaca eod {day}: {len(fills)} option fills, equity {a['equity']:.2f} (last close {a['last_equity']:.2f}), {len(pos)} open option positions")
+    today = dt.datetime.now(PT).date()
+    d = dt.date.fromisoformat(day)
+    prev = today - dt.timedelta(days=1)
+    while prev.weekday() >= 5:
+        prev -= dt.timedelta(days=1)
+    pos = []
+    if d == today:                                              # the account as it is now = the close of `day`
+        eq, last, cash = float(acct.get("equity") or 0), float(acct.get("last_equity") or 0), float(acct.get("cash") or 0)
+        pos = [p for p in (api.call("GET", "/v2/positions") or []) if OCC.match(str(p.get("symbol", "")).upper())]
+    elif d == prev:                                             # run the next morning: Alpaca's last_equity IS that day's closing equity
+        eq, last, cash = float(acct.get("last_equity") or 0), None, None
+    else:
+        eq = None                                               # an older day: today's account says nothing about it, so only the fills are written
+    if eq is not None:
+        a = dict(day=day, updated=now, equity=eq, last_equity=last, cash=cash,
+                 positions=[dict(symbol=p.get("symbol"), qty=p.get("qty"), side=p.get("side"), avg_entry=p.get("avg_entry_price"), price=p.get("current_price"), unrealized=p.get("unrealized_pl")) for p in pos])
+        json.dump(a, open(os.path.join(paper_dir, f"alpaca_account_{day}.json"), "w"), indent=1)
+        f = os.path.join(paper_dir, "alpaca_equity.csv")
+        old = [r for r in csv.reader(open(f))][1:] if os.path.exists(f) else []
+        old = [r for r in old if r and r[0] != day] + [[day, eq, "" if last is None else last, "" if cash is None else cash]]
+        with open(f, "w", newline="") as fh:
+            w = csv.writer(fh); w.writerow(["day", "equity", "last_equity", "cash"]); w.writerows(sorted(old))
+    else:
+        a = dict(equity=0.0)
+    print(f"alpaca eod {day}: {len(fills)} option fills, closing equity {eq if eq is None else round(eq, 2)}, {len(pos)} open option positions")
     return a
 
 if __name__ == "__main__":

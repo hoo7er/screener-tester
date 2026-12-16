@@ -351,12 +351,18 @@ class Executor:
             return
         lim = round_px(min((bid + ask) / 2, px), "sell")                          # starts at the mid price (rounded DOWN to a whole tick)
         cap = max(lim, min(round_px(px, "buy"), round(ask - tick(ask), 2)))       # most we will pay: the trader's entry price, but always at least one tick under the ask
-        inc = max(tick(lim), round_px((cap - lim) / BUY_STEPS, "buy", tick(lim)))  # step size: reaches the cap in about 4 steps
         aq = self.alp_quote(occ)
+        lnote = ""
+        if aq and 0 < aq[0] <= aq[1]:                                              # live check (owner, 2026-12-16: "never overpay"): the trader's snapshot can be minutes old, so a "mid" limit can sit ABOVE the live ask and fill at the ask
+            amid, smid = (aq[0] + aq[1]) / 2, (bid + ask) / 2                      # (NVDA 122C on Dec 16: limit 4.85, live ask 4.75, filled 4.80). Alpaca's indicative quote is trusted only when it is within 15 % of the snapshot
+            if 0.85 * smid <= amid <= 1.15 * smid and (lim > round_px(amid, "sell") or cap > round(aq[1] - tick(aq[1]), 2)):
+                lim = min(lim, round_px(amid, "sell")); cap = max(lim, min(cap, round(aq[1] - tick(aq[1]), 2)))
+                lnote = f" | lowered to the live Alpaca quote (bid {aq[0]:.2f} ask {aq[1]:.2f})"
+        inc = max(tick(lim), round_px((cap - lim) / BUY_STEPS, "buy", tick(lim)))  # step size: reaches the cap in about 4 steps
         qnote = f" | Alpaca quote bid {aq[0]:.2f} ask {aq[1]:.2f} (ask vs our limit {aq[1] / lim - 1:+.1%})" if aq else " | Alpaca quote n/a"
         o = self.place(now, rs, occ, "buy", lim, self.cid(key, "B"))
         self.state[key] = dict(base, status="buy_sent", buy_px=lim, buy_cap=cap, buy_inc=inc, buy_id=o["id"], buy_t=now.isoformat(), buy_step_t=now.isoformat(), buy_n=0)
-        self.row(now, rs, occ, "BUY", lim, "sent", "leader of " + ",".join(x[1] for x in entered) + f"; starts at the mid price {lim}, steps up to at most {cap}" + qnote, o["id"])
+        self.row(now, rs, occ, "BUY", lim, "sent", "leader of " + ",".join(x[1] for x in entered) + f"; starts at the mid price {lim}, steps up to at most {cap}" + lnote + qnote, o["id"])
 
     def ladder_rows(self, st):
         """(time PT 'HH:MM', bid, source) rows newer than the last one looked at. Prefers the 1-minute log (minute_<day>.csv, written by the minute logger); else the trader's 5-minute quote log."""
