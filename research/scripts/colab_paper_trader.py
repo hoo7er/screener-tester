@@ -628,7 +628,10 @@ if dt.date.weekday(today) >= 5: raise SystemExit('weekend -- nothing to do')
 # NO FRIDAY ENTRIES / NO WEEKEND HOLDS (added 2026-12-14, user: 'no option entries on Fridays, only Mon-Thu (weekend theta)'; 'not holding positions over the weekend on these short-DTE options'):
 #   on a Friday every scan still runs and is logged, but NO rule set enters (day_ok() is False for all of them, the S&P 500 scan logs its signals only); anything still open at 12:45 PT
 #   on a Friday is sold at the bid; and the overnight sets (P4 / P5 and their twins) now have a 1-DAY max hold: sold at 12:45 PT on the next trading day (was the third trading day).
-NO_ENTRY_TODAY = dt.date.weekday(today) == 4
+# 2026-12-17, user: 'lets trade our foundational rule for now, we can trade fridays ... i want more trading days': FRIDAY ENTRIES ARE NOW ALLOWED for every SAME-DAY rule set (all S&P 500 sets, P0-P3, P6-P12 ...: sold by 12:45 PT, nothing is held over the weekend).
+#   The overnight sets (P4 / P5 families, sameday=False) still do not enter on a Friday (they would sit through the weekend). NO_ENTRY_TODAY stays as a global off-switch (False).
+FRIDAY = dt.date.weekday(today) == 4
+NO_ENTRY_TODAY = False
 AUTH_ERR = dict(n=0, first=None, last='')    # consecutive Schwab LOGIN rejections (expired / wrong refresh token); see auth_watch()
 print('Schwab client:', LIB, '| open positions carried over:', sum(p['status'] == 'open' for p in pos), '| rule sets:', len(VARIANTS))
 PICKS = f'{OUT}/picks_{today}.csv'
@@ -639,7 +642,8 @@ def spy_gap(sym='SPY'):
     return (o / pc - 1) * 100 if o and pc else float('nan')
 def day_ok(cfg, g, gq):
     """Day filter per rule set: ...g twins need BOTH SPY and QQQ gaps within their window; the others keep the frozen 1 % SPY-gap skip (if gapskip)."""
-    if NO_ENTRY_TODAY: return False                    # Friday: no new entries (weekend theta); scans and logs continue
+    if NO_ENTRY_TODAY: return False                    # global off-switch (unused: Fridays are allowed since 2026-12-17)
+    if FRIDAY and not cfg.get('sameday', True): return False   # Friday: overnight sets (P4 / P5 families) do not enter, nothing may sit over the weekend
     if cfg.get('retired'): return False                # retired by the nightly selector (clear loser): no NEW entries; open positions are still managed
     if cfg.get('daywin'): lo, hi = cfg['daywin']; return all(x == x and lo <= abs(x) <= hi for x in (g, gq))
     return not (g == g and abs(g) >= SPY_GAP_SKIP and cfg['gapskip'])
@@ -674,7 +678,7 @@ def do_picks():
     if late: print('Started after 07:15 PT: picks are logged; the 07:00 rule sets do NOT enter' + ('' if wlate else ', the ...w twins (entries until 10:00 PT) do') + '.', flush=True)
     print(f'SPY opening gap {g:+.2f}% | QQQ {gq:+.2f}%', '-> SPY-gap day: the 1 %-skip rule sets sit out' if gapday else '',
           '| 0.5-5 % window met: ...g twins enter' if day_ok({'daywin': (0.5, 5.0)}, g, gq) else '| 0.5-5 % window not met: ...g twins sit out', flush=True)
-    if NO_ENTRY_TODAY: print('FRIDAY: no new entries today in any rule set (weekend theta); picks are logged only.', flush=True)
+    if FRIDAY: print('FRIDAY: same-day rule sets enter as on any day; the overnight sets (P4 / P5 families) sit out (no weekend hold).', flush=True)
     print('v2 top 5:', [] if P.empty else list(zip(P.ticker, P.side)), flush=True)
     for r in (P.itertuples() if not P.empty else []):
         hv = hv20(r.ticker); a10 = atr10(r.ticker)
@@ -748,7 +752,7 @@ def check(now):
                 if cfg['sameday']:
                     if bd > 0: sell(p, vn, cfg, bid, ask, 'left open overnight (Colab missed the 12:45 close)', now); continue
                     if now.time() >= dt.time(12, 45): sell(p, vn, cfg, bid, ask, 'same-day close 12:45 PT', now); continue
-                elif (bd >= 1 or NO_ENTRY_TODAY) and now.time() >= dt.time(12, 45):       # overnight sets: 1-day max hold (12:45 PT on the next trading day); Friday: nothing stays over the weekend
+                elif (bd >= 1 or FRIDAY) and now.time() >= dt.time(12, 45):       # overnight sets: 1-day max hold (12:45 PT on the next trading day); Friday: nothing stays over the weekend
                     sell(p, vn, cfg, bid, ask, 'time stop day 2 (1-day max hold)' if bd >= 1 else 'Friday close 12:45 PT (no weekend hold)', now); continue
                 if bid <= (1 - cfg['cat'] / 100) * e0: sell(p, vn, cfg, bid, ask, f"option stop -{cfg['cat']}%", now); continue
                 if v['held']:
