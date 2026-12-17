@@ -88,3 +88,8 @@ pt,ticker,side,dist_pct,min_pct,passed,why
 09:36,MS,PUT,-0.806,1.6,False,too close or wrong side
 09:37,CRWD,CALL,0.541,1.6,False,too close or wrong side
 09:37,SPCX,CALL,0.656,1.6,False,too close or wrong side
+09:41,APP,CALL,0.436,1.6,False,too close or wrong side
+09:42,SPCX,CALL,0.542,1.6,False,too close or wrong side
+09:46,CRWV,PUT,1.282,1.6,False,too close or wrong side
+09:46,SMCI,CALL,1.672,1.6,True,ok
+09:47,SPCX,CALL,0.46,1.6,False,too close or wrong side
