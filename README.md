@@ -22,7 +22,7 @@ Every hypothetical entry is scored with **your own exit plan** (no fixed 2-hour 
 | volatility candidate | `hot_fire_hiatr`: a hot squeeze fire in a stock whose daily ATR is in the top third that day. Compared with `control_random_hiatr` (random picks in the same high-ATR stocks). Forward from 2026-11-16. One candidate out of 12 subgroup tests, so only Forward counts. |
 
 Each variant makes up to 5 hypothetical entries a day (one per ticker) between 10:00 and 13:00 ET (07:00-10:00 PT) unless its window says otherwise.
-Entry = next 15m bar's open after the signal bar closes. No entries on Fridays (scans still run on Fridays).
+Entry = next 15m bar's open after the signal bar closes. No entries on Fridays in the Forward Ledger tester (its trades can hold over the weekend); the paper trader and Live Paper DO trade Fridays since 2026-12-17 (same-day rule sets only).
 
 ## How trades are scored (`tester/plan.py`)
 

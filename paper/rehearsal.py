@@ -18,7 +18,7 @@ th = alpaca_exec.start(W, DAY, stop, lambda m: (out.append(m), print("   ", m)),
 assert th is not None and "ON (PAPER" in out[-1], "sender did not start"
 time.sleep(5); stop.set(); th.join(5)
 print("3. sender started and logged in to the Alpaca PAPER account; orders sent: none (no positions in the copy)")
-fri = alpaca_exec.start(W, "2026-12-18", threading.Event(), lambda m: print("   ", m)); assert fri is None
-print("4. Friday rule holds")
+sat = alpaca_exec.start(W, "2026-12-19", threading.Event(), lambda m: print("   ", m)); assert sat is None
+print("4. no orders on a weekend day (Fridays are allowed since 2026-12-17)")
 print("5. dashboard:", live_paper_to_json.build(W, "/tmp/rehearsal/out", DAY)[0]["sender"])
 print("REHEARSAL OK")

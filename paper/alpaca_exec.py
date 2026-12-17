@@ -520,8 +520,8 @@ def start(paper_dir, day, stop, log=print, now_fn=lambda: dt.datetime.now(PT), e
     try:
         if os.environ.get("ALPACA_EXECUTE") != "paper":
             log("alpaca orders: OFF (ALPACA_EXECUTE is not 'paper'); dry-run log only"); return None
-        if dt.date.fromisoformat(str(day)).weekday() == 4:
-            log(f"alpaca orders: {day} is a Friday: no option entries on Fridays (your rule), nothing is sent"); return None
+        if dt.date.fromisoformat(str(day)).weekday() >= 5:
+            log(f"alpaca orders: {day} is a weekend day, nothing is sent (Fridays are allowed since 2026-12-17: owner 'we can trade fridays'; only same-day rule sets are ever mirrored, all sold by 12:45 PT)"); return None
         kid, sec = os.environ.get("ALPACA_PAPER_KEY_ID", "").strip(), os.environ.get("ALPACA_PAPER_SECRET_KEY", "").strip()
         if not kid or not sec:
             log("##[error]alpaca orders: ALPACA_EXECUTE=paper but the key secrets are missing; no orders will be sent"); return None
