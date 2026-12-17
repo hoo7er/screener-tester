@@ -1,0 +1,81 @@
+name: bars-archive
+# Saves the 5-minute and 1-minute stock bars (with volume) after the close, so entry / exit / VWAP / volume rules can be re-tested on real history. RESEARCH DATA ONLY: market-data calls, no orders.
+# daily (about 1:40 PM PT, after the paper trader has finished): today's 5-min bars for the whole S&P 500 + 1-min bars for the 49 research stocks and every stock that signalled.
+# backfill (started by hand): the 49 stocks' 5-min and 1-min bars as far back as Schwab serves, plus the S&P 500's 5-min bars for the last N days. Files -> branch paper-data, folder bars/.
+# It waits until 1:36 PM PT and until no paper run is in progress (the paper trader and this job share Schwab's request limit).
+on:
+  schedule:
+    - cron: "40 21 * * 1-5"                 # 1:40 PM PT (winter)
+    - cron: "40 20 * * 1-5"                 # 1:40 PM PT (summer time; in winter this one waits until 1:36 PM PT)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "daily or backfill"
+        required: false
+        default: "daily"
+      days:
+        description: "backfill only: calendar days of 5-min bars for the whole S&P 500 (default 45)"
+        required: false
+        default: "45"
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: bars-archive
+  cancel-in-progress: false
+jobs:
+  bars:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: code
+      - name: Frozen trader cell (its stock lists)
+        run: |
+          cd code
+          git fetch -q --depth=1 origin research-log
+          mkdir -p ../cells
+          git show FETCH_HEAD:research/scripts/colab_paper_trader.py > ../cells/colab_paper_trader.py
+      - uses: actions/checkout@v4
+        with:
+          ref: paper-data
+          path: data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r code/requirements.txt
+      - name: Wait for the close and for the paper trader to finish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 70); do
+            H=$(TZ=America/Los_Angeles date +%H%M)
+            R=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow paper.yml --status in_progress --json databaseId --jq length)
+            Q=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow paper.yml --status queued --json databaseId --jq length)
+            if [ "$((10#$H))" -ge 1336 ] && [ "$R" = "0" ] && [ "$Q" = "0" ]; then echo "clear to start at $H PT"; exit 0; fi
+            sleep 60
+          done
+          echo "Still blocked after 70 minutes (time $H PT, paper runs in progress $R, queued $Q): not starting, to protect the trader's Schwab limit"; exit 1
+      - name: Save the bars
+        env:
+          SCHWAB_APP_KEY: ${{ secrets.SCHWAB_APP_KEY || secrets.SCHWAB_KEY }}
+          SCHWAB_APP_SECRET: ${{ secrets.SCHWAB_APP_SECRET || secrets.SCHWAB_SECRET }}
+          SCHWAB_REFRESH_TOKEN: ${{ secrets.SCHWAB_REFRESH_TOKEN }}
+          PYTHONUNBUFFERED: "1"
+          MODE: ${{ github.event.inputs.mode }}
+          DAYS: ${{ github.event.inputs.days }}
+        run: |
+          python code/paper/bars_archive.py data cells "${MODE:-daily}" "${DAYS:-45}"
+      - name: Commit to paper-data
+        env:
+          MODE: ${{ github.event.inputs.mode }}
+        run: |
+          cd data
+          git config user.name "bars-archive"
+          git config user.email "bars-archive@users.noreply.github.com"
+          git add bars
+          if ! git diff --cached --quiet; then
+            git commit -q -m "bars archive $(TZ=America/Los_Angeles date +%F_%H:%M) (${MODE:-daily})"
+            for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break || sleep 10; done
+          fi
