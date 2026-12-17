@@ -1,0 +1,12 @@
+{
+ "note": "Every change to a rule set's own logic (entries, exits, filters) gets one line here, newest last. 'applies' is 'all' (every rule set), 'all_but_controls' (not RC, STC) or a list of rule-set ids. A rule set counts a change only if it was dated on or after the rule set was created. Sender-only changes (Alpaca caps, buy timing) do not change paper results and are not counted.",
+ "controls": ["RC", "STC"],
+ "created": {"P12a": "2026-12-16", "P12b": "2026-12-16", "P12c": "2026-12-16",
+  "ST_t0945": "2026-12-16", "ST_t1030": "2026-12-16", "ST_t1130": "2026-12-16", "ST_dfb": "2026-12-16", "ST_dch": "2026-12-16", "ST_dcb": "2026-12-16",
+  "ST_mom1": "2026-12-16", "ST_mom2": "2026-12-16", "ST_s70": "2026-12-16", "ST_s85": "2026-12-16", "ST_s92": "2026-12-16", "ST_su70": "2026-12-16", "ST_hiatr": "2026-12-16"},
+ "changes": [
+  {"date": "2026-12-16", "what": "VWAP entry gate: the last 5-minute close must be at least 1.6% on the right side of VWAP", "applies": "all_but_controls"},
+  {"date": "2026-12-17", "what": "Entries allowed until 10:20 AM PT (was 10:00)", "applies": "all"},
+  {"date": "2026-12-17", "what": "No-chase filter: skip a stock that already moved over 6% in the trade's direction versus the prior close", "applies": "all_but_controls"}
+ ]
+}
