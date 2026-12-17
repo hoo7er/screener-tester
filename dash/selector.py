@@ -53,7 +53,7 @@ TRIAL_SETS = ("ST1", "ST2", "ST_t0945", "ST_t1030", "ST_t1130", "ST_dfb", "ST_dc
 RETIRE_MIN_DAYS, RETIRE_MIN_TRADES, RETIRE_P = 20, 100, 0.10
 WINNERS_ONLY = True                                    # owner, 2026-12-17: 'we only use winning strategies and revamp the loser ones'. Live Paper trades only rule sets with a POSITIVE average day over at least PROV_MIN_DAYS days / PROV_MIN_TRADES trades (5 / 20);
                                                        # no trial slots, nothing is chosen when nobody qualifies (the sender then sends no orders). Every rule set keeps running on PAPER, which is where records are built.
-RECORD_SINCE = "2026-12-21"                            # owner, 2026-12-17: the S&P 500 sets (ST*) count only days from the revamped entry rules (5-min confirm, run cap, 5% spread, more tries) - older days are not their record
+RECORD_SINCE = "2026-12-17"                            # owner, 2026-12-17: the S&P 500 sets (ST*) count only days from today, the first day of the revamped entry rules (1.6% VWAP gate; the 5-min confirm, run cap, 5% spread and more tries follow) - older days are not their record; owner: "no we start today"
 SAME_DAY_ONLY = True                                   # the Alpaca sender does not hold overnight (P4/P5 families sell the next day), so only same-day sets can fill the live slots (owner, 2026-12-16); they stay on the board
 PROTECTED = ("P0",) + CONTROLS                       # never retired
 
