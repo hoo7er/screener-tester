@@ -385,42 +385,95 @@ def v2_picks_fast(today, t_end):
 # FOUNDATION ENTRY RULE (owner, 2026-12-16): do not enter unless the stock's last closed 5-min bar is at least VWAP_MIN_PCT on the RIGHT side of session VWAP for the trade
 # (call: close above VWAP, put: close below). VWAP_MIN_PCT = 1.6 (owner, 2026-12-16; chosen between 1.5 and 1.75 on the Dec 7-16 data, re-check after a week of vwap_gate logs). It is the same test the VWAP stop uses, so an entry that
 # the stop would sell on the first check can no longer happen. Applies to every rule set except the random controls (RC, STC), which stay unchanged as the baseline.
-# Missing data = no entry (logged). Every decision is logged to vwap_gate_<day>.csv (the evidence for tuning the number). The gate looks at CLOSED 5-min bars only (changed 2026-12-17).
+# Missing data = no entry (logged). Every decision is logged to entry_gate_<day>.csv (the evidence for tuning the numbers; was vwap_gate_<day>.csv until 2026-12-16). The gate looks at CLOSED 5-min bars only (changed 2026-12-17).
 VWAP_MIN_PCT = 1.6
 VWAP_WHY = f'stock not at least {VWAP_MIN_PCT} % on the right side of VWAP'
 TREND_WHY = '5-min ribbon and momentum not both in the trade direction'
 # 5-MIN CONFIRM (owner, 2026-12-17): the S&P 500 sets (ST) are signalled on 15-min bars, and their entry comes minutes later. Before buying, the stock's own last CLOSED 5-min bars are re-read:
 # the 5-min ribbon and the 5-min momentum colour must both point the trade's way (call: lime + aqua, put: red + red) AND the VWAP rule above must hold. All bars here are closed bars only.
+# RUN CAP (owner, 2026-12-17, after BE was bought at the top of a +5 % first hour): no entry if the stock has already run more than RUN_CAP_ATR daily ranges (ATR10, in dollars) from today's open in the trade's direction.
+# 0.8 = what would have blocked that BE entry (it had run 0.84); it applies to every gated rule set and is NOT re-checked later (a pullback entry needs its own research). Missing ATR = no entry.
+# VOLUME LOG (owner, 2026-12-17): every decision also records 5-min and 1-min volume features (vs the same time of day on earlier days, change vs the previous bar, rising 3 bars in a row). They change NO decision: research data.
+# Every decision is logged once per stock and 5-min bucket to entry_gate_<day>.csv.
+RUN_CAP_ATR = 0.8
+RUN_WHY = f'stock already ran more than {RUN_CAP_ATR} ATR from the open'
 _FS = {}; _VG = {}
+def q_hist1(sym, days=2):
+    """1-min regular-hours bars (None if the client cannot serve them). Used only for the volume log."""
+    st, en = dt.datetime.now(ET) - dt.timedelta(days=days), dt.datetime.now(ET)
+    try:
+        if hasattr(cl, 'get_price_history_every_minute'): js = cl.get_price_history_every_minute(sym, start_datetime=st, end_datetime=en, need_extended_hours_data=False).json()
+        elif hasattr(cl, '_hist'): js = cl._hist(sym, 'minute', 1, st, en, False).json()
+        else: return None
+    except Exception: return None
+    c = pd.DataFrame((js or {}).get('candles', []))
+    if c.empty: return None
+    c.index = pd.to_datetime(c.datetime, unit='ms', utc=True).dt.tz_convert(ET); c = c.rename(columns=str.capitalize)[['Open', 'High', 'Low', 'Close', 'Volume']]
+    m = c.index.hour * 60 + c.index.minute; return c[(m >= 570) & (m < 960)].sort_index()
+def _atr10(d5, today_date):
+    """Mean true range (dollars) of the 10 sessions before today, from 5-min bars. NaN if fewer than 10 earlier sessions."""
+    dd = d5.groupby(d5.index.date).agg(h=('High', 'max'), l=('Low', 'min'), c=('Close', 'last')); pc = dd.c.shift(1)
+    tr = pd.concat([dd.h - dd.l, (dd.h - pc).abs(), (dd.l - pc).abs()], axis=1).max(axis=1); tr = tr[[d != today_date for d in tr.index]].iloc[1:]
+    return float(tr.tail(10).mean()) if len(tr) >= 10 else float('nan')
+def _vol5(d5, td):
+    """5-min volume features of the last closed bar: vs the same clock time on earlier days (rv5), vs the previous bar (acc5), rising 3 bars in a row (up3_5)."""
+    out = dict(rv5=None, acc5=None, up3_5=None)
+    try:
+        v = td.Volume.values.astype(float); t = td.index[-1].time()
+        past = d5[(d5.index.time == t) & (d5.index.date != td.index[-1].date())].Volume
+        if len(past) >= 5 and past.mean() > 0: out['rv5'] = round(float(v[-1] / past.mean()), 3)
+        if len(v) >= 2 and v[-2] > 0: out['acc5'] = round(float(v[-1] / v[-2]), 3)
+        if len(v) >= 3: out['up3_5'] = bool(v[-1] > v[-2] > v[-3])
+    except Exception: pass
+    return out
+def _vol1(tk, cut1):
+    """1-min volume features of today's closed 1-min bars: last 3 minutes vs the 3 before (acc1), rising 3 minutes in a row (up3_1), last 3 minutes vs today's 1-min average (rv1)."""
+    out = dict(rv1=None, acc1=None, up3_1=None)
+    try:
+        d1 = q_hist1(tk, 2)
+        if d1 is None: return out
+        d1 = d1[d1.index < cut1]; d1 = d1[d1.index.date == cut1.date()]; v = d1.Volume.values.astype(float)
+        if len(v) >= 6 and v[-6:-3].sum() > 0: out['acc1'] = round(float(v[-3:].sum() / v[-6:-3].sum()), 3)
+        if len(v) >= 3: out['up3_1'] = bool(v[-1] > v[-2] > v[-3])
+        if len(v) >= 10 and v.mean() > 0: out['rv1'] = round(float(v[-3:].mean() / v.mean()), 3)
+    except Exception: pass
+    return out
 def five_state(tk):
-    """Last closed 5-min bar of stock tk: close, session VWAP (closed bars), ribbon colour, momentum colour. Cached per stock and 5-min bucket (one Schwab call). None = no usable data."""
+    """Last closed 5-min bar of stock tk: close, session VWAP (closed bars), ribbon colour, momentum colour, today's open and ATR10 (for the run cap), volume features. Cached per stock and 5-min bucket
+    (two Schwab calls: 5-min bars, 1-min bars). None = no usable data."""
     now = dt.datetime.now(PT); k = (tk, now.hour, now.minute // 5)
     if k in _FS: return _FS[k]
     st = None
     try:
         cut = pd.Timestamp(now.astimezone(ET)).floor('5min')
-        d5 = q_hist5(tk, 7); d5 = None if d5 is None else d5[d5.index < cut]                        # bars that have CLOSED
+        d5 = q_hist5(tk, 21); d5 = None if d5 is None else d5[d5.index < cut]                       # bars that have CLOSED
         td = None if d5 is None else d5[d5.index.date == cut.date()]
         if td is not None and len(td) >= 2 and d5.index[-1] >= cut - pd.Timedelta(minutes=10):     # today's bars, and the newest one is at most 2 bars old
             last = core.build_tf(d5, 5, FAR).iloc[-1]
             tp = (td.High + td.Low + td.Close) / 3; vw = float((tp * td.Volume).sum() / max(td.Volume.sum(), 1))
-            st = dict(close=float(last.close), vwap=vw, rib=str(last.rib), mcol=str(last.mcol))
+            st = dict(close=float(last.close), vwap=vw, rib=str(last.rib), mcol=str(last.mcol), day_open=float(td.Open.iloc[0]), atr=_atr10(d5, cut.date()))
+            st.update(_vol5(d5, td)); st.update(_vol1(tk, now.astimezone(ET).replace(second=0, microsecond=0)))
     except Exception as ex:
         st = None
     _FS[k] = st; return st
 def entry_gate(tk, side, trend=False):
-    """True if the stock may be entered now. trend=True (ST sets) also needs the 5-min ribbon + momentum to confirm. Every decision is logged once per stock and 5-min bucket."""
+    """True if the stock may be entered now: VWAP rule, run cap, and (trend=True, the ST sets) the 5-min ribbon + momentum confirm. Every decision is logged once per stock and 5-min bucket."""
     now = dt.datetime.now(PT); k = (tk, side, bool(trend), now.hour, now.minute // 5)
     if k in _VG: return _VG[k][0]
-    st = five_state(tk); ok, dist, why, rib, mc = False, None, 'no data', None, None
+    st = five_state(tk); ok, dist, why, rib, mc, run = False, None, 'no data', None, None, None
     if st is not None:
-        dist = (1 if side == 'CALL' else -1) * (st['close'] - st['vwap']) / st['vwap'] * 100; rib, mc = st['rib'], st['mcol']
-        v_ok = bool(dist >= VWAP_MIN_PCT); t_ok = (rib == ('lime' if side == 'CALL' else 'red')) and (mc == ('aqua' if side == 'CALL' else 'red'))
-        ok = v_ok and (t_ok or not trend); why = 'ok' if ok else (VWAP_WHY if not v_ok else TREND_WHY)
+        sgn = 1 if side == 'CALL' else -1
+        dist = sgn * (st['close'] - st['vwap']) / st['vwap'] * 100; rib, mc = st['rib'], st['mcol']
+        run = sgn * (st['close'] - st['day_open']) / st['atr'] if st['atr'] == st['atr'] and st['atr'] > 0 else None
+        v_ok = bool(dist >= VWAP_MIN_PCT); t_ok = (rib == ('lime' if side == 'CALL' else 'red')) and (mc == ('aqua' if side == 'CALL' else 'red')); r_ok = run is not None and run <= RUN_CAP_ATR
+        ok = v_ok and (t_ok or not trend) and r_ok
+        why = 'ok' if ok else (VWAP_WHY if not v_ok else TREND_WHY if (trend and not t_ok) else (RUN_WHY if run is not None else 'no ATR'))
     _VG[k] = (ok, why)
     try:
-        pd.DataFrame([dict(pt=now.strftime('%H:%M'), ticker=tk, side=side, dist_pct=None if dist is None else round(dist, 3), min_pct=VWAP_MIN_PCT, trend_rule=bool(trend), rib5=rib, mcol5=mc, passed=ok, why=why)]).to_csv(
-            f'{OUT}/vwap_gate_{today}.csv', mode='a', header=not os.path.exists(f'{OUT}/vwap_gate_{today}.csv'), index=False)
+        v = st or {}
+        pd.DataFrame([dict(pt=now.strftime('%H:%M'), ticker=tk, side=side, dist_pct=None if dist is None else round(dist, 3), min_pct=VWAP_MIN_PCT, trend_rule=bool(trend), rib5=rib, mcol5=mc,
+                           run_atr=None if run is None else round(run, 3), run_cap=RUN_CAP_ATR, rv5=v.get('rv5'), acc5=v.get('acc5'), up3_5=v.get('up3_5'), rv1=v.get('rv1'), acc1=v.get('acc1'), up3_1=v.get('up3_1'),
+                           passed=ok, why=why)]).to_csv(f'{OUT}/entry_gate_{today}.csv', mode='a', header=not os.path.exists(f'{OUT}/entry_gate_{today}.csv'), index=False)
     except Exception: pass
     return ok
 def vwap_gate(tk, side): return entry_gate(tk, side, False)
@@ -973,7 +1026,7 @@ def _st_try(vn, r, side, B, lag, fresh=False):
         spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
         ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv and (cfg.get('rand') or entry_gate(tk, side, True)))
         why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else ('IV >= HV' if not (iv > 0 and iv < hv) else gate_why(tk, side, True)))
-        if not ok and spr == spr and spr <= 8 and iv > 0 and iv < hv and not cfg.get('rand'): gate_failed = True
+        if not ok and spr == spr and spr <= 8 and iv > 0 and iv < hv and not cfg.get('rand') and gate_why(tk, side, True) not in (RUN_WHY, 'no ATR'): gate_failed = True
         rec = dict(day=str(today), ticker=tk, side=side, chk=int(r.chk), kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta, bid=bid, ask=ask,
                    spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why, spy_gap=None,
                    entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
