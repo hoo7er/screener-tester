@@ -1,0 +1,20 @@
+{
+ "backfill_log": {
+  "done_pt": "2026-12-17 13:57",
+  "m1_chunks_back_for_first_ticker": 5,
+  "m1_refused_chunks_for_first_ticker": 0,
+  "sp500_5min_days": 45,
+  "sp500_5min_failed": 0
+ },
+ "m1": {
+  "days": 35,
+  "earliest": "2026-11-02",
+  "latest": "2026-12-17"
+ },
+ "m5": {
+  "days": 183,
+  "earliest": "2026-04-01",
+  "latest": "2026-12-17"
+ },
+ "updated_pt": "2026-12-17 13:57"
+}
