@@ -53,6 +53,8 @@ TRIAL_SETS = ("ST1", "ST2", "ST_t0945", "ST_t1030", "ST_t1130", "ST_dfb", "ST_dc
 RETIRE_MIN_DAYS, RETIRE_MIN_TRADES, RETIRE_P = 20, 100, 0.10
 WINNERS_ONLY = True                                    # owner, 2026-12-17: 'we only use winning strategies and revamp the loser ones'. Live Paper trades only rule sets with a POSITIVE average day over at least PROV_MIN_DAYS days / PROV_MIN_TRADES trades (5 / 20);
                                                        # no trial slots, nothing is chosen when nobody qualifies (the sender then sends no orders). Every rule set keeps running on PAPER, which is where records are built.
+FOUNDATION_UNTIL_WINNER = True                         # owner, 2026-12-17: 'lets trade our foundational rule for now': while NO strategy has a winning record, Live Paper trades all the S&P 500 sets under the foundation rules (the old trial
+                                                       # slots, labelled FOUNDATION); the day one strategy qualifies, only the winners trade. Set False for 'nothing trades until somebody wins'.
 RECORD_SINCE = "2026-12-17"                            # owner, 2026-12-17: the S&P 500 sets (ST*) count only days from today, the first day of the revamped entry rules (1.6% VWAP gate; the 5-min confirm, run cap, 5% spread and more tries follow) - older days are not their record; owner: "no we start today"
 SAME_DAY_ONLY = True                                   # the Alpaca sender does not hold overnight (P4/P5 families sell the next day), so only same-day sets can fill the live slots (owner, 2026-12-16); they stay on the board
 PROTECTED = ("P0",) + CONTROLS                       # never retired
@@ -280,7 +282,7 @@ def run(paper_dir, out_dir, as_of=None):
     note = []
     if ch.empty:
         note.append(("No strategy has a winning record yet (needs a positive average day over " if WINNERS_ONLY else "No rule set has enough evidence yet (needs ") + f"{PROV_MIN_DAYS} days and {PROV_MIN_TRADES} trades"
-                    + (f", counted from {RECORD_SINCE}" if WINNERS_ONLY and RECORD_SINCE else "") + "); nothing is chosen, Live Paper sits out. Every strategy keeps running on paper to build its record.")
+                    + (f", counted from {RECORD_SINCE}" if WINNERS_ONLY and RECORD_SINCE else "") + "); " + ("nothing qualifies: Live Paper trades the foundation rules on all the S&P 500 sets for now." if FOUNDATION_UNTIL_WINNER else "nothing is chosen, Live Paper sits out.") + " Every strategy keeps running on paper to build its record.")
     else:
         if (ch.tier == "PROVISIONAL").any():
             note.append("PROVISIONAL picks are early evidence only: do not treat them as proven.")
@@ -290,7 +292,7 @@ def run(paper_dir, out_dir, as_of=None):
                provisional=list(ch[ch.tier == "PROVISIONAL"].rule_set) if not ch.empty else [], members={r.rule_set: r.members.split(",") for r in ch.itertuples()}, detail=detail,
                days_of_data=int(len(D)), strategies_scored=int(len(board)), self_grade=g, note=" ".join(note))
     out["retired"] = update_retired(board, out_dir, last)
-    for ts in (() if WINNERS_ONLY else TRIAL_SETS):          # trial slots: Forward Ledger strategies without a ranking yet, unless retired or already chosen on merit
+    for ts in (TRIAL_SETS if (not WINNERS_ONLY or (FOUNDATION_UNTIL_WINNER and ch.empty)) else ()):          # trial slots: Forward Ledger strategies without a ranking yet, unless retired or already chosen on merit
         if ts in out["chosen"] or ts in out["retired"]:
             continue
         row = board[board.rule_set == ts] if not board.empty else board
