@@ -10,11 +10,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "daily or backfill"
+        description: "daily, backfill or backfill1m (1-min bars for the whole S&P 500, last N days)"
         required: false
         default: "daily"
       days:
-        description: "backfill only: calendar days of 5-min bars for the whole S&P 500 (default 45)"
+        description: "backfill: calendar days of 5-min bars for the whole S&P 500 (default 45); backfill1m: calendar days of 1-min bars (use 15)"
         required: false
         default: "45"
 permissions:

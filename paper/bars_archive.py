@@ -208,6 +208,35 @@ def backfill(client, arc, sp500, research, days):
     print(f"backfill done; S&P 500 stocks refused: {bad}", flush=True)
 
 
+def backfill1m(client, arc, sp500, research, days):
+    """1-minute bars for the whole S&P 500 for the last `days` calendar days (10-day chunks, one call per chunk per stock).
+    The 49 research stocks already have theirs from the main backfill, so they are skipped."""
+    now = dt.datetime.now(dt.timezone.utc)
+    log = arc.mf.setdefault("backfill_log", {})
+    bad, done = 0, 0
+    for tk in sp500:
+        if tk in research:
+            continue
+        failed = False
+        k = 0
+        while k * 10 < days:
+            e1 = now - dt.timedelta(days=10 * k)
+            s1 = now - dt.timedelta(days=min(10 * (k + 1), days))
+            rows = fetch(client, tk, 1, s1, e1)
+            k += 1
+            if rows is None:
+                failed = True
+            elif rows:
+                arc.add("m1", rows)
+        bad += failed
+        done += 1
+    log["sp500_1min_days"] = days
+    log["sp500_1min_stocks"] = done
+    log["sp500_1min_failed"] = bad
+    log["sp500_1min_done_pt"] = dt.datetime.now(PT).strftime("%Y-%m-%d %H:%M")
+    print(f"1-min S&P 500 backfill done: {done} stocks, {bad} with refused chunks", flush=True)
+
+
 def main(argv):
     data_dir, cells_dir, mode = argv[1], argv[2], argv[3]
     days = int(argv[4]) if len(argv) > 4 else 45
@@ -227,8 +256,10 @@ def main(argv):
             return 0
     elif mode == "backfill":
         backfill(client, arc, sp500, research, days)
+    elif mode == "backfill1m":
+        backfill1m(client, arc, sp500, research, days)
     else:
-        raise SystemExit("mode must be daily or backfill")
+        raise SystemExit("mode must be daily, backfill or backfill1m")
     arc.save()
     return 0
 
