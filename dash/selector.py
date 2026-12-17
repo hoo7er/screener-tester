@@ -41,6 +41,7 @@ except Exception:                                    # scipy missing: normal app
 VERSION = "selector v2 (2026-12-17)"
 K_SHRINK = 5
 PROV_MIN_DAYS, PROV_MIN_TRADES = 5, 20
+EARLY_WIN_DAYS, EARLY_WIN_TRADES = 2, 15                # owner, 2026-12-17 ('option 2'): any same-day rule set with a POSITIVE average day, 2+ days and 15+ trades also trades on Live Paper, labelled EARLY (thin evidence)
 PROVEN_MIN_DAYS, PROVEN_MIN_TRADES = 20, 100
 CTRL_MIN_DAYS = 15
 PROVEN_P = 0.05
@@ -302,6 +303,17 @@ def run(paper_dir, out_dir, as_of=None):
                                  avg_day_ret=float(r.avg_day_ret) if r is not None else 0.0, score=float(r.score) if r is not None else 0.0, profitable=bool(r.profitable) if r is not None else False,
                                  why="trial slot: Forward Ledger strategy, track record too short to rank", twins=[])
         out["members"][ts] = [ts]
+    if not board.empty:                                                                                    # early winners: positive average, 2+ days, 15+ trades; any family, same-day only, never the controls or retired sets
+        e = board[(board.avg_day_ret > 0) & (board.days >= EARLY_WIN_DAYS) & (board.trades >= EARLY_WIN_TRADES) & ~board.rule_set.astype(str).str.startswith(NEVER_LIVE)]
+        for r in e.sort_values(["score", "rule_set"], ascending=[False, True]).itertuples():
+            if r.rule_set in out["chosen"] or r.rule_set in out["retired"] or (SAME_DAY_ONLY and overnight(r.rule_set)):
+                continue
+            out["chosen"].append(r.rule_set); out.setdefault("early", []).append(r.rule_set)
+            out["detail"][r.rule_set] = dict(tier="EARLY", days=int(r.days), trades=int(r.trades), avg_day_ret=float(r.avg_day_ret), score=float(r.score), profitable=True,
+                                             why=f"early winner: positive average ({r.avg_day_ret:+.2f}%/day) over {r.days} days, {r.trades} trades; thin evidence", twins=[])
+            out["members"][r.rule_set] = [r.rule_set]
+        if out.get("early"):
+            out["note"] = (out["note"] + " EARLY winners (" + ", ".join(out["early"]) + f"): positive average over {EARLY_WIN_DAYS}+ days and {EARLY_WIN_TRADES}+ trades; thin evidence, traded on paper money.").strip()
     if out["trial"]:
         out["note"] = (out["note"] + " TRIAL slots (" + ", ".join(out["trial"]) + "): Forward Ledger strategies traded on Alpaca paper while their track record builds; they are not ranked evidence.").strip()
     if out["retired"]:
