@@ -31,3 +31,7 @@ pt,ticker,side,dist_pct,min_pct,passed,why
 08:17,SPCX,PUT,-0.027,1.6,False,too close or wrong side
 08:18,MSTR,CALL,0.84,1.6,False,too close or wrong side
 08:18,XOM,CALL,0.167,1.6,False,too close or wrong side
+08:21,IBM,CALL,1.004,1.6,False,too close or wrong side
+08:22,SPCX,PUT,-0.045,1.6,False,too close or wrong side
+08:25,UNH,CALL,1.363,1.6,False,too close or wrong side
+08:26,SPCX,PUT,-0.114,1.6,False,too close or wrong side
