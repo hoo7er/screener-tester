@@ -20,3 +20,5 @@ pt,ticker,side,dist_pct,min_pct,passed,why
 07:48,MSTR,CALL,1.279,1.6,False,too close or wrong side
 07:48,COIN,CALL,1.427,1.6,False,too close or wrong side
 07:48,HOOD,CALL,1.481,1.6,False,too close or wrong side
+07:56,AMAT,CALL,0.389,1.6,False,too close or wrong side
+07:56,TSLA,CALL,-0.445,1.6,False,too close or wrong side
