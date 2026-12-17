@@ -387,6 +387,7 @@ def v2_picks_fast(today, t_end):
 # the stop would sell on the first check can no longer happen. Applies to every rule set except the random controls (RC, STC), which stay unchanged as the baseline.
 # Missing data = no entry (logged). Every decision is logged to vwap_gate_<day>.csv (the evidence for tuning the number).
 VWAP_MIN_PCT = 1.6
+MAX_DAY_MOVE_PCT = 6.0                       # owner authority, 2026-12-17 (see vwap_gate)
 VWAP_WHY = f'stock not at least {VWAP_MIN_PCT} % on the right side of VWAP'
 _VG = {}
 def vwap_gate(tk, side):
@@ -399,6 +400,15 @@ def vwap_gate(tk, side):
             a5 = core.build_tf(d5, 5, FAR); last = a5.iloc[-1]
             tp = (td.High + td.Low + td.Close) / 3; vw = float((tp * td.Volume).sum() / max(td.Volume.sum(), 1))
             dist = (1 if side == 'CALL' else -1) * (float(last.close) - vw) / vw * 100; ok = bool(dist >= VWAP_MIN_PCT); why = 'ok' if ok else 'too close or wrong side'
+            # NO-CHASE FILTER (owner authority, 2026-12-17): BE was bought 2.4 % above VWAP after a gap of about +11 % from the prior close and gave it all back. Skip a trade whose stock has already moved
+            # more than MAX_DAY_MOVE_PCT in the trade's direction versus the previous session's last close. Missing previous close = this filter does nothing (logged).
+            try:
+                prev = d5[d5.index.date < now.astimezone(ET).date()]
+                if ok and len(prev):
+                    mv = (1 if side == 'CALL' else -1) * (float(last.close) / float(prev.Close.iloc[-1]) - 1) * 100
+                    if mv > MAX_DAY_MOVE_PCT: ok = False; why = f'already moved {mv:.1f} % today (over {MAX_DAY_MOVE_PCT} %), chasing'
+            except Exception:
+                pass
     except Exception as ex:
         why = f'error {type(ex).__name__}'
     _VG[k] = (ok, dist)
