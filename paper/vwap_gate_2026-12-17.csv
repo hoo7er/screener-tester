@@ -4,3 +4,9 @@ pt,ticker,side,dist_pct,min_pct,passed,why
 06:51,HOOD,CALL,1.118,1.6,False,too close or wrong side
 06:52,SPCX,CALL,0.597,1.6,False,too close or wrong side
 06:56,NBIS,CALL,0.678,1.6,False,too close or wrong side
+07:10,COIN,CALL,1.68,1.6,True,ok
+07:10,HOOD,CALL,2.409,1.6,True,ok
+07:11,BE,CALL,2.267,1.6,True,ok
+07:11,AMAT,CALL,0.302,1.6,False,too close or wrong side
+07:18,MSTR,CALL,0.381,1.6,False,too close or wrong side
+07:18,COIN,CALL,0.634,1.6,False,too close or wrong side

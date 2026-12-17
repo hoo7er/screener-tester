@@ -1,0 +1,8 @@
+time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
+07:10:57,ST1,TRIAL,COIN261224C00098000,BUY,1.92,skipped,,spread 7.96 % is over the 5 % limit
+07:10:57,ST1,TRIAL,HOOD261224C00070000,BUY,3.15,skipped,,spread 6.45 % is over the 5 % limit
+07:10:57,ST1,TRIAL,HOOD261224C00075000,BUY,1.23,skipped,,spread 5.76 % is over the 5 % limit
+07:11:17,ST1,TRIAL,BE261224C00215000,BUY,10.2,sent,9f1240a5-f158-4fdb-913e-874d9ac05ed4,"leader of ST1; starts at the mid price 10.2, steps up to at most 10.25 | Alpaca quote bid 10.20 ask 10.30 (ask vs our limit +1.0%)"
+07:11:17,ST1,TRIAL,BE261224C00230000,BUY,4.55,sent,d760916c-247a-44ef-a04a-903a4a743d30,"leader of ST1; starts at the mid price 4.55, steps up to at most 4.55 | Alpaca quote bid 4.55 ask 4.65 (ask vs our limit +2.2%)"
+07:11:38,ST1,TRIAL,BE261224C00215000,BUY,10.2,filled,9f1240a5-f158-4fdb-913e-874d9ac05ed4,avg 10.2
+07:18:08,ST1,TRIAL,BE261224C00230000,BUY,4.55,filled,d760916c-247a-44ef-a04a-903a4a743d30,avg 4.55
