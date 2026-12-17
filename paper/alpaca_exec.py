@@ -48,6 +48,7 @@ LADDER = (15.0, 8.0, 5.0, 0.0)             # owner, 2026-12-15: profit target by
 LADDER_DROP = 0.02                         # 1-minute data only: sell when the bid is this far (2 %) under the highest bid since the target was reached; provisional, to be tuned on the minute log
 SELL_WAIT_S = 120
 SELL_STEP = 0.03
+NOCOMEBACK = ((60, -15.0), (20, -25.0))     # owner, 2026-12-17: "no comeback" stop on the bid: (minutes since the fill, loss %): down 15 % or more after 1 hour, or 25 % or more after 20 minutes, means break-even is very unlikely, so sell
 SELL_WAIT_STOP_S = 30                     # stop-loss exits: get out fast (waits 30 s, i.e. 1-2 polls, then steps down 5 %); profit targets and the close keep the patient 120 s / 3 %
 SELL_STEP_STOP = 0.05
 QUOTE_SANITY = 0.80                        # an Alpaca bid is used for a stop-loss sell only if it is within 20 % below the trader's exit price (otherwise the data is distrusted)
@@ -400,6 +401,19 @@ class Executor:
                     st["lad_peak"] = max(st.get("lad_peak", bid), bid)
                 if g >= 15.0:
                     return                                                         # the trader's own +15 % lock handles it
+                nc = next((L for mins, L in NOCOMEBACK if m - fm >= mins and g <= L), None)
+                if nc is not None and not st.get("lad_armed"):
+                    reason = f"no-comeback stop: bid {bid} is {g:+.1f} % vs fill {st['filled_px']} after {m - fm} min (rule: {nc:g} % or worse); break-even is very unlikely"
+                    st["urgent"] = True
+                    q = self.held_qty(now, occ)
+                    if q < QTY:
+                        self.closed_outside(now, key, st, f"no-comeback sale cancelled: Alpaca shows {q:g} contracts held (closed by hand?).")
+                        return
+                    lim = round_px(bid, "sell")
+                    o = self.place(now, rs, occ, "sell", lim, self.cid(key, "S0"))
+                    st.update(status="sell_sent", sell_px0=lim, sell_px=lim, sell_id=o["id"], sell_t=now.isoformat(), sell_n=0, urgent=True)
+                    self.row(now, rs, occ, "SELL", lim, "sent", reason, o["id"])
+                    return
                 turned = st.get("lad_armed") and prev is not None and bid < prev and (src == "5m" or bid <= st["lad_peak"] * (1 - LADDER_DROP))
                 if turned:
                     reason = f"ladder exit: bid turned down to {bid} at {pt} PT after reaching the hour target (peak {st['lad_peak']})"
