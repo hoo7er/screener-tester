@@ -243,3 +243,11 @@ check(f2.posted and f2.posted[0]["side"] == "buy", "activities endpoint failing 
 
 print("\nALL PASSED" if not FAILS else f"\n{len(FAILS)} FAILED: {FAILS}")
 sys.exit(1 if FAILS else 0)
+
+# 15) no buys before 7:15 AM PT (owner authority 2026-12-17): an entry first seen at 7:10 is skipped, and stays skipped
+ex, f, d = make()
+ex.step(t(7, 10), positions())
+check(not [x for x in f.posted if x["side"] == "buy"], "entry seen at 7:10 AM PT -> no buy")
+ex.step(t(7, 16), positions())
+check(not [x for x in f.posted if x["side"] == "buy"], "the 7:10 entry stays skipped at 7:16")
+check("before 07:15" in open(ex.lp).read(), "skip reason written to the order log")
