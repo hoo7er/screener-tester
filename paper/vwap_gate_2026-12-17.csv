@@ -1,0 +1,3 @@
+pt,ticker,side,dist_pct,min_pct,passed,why
+06:46,NBIS,CALL,0.683,1.6,False,too close or wrong side
+06:47,SPCX,CALL,0.541,1.6,False,too close or wrong side
