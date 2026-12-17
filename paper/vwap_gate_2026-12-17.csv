@@ -22,3 +22,6 @@ pt,ticker,side,dist_pct,min_pct,passed,why
 07:48,HOOD,CALL,1.481,1.6,False,too close or wrong side
 07:56,AMAT,CALL,0.389,1.6,False,too close or wrong side
 07:56,TSLA,CALL,-0.445,1.6,False,too close or wrong side
+08:01,SPCX,PUT,-0.06,1.6,False,too close or wrong side
+08:03,CRWD,CALL,0.538,1.6,False,too close or wrong side
+08:06,SPCX,PUT,-0.131,1.6,False,too close or wrong side
