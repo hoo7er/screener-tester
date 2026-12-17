@@ -1,33 +1,17 @@
 day,rule_set,tier,ticker,occ_symbol,action,qty,type,limit_price,time_in_force,decided_pt,premium_usd,status,note,trader_reason,trader_ret_pct
-2026-12-17,ST1,TRIAL,COIN,COIN261224C00098000,BUY,1,limit,1.92,day,2026-12-17 07:10 PT,192.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-17,ST1,TRIAL,COIN,COIN261224C00098000,SELL,1,limit,1.44,day,2026-12-17 07:25 PT,144.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),VWAP stop,-25.1
-2026-12-17,ST1,TRIAL,HOOD,HOOD261224C00070000,BUY,1,limit,3.15,day,2026-12-17 07:10 PT,315.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-17,ST1,TRIAL,HOOD,HOOD261224C00070000,SELL,1,limit,3.5,day,2026-12-17 12:45 PT,350.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,11.11
-2026-12-17,ST1,TRIAL,HOOD,HOOD261224C00075000,BUY,1,limit,1.23,day,2026-12-17 07:10 PT,123.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-17,ST1,TRIAL,HOOD,HOOD261224C00075000,SELL,1,limit,1.26,day,2026-12-17 12:45 PT,126.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,2.23
-2026-12-17,ST2,TRIAL,COIN,COIN261224C00098000,BUY,1,limit,1.92,day,2026-12-17 07:11 PT,192.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-17,ST2,TRIAL,COIN,COIN261224C00098000,SELL,1,limit,1.44,day,2026-12-17 07:25 PT,144.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),VWAP stop,-25.1
-2026-12-17,ST_t0945,TRIAL,COIN,COIN261224C00098000,BUY,1,limit,1.92,day,2026-12-17 07:11 PT,192.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-17,ST_t0945,TRIAL,COIN,COIN261224C00098000,SELL,1,limit,1.44,day,2026-12-17 07:25 PT,144.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),VWAP stop,-25.1
-2026-12-17,ST_s70,TRIAL,COIN,COIN261224C00098000,BUY,1,limit,1.92,day,2026-12-17 07:11 PT,192.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-17,ST_s70,TRIAL,COIN,COIN261224C00098000,SELL,1,limit,1.44,day,2026-12-17 07:25 PT,144.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),VWAP stop,-25.1
-2026-12-17,ST_s85,TRIAL,COIN,COIN261224C00098000,BUY,1,limit,1.92,day,2026-12-17 07:11 PT,192.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-17,ST_s85,TRIAL,COIN,COIN261224C00098000,SELL,1,limit,1.44,day,2026-12-17 07:25 PT,144.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),VWAP stop,-25.1
-2026-12-17,ST_s92,TRIAL,COIN,COIN261224C00098000,BUY,1,limit,1.92,day,2026-12-17 07:11 PT,192.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-17,ST_s92,TRIAL,COIN,COIN261224C00098000,SELL,1,limit,1.44,day,2026-12-17 07:25 PT,144.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),VWAP stop,-25.1
-2026-12-17,ST_su70,TRIAL,COIN,COIN261224C00098000,BUY,1,limit,1.92,day,2026-12-17 07:11 PT,192.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-17,ST_su70,TRIAL,COIN,COIN261224C00098000,SELL,1,limit,1.44,day,2026-12-17 07:25 PT,144.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),VWAP stop,-25.1
-2026-12-17,ST_hiatr,TRIAL,COIN,COIN261224C00098000,BUY,1,limit,1.92,day,2026-12-17 07:11 PT,192.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-17,ST_hiatr,TRIAL,COIN,COIN261224C00098000,SELL,1,limit,1.44,day,2026-12-17 07:25 PT,144.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),VWAP stop,-25.1
-2026-12-17,ST1,TRIAL,BE,BE261224C00215000,BUY,1,limit,10.26,day,2026-12-17 07:11 PT,1026.25,blocked,premium over $1000,,
-2026-12-17,ST1,TRIAL,BE,BE261224C00215000,SELL,1,limit,7.95,day,2026-12-17 12:40 PT,795.0,blocked,premium over $1000,VWAP stop,-22.53
-2026-12-17,ST1,TRIAL,BE,BE261224C00230000,BUY,1,limit,4.59,day,2026-12-17 07:11 PT,458.75,would_send,,,
-2026-12-17,ST1,TRIAL,BE,BE261224C00230000,SELL,1,limit,3.15,day,2026-12-17 12:40 PT,315.0,would_send,,VWAP stop,-31.34
-2026-12-17,ST2,TRIAL,HOOD,HOOD261224C00070000,BUY,1,limit,3.15,day,2026-12-17 07:11 PT,315.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-17,ST2,TRIAL,HOOD,HOOD261224C00070000,SELL,1,limit,3.5,day,2026-12-17 12:45 PT,350.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,11.11
-2026-12-17,ST2,TRIAL,HOOD,HOOD261224C00075000,BUY,1,limit,1.23,day,2026-12-17 07:11 PT,123.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-17,ST2,TRIAL,HOOD,HOOD261224C00075000,SELL,1,limit,1.26,day,2026-12-17 12:45 PT,126.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,2.23
-2026-12-17,ST_hiatr,TRIAL,HOOD,HOOD261224C00070000,BUY,1,limit,3.15,day,2026-12-17 07:11 PT,315.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-17,ST_hiatr,TRIAL,HOOD,HOOD261224C00070000,SELL,1,limit,3.5,day,2026-12-17 12:45 PT,350.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,11.11
-2026-12-17,ST_hiatr,TRIAL,HOOD,HOOD261224C00075000,BUY,1,limit,1.23,day,2026-12-17 07:11 PT,123.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-17,ST_hiatr,TRIAL,HOOD,HOOD261224C00075000,SELL,1,limit,1.26,day,2026-12-17 12:45 PT,126.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,2.23
+2026-12-17,ST1,,COIN,COIN261224C00098000,BUY,1,limit,1.92,day,2026-12-17 07:10 PT,192.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-17,ST1,,COIN,COIN261224C00098000,SELL,1,limit,1.44,day,2026-12-17 07:25 PT,144.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),VWAP stop,-25.1
+2026-12-17,ST1,,HOOD,HOOD261224C00070000,BUY,1,limit,3.15,day,2026-12-17 07:10 PT,315.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-17,ST1,,HOOD,HOOD261224C00070000,SELL,1,limit,3.5,day,2026-12-17 12:45 PT,350.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,11.11
+2026-12-17,ST1,,HOOD,HOOD261224C00075000,BUY,1,limit,1.23,day,2026-12-17 07:10 PT,123.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-17,ST1,,HOOD,HOOD261224C00075000,SELL,1,limit,1.26,day,2026-12-17 12:45 PT,126.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,2.23
+2026-12-17,ST2,,COIN,COIN261224C00098000,BUY,1,limit,1.92,day,2026-12-17 07:11 PT,192.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-17,ST2,,COIN,COIN261224C00098000,SELL,1,limit,1.44,day,2026-12-17 07:25 PT,144.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),VWAP stop,-25.1
+2026-12-17,ST1,,BE,BE261224C00215000,BUY,1,limit,10.26,day,2026-12-17 07:11 PT,1026.25,blocked,premium over $1000,,
+2026-12-17,ST1,,BE,BE261224C00215000,SELL,1,limit,7.95,day,2026-12-17 12:40 PT,795.0,blocked,premium over $1000,VWAP stop,-22.53
+2026-12-17,ST1,,BE,BE261224C00230000,BUY,1,limit,4.59,day,2026-12-17 07:11 PT,458.75,would_send,,,
+2026-12-17,ST1,,BE,BE261224C00230000,SELL,1,limit,3.15,day,2026-12-17 12:40 PT,315.0,would_send,,VWAP stop,-31.34
+2026-12-17,ST2,,HOOD,HOOD261224C00070000,BUY,1,limit,3.15,day,2026-12-17 07:11 PT,315.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-17,ST2,,HOOD,HOOD261224C00070000,SELL,1,limit,3.5,day,2026-12-17 12:45 PT,350.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,11.11
+2026-12-17,ST2,,HOOD,HOOD261224C00075000,BUY,1,limit,1.23,day,2026-12-17 07:11 PT,123.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-17,ST2,,HOOD,HOOD261224C00075000,SELL,1,limit,1.26,day,2026-12-17 12:45 PT,126.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,2.23

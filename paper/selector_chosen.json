@@ -1,5 +1,5 @@
 {
- "version": "selector v1 (2026-12-14)",
+ "version": "selector v2 (2026-12-17)",
  "as_of": "2026-12-17",
  "valid_for": "2026-12-18",
  "chosen": [
@@ -88,20 +88,20 @@
  "detail": {
   "ST1": {
    "tier": "TRIAL",
-   "days": 4,
-   "trades": 18,
-   "avg_day_ret": -7.395,
-   "score": -8.462,
+   "days": 1,
+   "trades": 5,
+   "avg_day_ret": -13.126,
+   "score": -10.058,
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
   },
   "ST2": {
    "tier": "TRIAL",
-   "days": 4,
-   "trades": 10,
-   "avg_day_ret": -5.391,
-   "score": -7.571,
+   "days": 1,
+   "trades": 3,
+   "avg_day_ret": -3.92,
+   "score": -8.524,
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
@@ -191,7 +191,7 @@
    "days": 1,
    "trades": 1,
    "avg_day_ret": -25.1,
-   "score": -11.946,
+   "score": -12.054,
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
@@ -228,23 +228,23 @@
   },
   "ST_hiatr": {
    "tier": "TRIAL",
-   "days": 1,
-   "trades": 3,
-   "avg_day_ret": -3.92,
-   "score": -8.416,
+   "days": 0,
+   "trades": 0,
+   "avg_day_ret": 0.0,
+   "score": 0.0,
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
   }
  },
  "days_of_data": 12,
- "strategies_scored": 76,
+ "strategies_scored": 75,
  "self_grade": {
   "graded_days": 0,
   "mean_diff": null,
   "t": null,
   "verdict": "too early: the selector has not been graded on any day yet"
  },
- "note": "No rule set has enough evidence yet (needs 5 days and 20 trades); nothing is chosen. TRIAL slots (ST1, ST2, ST_t0945, ST_t1030, ST_t1130, ST_dfb, ST_dch, ST_dcb, ST_mom1, ST_mom2, ST_s70, ST_s85, ST_s92, ST_su70, ST_hiatr): Forward Ledger strategies traded on Alpaca paper while their track record builds; they are not ranked evidence.",
+ "note": "No strategy has a winning record yet (needs a positive average day over 5 days and 20 trades, counted from 2026-12-17); nothing qualifies: Live Paper trades the foundation rules on all the S&P 500 sets for now. Every strategy keeps running on paper to build its record. TRIAL slots (ST1, ST2, ST_t0945, ST_t1030, ST_t1130, ST_dfb, ST_dch, ST_dcb, ST_mom1, ST_mom2, ST_s70, ST_s85, ST_s92, ST_su70, ST_hiatr): Forward Ledger strategies traded on Alpaca paper while their track record builds; they are not ranked evidence.",
  "retired": {}
 }
