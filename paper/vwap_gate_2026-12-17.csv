@@ -10,3 +10,6 @@ pt,ticker,side,dist_pct,min_pct,passed,why
 07:11,AMAT,CALL,0.302,1.6,False,too close or wrong side
 07:18,MSTR,CALL,0.381,1.6,False,too close or wrong side
 07:18,COIN,CALL,0.634,1.6,False,too close or wrong side
+07:25,CAT,CALL,-0.015,1.6,False,too close or wrong side
+07:25,AMAT,CALL,0.194,1.6,False,too close or wrong side
+07:26,HOOD,CALL,0.557,1.6,False,too close or wrong side
