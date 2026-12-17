@@ -305,6 +305,8 @@ def run(paper_dir, out_dir, as_of=None):
         out["members"][ts] = [ts]
     if not board.empty:                                                                                    # early winners: positive average, 2+ days, 15+ trades; any family, same-day only, never the controls or retired sets
         e = board[(board.avg_day_ret > 0) & (board.days >= EARLY_WIN_DAYS) & (board.trades >= EARLY_WIN_TRADES) & ~board.rule_set.astype(str).str.startswith(NEVER_LIVE)]
+        if SP500_SETS_ONLY:
+            e = e[e.rule_set.astype(str).str.startswith("ST")]                                              # owner, 2026-12-16/17: Live Paper trades only sets that scan the WHOLE S&P 500
         for r in e.sort_values(["score", "rule_set"], ascending=[False, True]).itertuples():
             if r.rule_set in out["chosen"] or r.rule_set in out["retired"] or (SAME_DAY_ONLY and overnight(r.rule_set)):
                 continue
