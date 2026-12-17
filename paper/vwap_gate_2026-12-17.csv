@@ -113,3 +113,8 @@ pt,ticker,side,dist_pct,min_pct,passed,why
 10:17,CRWD,PUT,-0.085,1.6,False,too close or wrong side
 10:17,SPCX,PUT,-0.303,1.6,False,too close or wrong side
 10:18,CRM,CALL,0.46,1.6,False,too close or wrong side
+10:21,ARM,PUT,-0.07,1.6,False,too close or wrong side
+10:21,COIN,PUT,-1.123,1.6,False,too close or wrong side
+10:21,HOOD,PUT,-1.667,1.6,False,too close or wrong side
+10:21,RKLB,PUT,1.693,1.6,True,ok
+10:22,SPCX,CALL,0.347,1.6,False,too close or wrong side
