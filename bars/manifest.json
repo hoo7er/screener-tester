@@ -3,6 +3,10 @@
   "done_pt": "2026-12-17 13:57",
   "m1_chunks_back_for_first_ticker": 5,
   "m1_refused_chunks_for_first_ticker": 0,
+  "sp500_1min_days": 15,
+  "sp500_1min_done_pt": "2026-12-17 14:11",
+  "sp500_1min_failed": 0,
+  "sp500_1min_stocks": 459,
   "sp500_5min_days": 45,
   "sp500_5min_failed": 0
  },
@@ -16,5 +20,5 @@
   "earliest": "2026-04-01",
   "latest": "2026-12-17"
  },
- "updated_pt": "2026-12-17 13:57"
+ "updated_pt": "2026-12-17 14:11"
 }
