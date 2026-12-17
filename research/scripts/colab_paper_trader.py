@@ -385,28 +385,47 @@ def v2_picks_fast(today, t_end):
 # FOUNDATION ENTRY RULE (owner, 2026-12-16): do not enter unless the stock's last closed 5-min bar is at least VWAP_MIN_PCT on the RIGHT side of session VWAP for the trade
 # (call: close above VWAP, put: close below). VWAP_MIN_PCT = 1.6 (owner, 2026-12-16; chosen between 1.5 and 1.75 on the Dec 7-16 data, re-check after a week of vwap_gate logs). It is the same test the VWAP stop uses, so an entry that
 # the stop would sell on the first check can no longer happen. Applies to every rule set except the random controls (RC, STC), which stay unchanged as the baseline.
-# Missing data = no entry (logged). Every decision is logged to vwap_gate_<day>.csv (the evidence for tuning the number).
+# Missing data = no entry (logged). Every decision is logged to vwap_gate_<day>.csv (the evidence for tuning the number). The gate looks at CLOSED 5-min bars only (changed 2026-12-17).
 VWAP_MIN_PCT = 1.6
 VWAP_WHY = f'stock not at least {VWAP_MIN_PCT} % on the right side of VWAP'
-_VG = {}
-def vwap_gate(tk, side):
-    now = dt.datetime.now(PT); k = (tk, side, now.hour, now.minute // 5)
-    if k in _VG: return _VG[k][0]
-    ok, dist, why = False, None, 'no data'
+TREND_WHY = '5-min ribbon and momentum not both in the trade direction'
+# 5-MIN CONFIRM (owner, 2026-12-17): the S&P 500 sets (ST) are signalled on 15-min bars, and their entry comes minutes later. Before buying, the stock's own last CLOSED 5-min bars are re-read:
+# the 5-min ribbon and the 5-min momentum colour must both point the trade's way (call: lime + aqua, put: red + red) AND the VWAP rule above must hold. All bars here are closed bars only.
+_FS = {}; _VG = {}
+def five_state(tk):
+    """Last closed 5-min bar of stock tk: close, session VWAP (closed bars), ribbon colour, momentum colour. Cached per stock and 5-min bucket (one Schwab call). None = no usable data."""
+    now = dt.datetime.now(PT); k = (tk, now.hour, now.minute // 5)
+    if k in _FS: return _FS[k]
+    st = None
     try:
-        d5 = q_hist5(tk, 4); td = None if d5 is None else d5[d5.index.date == now.astimezone(ET).date()]
-        if td is not None and len(td) >= 2:
-            a5 = core.build_tf(d5, 5, FAR); last = a5.iloc[-1]
+        cut = pd.Timestamp(now.astimezone(ET)).floor('5min')
+        d5 = q_hist5(tk, 7); d5 = None if d5 is None else d5[d5.index < cut]                        # bars that have CLOSED
+        td = None if d5 is None else d5[d5.index.date == cut.date()]
+        if td is not None and len(td) >= 2 and d5.index[-1] >= cut - pd.Timedelta(minutes=10):     # today's bars, and the newest one is at most 2 bars old
+            last = core.build_tf(d5, 5, FAR).iloc[-1]
             tp = (td.High + td.Low + td.Close) / 3; vw = float((tp * td.Volume).sum() / max(td.Volume.sum(), 1))
-            dist = (1 if side == 'CALL' else -1) * (float(last.close) - vw) / vw * 100; ok = bool(dist >= VWAP_MIN_PCT); why = 'ok' if ok else 'too close or wrong side'
+            st = dict(close=float(last.close), vwap=vw, rib=str(last.rib), mcol=str(last.mcol))
     except Exception as ex:
-        why = f'error {type(ex).__name__}'
-    _VG[k] = (ok, dist)
+        st = None
+    _FS[k] = st; return st
+def entry_gate(tk, side, trend=False):
+    """True if the stock may be entered now. trend=True (ST sets) also needs the 5-min ribbon + momentum to confirm. Every decision is logged once per stock and 5-min bucket."""
+    now = dt.datetime.now(PT); k = (tk, side, bool(trend), now.hour, now.minute // 5)
+    if k in _VG: return _VG[k][0]
+    st = five_state(tk); ok, dist, why, rib, mc = False, None, 'no data', None, None
+    if st is not None:
+        dist = (1 if side == 'CALL' else -1) * (st['close'] - st['vwap']) / st['vwap'] * 100; rib, mc = st['rib'], st['mcol']
+        v_ok = bool(dist >= VWAP_MIN_PCT); t_ok = (rib == ('lime' if side == 'CALL' else 'red')) and (mc == ('aqua' if side == 'CALL' else 'red'))
+        ok = v_ok and (t_ok or not trend); why = 'ok' if ok else (VWAP_WHY if not v_ok else TREND_WHY)
+    _VG[k] = (ok, why)
     try:
-        pd.DataFrame([dict(pt=now.strftime('%H:%M'), ticker=tk, side=side, dist_pct=None if dist is None else round(dist, 3), min_pct=VWAP_MIN_PCT, passed=ok, why=why)]).to_csv(
+        pd.DataFrame([dict(pt=now.strftime('%H:%M'), ticker=tk, side=side, dist_pct=None if dist is None else round(dist, 3), min_pct=VWAP_MIN_PCT, trend_rule=bool(trend), rib5=rib, mcol5=mc, passed=ok, why=why)]).to_csv(
             f'{OUT}/vwap_gate_{today}.csv', mode='a', header=not os.path.exists(f'{OUT}/vwap_gate_{today}.csv'), index=False)
     except Exception: pass
     return ok
+def vwap_gate(tk, side): return entry_gate(tk, side, False)
+def gate_why(tk, side, trend=False):
+    now = dt.datetime.now(PT); v = _VG.get((tk, side, bool(trend), now.hour, now.minute // 5)); return v[1] if v else VWAP_WHY
 def hv20(tk):
     d5 = q_hist5(tk, 45)
     if d5 is None: return np.nan
@@ -932,9 +951,19 @@ def st_atr10(d5):
     dd = d5.groupby(d5.index.date).agg(h=('High', 'max'), l=('Low', 'min'), c=('Close', 'last')); pc = dd.c.shift(1)
     tr = pd.concat([dd.h - dd.l, (dd.h - pc).abs(), (dd.l - pc).abs()], axis=1).max(axis=1)
     return float(tr.iloc[:-1].tail(10).mean()) if len(tr) > 11 else np.nan
-def st_try(vn, r, side, B, lag):
+ST_PENDING = {}                  # (rule set, ticker) -> signalled on a 15-min bar but blocked only by the 5-min confirm / VWAP gate: re-checked every 5 min until ST_PEND_MIN after the bar
+ST_PEND_MIN = 30; ST_PEND_TRIES = 6; ST_TRY_LOCK = threading.Lock(); ST_PEND_LOG = f'{OUT}/st_pending_{today}.csv'
+def pend_log(vn, tk, side, action, n=0, why=''):
+    try: pd.DataFrame([dict(pt=dt.datetime.now(PT).strftime('%H:%M:%S'), rule_set=vn.split(' ')[0], ticker=tk, side=side, action=action, n=n, why=why)]).to_csv(ST_PEND_LOG, mode='a', header=not os.path.exists(ST_PEND_LOG), index=False)
+    except Exception: pass
+def st_try(vn, r, side, B, lag, fresh=False):
+    with ST_TRY_LOCK: return _st_try(vn, r, side, B, lag, fresh)
+def _st_try(vn, r, side, B, lag, fresh=False):
     """One signal -> look at its option contracts, log every one, enter those that pass the P0 filters. True if at least one contract was entered."""
-    tk = r.ticker; cfg = VARIANTS[vn]; _ck = (tk, side, B.value)
+    tk = r.ticker; cfg = VARIANTS[vn]; _fb = dt.datetime.now(PT); _ck = (tk, side, B.value, (_fb.hour, _fb.minute // 5) if fresh else None); pk = (vn, tk)
+    with POSLOCK: _held = any(p['ticker'] == tk and p['day'] == str(today) and vn in p.get('vars', {}) for p in pos)
+    if _held: ST_PENDING.pop(pk, None); return True                       # one entry per stock per day, also across the two threads
+    gate_failed = False
     if _ck not in ST_CACHE:
         q = (q_quotes([tk]).get(tk) or {}).get('quote', {}); _spot = float(q.get('lastPrice') or q.get('mark') or r.close); ST_CACHE[_ck] = (_spot, list(pick_contracts(tk, side, _spot, today)))
     spot, _cons = ST_CACHE[_ck]
@@ -942,18 +971,27 @@ def st_try(vn, r, side, B, lag):
     for kind, o in _cons:
         bid, ask = o.bid or 0, o.ask or 0; mid = (bid + ask) / 2 if ask else np.nan
         spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
-        ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv and (cfg.get('rand') or vwap_gate(tk, side)))
-        why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else ('IV >= HV' if not (iv > 0 and iv < hv) else VWAP_WHY))
+        ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv and (cfg.get('rand') or entry_gate(tk, side, True)))
+        why = 'taken' if ok else ('spread > 8%' if not (spr == spr and spr <= 8) else ('IV >= HV' if not (iv > 0 and iv < hv) else gate_why(tk, side, True)))
+        if not ok and spr == spr and spr <= 8 and iv > 0 and iv < hv and not cfg.get('rand'): gate_failed = True
         rec = dict(day=str(today), ticker=tk, side=side, chk=int(r.chk), kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta, bid=bid, ask=ask,
                    spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why, spy_gap=None,
                    entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
                    stock_entry=spot, atr10=a10, qqq_gap=None)
-        rows.append(dict(rec, strategy=sid, bar_end=B.astimezone(PT).strftime('%H:%M'), lag_min=round(lag, 1), opp=round(float(r.opp), 1)))
+        rows.append(dict(rec, strategy=sid, bar_end=B.astimezone(PT).strftime('%H:%M'), lag_min=round(lag, 1), opp=round(float(r.opp), 1), retry=int(fresh)))
         print('ST', sid, tk, side, kind, o.symbol, f'bid {bid} ask {ask} spread {spr:.1f}% IV {iv:.2f} HV {hv:.2f} lag {lag:.0f}m ->', why, flush=True)
         if ok and not TEST_MODE:
             with POSLOCK: pos.append(dict(rec, status='open', st=True, control=bool(cfg.get('rand')), signal_end=B.astimezone(PT).strftime('%Y-%m-%d %H:%M'), vars={vn: dict(status='open', held=False)}))
             got = True
     if rows: pd.DataFrame(rows).to_csv(ST_SIGS, mode='a', header=not os.path.exists(ST_SIGS), index=False)
+    if got:
+        if ST_PENDING.pop(pk, None) is not None: pend_log(vn, tk, side, 'entered on re-check')
+    elif gate_failed:                                                      # the signal itself is fine: only the 5-min confirm / VWAP is missing -> look again every 5 min
+        it = ST_PENDING.get(pk)
+        if it is None: ST_PENDING[pk] = dict(r=r, side=side, B=B, n=0, last=(_fb.hour, _fb.minute // 5)); pend_log(vn, tk, side, 'waiting', 0, gate_why(tk, side, True))
+        elif fresh: it['n'] += 1; it['last'] = (_fb.hour, _fb.minute // 5); pend_log(vn, tk, side, 'still waiting', it['n'], gate_why(tk, side, True))
+    else:
+        if ST_PENDING.pop(pk, None) is not None: pend_log(vn, tk, side, 'dropped: ' + (rows[-1]['decision'] if rows else 'no contract'))
     save(); return got
 def st_round(B, B_pt):
     """One 15-min round: refresh every stock's bars, build the panel for the bar that closed at B, pick signals, try the options."""
@@ -1015,6 +1053,29 @@ def st_worker():
             except Exception as ex: st_log(bar=B_pt.strftime('%H:%M'), error=f'{type(ex).__name__}: {str(ex)[:150]}')
     except Exception as ex:
         print('ST worker stopped:', type(ex).__name__, str(ex)[:200], flush=True)
+def st_pending_worker():
+    """Every 5-min bar close (+20 s) until the entry cutoff: re-check the signals that only lacked the 5-min confirm / VWAP gate. Cheap: one bars call per waiting stock; chains and quotes only once it passes."""
+    try:
+        if not ST_ENABLED or TEST_MODE or NO_ENTRY_TODAY: return
+        last = None
+        while True:
+            now = dt.datetime.now(PT)
+            if now.time() >= WIN_END: return
+            bucket = (now.hour, now.minute // 5)
+            if bucket != last and now.second >= 20:
+                last = bucket
+                for pk, it in list(ST_PENDING.items()):
+                    if it.get('last') == bucket: continue                      # already looked at in this 5-min bar
+                    vn, tk = pk; cfg = VARIANTS.get(vn) or {}; B = it['B']; age = (now - B.astimezone(PT)).total_seconds() / 60
+                    if cfg.get('retired') or age > ST_PEND_MIN or it['n'] >= ST_PEND_TRIES:
+                        ST_PENDING.pop(pk, None); pend_log(vn, tk, it['side'], 'expired', it['n']); continue
+                    with POSLOCK: nheld = len({p['ticker'] for p in pos if p['day'] == str(today) and vn in p.get('vars', {})})
+                    if nheld >= cfg.get('max_day', ST_MAX_PER_DAY): ST_PENDING.pop(pk, None); pend_log(vn, tk, it['side'], 'dropped: daily limit'); continue
+                    try: st_try(vn, it['r'], it['side'], B, age, fresh=True)
+                    except Exception as ex: pend_log(vn, tk, it['side'], 'error', it['n'], f'{type(ex).__name__}: {str(ex)[:100]}')
+            time.sleep(5)
+    except Exception as ex:
+        print('ST pending worker stopped:', type(ex).__name__, str(ex)[:200], flush=True)
 # RETIRED RULE SETS (added 2026-12-14, user: 'retire clear losers, but slowly'): dash/selector.py writes retired.json (sticky) for rule sets that, after >= 20 days and >= 100 trades, are negative AND
 #   below the random control (adjusted p < 0.10). They stop opening NEW positions; positions they already hold are still managed and closed. P0 and the controls are never retired.
 RETIRED = {}
@@ -1025,6 +1086,8 @@ for _vn, _cfg in VARIANTS.items():
 if RETIRED: print('RETIRED rule sets (no new entries):', sorted(RETIRED), flush=True)
 ST_THREAD = threading.Thread(target=st_worker, daemon=True) if (ST_ENABLED and not TEST_MODE) else None
 if ST_THREAD is not None: ST_THREAD.start()
+ST_PEND_THREAD = threading.Thread(target=st_pending_worker, daemon=True) if (ST_ENABLED and not TEST_MODE) else None
+if ST_PEND_THREAD is not None: ST_PEND_THREAD.start()
 
 # ---------- main loop: every 5 minutes from the open (06:30 PT) to 13:05 PT; picks at 07:00 PT ----------
 QLOG = f'{OUT}/quotes_{today}.csv'; DONE_SCANS = set(); FAST_DONE = set()
@@ -1039,7 +1102,7 @@ while True:
         FAST_DONE.add(now.strftime('%H:%M')); fast_scan(now); mtf_scan(now)
     if dt.time(7, 15) <= now.time() <= dt.time(10, 21) and now.minute % 15 == 0 and now.strftime('%H:%M') not in DONE_SCANS and os.path.exists(PICKS):
         DONE_SCANS.add(now.strftime('%H:%M')); late_scan(now)
-    if os.path.exists(PICKS) and now.time() > dt.time(10, 26) and not any(p['status'] == 'open' for p in pos) and not (ST_THREAD is not None and ST_THREAD.is_alive()): break
+    if os.path.exists(PICKS) and now.time() > dt.time(10, 26) and not any(p['status'] == 'open' for p in pos) and not (ST_THREAD is not None and ST_THREAD.is_alive()) and not (ST_PEND_THREAD is not None and ST_PEND_THREAD.is_alive()): break
     nxt = (now + dt.timedelta(minutes=5 - now.minute % 5)).replace(second=25, microsecond=0)
     if not os.path.exists(PICKS) and nxt.time() > dt.time(7, 0, 40) and now.time() < dt.time(7, 0, 40): nxt = dt.datetime.combine(today, dt.time(7, 0, 40), PT)
     sleep_until(nxt)
