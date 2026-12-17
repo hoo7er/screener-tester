@@ -62,6 +62,25 @@ def build(paper_dir, day, out_dir=None):
                 r["best_after_exit_pct"] = r1(ret(after.opt_bid.max())); r["worst_after_exit_pct"] = r1(ret(after.opt_bid.min())); r["last_seen_pct"] = r1(ret(after.opt_bid.iloc[-1]))
             elif len(held):
                 r["last_seen_pct"] = r1(ret(held.opt_bid.iloc[-1]))
+        # --- timing study (owner, 2026-12-17): could we have waited? how much profit was there before the drop? ---
+        if len(d) and st.get("status") in ("done", "held", "sell_sent", "closed_outside"):
+            try:
+                base = r["entry_ref"]; t0 = str(d.ts_pt.iloc[0])[-5:]
+                since = d[d.state.isin(["open", "closed"])]
+                if len(since):
+                    pk = since.loc[since.opt_bid.idxmax()]
+                    r["peak_pct"] = r1((pk.opt_bid / base - 1) * 100); r["peak_time"] = str(pk.ts_pt)[-5:]
+                    r["minutes_to_peak"] = int((pd.to_datetime(pk.ts_pt) - pd.to_datetime(since.ts_pt.iloc[0])).total_seconds() // 60)
+                    last_bid = since.opt_bid.iloc[-1]
+                    r["drop_from_peak_pct"] = r1((last_bid / pk.opt_bid - 1) * 100)
+                    win = since[pd.to_datetime(since.ts_pt) <= pd.to_datetime(since.ts_pt.iloc[0]) + pd.Timedelta(minutes=30)]
+                    if len(win) and (win.opt_ask > 0).any():
+                        r["cheaper_within_30m_pct"] = r1((base / win.opt_ask.min() - 1) * 100)      # > 0: the ask got this much lower than our fill, so waiting would have paid less
+                    if "stock_last" in since and since.stock_last.notna().any():
+                        lo, hi, cur = since.stock_last.min(), since.stock_last.max(), since.stock_last.iloc[0]
+                        r["stock_in_range_at_entry"] = r1((cur - lo) / (hi - lo) * 100) if hi > lo else None   # 100 = at the high of the range seen since entry, a rough "bought the top" marker
+            except Exception:
+                pass
         # --- plain-language findings (each from the numbers above) ---
         out = []
         lr = r["live_ret_pct"]
@@ -96,6 +115,19 @@ def build(paper_dir, day, out_dir=None):
                 out.append(f"{tag}: the paper contract peaked at {best:+.1f}%")
             else:
                 out.append(tag)
+        if r.get("peak_pct") is not None:
+            tl = f"the best it showed was {r['peak_pct']:+.1f}% at {r['peak_time']} PT, {r['minutes_to_peak']} min after the buy"
+            if r.get("drop_from_peak_pct") is not None and r["drop_from_peak_pct"] <= -8:
+                tl += f"; since then it fell {r['drop_from_peak_pct']:.1f}% from that peak"
+            if r["peak_pct"] < 15 and (lr is None or lr < 0):
+                tl += " (never reached the +15% lock, so no profit rule could have sold it for a gain)"
+            elif r["peak_pct"] >= 8 and lr is not None and lr < r["peak_pct"] - 10:
+                tl += f" (a lower profit target or a trailing exit would have kept part of it; we ended at {lr:+.1f}%)"
+            out.append(tl)
+        if r.get("cheaper_within_30m_pct") is not None and r["cheaper_within_30m_pct"] >= 3:
+            out.append(f"WAITING would have helped: within 30 min the ask dropped {r['cheaper_within_30m_pct']:.1f}% below our fill")
+        if r.get("stock_in_range_at_entry") is not None and r["stock_in_range_at_entry"] >= 85 and (lr is None or lr < 0):
+            out.append("bought near the top of the stock's move since entry (the stock was at the high of its range when we bought)")
         r["findings"] = out
         rows.append(r)
     rows.sort(key=lambda x: (x.get("buy_time") or "99", x["contract"]))
