@@ -10,3 +10,7 @@ Goal: profit on the Alpaca paper account. One place tests, ranks and categorizes
 6. Promotion and demotion are automatic. The owner is notified (push) of every change; no approval step (owner, 2026-12-16). Only PAPER money is ever involved. A kill switch (alpaca_halt.txt) stays.
 7. Retirement is slow and only for rule sets clearly worse than the control (selector.py rules).
 8. Every executed Alpaca trade, win or lose, gets an autopsy (dash/trade_autopsy.py). Losses are reviewed for shared causes; a pattern is a candidate to test, not a conclusion.
+
+
+## Foundational rule: Live Paper always uses the whole S&P 500 (owner, 2026-12-17)
+The 49-stock universe is for paper research and training only. Any strategy that trades on Alpaca (Live Paper) must scan all ~500 S&P 500 stocks. A rule set that was researched on the 49 stocks is not promoted as it is: it gets an S&P 500 twin (built like the ST_* sets), the twin builds its own paper record from day 0, and only the twin can be chosen for Live Paper. The selector enforces this (`SP500_SETS_ONLY` in `dash/selector.py`, early winners and trial slots included); do not relax it.
