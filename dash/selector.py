@@ -38,7 +38,7 @@ try:
 except Exception:                                    # scipy missing: normal approximation (fine from about 20 days)
     _st = None
 
-VERSION = "selector v1 (2026-12-14)"
+VERSION = "selector v2 (2026-12-17)"
 K_SHRINK = 5
 PROV_MIN_DAYS, PROV_MIN_TRADES = 5, 20
 PROVEN_MIN_DAYS, PROVEN_MIN_TRADES = 20, 100
@@ -51,6 +51,9 @@ NEVER_LIVE = ("RC", "STC")                             # the random controls exi
 SP500_SETS_ONLY = True                                 # Live Paper (Alpaca) trades only rule sets that scan the WHOLE S&P 500: ST1, ST2 and the ST_* ledger sets. The 49-stock P sets stay on the board for research only (owner, 2026-12-16)
 TRIAL_SETS = ("ST1", "ST2", "ST_t0945", "ST_t1030", "ST_t1130", "ST_dfb", "ST_dch", "ST_dcb", "ST_mom1", "ST_mom2", "ST_s70", "ST_s85", "ST_s92", "ST_su70", "ST_hiatr")   # all the S&P 500 scan sets get a trial slot until the track record ranks them (owner, 2026-12-16)
 RETIRE_MIN_DAYS, RETIRE_MIN_TRADES, RETIRE_P = 20, 100, 0.10
+WINNERS_ONLY = True                                    # owner, 2026-12-17: 'we only use winning strategies and revamp the loser ones'. Live Paper trades only rule sets with a POSITIVE average day over at least PROV_MIN_DAYS days / PROV_MIN_TRADES trades (5 / 20);
+                                                       # no trial slots, nothing is chosen when nobody qualifies (the sender then sends no orders). Every rule set keeps running on PAPER, which is where records are built.
+RECORD_SINCE = "2026-12-21"                            # owner, 2026-12-17: the S&P 500 sets (ST*) count only days from the revamped entry rules (5-min confirm, run cap, 5% spread, more tries) - older days are not their record
 SAME_DAY_ONLY = True                                   # the Alpaca sender does not hold overnight (P4/P5 families sell the next day), so only same-day sets can fill the live slots (owner, 2026-12-16); they stay on the board
 PROTECTED = ("P0",) + CONTROLS                       # never retired
 
@@ -188,6 +191,10 @@ def pick(df):
         df = df[df.rule_set.astype(str).str.startswith("ST")]
     if df.empty:
         return df
+    if WINNERS_ONLY:
+        df = df[df.profitable & (df.avg_day_ret > 0) & (df.days >= PROV_MIN_DAYS) & (df.trades >= PROV_MIN_TRADES)]
+        if df.empty:
+            return df
     a = df[df.tier == "PROVEN"].sort_values(["score", "rule_set"], ascending=[False, True])
     b = df[df.tier == "PROVISIONAL"].sort_values(["score", "rule_set"], ascending=[False, True])
     return pd.concat([a, b]).head(TOP_K)
@@ -258,6 +265,10 @@ def run(paper_dir, out_dir, as_of=None):
     D, N = tables(t)
     if as_of:
         D, N = D[D.index <= as_of], N[N.index <= as_of]
+    if RECORD_SINCE and not D.empty:                        # fresh record for the revamped S&P 500 sets: earlier days do not count (they ran under the old rules)
+        old = D.index < RECORD_SINCE
+        for c in [c for c in D.columns if str(c).startswith("ST")]:
+            D.loc[old, c] = np.nan; N.loc[old, c] = 0
     empty = D.empty
     board = choose(D, N) if not empty else choose(pd.DataFrame(), pd.DataFrame())
     ch = pick(board)
@@ -268,7 +279,8 @@ def run(paper_dir, out_dir, as_of=None):
                                twins=[m for m in r.members.split(",") if m != r.rule_set]) for r in ch.itertuples()}
     note = []
     if ch.empty:
-        note.append("No rule set has enough evidence yet (needs " + f"{PROV_MIN_DAYS} days and {PROV_MIN_TRADES} trades); nothing is chosen.")
+        note.append(("No strategy has a winning record yet (needs a positive average day over " if WINNERS_ONLY else "No rule set has enough evidence yet (needs ") + f"{PROV_MIN_DAYS} days and {PROV_MIN_TRADES} trades"
+                    + (f", counted from {RECORD_SINCE}" if WINNERS_ONLY and RECORD_SINCE else "") + "); nothing is chosen, Live Paper sits out. Every strategy keeps running on paper to build its record.")
     else:
         if (ch.tier == "PROVISIONAL").any():
             note.append("PROVISIONAL picks are early evidence only: do not treat them as proven.")
@@ -278,7 +290,7 @@ def run(paper_dir, out_dir, as_of=None):
                provisional=list(ch[ch.tier == "PROVISIONAL"].rule_set) if not ch.empty else [], members={r.rule_set: r.members.split(",") for r in ch.itertuples()}, detail=detail,
                days_of_data=int(len(D)), strategies_scored=int(len(board)), self_grade=g, note=" ".join(note))
     out["retired"] = update_retired(board, out_dir, last)
-    for ts in TRIAL_SETS:                                   # trial slots: Forward Ledger strategies without a ranking yet, unless retired or already chosen on merit
+    for ts in (() if WINNERS_ONLY else TRIAL_SETS):          # trial slots: Forward Ledger strategies without a ranking yet, unless retired or already chosen on merit
         if ts in out["chosen"] or ts in out["retired"]:
             continue
         row = board[board.rule_set == ts] if not board.empty else board
