@@ -57,3 +57,13 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 07:46,GOOG,CALL,0.715,1.6,False,lime,aqua,0.048,0.8,-0.06,1.021,1.226,True,0.329,0.661,False,False,stock not at least 1.6 % on the right side of VWAP
 07:46,HOOD,PUT,-0.483,1.6,False,red,blue,-0.374,0.8,0.1,0.548,0.843,False,0.715,2.255,False,False,stock not at least 1.6 % on the right side of VWAP
 07:49,SPCX,PUT,0.684,1.6,False,lime,red,0.24,0.8,1.63,0.933,0.942,False,0.652,1.296,False,False,stock not at least 1.6 % on the right side of VWAP
+07:50,BAC,CALL,0.62,1.6,True,lime,aqua,0.353,0.8,1.07,1.244,0.952,False,0.753,0.792,False,False,stock not at least 1.6 % on the right side of VWAP
+07:51,COIN,CALL,1.052,1.6,False,lime,aqua,0.422,0.8,0.1,0.532,1.103,False,0.75,1.549,True,False,stock not at least 1.6 % on the right side of VWAP
+07:51,HOOD,PUT,-0.887,1.6,False,red,aqua,-0.45,0.8,-0.32,0.65,1.196,False,0.349,0.516,False,False,stock not at least 1.6 % on the right side of VWAP
+07:55,BAC,CALL,0.651,1.6,True,lime,aqua,0.374,0.8,1.13,1.373,0.868,False,0.554,1.037,False,False,stock not at least 1.6 % on the right side of VWAP
+07:56,COIN,CALL,0.897,1.6,False,lime,aqua,0.406,0.8,-0.02,0.526,0.909,False,0.881,1.503,False,False,stock not at least 1.6 % on the right side of VWAP
+07:56,SMCI,PUT,0.138,1.6,False,lime,red,-0.164,0.8,0.65,0.654,0.565,False,0.475,0.684,False,False,stock not at least 1.6 % on the right side of VWAP
+07:56,HOOD,CALL,0.795,1.6,False,lime,aqua,0.436,0.8,0.25,0.386,0.554,False,0.291,0.933,False,False,stock not at least 1.6 % on the right side of VWAP
+07:57,SLB,CALL,1.31,1.6,True,red,blue,0.594,0.8,2.26,0.522,0.75,False,0.46,2.27,False,False,stock not at least 1.6 % on the right side of VWAP
+07:57,PYPL,CALL,0.586,1.6,True,red,blue,0.302,0.8,1.11,0.755,1.546,False,0.33,0.976,False,False,stock not at least 1.6 % on the right side of VWAP
+07:58,TSLA,CALL,0.71,1.6,True,red,blue,0.701,0.8,3.22,0.984,0.9,False,0.397,1.283,False,False,stock not at least 1.6 % on the right side of VWAP
