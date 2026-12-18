@@ -69,7 +69,10 @@ CUR_W = np.array([40, 25, 10, 15, 10], float)   # opp weights: checks, timing, m
 def wma(s, n):
     n = int(n)
     w = np.arange(1, n + 1)
-    return s.rolling(n).apply(lambda x: np.dot(x, w) / w.sum(), raw=True)
+    v = np.asarray(s, dtype=float); out = np.full(len(v), np.nan)
+    if len(v) >= n:
+        out[n - 1:] = (np.lib.stride_tricks.sliding_window_view(v, n) @ w) / w.sum()          # same weights, same division; windows with a NaN give NaN as the rolling version did
+    return pd.Series(out, index=s.index) if isinstance(s, pd.Series) else pd.Series(out)
 
 
 def hma(x, n):
@@ -107,14 +110,12 @@ def linreg(y, n):
     x = np.arange(n)
     xm = x.mean()
     sxx = ((x - xm) ** 2).sum()
-    v = y.values
+    v = y.values.astype(float)
     out = np.full(len(v), np.nan)
-    for i in range(n - 1, len(v)):
-        w = v[i - n + 1:i + 1]
-        if np.isnan(w).any():
-            continue
-        b = ((x - xm) * (w - w.mean())).sum() / sxx
-        out[i] = w.mean() + b * (n - 1 - xm)
+    if len(v) >= n:
+        win = np.lib.stride_tricks.sliding_window_view(v, n)
+        wm = win.mean(axis=1)
+        out[n - 1:] = wm + (((x - xm) * (win - wm[:, None])).sum(axis=1) / sxx) * (n - 1 - xm)       # a window holding a NaN gives NaN, as the loop's "continue" left it
     return pd.Series(out, index=y.index)
 
 
@@ -146,6 +147,12 @@ def to_et(d):
 
 def bar_end(ts, minutes):
     return min(ts + pd.Timedelta(minutes=minutes), ts.normalize() + pd.Timedelta(hours=16))
+
+
+def bar_ends(idx, minutes):
+    """bar_end for a whole index at once (same rule: bar start + length, capped at 16:00)."""
+    a, b = idx + pd.Timedelta(minutes=minutes), idx.normalize() + pd.Timedelta(hours=16)
+    return a.where(a <= b, b)
 
 
 def regular_et(d):
@@ -186,7 +193,7 @@ def _runlen(flag):
 # ---------------- Features for one timeframe ----------------
 def build_tf(d, minutes, now):
     d = to_et(d)
-    ends = pd.DatetimeIndex([bar_end(t, minutes) for t in d.index])
+    ends = bar_ends(d.index, minutes)
     keep = np.asarray(ends <= now)
     d, ends = d[keep], ends[keep]
     if len(d) < WARMUP_BARS + 60:
@@ -1053,6 +1060,8 @@ def _st_try(vn, r, side, B, lag, fresh=False):
     with POSLOCK: _held = any(p['ticker'] == tk and p['day'] == str(today) and vn in p.get('vars', {}) for p in pos)
     if _held: ST_PENDING.pop(pk, None); return True                       # one entry per stock per day, also across the two threads
     gate_failed = False
+    try: ST_T[B.value]['tries'] = ST_T[B.value].get('tries', 0) + 1
+    except Exception: pass
     if _ck not in ST_CACHE:
         q = (q_quotes([tk]).get(tk) or {}).get('quote', {}); _spot = float(q.get('lastPrice') or q.get('mark') or r.close); ST_CACHE[_ck] = (_spot, list(pick_contracts_tight(tk, side, _spot, today)))
     spot, _cons = ST_CACHE[_ck]
@@ -1075,6 +1084,7 @@ def _st_try(vn, r, side, B, lag, fresh=False):
             got = True
     if rows: pd.DataFrame(rows).to_csv(ST_SIGS, mode='a', header=not os.path.exists(ST_SIGS), index=False)
     if got:
+        st_timing_entry(B, sid, tk, rows, fresh)
         if ST_PENDING.pop(pk, None) is not None: pend_log(vn, tk, side, 'entered on re-check')
     elif gate_failed:                                                      # the signal itself is fine: only the 5-min confirm / VWAP is missing -> look again every 5 min
         it = ST_PENDING.get(pk)
@@ -1222,6 +1232,27 @@ def st_rows_parallel(items, B):
                 if p.is_alive(): p.terminate()
         except Exception: pass
         return serial(items)
+ST_T = {}                                                              # bar end (ns) -> stage times of that round, for st_timing_<day>.csv / st_entry_timing_<day>.csv (measurement only, never read by the trading logic)
+def _iso(t): return t.strftime('%H:%M:%S.%f')[:-3] if t is not None else ''
+def st_timing_round(B, B_pt, entered):
+    try:
+        T = ST_T.get(B.value)
+        if not T: return
+        end = dt.datetime.now(PT); rd = T.get('ready') or {}
+        row = dict(day=str(today), bar=B_pt.strftime('%H:%M'), bar_close=_iso(B_pt), round_start=_iso(T['round_start']), waited_s=rd.get('waited_s'), minute_bars_have=rd.get('have'), minute_bars_of=rd.get('of'),
+                   scored=_iso(T.get('scored')), score_s=round((T['scored'] - T['round_start']).total_seconds(), 2) if T.get('scored') else None, prefetch_s=round(T.get('prefetch_s', 0), 2), option_checks=T.get('tries', 0), entries=entered,
+                   round_end=_iso(end), bar_close_to_scored_s=round((T['scored'] - B_pt).total_seconds(), 2) if T.get('scored') else None, bar_close_to_round_end_s=round((end - B_pt).total_seconds(), 2))
+        f = f'{OUT}/st_timing_{today}.csv'; pd.DataFrame([row]).to_csv(f, mode='a', header=not os.path.exists(f), index=False)
+    except Exception: pass
+def st_timing_entry(B, sid, tk, rows, fresh):
+    try:
+        T = ST_T.get(B.value) or {}; now = dt.datetime.now(PT); B_pt = B.tz_convert(PT).to_pydatetime()
+        for r in rows:
+            if r.get('decision') != 'taken': continue
+            row = dict(day=str(today), bar=B_pt.strftime('%H:%M'), strategy=sid, ticker=tk, kind=r.get('kind'), symbol=r.get('symbol'), recheck=int(bool(fresh)), bar_close=_iso(B_pt), round_start=_iso(T.get('round_start')), scored=_iso(T.get('scored')),
+                       paper_entry=_iso(now), bar_close_to_paper_entry_s=round((now - B_pt).total_seconds(), 2), scored_to_paper_entry_s=round((now - T['scored']).total_seconds(), 2) if T.get('scored') else None)
+            f = f'{OUT}/st_entry_timing_{today}.csv'; pd.DataFrame([row]).to_csv(f, mode='a', header=not os.path.exists(f), index=False)
+    except Exception: pass
 def st_prefetch(items, B):
     """items: (ticker, side, close). Look up quote + contracts for the strongest not-yet-cached candidates several at a time (read-only), so the one-by-one entry checks that follow hit the cache."""
     todo = [(tk, side, close) for tk, side, close in items if (tk, side, B.value, None) not in ST_CACHE][:12]
@@ -1233,11 +1264,14 @@ def st_prefetch(items, B):
             ST_CACHE[(tk, side, B.value, None)] = (sp, list(pick_contracts_tight(tk, side, sp, today)))
         except Exception: pass
     from concurrent.futures import ThreadPoolExecutor
+    _t = time.time()
     with ThreadPoolExecutor(4) as ex: list(ex.map(one, todo))
+    try: ST_T[B.value]['prefetch_s'] = ST_T[B.value].get('prefetch_s', 0) + time.time() - _t
+    except Exception: pass
 def st_round(B, B_pt):
     """One 15-min round: refresh every stock's bars, build the panel for the bar that closed at B, pick signals, try the options."""
     t0 = time.time(); c0 = ST_STATS['calls']; rows, ctx, nobar, fail = [], {}, 0, 0
-    n_str = n_rest = 0
+    n_str = n_rest = 0; ST_T[B.value] = dict(round_start=dt.datetime.now(PT), ready=dict(ST_SS.get('ready') or {}), prefetch_s=0.0, tries=0)
     if not st_stream_ok():
         st_log(bar=B_pt.strftime('%H:%M'), stocks=len(ST_HIST), rows=0, error='live stream is down: no scan this round (no downloads); reconnecting: ' + str(ST_SS['err'])[:80]); return
     items = []
@@ -1254,7 +1288,7 @@ def st_round(B, B_pt):
         if err: fail += 1; continue
         ctx[tk] = al
         if r is not None: rows.append(r)
-    fetched = time.time() - t0
+    fetched = time.time() - t0; ST_T[B.value]['scored'] = dt.datetime.now(PT)
     try: pd.DataFrame([dict(pt=dt.datetime.now(PT).strftime('%H:%M:%S'), bar=B_pt.strftime('%H:%M'), stream_on=ST_SS['on'], stocks_from_stream=n_str, stocks_downloaded=n_rest, msgs=ST_SS['msgs'], bars=ST_SS['bars'], last_msg_age_s=round(time.time() - ST_SS['last']), err=ST_SS['err'], waited_s=ST_SS.get('ready', {}).get('waited_s'), minute_bars_have=ST_SS.get('ready', {}).get('have'), minute_bars_of=ST_SS.get('ready', {}).get('of'))]).to_csv(f'{OUT}/st_stream_{today}.csv', mode='a', header=not os.path.exists(f'{OUT}/st_stream_{today}.csv'), index=False)
     except Exception: pass
     if not rows: st_log(bar=B_pt.strftime('%H:%M'), stocks=len(ST_HIST), rows=0, nobar=nobar, failed=fail, seconds=round(fetched), calls=ST_STATS['calls'] - c0, bad=ST_STATS['bad']); return
@@ -1286,7 +1320,7 @@ def st_round(B, B_pt):
             tries[r.ticker] = tries.get(r.ticker, 0) + 1; n += 1
             if st_try(vn, r, ('CALL' if r.rib_1h == 'lime' else 'PUT') if cfg.get('rand') else ('CALL' if r.dir == 1 else 'PUT'), B, lag): held.add(r.ticker)
         out[sid + '_entered_today'] = len(held)
-    st_log(**out)
+    st_log(**out); st_timing_round(B, B_pt, sum(v for k, v in out.items() if k.endswith('_entered_today') and isinstance(v, int)))
 def st_rest_loader():
     """The rest of the S&P 500 (the priority universe is already in): download each stock's history once; with the stream there is no per-round download, so all 500 are scanned. Joins ST_HIST as each one lands."""
     while not ST_SS['syms'] and dt.datetime.now(PT).time() < dt.time(10, 20): time.sleep(2)
