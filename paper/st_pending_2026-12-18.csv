@@ -58,3 +58,21 @@ pt,rule_set,ticker,side,action,n,why
 07:35:28,ST1,V,CALL,still waiting,2,stock not at least 1.6 % on the right side of VWAP
 07:35:28,ST2,COST,CALL,still waiting,2,stock not at least 1.6 % on the right side of VWAP
 07:35:32,ST_mom2,TSLA,CALL,still waiting,2,stock not at least 1.6 % on the right side of VWAP
+07:40:25,ST1,COST,CALL,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+07:40:29,ST1,V,CALL,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+07:40:29,ST2,COST,CALL,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+07:40:32,ST_mom2,TSLA,CALL,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+07:42:24,ST1,BX,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:42:31,ST1,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:42:46,ST2,BX,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:42:47,ST2,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:43:01,ST_dfb,BAC,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:45:23,ST1,COST,CALL,expired,3,
+07:45:23,ST1,V,CALL,expired,3,
+07:45:23,ST2,COST,CALL,expired,3,
+07:45:23,ST_mom2,TSLA,CALL,expired,3,
+07:45:24,ST1,BX,CALL,dropped: spread > 5%,0,
+07:45:28,ST1,SLB,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:45:28,ST2,BX,CALL,dropped: spread > 5%,0,
+07:45:28,ST2,SLB,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:45:31,ST_dfb,BAC,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
