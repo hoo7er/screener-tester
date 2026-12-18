@@ -639,3 +639,6 @@ end,ticker,close,dir,setup,opp,sq,mcol,rib,rib_1h,fired,tight,run_dir,variants,l
 2026-12-18 13:00:00-05:00,ARM,193.16,-1,False,46.088435374149654,black,aqua,lime,red,42.0,1.0,0,"control_random,control_random_hiatr",1.0,2026-12-18 13:00:37.205861-05:00,schwab
 2026-12-18 13:00:00-05:00,GILD,155.765,1,False,46.02040816326531,black,blue,red,lime,65.0,5.0,0,control_random,1.0,2026-12-18 13:00:37.205861-05:00,schwab
 2026-12-18 13:00:00-05:00,HPE,47.95,-1,False,51.73469387755102,black,aqua,red,red,43.0,25.0,0,"control_random,control_random_hiatr",1.0,2026-12-18 13:00:37.205861-05:00,schwab
+2026-12-18 13:30:00-05:00,BE,211.12,-1,True,92.10884353741497,orange,red,red,red,41.0,5.0,1,time_1300-1500,8.0,2026-12-18 13:38:11.290111-05:00,schwab
+2026-12-18 13:30:00-05:00,NOW,78.4904,-1,True,76.02721088435375,red,red,red,red,21.0,0.0,7,time_1300-1500,8.0,2026-12-18 13:38:11.290111-05:00,schwab
+2026-12-18 13:30:00-05:00,RKLB,58.73,1,True,86.57142857142857,red,aqua,lime,lime,46.0,1.0,1,time_1300-1500,8.0,2026-12-18 13:38:11.290111-05:00,schwab
