@@ -115,3 +115,28 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 08:31,VRT,CALL,-0.059,1.6,False,red,aqua,0.07,0.8,-0.64,0.228,0.636,False,0.25,0.92,False,False,stock not at least 1.6 % on the right side of VWAP
 08:32,HOOD,CALL,0.877,1.6,True,red,aqua,0.481,0.8,0.5,1.416,2.616,False,0.526,0.399,False,False,stock not at least 1.6 % on the right side of VWAP
 08:32,ORCL,CALL,0.303,1.6,False,lime,aqua,0.201,0.8,0.2,1.15,0.607,False,0.68,2.183,False,False,stock not at least 1.6 % on the right side of VWAP
+09:04,MSTR,CALL,1.583,1.6,False,lime,aqua,0.492,0.8,-1.48,1.603,1.139,False,0.414,0.717,False,False,stock not at least 1.6 % on the right side of VWAP
+09:04,PLTR,PUT,-1.075,1.6,False,red,red,-1.032,0.8,-5.05,0.854,0.918,False,0.442,1.116,False,False,stock not at least 1.6 % on the right side of VWAP
+09:04,COIN,PUT,-0.018,1.6,False,red,red,-0.32,0.8,0.67,0.765,1.207,True,0.267,0.537,False,False,stock not at least 1.6 % on the right side of VWAP
+09:04,BA,CALL,1.029,1.6,True,lime,blue,0.824,0.8,2.4,1.022,0.7,False,0.527,0.82,False,False,stock not at least 1.6 % on the right side of VWAP
+09:04,BE,CALL,0.004,1.6,False,lime,aqua,0.213,0.8,-0.05,0.821,0.685,False,0.773,1.563,False,False,stock not at least 1.6 % on the right side of VWAP
+09:05,BE,CALL,0.647,1.6,False,lime,aqua,0.312,0.8,0.6,1.249,1.188,False,0.934,1.485,False,False,stock not at least 1.6 % on the right side of VWAP
+09:05,AAPL,CALL,1.642,1.6,True,red,blue,0.88,0.8,2.71,1.595,1.221,False,0.553,1.5,False,False,5-min ribbon and momentum not both in the trade direction
+09:05,KO,CALL,0.824,1.6,True,red,blue,0.688,0.8,1.26,0.649,1.096,True,0.319,0.856,False,False,stock not at least 1.6 % on the right side of VWAP
+09:05,BA,CALL,1.04,1.6,True,lime,blue,0.838,0.8,2.44,2.495,2.068,False,1.241,1.98,False,False,stock not at least 1.6 % on the right side of VWAP
+09:05,F,CALL,1.263,1.6,True,lime,aqua,0.708,0.8,2.24,0.776,1.159,False,0.533,0.535,False,False,stock not at least 1.6 % on the right side of VWAP
+09:05,SLB,CALL,1.679,1.6,True,lime,blue,0.821,0.8,3.04,0.966,1.48,True,0.447,0.676,False,False,5-min ribbon and momentum not both in the trade direction
+09:05,OXY,CALL,0.743,1.6,True,red,blue,0.435,0.8,1.76,0.698,0.914,False,0.29,0.916,False,False,stock not at least 1.6 % on the right side of VWAP
+09:05,GOOG,CALL,1.126,1.6,True,red,blue,0.315,0.8,0.8,1.035,0.898,False,0.438,0.716,False,False,stock not at least 1.6 % on the right side of VWAP
+09:05,HOOD,CALL,1.414,1.6,True,lime,aqua,0.609,0.8,1.21,1.114,1.325,True,0.59,0.526,False,False,stock not at least 1.6 % on the right side of VWAP
+09:07,PLTR,PUT,-1.15,1.6,False,red,red,-1.054,0.8,-5.15,1.983,1.678,False,0.265,0.592,True,False,stock not at least 1.6 % on the right side of VWAP
+09:07,COIN,PUT,-0.211,1.6,False,red,red,-0.346,0.8,0.47,0.485,0.691,False,0.463,1.719,False,False,stock not at least 1.6 % on the right side of VWAP
+09:10,AAPL,CALL,1.558,1.6,True,red,blue,0.849,0.8,2.64,1.418,0.827,False,0.439,1.071,False,False,stock not at least 1.6 % on the right side of VWAP
+09:10,KO,CALL,0.785,1.6,True,red,blue,0.668,0.8,1.22,0.515,0.706,False,0.245,0.971,False,False,stock not at least 1.6 % on the right side of VWAP
+09:10,OXY,CALL,0.734,1.6,True,red,blue,0.435,0.8,1.76,0.784,1.136,False,0.295,0.756,False,False,stock not at least 1.6 % on the right side of VWAP
+09:10,GOOG,CALL,0.948,1.6,True,red,blue,0.264,0.8,0.63,0.789,0.659,False,0.414,1.329,False,False,stock not at least 1.6 % on the right side of VWAP
+09:10,HOOD,CALL,1.133,1.6,True,lime,aqua,0.565,0.8,0.97,0.884,0.959,False,0.945,1.518,False,False,stock not at least 1.6 % on the right side of VWAP
+09:11,PLTR,PUT,-0.902,1.6,False,red,red,-0.998,0.8,-4.91,2.557,1.141,True,0.473,1.104,False,False,stock not at least 1.6 % on the right side of VWAP
+09:11,VRT,CALL,0.661,1.6,False,lime,aqua,0.195,0.8,0.16,0.891,0.761,False,0.501,0.72,False,False,stock not at least 1.6 % on the right side of VWAP
+09:11,COIN,PUT,0.254,1.6,False,red,red,-0.284,0.8,0.94,0.598,1.383,False,1.764,5.144,True,False,stock not at least 1.6 % on the right side of VWAP
+09:11,BE,CALL,0.377,1.6,False,lime,aqua,0.273,0.8,0.34,0.956,0.792,False,0.549,0.769,True,False,stock not at least 1.6 % on the right side of VWAP
