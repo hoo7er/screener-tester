@@ -22,3 +22,14 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 07:16,BE,PUT,0.664,1.6,False,red,red,-0.161,0.8,0.4,0.524,0.748,False,0.449,0.656,False,False,stock not at least 1.6 % on the right side of VWAP
 07:16,NFLX,CALL,0.267,1.6,False,lime,aqua,0.034,0.8,0.74,0.919,0.689,False,0.342,0.559,False,False,stock not at least 1.6 % on the right side of VWAP
 07:19,RKLB,CALL,1.494,1.6,False,lime,aqua,0.656,0.8,2.24,1.237,1.084,False,0.575,0.753,False,False,stock not at least 1.6 % on the right side of VWAP
+07:20,TSLA,CALL,0.696,1.6,True,red,aqua,0.671,0.8,3.07,1.21,0.809,False,0.418,0.758,True,False,stock not at least 1.6 % on the right side of VWAP
+07:20,V,CALL,0.79,1.6,True,lime,aqua,0.497,0.8,1.29,0.703,0.742,False,0.193,1.274,False,False,stock not at least 1.6 % on the right side of VWAP
+07:21,BE,PUT,1.205,1.6,False,red,red,-0.071,0.8,0.99,0.381,0.703,False,0.487,1.159,False,False,stock not at least 1.6 % on the right side of VWAP
+07:21,NFLX,CALL,0.538,1.6,False,lime,aqua,0.119,0.8,1.03,0.696,0.63,False,0.354,1.003,False,False,stock not at least 1.6 % on the right side of VWAP
+07:21,HOOD,CALL,0.951,1.6,False,lime,aqua,0.419,0.8,0.15,0.629,0.827,False,0.736,1.495,True,False,stock not at least 1.6 % on the right side of VWAP
+07:25,TSLA,CALL,0.923,1.6,True,red,aqua,0.724,0.8,3.32,0.707,0.567,False,0.297,0.782,True,False,stock not at least 1.6 % on the right side of VWAP
+07:25,V,CALL,0.811,1.6,True,lime,aqua,0.518,0.8,1.33,0.699,1.131,False,0.237,1.229,False,False,stock not at least 1.6 % on the right side of VWAP
+07:26,SPCX,PUT,0.662,1.6,False,red,red,0.207,0.8,1.48,1.412,1.302,False,0.706,0.889,True,False,stock not at least 1.6 % on the right side of VWAP
+07:26,BE,PUT,0.666,1.6,False,red,red,-0.148,0.8,0.48,0.313,0.79,False,0.34,0.751,False,False,stock not at least 1.6 % on the right side of VWAP
+07:27,COST,CALL,0.694,1.6,True,lime,aqua,0.286,0.8,1.11,0.612,1.275,True,0.299,1.372,False,False,stock not at least 1.6 % on the right side of VWAP
+07:28,BA,CALL,0.398,1.6,True,red,aqua,0.5,0.8,1.31,1.482,1.757,True,0.929,1.952,False,False,stock not at least 1.6 % on the right side of VWAP
