@@ -1147,6 +1147,15 @@ def st_stream_symbols():
     g3 = sorted([t for t in allx if t not in ST_UNIVERSE and t not in bad and t not in g2], key=lambda t: -lb.get(t, (0, 0))[1])
     g4 = [t for t in allx if t in bad and t not in ST_UNIVERSE]
     return (g1 + g2 + g3 + g4)[:300]
+def st_ready(B):
+    """True when nearly every stock that traded in minute B-2 has also delivered minute B-1 (the last minute of the 15-min bar), so the last 5-min candle is complete. Stocks with no trade that minute never block it."""
+    try:
+        m1, m2 = B - pd.Timedelta(minutes=1), B - pd.Timedelta(minutes=2)
+        with ST_M1_LOCK: ks = [(tk, tk and (m1 in v, m2 in v)) for tk, v in ST_M1.items()]
+        a = [x for tk, x in ks if x[1]]
+        return (len(a) >= 20 and sum(1 for x in a if x[0]) / len(a) >= ST_READY_FRAC), (len(a), sum(1 for x in a if x[0]))
+    except Exception: return False, (0, 0)
+ST_READY_FRAC = 0.95; ST_WAIT_MIN_S = 5; ST_WAIT_MAX_S = 25
 def st_stream_ok(): return bool(ST_STREAM and ST_SS['on'] and ST_SS['frm'] is not None and time.time() - ST_SS['last'] < 45)
 def st_stream_bars(tk, B):
     """5-min bars (bucket start index, complete buckets before B) built from the stream's 1-min bars, only buckets from the first full one after the connection. Never downloads. None = the stream is down."""
@@ -1177,28 +1186,76 @@ def st_bad_set():
                 if v == v: best[tk] = min(best.get(tk, 1e9), float(v)); cnt[tk] = cnt.get(tk, 0) + 1
     except Exception: pass
     return {t for t, v in best.items() if v > ST_SPREAD_MAX and cnt[t] >= 2}
+ST_PAR_WORKERS = 4
+def st_rows_parallel(items, B):
+    """st_row for every (ticker, 5-min bars) item, split over forked worker processes; results come back in the ORIGINAL order, so the panel is exactly what a one-by-one loop gives. Any problem -> the plain loop (same maths either way)."""
+    def serial(its):
+        out = []
+        for tk, d5 in its:
+            try: r, al = st_row(tk, d5, B); out.append((tk, r, al, None))
+            except Exception as ex: out.append((tk, None, None, str(ex)[:80]))
+        return out
+    n = min(ST_PAR_WORKERS, os.cpu_count() or 1)
+    if n <= 1 or len(items) < 40: return serial(items)
+    try:
+        import multiprocessing as mp
+        ctx = mp.get_context('fork'); q = ctx.Queue(); chunks = [items[i::n] for i in range(n)]
+        def work(i):
+            try: q.put((i, serial(chunks[i])))
+            except Exception as ex: q.put((i, None))
+        procs = [ctx.Process(target=work, args=(i,), daemon=True) for i in range(n)]
+        for p in procs: p.start()
+        got = {}
+        for _ in range(n):
+            i, res = q.get(timeout=90)
+            if res is None: raise RuntimeError('worker failed')
+            got[i] = res
+        for p in procs: p.join(timeout=5)
+        by = {}
+        for i in range(n):
+            for k, x in enumerate(got[i]): by[i + k * n] = x                    # chunk i holds items i, i+n, i+2n ...
+        return [by[j] for j in range(len(items))]
+    except Exception as ex:
+        print('ST parallel scoring failed, using the plain loop:', type(ex).__name__, str(ex)[:80], flush=True)
+        try:
+            for p in procs:
+                if p.is_alive(): p.terminate()
+        except Exception: pass
+        return serial(items)
+def st_prefetch(items, B):
+    """items: (ticker, side, close). Look up quote + contracts for the strongest not-yet-cached candidates several at a time (read-only), so the one-by-one entry checks that follow hit the cache."""
+    todo = [(tk, side, close) for tk, side, close in items if (tk, side, B.value, None) not in ST_CACHE][:12]
+    if len(todo) < 2: return
+    def one(a):
+        tk, side, close = a
+        try:
+            q = (q_quotes([tk]).get(tk) or {}).get('quote', {}); sp = float(q.get('lastPrice') or q.get('mark') or close)
+            ST_CACHE[(tk, side, B.value, None)] = (sp, list(pick_contracts_tight(tk, side, sp, today)))
+        except Exception: pass
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(4) as ex: list(ex.map(one, todo))
 def st_round(B, B_pt):
     """One 15-min round: refresh every stock's bars, build the panel for the bar that closed at B, pick signals, try the options."""
     t0 = time.time(); c0 = ST_STATS['calls']; rows, ctx, nobar, fail = [], {}, 0, 0
     n_str = n_rest = 0
     if not st_stream_ok():
         st_log(bar=B_pt.strftime('%H:%M'), stocks=len(ST_HIST), rows=0, error='live stream is down: no scan this round (no downloads); reconnecting: ' + str(ST_SS['err'])[:80]); return
+    items = []
     for tk in list(ST_HIST):
         if tk not in ST_SS['syms']: continue                                  # not in the 300 streamed stocks
-        new = st_stream_bars(tk, B); dl = False
+        new = st_stream_bars(tk, B)
         if new is None: st_log(bar=B_pt.strftime('%H:%M'), error='live stream dropped during the round'); return
         n_str += 1
         if len(new): ST_HIST[tk] = pd.concat([ST_HIST[tk], new])[lambda x: ~x.index.duplicated(keep='last')].sort_index()
         d5 = ST_HIST[tk]; last3 = d5[(d5.index >= B - pd.Timedelta(minutes=15)) & (d5.index < B)]
-        if len(last3) < 3: nobar += 1; (time.sleep(ST_PAUSE) if dl else None); continue          # the 5-min bars of the signal bar are not all there yet
-        try:
-            r, al = st_row(tk, d5, B)
-            ctx[tk] = al
-            if r is not None: rows.append(r)
-        except Exception as ex: fail += 1
-        if dl: time.sleep(ST_PAUSE)
+        if len(last3) < 3: nobar += 1; continue                                # the 5-min bars of the signal bar are not all there yet
+        items.append((tk, d5))
+    for tk, r, al, err in st_rows_parallel(items, B):
+        if err: fail += 1; continue
+        ctx[tk] = al
+        if r is not None: rows.append(r)
     fetched = time.time() - t0
-    try: pd.DataFrame([dict(pt=dt.datetime.now(PT).strftime('%H:%M:%S'), bar=B_pt.strftime('%H:%M'), stream_on=ST_SS['on'], stocks_from_stream=n_str, stocks_downloaded=n_rest, msgs=ST_SS['msgs'], bars=ST_SS['bars'], last_msg_age_s=round(time.time() - ST_SS['last']), err=ST_SS['err'])]).to_csv(f'{OUT}/st_stream_{today}.csv', mode='a', header=not os.path.exists(f'{OUT}/st_stream_{today}.csv'), index=False)
+    try: pd.DataFrame([dict(pt=dt.datetime.now(PT).strftime('%H:%M:%S'), bar=B_pt.strftime('%H:%M'), stream_on=ST_SS['on'], stocks_from_stream=n_str, stocks_downloaded=n_rest, msgs=ST_SS['msgs'], bars=ST_SS['bars'], last_msg_age_s=round(time.time() - ST_SS['last']), err=ST_SS['err'], waited_s=ST_SS.get('ready', {}).get('waited_s'), minute_bars_have=ST_SS.get('ready', {}).get('have'), minute_bars_of=ST_SS.get('ready', {}).get('of'))]).to_csv(f'{OUT}/st_stream_{today}.csv', mode='a', header=not os.path.exists(f'{OUT}/st_stream_{today}.csv'), index=False)
     except Exception: pass
     if not rows: st_log(bar=B_pt.strftime('%H:%M'), stocks=len(ST_HIST), rows=0, nobar=nobar, failed=fail, seconds=round(fetched), calls=ST_STATS['calls'] - c0, bad=ST_STATS['bad']); return
     panel = pd.concat(rows, ignore_index=True); panel = panel[panel["atr"].notna() & panel["sma20"].notna()].copy()
@@ -1219,6 +1276,8 @@ def st_round(B, B_pt):
         out[sid + '_signals'] = len(cand)
         if NO_ENTRY_TODAY: out[sid] = 'Friday: signals logged, no entries (weekend theta)'; continue
         if lag > ST_MAX_LAG: out[sid] = f'too late ({lag:.0f} min after the bar): signals logged, no entries'; print('ST', sid, 'signals', list(cand.ticker)[:10], '-> too late', flush=True); continue
+        try: st_prefetch([(r.ticker, ('CALL' if r.rib_1h == 'lime' else 'PUT') if cfg.get('rand') else ('CALL' if r.dir == 1 else 'PUT'), r.close) for r in cand.head(cfg.get('tries', ST_TRY_PER_ROUND)).itertuples() if r.ticker not in held and tries.get(r.ticker, 0) < 3], B)
+        except Exception: pass
         n = 0
         for r in cand.itertuples():
             if len(held) >= cfg.get('max_day', ST_MAX_PER_DAY) or n >= cfg.get('tries', ST_TRY_PER_ROUND): break
@@ -1253,7 +1312,13 @@ def st_worker():
         if ST_STREAM: threading.Thread(target=st_catchup, daemon=True).start()
         for k in range(13):
             B_pt = dt.datetime.combine(today, dt.time(7, 0), PT) + dt.timedelta(minutes=15 * k); B = pd.Timestamp(B_pt).tz_convert(ET)
-            while dt.datetime.now(PT) < B_pt + dt.timedelta(seconds=25): time.sleep(3)
+            while dt.datetime.now(PT) < B_pt + dt.timedelta(seconds=ST_WAIT_MIN_S): time.sleep(0.5)
+            _rd = (False, (0, 0))
+            while dt.datetime.now(PT) < B_pt + dt.timedelta(seconds=ST_WAIT_MAX_S):          # stream up: start as soon as the last minute is in; stream down: the round will log it and skip
+                _rd = st_ready(B)
+                if _rd[0] or not st_stream_ok(): break
+                time.sleep(0.5)
+            ST_SS['ready'] = dict(waited_s=round((dt.datetime.now(PT) - B_pt).total_seconds(), 1), have=_rd[1][1], of=_rd[1][0])
             if (dt.datetime.now(PT) - B_pt).total_seconds() > 60 * (ST_MAX_LAG - 2): st_log(bar=B_pt.strftime('%H:%M'), skipped='started too late for this bar'); continue
             try: st_round(B, B_pt)
             except Exception as ex: st_log(bar=B_pt.strftime('%H:%M'), error=f'{type(ex).__name__}: {str(ex)[:150]}')
