@@ -342,3 +342,11 @@ pt,rule_set,ticker,side,action,n,why
 10:10:32,ST_su70,ORCL,PUT,still waiting,2,stock not at least 1.6 % on the right side of VWAP
 10:10:36,ST_hiatr,GOOG,PUT,still waiting,2,stock not at least 1.6 % on the right side of VWAP
 10:15:21,ST_dcb,HOOD,CALL,expired,5,
+10:15:24,ST_t1130,ORCL,PUT,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+10:15:24,ST_dch,ORCL,PUT,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+10:15:24,ST_mom1,ORCL,PUT,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+10:15:24,ST_s70,ORCL,PUT,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+10:15:24,ST_s85,ORCL,PUT,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+10:15:24,ST_s92,ORCL,PUT,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+10:15:24,ST_su70,ORCL,PUT,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+10:15:28,ST_hiatr,GOOG,PUT,still waiting,3,stock not at least 1.6 % on the right side of VWAP
