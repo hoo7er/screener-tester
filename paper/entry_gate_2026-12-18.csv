@@ -1,0 +1,3 @@
+pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,rv5,acc5,up3_5,rv1,acc1,up3_1,passed,why
+06:46,BE,CALL,0.815,1.6,False,lime,aqua,0.433,0.8,1.4,0.379,0.77,False,0.75,1.659,True,False,stock not at least 1.6 % on the right side of VWAP
+06:46,GOOG,PUT,0.033,1.6,False,red,red,0.227,0.8,0.95,1.105,1.358,False,0.386,1.188,False,False,stock not at least 1.6 % on the right side of VWAP
