@@ -1,0 +1,5 @@
+time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
+08:18:12,ST_dfb,TRIAL,NFLX261224C00062000,BUY,1.1,sent,fe86ae5f-b066-4804-a79c-159912c976f6,"leader of ST_dfb; starts at the mid price 1.1, steps up to at most 1.1 | Alpaca quote bid 1.12 ask 1.14 (ask vs our limit +3.6%)"
+08:18:12,ST_dfb,TRIAL,NFLX261224C00064000,BUY,0.37,sent,e123ea03-385e-4053-88ad-e91cca762d58,"leader of ST_dfb; starts at the mid price 0.37, steps up to at most 0.37 | Alpaca quote bid 0.41 ask 0.42 (ask vs our limit +13.5%)"
+08:18:32,ST_dfb,TRIAL,NFLX261224C00062000,BUY,1.1,filled,fe86ae5f-b066-4804-a79c-159912c976f6,avg 1.1
+08:18:32,ST_dfb,TRIAL,NFLX261224C00064000,BUY,0.37,filled,e123ea03-385e-4053-88ad-e91cca762d58,avg 0.37

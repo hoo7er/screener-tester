@@ -94,3 +94,65 @@ pt,rule_set,ticker,side,action,n,why
 08:05:23,ST1,SLB,CALL,still waiting,2,5-min ribbon and momentum not both in the trade direction
 08:05:23,ST2,SLB,CALL,still waiting,2,5-min ribbon and momentum not both in the trade direction
 08:05:27,ST_hiatr,TSLA,CALL,still waiting,2,stock not at least 1.6 % on the right side of VWAP
+08:17:20,ST1,OXY,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:17:25,ST1,AAPL,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:17:31,ST1,KO,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:17:45,ST1,COST,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:17:53,ST1,AMZN,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:17:53,ST2,OXY,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:17:53,ST2,AAPL,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:17:53,ST2,KO,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:17:53,ST2,COST,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:17:54,ST2,AMZN,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:17:58,ST_t1030,COIN,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:17:58,ST_t1030,OXY,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:17:58,ST_t1030,AAPL,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:17:58,ST_t1030,KO,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:08,ST_dfb,BAC,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:08,ST_dch,COIN,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:18,ST_mom2,COIN,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:18,ST_s70,COIN,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:18,ST_s70,OXY,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:18,ST_s70,AAPL,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:18,ST_s70,KO,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:19,ST_s85,COIN,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:19,ST_s85,OXY,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:19,ST_s85,AAPL,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:19,ST_s85,KO,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:19,ST_s92,COIN,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:19,ST_s92,OXY,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:19,ST_su70,COIN,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:19,ST_su70,OXY,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:19,ST_su70,AAPL,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:18:19,ST_su70,KO,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:20:22,ST1,OXY,CALL,dropped: spread > 5%,0,
+08:20:26,ST1,AAPL,CALL,still waiting,1,5-min ribbon and momentum not both in the trade direction
+08:20:28,ST1,KO,CALL,dropped: spread > 5%,0,
+08:20:32,ST1,COST,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+08:20:35,ST1,AMZN,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+08:20:36,ST2,OXY,CALL,dropped: spread > 5%,0,
+08:20:36,ST2,AAPL,CALL,still waiting,1,5-min ribbon and momentum not both in the trade direction
+08:20:36,ST2,KO,CALL,dropped: spread > 5%,0,
+08:20:36,ST2,COST,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+08:20:36,ST2,AMZN,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+08:20:40,ST_t1030,COIN,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+08:20:40,ST_t1030,OXY,CALL,dropped: spread > 5%,0,
+08:20:40,ST_t1030,AAPL,CALL,still waiting,1,5-min ribbon and momentum not both in the trade direction
+08:20:40,ST_t1030,KO,CALL,dropped: spread > 5%,0,
+08:20:44,ST_dfb,BAC,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+08:20:44,ST_dch,COIN,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+08:20:44,ST_mom2,COIN,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+08:20:44,ST_s70,COIN,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+08:20:44,ST_s70,OXY,CALL,dropped: spread > 5%,0,
+08:20:44,ST_s70,AAPL,CALL,still waiting,1,5-min ribbon and momentum not both in the trade direction
+08:20:44,ST_s70,KO,CALL,dropped: spread > 5%,0,
+08:20:44,ST_s85,COIN,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+08:20:44,ST_s85,OXY,CALL,dropped: spread > 5%,0,
+08:20:44,ST_s85,AAPL,CALL,still waiting,1,5-min ribbon and momentum not both in the trade direction
+08:20:44,ST_s85,KO,CALL,dropped: spread > 5%,0,
+08:20:44,ST_s92,COIN,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+08:20:45,ST_s92,OXY,CALL,dropped: spread > 5%,0,
+08:20:45,ST_su70,COIN,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+08:20:45,ST_su70,OXY,CALL,dropped: spread > 5%,0,
+08:20:45,ST_su70,AAPL,CALL,still waiting,1,5-min ribbon and momentum not both in the trade direction
+08:20:45,ST_su70,KO,CALL,dropped: spread > 5%,0,
