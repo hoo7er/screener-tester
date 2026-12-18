@@ -1009,6 +1009,10 @@ def st_row(tk, d5, B):
     m["mins"] = m["end"].dt.hour * 60 + m["end"].dt.minute
     r = m[m.end == B]
     return (r if len(r) else None), atr_last
+# TRADABLE UNIVERSE (owner 2026-12-18: 'we need live and no lag'): the S&P 500 scan took ~10 min per round (500 stocks) and most signals landed on stocks whose options never had a spread <= 5 % (Dec 14-18: 177 of 201
+# checked stocks). The ST sets now scan only stocks that have shown a tradable option (<= 5 % spread on some check) plus the research list: ~65 stocks, about 1.5 min per round instead of 10. Refreshed by hand from st_picks_*.csv until a nightly census exists.
+ST_LIQUID = ['AAPL', 'AMAT', 'AMZN', 'APP', 'BA', 'BAC', 'BE', 'BX', 'COST', 'F', 'HOOD', 'INTC', 'KO', 'META', 'NFLX', 'NKE', 'OXY', 'PYPL', 'SLB', 'T', 'TSLA', 'UNH', 'V', 'XOM']
+ST_UNIVERSE = set(ST_LIQUID) | set(TICKERS)
 ST_HIST = {}; ST_STATS = dict(calls=0, bad=0); ST_DAY = {}
 ST_SIGS = f'{OUT}/st_picks_{today}.csv'; ST_STAT = f'{OUT}/st_status_{today}.csv'
 ST_COLS = ['pt', 'bar', 'stocks', 'rows', 'nobar', 'failed', 'seconds', 'calls', 'bad', 'lag_min', 'skipped', 'error', 'ST1_signals', 'ST1_entered_today', 'ST1', 'ST2_signals', 'ST2_entered_today', 'ST2', 'STC_signals', 'STC_entered_today', 'STC']
@@ -1124,7 +1128,7 @@ def st_round(B, B_pt):
 def st_worker():
     try:
         if not ST_ENABLED or TEST_MODE: return
-        t0 = time.time(); todo = [t for t in SP500 if '.' not in t]; bad = 0
+        t0 = time.time(); todo = [t for t in SP500 if '.' not in t and t in ST_UNIVERSE]; bad = 0
         for tk in todo:
             if dt.datetime.now(PT).time() >= dt.time(10, 20): return
             d = st_hist(tk, 75)
