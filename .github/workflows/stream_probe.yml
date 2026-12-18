@@ -1,0 +1,42 @@
+name: stream-probe
+# Hand-started test of Schwab's live stream (read-only market data, NO orders): does our app get the streamer, how many symbols, how late do 1-minute bars arrive. Prints counts and timings only.
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "how long to listen"
+        required: false
+        default: "240"
+      symbols:
+        description: "how many S&P 500 symbols to subscribe"
+        required: false
+        default: "300"
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: code
+      - name: Trader cell (symbol list only)
+        run: |
+          cd code
+          git fetch -q --depth=1 origin research-log
+          mkdir -p ../cells
+          git show FETCH_HEAD:research/scripts/colab_paper_trader.py > ../cells/colab_paper_trader.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r code/requirements.txt "websockets>=12"
+      - name: Probe
+        env:
+          PYTHONUNBUFFERED: "1"
+          SCHWAB_APP_KEY: ${{ secrets.SCHWAB_APP_KEY || secrets.SCHWAB_KEY }}
+          SCHWAB_APP_SECRET: ${{ secrets.SCHWAB_APP_SECRET || secrets.SCHWAB_SECRET }}
+          SCHWAB_REFRESH_TOKEN: ${{ secrets.SCHWAB_REFRESH_TOKEN }}
+          SECS: ${{ github.event.inputs.seconds }}
+          SYMS: ${{ github.event.inputs.symbols }}
+        run: cd code && python paper/stream_probe.py ../cells "${SECS:-240}" "${SYMS:-300}"
