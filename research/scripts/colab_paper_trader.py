@@ -1131,11 +1131,22 @@ def st_stream_loop():
             ST_SS['on'] = False; ST_SS['err'] = f'{type(ex).__name__}: {str(ex)[:100]}'; print('ST stream error, reconnecting in 5 s:', ST_SS['err'], flush=True); ST_SS['drops'] = ST_SS.get('drops', 0) + 1; time.sleep(5)
             if ST_SS['frm'] is not None: ST_SS['frm'] = None              # a gap is possible: only trust buckets after the next connection
     ST_SS['on'] = False
+def st_last_bars():
+    """{ticker: (last close, dollar volume)} from the newest 5-min bar archive file (paper-data/bars, written after each close); {} if there is none."""
+    try:
+        f = sorted(glob.glob(os.path.join(os.path.dirname(OUT.rstrip('/')), 'bars', 'm5_*.csv.gz')))[-1]
+        d = pd.read_csv(f, usecols=['ticker', 'close', 'volume']); d['dv'] = d.close * d.volume
+        return {t: (float(c), float(v)) for t, c, v in zip(d.groupby('ticker').close.last().index, d.groupby('ticker').close.last(), d.groupby('ticker').dv.sum())}
+    except Exception: return {}
 def st_stream_symbols():
-    """Schwab allows 300 symbols on CHART_EQUITY. Priority: the tradable universe, then stocks not known to be illiquid, then the rest."""
-    allx = [t for t in SP500 if '.' not in t]; bad = st_bad_set()
-    pri = [t for t in allx if t in ST_UNIVERSE] + [t for t in allx if t not in ST_UNIVERSE and t not in bad] + [t for t in allx if t not in ST_UNIVERSE and t in bad]
-    return pri[:300]
+    """Schwab allows 300 symbols on CHART_EQUITY. Order: (1) stocks that have shown a tradable option (<= 5 % spread) + the research list, (2) priced $10-200 and not known to have wide spreads, (3) the rest not known to be wide, biggest dollar volume first, (4) known-wide last. First 300."""
+    allx = [t for t in SP500 if '.' not in t]; bad = st_bad_set(); lb = st_last_bars()
+    px = lambda t: lb.get(t, (None, 0))[0]
+    g1 = [t for t in allx if t in ST_UNIVERSE]
+    g2 = [t for t in allx if t not in ST_UNIVERSE and t not in bad and px(t) is not None and 10 <= px(t) <= 200]
+    g3 = sorted([t for t in allx if t not in ST_UNIVERSE and t not in bad and t not in g2], key=lambda t: -lb.get(t, (0, 0))[1])
+    g4 = [t for t in allx if t in bad and t not in ST_UNIVERSE]
+    return (g1 + g2 + g3 + g4)[:300]
 def st_stream_ok(): return bool(ST_STREAM and ST_SS['on'] and ST_SS['frm'] is not None and time.time() - ST_SS['last'] < 45)
 def st_stream_bars(tk, B):
     """5-min bars (bucket start index, complete buckets before B) built from the stream's 1-min bars, only buckets from the first full one after the connection. Never downloads. None = the stream is down."""
