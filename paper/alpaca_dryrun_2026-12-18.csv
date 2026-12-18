@@ -1,5 +1,7 @@
 day,rule_set,tier,ticker,occ_symbol,action,qty,type,limit_price,time_in_force,decided_pt,premium_usd,status,note,trader_reason,trader_ret_pct
-2026-12-18,ST_dfb,TRIAL,NFLX,NFLX261224C00062000,BUY,1,limit,1.1,day,2026-12-18 08:18 PT,110.5,would_send,,,
-2026-12-18,ST_dfb,TRIAL,NFLX,NFLX261224C00062000,SELL,1,limit,0.84,day,2026-12-18 12:45 PT,84.0,would_send,,same-day close 12:45 PT,-23.98
-2026-12-18,ST_dfb,TRIAL,NFLX,NFLX261224C00064000,BUY,1,limit,0.38,day,2026-12-18 08:18 PT,37.75,would_send,,,
-2026-12-18,ST_dfb,TRIAL,NFLX,NFLX261224C00064000,SELL,1,limit,0.24,day,2026-12-18 12:45 PT,24.0,would_send,,same-day close 12:45 PT,-36.42
+2026-12-18,STC,,BE,BE261224C00212500,BUY,1,limit,7.79,day,2026-12-18 07:13 PT,778.75,would_send,,,
+2026-12-18,STC,,BE,BE261224C00212500,SELL,1,limit,6.75,day,2026-12-18 07:20 PT,675.0,would_send,,VWAP stop,-13.32
+2026-12-18,STC,,BE,BE261224C00222500,BUY,1,limit,3.92,day,2026-12-18 07:13 PT,392.5,would_send,,,
+2026-12-18,STC,,BE,BE261224C00222500,SELL,1,limit,3.3,day,2026-12-18 07:20 PT,330.0,would_send,,VWAP stop,-15.92
+2026-12-18,STC,,OXY,OXY261224C00050000,BUY,1,limit,0.65,day,2026-12-18 07:13 PT,65.25,would_send,,,
+2026-12-18,STC,,OXY,OXY261224C00050000,SELL,1,limit,0.76,day,2026-12-18 08:05 PT,76.0,would_send,,profit lock +15% at the bid,16.48
