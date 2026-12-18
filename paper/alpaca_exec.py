@@ -562,7 +562,9 @@ def start(paper_dir, day, stop, log=print, now_fn=lambda: dt.datetime.now(PT), e
     def loop():
         pp = os.path.join(paper_dir, "positions.json")
         while not stop.is_set():
-            now = now_fn()
+            try: m0 = os.path.getmtime(pp)                                      # file time BEFORE this step: a rewrite during the step is then seen as a change
+            except OSError: m0 = None
+            t_last = time.time(); now = now_fn()
             try:
                 if os.path.exists(pp):
                     try:
@@ -576,7 +578,14 @@ def start(paper_dir, day, stop, log=print, now_fn=lambda: dt.datetime.now(PT), e
             except Exception as e:
                 try: ex.alert(now, "loop", f"executor loop error {type(e).__name__}: {str(e)[:120]}")
                 except Exception: pass
-            stop.wait(poll)
+            # wait up to `poll` s, but act at once (min 3 s apart) when the trader has just rewritten positions.json (a new entry): owner 2026-12-18 'no lag'
+            t_end = t_last + poll
+            while not stop.is_set() and time.time() < t_end:
+                stop.wait(1.0)
+                try: m1 = os.path.getmtime(pp)
+                except OSError: m1 = m0
+                if m1 != m0 and time.time() - t_last >= 3.0:
+                    time.sleep(0.3); break
     th = threading.Thread(target=loop, daemon=True)
     th.start()
     return th
