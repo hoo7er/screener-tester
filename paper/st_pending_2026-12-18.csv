@@ -313,3 +313,13 @@ pt,rule_set,ticker,side,action,n,why
 09:46:31,ST_dch,AVGO,CALL,dropped: spread > 5%,0,
 09:46:42,ST_dcb,HOOD,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
 09:50:26,ST_dcb,HOOD,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+09:55:24,ST_dcb,HOOD,CALL,still waiting,2,stock not at least 1.6 % on the right side of VWAP
+10:00:23,ST_dcb,HOOD,CALL,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+10:01:20,ST_t1130,ORCL,PUT,waiting,0,stock not at least 1.6 % on the right side of VWAP
+10:01:29,ST_dch,ORCL,PUT,waiting,0,stock not at least 1.6 % on the right side of VWAP
+10:01:36,ST_mom1,ORCL,PUT,waiting,0,stock not at least 1.6 % on the right side of VWAP
+10:01:36,ST_s70,ORCL,PUT,waiting,0,stock not at least 1.6 % on the right side of VWAP
+10:01:45,ST_s85,ORCL,PUT,waiting,0,stock not at least 1.6 % on the right side of VWAP
+10:01:45,ST_s92,ORCL,PUT,waiting,0,stock not at least 1.6 % on the right side of VWAP
+10:01:45,ST_su70,ORCL,PUT,waiting,0,stock not at least 1.6 % on the right side of VWAP
+10:01:54,ST_hiatr,GOOG,PUT,waiting,0,stock not at least 1.6 % on the right side of VWAP
