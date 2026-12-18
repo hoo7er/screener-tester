@@ -1094,7 +1094,7 @@ def st_stream_loop():
         from tester import schwab as _sw
     except Exception as ex:
         ST_SS['err'] = f'stream unavailable: {type(ex).__name__} {str(ex)[:80]}'; print('ST stream', ST_SS['err'], flush=True); return
-    syms = [t for t in SP500 if '.' not in t]
+    ST_SS['syms'] = set(); syms = st_stream_symbols()
     while dt.datetime.now(PT).time() < dt.time(10, 30):
         try:
             tok = _sw.access_token(force=ST_SS['logins'] > 0)
@@ -1116,10 +1116,9 @@ def st_stream_loop():
                         if rsp.get('command') == 'LOGIN':
                             if c.get('code') != 0: raise RuntimeError(f"LOGIN code {c.get('code')} {str(c.get('msg'))[:60]}")
                             if not subscribed:
-                                for i in range(0, len(syms), 250): send('CHART_EQUITY', 'SUBS' if i == 0 else 'ADD', {'keys': ','.join(syms[i:i + 250]), 'fields': '0,1,2,3,4,5,6,7,8'}, 2 + i // 250)
-                                subscribed = True
+                                send('CHART_EQUITY', 'SUBS', {'keys': ','.join(syms), 'fields': '0,1,2,3,4,5,6,7,8'}, 2); subscribed = True; ST_SS['syms'] = set(syms)
                                 n5 = pd.Timestamp.now(tz=ET).ceil('5min'); ST_SS['frm'] = n5 if ST_SS['frm'] is None else ST_SS['frm']      # full 5-min buckets only start here
-                        elif rsp.get('command') in ('SUBS', 'ADD') and c.get('code') != 0: print('ST stream subscribe problem', rsp.get('command'), c.get('code'), str(c.get('msg'))[:80], flush=True)
+                        elif rsp.get('command') in ('SUBS', 'ADD') and c.get('code') != 0: raise RuntimeError(f"subscribe refused: code {c.get('code')} {str(c.get('msg'))[:80]}")
                     for d in js.get('data', []):
                         if d.get('service') != 'CHART_EQUITY': continue
                         for row in d.get('content', []):
@@ -1129,18 +1128,34 @@ def st_stream_loop():
                             ST_SS['bars'] += 1
                     ST_SS['on'] = True
         except Exception as ex:
-            ST_SS['on'] = False; ST_SS['err'] = f'{type(ex).__name__}: {str(ex)[:100]}'; print('ST stream error, reconnecting in 10 s:', ST_SS['err'], flush=True); time.sleep(10)
+            ST_SS['on'] = False; ST_SS['err'] = f'{type(ex).__name__}: {str(ex)[:100]}'; print('ST stream error, reconnecting in 5 s:', ST_SS['err'], flush=True); ST_SS['drops'] = ST_SS.get('drops', 0) + 1; time.sleep(5)
             if ST_SS['frm'] is not None: ST_SS['frm'] = None              # a gap is possible: only trust buckets after the next connection
     ST_SS['on'] = False
+def st_stream_symbols():
+    """Schwab allows 300 symbols on CHART_EQUITY. Priority: the tradable universe, then stocks not known to be illiquid, then the rest."""
+    allx = [t for t in SP500 if '.' not in t]; bad = st_bad_set()
+    pri = [t for t in allx if t in ST_UNIVERSE] + [t for t in allx if t not in ST_UNIVERSE and t not in bad] + [t for t in allx if t not in ST_UNIVERSE and t in bad]
+    return pri[:300]
 def st_stream_ok(): return bool(ST_STREAM and ST_SS['on'] and ST_SS['frm'] is not None and time.time() - ST_SS['last'] < 45)
 def st_stream_bars(tk, B):
-    """5-min bars (bucket start index, complete buckets before B) built from the stream's 1-min bars, only from the first full bucket after the connection. None = use the download instead."""
-    if not st_stream_ok() or B - pd.Timedelta(minutes=15) < ST_SS['frm']: return None
+    """5-min bars (bucket start index, complete buckets before B) built from the stream's 1-min bars, only buckets from the first full one after the connection. Never downloads. None = the stream is down."""
+    if not st_stream_ok(): return None
     with ST_M1_LOCK: m = dict(ST_M1.get(tk) or {})
     if not m: return pd.DataFrame(columns=['Open', 'High', 'Low', 'Close', 'Volume'])
     s = pd.DataFrame.from_dict(m, orient='index', columns=['Open', 'High', 'Low', 'Close', 'Volume']).sort_index()
     s = s[(s.index >= ST_SS['frm']) & (s.index < B)]; g = s.groupby(s.index.floor('5min'))
     return pd.DataFrame(dict(Open=g.Open.first(), High=g.High.max(), Low=g.Low.min(), Close=g.Close.last(), Volume=g.Volume.sum()))
+def st_catchup():
+    """History repair, not live trading: after each (re)connection, once the first full stream bucket has begun, download today's bars ONCE per streamed stock so the buckets before the stream joined are in ST_HIST (gap-free). Rounds meanwhile use what is there."""
+    seen = None
+    while dt.datetime.now(PT).time() < dt.time(10, 20):
+        if not (ST_SS['on'] and ST_SS['frm'] is not None) or seen == ST_SS['frm'] or dt.datetime.now(ET) < ST_SS['frm'] + pd.Timedelta(seconds=20): time.sleep(5); continue
+        seen = frm = ST_SS['frm']
+        for tk in [t for t in st_stream_symbols() if t in ST_HIST]:
+            if ST_SS['frm'] != frm: break
+            d = st_hist(tk, 1)
+            if d is not None and len(d): ST_HIST[tk] = pd.concat([ST_HIST[tk], d[d.index < frm]])[lambda x: ~x.index.duplicated(keep='last')].sort_index()
+            time.sleep(ST_PAUSE)
 def st_bad_set():
     """Stocks checked at least twice since the stream/scan began whose best contract spread never reached the cap: tried last, so the 20 tries per round go to tradable names first."""
     best, cnt = {}, {}
@@ -1155,11 +1170,14 @@ def st_round(B, B_pt):
     """One 15-min round: refresh every stock's bars, build the panel for the bar that closed at B, pick signals, try the options."""
     t0 = time.time(); c0 = ST_STATS['calls']; rows, ctx, nobar, fail = [], {}, 0, 0
     n_str = n_rest = 0
+    if not st_stream_ok():
+        st_log(bar=B_pt.strftime('%H:%M'), stocks=len(ST_HIST), rows=0, error='live stream is down: no scan this round (no downloads); reconnecting: ' + str(ST_SS['err'])[:80]); return
     for tk in list(ST_HIST):
-        new = st_stream_bars(tk, B); dl = new is None
-        if dl: new = st_hist(tk, 1); n_rest += 1
-        else: n_str += 1
-        if new is not None and len(new): ST_HIST[tk] = pd.concat([ST_HIST[tk], new])[lambda x: ~x.index.duplicated(keep='last')].sort_index()
+        if tk not in ST_SS['syms']: continue                                  # not in the 300 streamed stocks
+        new = st_stream_bars(tk, B); dl = False
+        if new is None: st_log(bar=B_pt.strftime('%H:%M'), error='live stream dropped during the round'); return
+        n_str += 1
+        if len(new): ST_HIST[tk] = pd.concat([ST_HIST[tk], new])[lambda x: ~x.index.duplicated(keep='last')].sort_index()
         d5 = ST_HIST[tk]; last3 = d5[(d5.index >= B - pd.Timedelta(minutes=15)) & (d5.index < B)]
         if len(last3) < 3: nobar += 1; (time.sleep(ST_PAUSE) if dl else None); continue          # the 5-min bars of the signal bar are not all there yet
         try:
@@ -1201,7 +1219,8 @@ def st_round(B, B_pt):
     st_log(**out)
 def st_rest_loader():
     """The rest of the S&P 500 (the priority universe is already in): download each stock's history once; with the stream there is no per-round download, so all 500 are scanned. Joins ST_HIST as each one lands."""
-    for tk in [t for t in SP500 if '.' not in t and t not in ST_UNIVERSE and t not in ST_HIST]:
+    while not ST_SS['syms'] and dt.datetime.now(PT).time() < dt.time(10, 20): time.sleep(2)
+    for tk in [t for t in st_stream_symbols() if t not in ST_UNIVERSE and t not in ST_HIST]:
         if dt.datetime.now(PT).time() >= dt.time(10, 20): return
         d = st_hist(tk, 75)
         if d is not None and len(d) >= 2000: ST_HIST[tk] = d
@@ -1220,6 +1239,7 @@ def st_worker():
             time.sleep(ST_PAUSE)
         st_log(bar='preload', stocks=len(ST_HIST), rows=0, nobar=0, failed=bad, seconds=round(time.time() - t0), calls=ST_STATS['calls'], bad=ST_STATS['bad'])
         if ST_STREAM: threading.Thread(target=st_rest_loader, daemon=True).start()
+        if ST_STREAM: threading.Thread(target=st_catchup, daemon=True).start()
         for k in range(13):
             B_pt = dt.datetime.combine(today, dt.time(7, 0), PT) + dt.timedelta(minutes=15 * k); B = pd.Timestamp(B_pt).tz_convert(ET)
             while dt.datetime.now(PT) < B_pt + dt.timedelta(seconds=25): time.sleep(3)
