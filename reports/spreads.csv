@@ -1,11 +1,11 @@
 what,n,median,mean,p75,p90,share_over_10,share_no_bid
-"entry spread % of mid, profile A",1310,10.5,15.41,18.9,34.79,52.44,0.0
-"entry spread % of mid, profile B",1319,11.11,14.51,18.94,29.71,54.81,0.0
-"real round trip (buy ask, sell later bid) plus1h, profile A",1306,-12.64,-10.97,0.71,15.38,,
-"real round trip (buy ask, sell later bid) plus1h, profile B",1315,-10.95,-10.83,-2.01,7.55,,
-"mid-to-mid move plus1h, profile A (what a spread-free test would see)",1306,-1.39,1.04,11.75,27.54,,
-"mid-to-mid move plus1h, profile B (what a spread-free test would see)",1315,-0.31,0.56,7.93,17.38,,
-"real round trip (buy ask, sell later bid) nextday, profile A",1242,-22.11,-10.85,17.35,58.48,,
-"real round trip (buy ask, sell later bid) nextday, profile B",1263,-16.0,-11.31,9.96,35.59,,
-"mid-to-mid move nextday, profile A (what a spread-free test would see)",1242,-9.5,2.48,34.93,80.42,,
-"mid-to-mid move nextday, profile B (what a spread-free test would see)",1263,-4.54,1.09,24.39,51.19,,
+"entry spread % of mid, profile A",1380,10.47,15.38,18.93,34.72,52.39,0.0
+"entry spread % of mid, profile B",1389,11.11,14.55,18.88,29.71,55.0,0.0
+"real round trip (buy ask, sell later bid) plus1h, profile A",1376,-12.5,-10.86,0.99,15.84,,
+"real round trip (buy ask, sell later bid) plus1h, profile B",1385,-10.87,-10.86,-1.97,7.5,,
+"mid-to-mid move plus1h, profile A (what a spread-free test would see)",1376,-1.25,1.19,12.33,28.47,,
+"mid-to-mid move plus1h, profile B (what a spread-free test would see)",1385,-0.22,0.59,8.2,17.39,,
+"real round trip (buy ask, sell later bid) nextday, profile A",1298,-21.0,-10.16,18.91,59.6,,
+"real round trip (buy ask, sell later bid) nextday, profile B",1318,-15.58,-10.99,10.25,35.83,,
+"mid-to-mid move nextday, profile A (what a spread-free test would see)",1298,-8.25,3.35,36.1,82.62,,
+"mid-to-mid move nextday, profile B (what a spread-free test would see)",1318,-3.93,1.51,24.71,51.93,,
