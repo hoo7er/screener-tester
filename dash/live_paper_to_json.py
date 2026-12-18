@@ -74,6 +74,20 @@ def contract(occ):
     return f"{m[1]} {d:%b} {d.day} ${k:g} {'call' if m[5] == 'C' else 'put'}"
 
 
+def revisions_of(rs):
+    """(count, history text) of logic changes for a rule set, from dash/rule_revisions_log.json (same rules as rule_revisions_to_json.py)."""
+    try:
+        log = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rule_revisions_log.json")))
+    except (OSError, ValueError):
+        return None, ""
+    ctl = set(log.get("controls", [])); since = log.get("created", {}).get(rs, "0000-00-00"); hist = []
+    for c in log["changes"]:
+        a = c["applies"]
+        if (a == "all" or (a == "all_but_controls" and rs not in ctl) or (isinstance(a, list) and rs in a)) and c["date"] >= since:
+            hist.append(f'{c["date"][5:]}: {c["what"]}')
+    return len(hist), " | ".join(hist)
+
+
 def build(paper_dir, out_dir, today=None):
     os.makedirs(out_dir, exist_ok=True)
     today = today or dt.datetime.now(PT).strftime("%Y-%m-%d")
@@ -130,7 +144,8 @@ def build(paper_dir, out_dir, today=None):
                                live_trades=len(ac), live_wins=sum(1 for t in ac if t["result_pct"] > 0), live_losses=sum(1 for t in ac if t["result_pct"] <= 0),
                                live_avg_pct=num(sum(t["result_pct"] for t in ac) / len(ac)) if ac else None,
                                paper_trades=int(len(pc)), paper_wins=int((pc.ret_pct > 0).sum()), paper_losses=int((pc.ret_pct <= 0).sum()),
-                               paper_avg_pct=num(pc.ret_pct.mean()) if len(pc) else None, paper_days=int(pc.day.nunique())))
+                               paper_avg_pct=num(pc.ret_pct.mean()) if len(pc) else None, paper_days=int(pc.day.nunique()),
+                               revisions=revisions_of(rs)[0], revisions_history=revisions_of(rs)[1]))
     strategies.sort(key=lambda s: (s["today"] == "", s["rule_set"]))
     days = []
     cp = cu = cw = cl = 0
