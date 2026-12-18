@@ -249,3 +249,31 @@ pt,rule_set,ticker,side,action,n,why
 09:10:48,ST_su70,F,CALL,dropped: spread > 5%,0,
 09:10:48,ST_su70,SLB,CALL,dropped: spread > 5%,0,
 09:10:48,ST_su70,OXY,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+09:16:43,ST1,BA,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+09:16:46,ST1,KO,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+09:16:48,ST2,BA,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+09:16:48,ST2,KO,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+09:16:48,ST_t1130,BA,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+09:16:48,ST_t1130,KO,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+09:16:57,ST_dcb,GOOG,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+09:17:00,ST_dcb,HOOD,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+09:17:04,ST_s70,BA,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+09:17:04,ST_s70,KO,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+09:17:06,ST_s85,BA,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+09:17:06,ST_s85,KO,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+09:17:06,ST_su70,BA,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+09:17:06,ST_su70,KO,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+09:20:27,ST1,BA,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+09:20:30,ST1,KO,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+09:20:30,ST2,BA,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+09:20:30,ST2,KO,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+09:20:30,ST_t1130,BA,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+09:20:30,ST_t1130,KO,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+09:20:32,ST_dcb,GOOG,CALL,dropped: spread > 5%,0,
+09:20:36,ST_dcb,HOOD,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+09:20:36,ST_s70,BA,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+09:20:36,ST_s70,KO,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+09:20:36,ST_s85,BA,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+09:20:36,ST_s85,KO,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+09:20:36,ST_su70,BA,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+09:20:36,ST_su70,KO,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
