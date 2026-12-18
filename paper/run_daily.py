@@ -47,8 +47,14 @@ def push(msg):
         return
     git("commit", "-q", "-m", msg)
     for _ in range(4):
-        if git("pull", "--rebase", "-q").returncode == 0 and git("push", "-q").returncode == 0:
-            return
+        a = git("pull", "--rebase", "-q")
+        if a.returncode == 0:
+            b = git("push", "-q")
+            if b.returncode == 0:
+                return
+            a = b
+        print("push attempt failed:", (a.stderr or a.stdout or "")[-300:].replace("\n", " | "), flush=True)
+        git("rebase", "--abort")
         time.sleep(6)
     print("WARNING: push to paper-data failed (will retry at the next save)", flush=True)
 
