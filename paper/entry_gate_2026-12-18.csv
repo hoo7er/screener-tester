@@ -33,3 +33,15 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 07:26,BE,PUT,0.666,1.6,False,red,red,-0.148,0.8,0.48,0.313,0.79,False,0.34,0.751,False,False,stock not at least 1.6 % on the right side of VWAP
 07:27,COST,CALL,0.694,1.6,True,lime,aqua,0.286,0.8,1.11,0.612,1.275,True,0.299,1.372,False,False,stock not at least 1.6 % on the right side of VWAP
 07:28,BA,CALL,0.398,1.6,True,red,aqua,0.5,0.8,1.31,1.482,1.757,True,0.929,1.952,False,False,stock not at least 1.6 % on the right side of VWAP
+07:30,COST,CALL,0.675,1.6,True,lime,aqua,0.284,0.8,1.11,0.716,1.115,True,0.212,0.681,False,False,stock not at least 1.6 % on the right side of VWAP
+07:30,V,CALL,0.915,1.6,True,red,aqua,0.586,0.8,1.45,1.1,1.183,True,0.258,0.918,False,False,stock not at least 1.6 % on the right side of VWAP
+07:30,TSLA,CALL,0.922,1.6,True,red,aqua,0.73,0.8,3.35,0.752,1.034,False,0.314,0.812,False,False,stock not at least 1.6 % on the right side of VWAP
+07:31,SPCX,PUT,0.898,1.6,False,red,red,0.267,0.8,1.75,1.195,0.764,False,0.496,0.786,False,False,stock not at least 1.6 % on the right side of VWAP
+07:31,BE,PUT,0.645,1.6,False,red,red,-0.147,0.8,0.49,0.444,1.337,False,0.453,0.683,False,False,stock not at least 1.6 % on the right side of VWAP
+07:34,ORCL,PUT,0.145,1.6,False,lime,yellow,-0.121,0.8,0.22,0.591,0.498,False,0.755,1.609,False,False,stock not at least 1.6 % on the right side of VWAP
+07:35,COST,CALL,0.73,1.6,True,lime,aqua,0.322,0.8,1.18,0.799,1.185,True,0.185,0.543,False,False,stock not at least 1.6 % on the right side of VWAP
+07:35,V,CALL,0.912,1.6,True,red,aqua,0.591,0.8,1.46,0.496,0.558,False,0.167,0.567,True,False,stock not at least 1.6 % on the right side of VWAP
+07:35,TSLA,CALL,0.098,1.6,True,red,blue,0.557,0.8,2.52,1.1,1.494,True,0.615,1.788,False,False,stock not at least 1.6 % on the right side of VWAP
+07:36,COIN,CALL,0.476,1.6,False,lime,aqua,0.337,0.8,-0.54,0.455,0.706,False,0.502,0.67,True,False,stock not at least 1.6 % on the right side of VWAP
+07:36,SPCX,PUT,0.882,1.6,False,red,red,0.273,0.8,1.78,1.312,0.995,False,0.651,1.137,False,False,stock not at least 1.6 % on the right side of VWAP
+07:36,BE,PUT,1.298,1.6,False,red,red,-0.038,0.8,1.21,0.801,1.539,True,0.971,1.475,False,False,stock not at least 1.6 % on the right side of VWAP
