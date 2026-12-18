@@ -13,3 +13,12 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 07:06,MRVL,PUT,1.421,1.6,False,red,red,0.081,0.8,2.96,0.928,0.735,False,0.692,0.936,True,False,stock not at least 1.6 % on the right side of VWAP
 07:06,SPCX,PUT,1.323,1.6,False,red,red,0.255,0.8,1.7,1.1,0.911,False,0.788,0.917,False,False,stock not at least 1.6 % on the right side of VWAP
 07:08,ORCL,PUT,0.972,1.6,False,red,red,0.024,0.8,0.97,0.661,1.03,True,0.371,0.654,False,False,stock not at least 1.6 % on the right side of VWAP
+07:11,BE,PUT,0.845,1.6,False,red,red,-0.142,0.8,0.52,0.67,1.293,False,0.513,0.571,False,False,stock not at least 1.6 % on the right side of VWAP
+07:11,NFLX,CALL,0.617,1.6,False,lime,aqua,0.131,0.8,1.07,1.36,1.32,True,0.622,0.919,False,False,stock not at least 1.6 % on the right side of VWAP
+07:13,TSLA,CALL,0.673,1.6,True,lime,aqua,0.645,0.8,2.94,0.933,1.075,False,0.555,1.085,False,False,stock not at least 1.6 % on the right side of VWAP
+07:13,V,CALL,0.951,1.6,True,lime,aqua,0.567,0.8,1.42,1.198,1.328,True,0.262,0.828,False,False,stock not at least 1.6 % on the right side of VWAP
+07:15,TSLA,CALL,1.053,1.6,True,lime,aqua,0.738,0.8,3.39,1.466,1.266,True,0.53,0.822,False,False,stock not at least 1.6 % on the right side of VWAP
+07:15,V,CALL,0.724,1.6,True,lime,aqua,0.453,0.8,1.21,0.871,0.726,False,0.149,0.427,False,False,stock not at least 1.6 % on the right side of VWAP
+07:16,BE,PUT,0.664,1.6,False,red,red,-0.161,0.8,0.4,0.524,0.748,False,0.449,0.656,False,False,stock not at least 1.6 % on the right side of VWAP
+07:16,NFLX,CALL,0.267,1.6,False,lime,aqua,0.034,0.8,0.74,0.919,0.689,False,0.342,0.559,False,False,stock not at least 1.6 % on the right side of VWAP
+07:19,RKLB,CALL,1.494,1.6,False,lime,aqua,0.656,0.8,2.24,1.237,1.084,False,0.575,0.753,False,False,stock not at least 1.6 % on the right side of VWAP

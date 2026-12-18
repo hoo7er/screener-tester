@@ -1,0 +1,19 @@
+pt,rule_set,ticker,side,action,n,why
+07:13:11,ST2,TSLA,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:13:20,ST2,V,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:13:55,ST_t0945,TSLA,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:14:31,ST_mom1,TSLA,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:14:35,ST_mom2,V,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:14:42,ST_s70,TSLA,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:14:42,ST_s85,TSLA,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:14:43,ST_su70,TSLA,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:14:44,ST_hiatr,TSLA,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:15:24,ST2,TSLA,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:15:27,ST2,V,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:15:27,ST_t0945,TSLA,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:15:27,ST_mom1,TSLA,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:15:27,ST_mom2,V,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:15:27,ST_s70,TSLA,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:15:27,ST_s85,TSLA,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:15:27,ST_su70,TSLA,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:15:28,ST_hiatr,TSLA,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
