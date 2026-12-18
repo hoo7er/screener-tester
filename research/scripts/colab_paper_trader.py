@@ -499,6 +499,29 @@ def pick_contracts(tk, side, spot, today):
     otm = C[(C.adelta >= 0.20) & (C.adelta <= 0.35)]; otm = otm.iloc[(otm.adelta - 0.30).abs().argsort()[:1]] if len(otm) else otm
     return [('ATM', atm.iloc[0])] + ([('d30', otm.iloc[0])] if len(otm) else [])
 
+def pick_contracts_tight(tk, side, spot, today):
+    """Same two contract slots as pick_contracts (ATM and d30) but chosen for the TIGHTEST spread: the two nearest expiries (4+ days out), ATM slot = |delta| 0.40-0.65, d30 slot = |delta| 0.20-0.40,
+    live bid and ask required; lowest spread % wins (ties: closest to delta 0.50 / 0.30). Falls back to pick_contracts when nothing has a live two-sided quote."""
+    d = pd.Timestamp(today); exp = (d + pd.Timedelta(days=4)); exp = exp + pd.Timedelta(days=(4 - exp.dayofweek) % 7)
+    ch = q_chain(tk, side, (exp - pd.Timedelta(days=1)).date(), (exp + pd.Timedelta(days=7)).date())
+    try:
+        if not ch: return []
+        C = pd.DataFrame(ch); C = C[pd.to_datetime(C.exp) >= d + pd.Timedelta(days=4)]
+        if C.empty: return []
+        C = C[C.exp.isin(sorted(C.exp.unique())[:2])].copy(); C['adelta'] = C.delta.abs()
+        C = C[(C.bid.fillna(0) > 0) & (C.ask.fillna(0) > C.bid.fillna(0)) & C.adelta.notna()].copy()
+        C['spr'] = (C.ask - C.bid) / ((C.ask + C.bid) / 2) * 100
+        def best(lo, hi, tgt):
+            X = C[(C.adelta >= lo) & (C.adelta <= hi)]
+            if X.empty: return None
+            X = X.assign(k=(X.adelta - tgt).abs()).sort_values(['spr', 'k']); return X.iloc[0]
+        a, o = best(0.40, 0.65, 0.50), best(0.20, 0.40, 0.30)
+        out = [(kd, x) for kd, x in (('ATM', a), ('d30', o)) if x is not None]
+        if len(out) == 2 and out[0][1].symbol == out[1][1].symbol: out = out[:1]
+        if out: return out
+    except Exception as ex: print('tight pick error', tk, str(ex)[:80])
+    return pick_contracts(tk, side, spot, today)
+
 # ---------- parameter test bench: every taken contract is followed by ALL these rule sets at once, on the same real quotes ----------
 # P0 is the main strategy; the others each change ONE thing, so differences show which parameter matters. Frozen 2026-11-24 PT.
 VARIANTS = {
@@ -1027,7 +1050,7 @@ def _st_try(vn, r, side, B, lag, fresh=False):
     if _held: ST_PENDING.pop(pk, None); return True                       # one entry per stock per day, also across the two threads
     gate_failed = False
     if _ck not in ST_CACHE:
-        q = (q_quotes([tk]).get(tk) or {}).get('quote', {}); _spot = float(q.get('lastPrice') or q.get('mark') or r.close); ST_CACHE[_ck] = (_spot, list(pick_contracts(tk, side, _spot, today)))
+        q = (q_quotes([tk]).get(tk) or {}).get('quote', {}); _spot = float(q.get('lastPrice') or q.get('mark') or r.close); ST_CACHE[_ck] = (_spot, list(pick_contracts_tight(tk, side, _spot, today)))
     spot, _cons = ST_CACHE[_ck]
     d5 = ST_HIST[tk]; hv = st_hv20(d5); a10 = st_atr10(d5); rows = []; got = False; sid = vn.split(' ')[0]
     for kind, o in _cons:
