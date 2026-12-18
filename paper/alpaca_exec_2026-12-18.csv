@@ -5,3 +5,5 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 08:18:32,ST_dfb,TRIAL,NFLX261224C00064000,BUY,0.37,filled,e123ea03-385e-4053-88ad-e91cca762d58,avg 0.37
 09:28:21,ST_dfb,TRIAL,NFLX261224C00064000,SELL,0.31,sent,654f2e10-9774-4e1d-9beb-a7bd41d732a4,no-comeback stop: bid 0.31 is -16.2 % vs fill 0.37 after 70 min (rule: -15 % or worse); break-even is very unlikely
 09:28:21,ST_dfb,TRIAL,NFLX261224C00064000,SELL,0.31,filled,654f2e10-9774-4e1d-9beb-a7bd41d732a4,"avg 0.31, result -16.22%"
+09:36:06,ST_dfb,TRIAL,NFLX261224C00062000,SELL,0.93,sent,a62009b9-9a23-4799-9ecf-cc04f730c26f,no-comeback stop: bid 0.93 is -15.5 % vs fill 1.1 after 78 min (rule: -15 % or worse); break-even is very unlikely
+09:36:06,ST_dfb,TRIAL,NFLX261224C00062000,SELL,0.93,filled,a62009b9-9a23-4799-9ecf-cc04f730c26f,"avg 0.93, result -15.45%"
