@@ -10,6 +10,16 @@
   "sp500_5min_days": 45,
   "sp500_5min_failed": 0
  },
+ "daily_log": {
+  "2026-12-17": {
+   "m1_failed": 0,
+   "m1_rows": 47993,
+   "m5_failed": 0,
+   "m5_rows": 38808,
+   "seconds": 523,
+   "signalled": 87
+  }
+ },
  "m1": {
   "days": 35,
   "earliest": "2026-11-02",
@@ -20,5 +30,5 @@
   "earliest": "2026-04-01",
   "latest": "2026-12-17"
  },
- "updated_pt": "2026-12-17 14:11"
+ "updated_pt": "2026-12-17 16:00"
 }
