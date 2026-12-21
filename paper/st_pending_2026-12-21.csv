@@ -114,3 +114,27 @@ pt,rule_set,ticker,side,action,n,why
 07:46:10,ST_s92,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
 07:46:12,ST_su70,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
 07:46:14,ST_hiatr,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:50:25,ST1,SLB,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:50:28,ST1,NFLX,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:50:30,ST1,AMZN,CALL,dropped: spread > 5%,0,
+07:50:30,ST2,SLB,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:50:30,ST2,NFLX,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:50:30,ST2,AMZN,CALL,dropped: spread > 5%,0,
+07:50:30,ST_t1030,SLB,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:50:34,ST_dcb,MRVL,PUT,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:50:34,ST_s70,SLB,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:50:34,ST_s85,SLB,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:50:34,ST_s92,SLB,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:50:34,ST_su70,SLB,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:50:34,ST_hiatr,SLB,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+07:55:26,ST1,SLB,CALL,dropped: spread > 5%,0,
+07:55:30,ST1,NFLX,CALL,still waiting,2,stock not at least 1.6 % on the right side of VWAP
+07:55:30,ST2,SLB,CALL,dropped: spread > 5%,0,
+07:55:30,ST2,NFLX,CALL,still waiting,2,stock not at least 1.6 % on the right side of VWAP
+07:55:30,ST_t1030,SLB,CALL,dropped: spread > 5%,0,
+07:55:35,ST_dcb,MRVL,PUT,still waiting,2,stock not at least 1.6 % on the right side of VWAP
+07:55:35,ST_s70,SLB,CALL,dropped: spread > 5%,0,
+07:55:35,ST_s85,SLB,CALL,dropped: spread > 5%,0,
+07:55:35,ST_s92,SLB,CALL,dropped: spread > 5%,0,
+07:55:35,ST_su70,SLB,CALL,dropped: spread > 5%,0,
+07:55:35,ST_hiatr,SLB,CALL,dropped: spread > 5%,0,
