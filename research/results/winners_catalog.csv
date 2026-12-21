@@ -82,16 +82,16 @@ date,category,stream,n,P1_right,P1_wrong,P1_net_per_signal,P2_scored,P2_pending,
 2026-12-01,shares net %,H17 compression at a level,5,,,,,,,,,SHOP-L ORCL-L NOW-S MRNA-L KLAC-L,0.41328384930919954,40.0,False
 2026-12-01,shares net %,H18 RSI(2) 5-day (by signal date),16,,,,,,,,,INTC-- GOOG-- MRVL-- CRWV-- XOM-- CSCO-- KLAC-- HOOD-- MCD-1 ABBV-1 BA-- VRT-- RKLB-- C-- SMCI-- GLW--,3.827959676575745,81.25,True
 2026-12-01,shares net %,OLD top 5 (descriptive),5,,,,,,,,,NVDA-C ADBE-P BE-C MRK-C XOM-P,-1.0476343438033908,0.0,False
-2026-12-02,direction,H13 checklist v2 (>= 4 of 5),5,1.0,1.0,0.0,5.0,0.0,2.0,3.0,-0.2,SMCI-P ADBE-C GILD-C AMZN-C HOOD-P,,,False
-2026-12-02,direction,H13b checklist v2 exact (5m squeeze),5,1.0,1.0,0.0,5.0,0.0,2.0,2.0,0.0,SMCI-P ADBE-C GOOG-P MCD-C ABBV-C,,,False
-2026-12-02,direction,H14 v2 step 3 x2 (>= 5 of 6),5,2.0,1.0,0.2,5.0,0.0,3.0,2.0,0.2,SMCI-P ADBE-C GILD-C HOOD-P NBIS-P,,,True
+2026-12-02,direction,H13 checklist v2 (>= 4 of 5),5,1.0,1.0,0.0,5.0,0.0,2.0,3.0,-0.2,ADBE-C SMCI-P GILD-C AMZN-C HOOD-P,,,False
+2026-12-02,direction,H13b checklist v2 exact (5m squeeze),5,1.0,1.0,0.0,5.0,0.0,2.0,2.0,0.0,ADBE-C SMCI-P GOOG-P MCD-C ABBV-C,,,False
+2026-12-02,direction,H14 v2 step 3 x2 (>= 5 of 6),5,2.0,1.0,0.2,5.0,0.0,3.0,2.0,0.2,ADBE-C SMCI-P GILD-C HOOD-P NBIS-P,,,True
 2026-12-02,direction,H7 top5 not moved > +0.5 %,4,1.0,1.0,0.0,4.0,0.0,2.0,2.0,0.0,AMZN-C ADBE-C HOOD-P NBIS-P,,,False
 2026-12-02,direction,OLD top5 (all),5,1.0,2.0,-0.2,5.0,0.0,3.0,2.0,0.2,AMZN-C NVDA-P ADBE-C HOOD-P NBIS-P,,,False
 2026-12-02,direction,random same-side control,5,0.0,3.0,-0.6,5.0,0.0,2.0,3.0,-0.2,GILD-P GLW-C ADBE-C APH-C SHOP-C,,,False
 2026-12-02,paper option P&L,paper P6,4,,,,,,,,,RKLB-ATM RKLB-d30 CRWV-ATM CRWV-d30,23.857499999999998,50.0,False
 2026-12-02,paper option P&L,paper P6m,4,,,,,,,,,RKLB-ATM RKLB-d30 CRWV-ATM CRWV-d30,28.6375,50.0,True
-2026-12-02,shares net %,H14 picks (descriptive),5,,,,,,,,,SMCI-P ADBE-C GILD-C HOOD-P NBIS-P,0.23085476500647745,60.0,True
-2026-12-02,shares net %,H15 (H13 picks),5,,,,,,,,,SMCI-P ADBE-C GILD-C AMZN-C HOOD-P,0.01506608256050761,40.0,False
+2026-12-02,shares net %,H14 picks (descriptive),5,,,,,,,,,ADBE-C SMCI-P GILD-C HOOD-P NBIS-P,0.23085476500647745,60.0,True
+2026-12-02,shares net %,H15 (H13 picks),5,,,,,,,,,ADBE-C SMCI-P GILD-C AMZN-C HOOD-P,0.01506608256050761,40.0,False
 2026-12-02,shares net %,H16 pullback limit (filled),1,,,,,,,,,GILD-C,-0.579291005148036,0.0,False
 2026-12-02,shares net %,H17 compression at a level,5,,,,,,,,,CRWV-L UBER-S TJX-S PLTR-L ANET-L,-0.09503165121565908,40.0,False
 2026-12-02,shares net %,OLD top 5 (descriptive),5,,,,,,,,,AMZN-C NVDA-P ADBE-C HOOD-P NBIS-P,-0.03644712439052729,40.0,False
@@ -166,7 +166,7 @@ date,category,stream,n,P1_right,P1_wrong,P1_net_per_signal,P2_scored,P2_pending,
 2026-12-07,shares net %,OLD top 5 (descriptive),5,,,,,,,,,QCOM-P BE-P MRVL-P RKLB-P XOM-C,-0.6399498286355942,20.0,False
 2026-12-08,direction,H10 V2 all tickers,1,0.0,1.0,-1.0,1.0,0.0,0.0,0.0,0.0,C-P,,,False
 2026-12-08,direction,H13 checklist v2 (>= 4 of 5),5,2.0,1.0,0.2,5.0,0.0,4.0,0.0,0.8,SPCX-C MCD-P NVDA-C PLTR-C RKLB-C,,,True
-2026-12-08,direction,H13b checklist v2 exact (5m squeeze),5,1.0,2.0,-0.2,5.0,0.0,2.0,2.0,0.0,PLTR-C AMZN-C NFLX-C RKLB-C NOW-C,,,False
+2026-12-08,direction,H13b checklist v2 exact (5m squeeze),5,1.0,2.0,-0.2,5.0,0.0,2.0,2.0,0.0,PLTR-C NFLX-C AMZN-C RKLB-C NOW-C,,,False
 2026-12-08,direction,H14 v2 step 3 x2 (>= 5 of 6),5,2.0,1.0,0.2,5.0,0.0,4.0,0.0,0.8,SPCX-C MCD-P NVDA-C PLTR-C RKLB-C,,,True
 2026-12-08,direction,H7 top5 not moved > +0.5 %,3,0.0,2.0,-0.6666666666666666,3.0,0.0,1.0,0.0,0.3333333333333333,NVDA-C ANET-C MCD-P,,,False
 2026-12-08,direction,H8 top5 1H orange/red,1,0.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,GOOG-P,,,False
@@ -465,12 +465,13 @@ date,category,stream,n,P1_right,P1_wrong,P1_net_per_signal,P2_scored,P2_pending,
 2026-12-11,shares net %,H14 picks (descriptive),5,,,,,,,,,HOOD-P NXPI-P MSTR-P SPCX-P RKLB-P,-1.2643128938802628,0.0,False
 2026-12-11,shares net %,H15 (H13 picks),5,,,,,,,,,HOOD-P NXPI-P MSTR-P BE-P BA-C,-1.181942459717723,0.0,False
 2026-12-11,shares net %,H16 pullback limit (filled),5,,,,,,,,,HOOD-P NXPI-P MSTR-P BE-P BA-C,-0.2599641192196032,40.0,False
-2026-12-11,shares net %,H17 compression at a level,5,,,,,,,,,ADBE-S UBER-S MRNA-S NXPI-L GILD-S,0.1196067011297075,40.0,True
+2026-12-11,shares net %,H17 compression at a level,5,,,,,,,,,ADBE-S UBER-S MRNA-S NXPI-L GILD-S,0.1196067011297075,40.0,False
+2026-12-11,shares net %,H18 RSI(2) 5-day (by signal date),1,,,,,,,,,NFLX--,0.976824172291868,100.0,True
 2026-12-11,shares net %,OLD top 5 (descriptive),5,,,,,,,,,INTC-P QCOM-P BE-P HOOD-P BA-C,-1.1974542377031006,0.0,False
 2026-12-14,direction,H11 GV-B M1 + VT,3,1.0,1.0,0.0,3.0,0.0,0.0,2.0,-0.6666666666666666,MCD-C ORCL-C RKLB-C,,,False
-2026-12-14,direction,H13 checklist v2 (>= 4 of 5),5,2.0,3.0,-0.2,5.0,0.0,2.0,3.0,-0.2,MRVL-C GLW-C GOOG-C BKNG-P MRNA-P,,,False
-2026-12-14,direction,H13b checklist v2 exact (5m squeeze),5,1.0,4.0,-0.6,5.0,0.0,1.0,4.0,-0.6,GLW-C APH-C VRT-C MRNA-P GOOG-C,,,False
-2026-12-14,direction,H14 v2 step 3 x2 (>= 5 of 6),5,1.0,4.0,-0.6,5.0,0.0,1.0,4.0,-0.6,MRVL-C GLW-C GOOG-C BKNG-P BE-C,,,False
+2026-12-14,direction,H13 checklist v2 (>= 4 of 5),5,2.0,3.0,-0.2,5.0,0.0,2.0,3.0,-0.2,MRVL-C GLW-C BKNG-P GOOG-C MRNA-P,,,False
+2026-12-14,direction,H13b checklist v2 exact (5m squeeze),5,2.0,3.0,-0.2,5.0,0.0,2.0,3.0,-0.2,GLW-C APH-C VRT-C MRNA-P BKNG-P,,,False
+2026-12-14,direction,H14 v2 step 3 x2 (>= 5 of 6),5,1.0,4.0,-0.6,5.0,0.0,1.0,4.0,-0.6,MRVL-C GLW-C BKNG-P GOOG-C BE-C,,,False
 2026-12-14,direction,H7 top5 not moved > +0.5 %,1,1.0,0.0,1.0,1.0,0.0,1.0,0.0,1.0,MRNA-P,,,True
 2026-12-14,direction,H8 top5 1H orange/red,1,0.0,1.0,-1.0,1.0,0.0,0.0,1.0,-1.0,MRVL-C,,,False
 2026-12-14,direction,H9 SPY against the gap (+/-0.5 %),1,0.0,1.0,-1.0,0.0,1.0,0.0,0.0,,SPY-S gap +0.31% 13:00 +1.43%,,,False
@@ -516,8 +517,8 @@ date,category,stream,n,P1_right,P1_wrong,P1_net_per_signal,P2_scored,P2_pending,
 2026-12-14,paper option P&L,paper P9w,3,,,,,,,,,KLAC-ATM BE-ATM BE-d30,-22.689999999999998,0.0,False
 2026-12-14,paper option P&L,paper ST1,2,,,,,,,,,MCHP-ATM ON-ATM,-7.415,0.0,False
 2026-12-14,paper option P&L,paper ST2,2,,,,,,,,,MCHP-ATM ON-ATM,-7.445,0.0,False
-2026-12-14,shares net %,H14 picks (descriptive),5,,,,,,,,,MRVL-C GLW-C GOOG-C BKNG-P BE-C,0.15750032573739295,40.0,False
-2026-12-14,shares net %,H15 (H13 picks),5,,,,,,,,,MRVL-C GLW-C GOOG-C BKNG-P MRNA-P,0.38544608257757507,60.0,False
+2026-12-14,shares net %,H14 picks (descriptive),5,,,,,,,,,MRVL-C GLW-C BKNG-P GOOG-C BE-C,0.15750032573739298,40.0,False
+2026-12-14,shares net %,H15 (H13 picks),5,,,,,,,,,MRVL-C GLW-C BKNG-P GOOG-C MRNA-P,0.3854460825775751,60.0,False
 2026-12-14,shares net %,H16 pullback limit (filled),2,,,,,,,,,BKNG-P MRNA-P,1.5521017169597084,100.0,True
 2026-12-14,shares net %,H17 compression at a level,5,,,,,,,,,LRCX-S IBM-S PLTR-S NVDA-S MRNA-S,1.3707566055151343,80.0,False
 2026-12-14,shares net %,OLD top 5 (descriptive),5,,,,,,,,,SPCX-C SHOP-C MRVL-C GOOG-C MRNA-P,-0.1097930751751719,40.0,False
@@ -689,14 +690,14 @@ date,category,stream,n,P1_right,P1_wrong,P1_net_per_signal,P2_scored,P2_pending,
 2026-12-16,shares net %,H16 pullback limit (filled),5,,,,,,,,,RKLB-P SHOP-P PLTR-P MRNA-P AMZN-P,-0.07602206744115372,40.0,True
 2026-12-16,shares net %,H17 compression at a level,5,,,,,,,,,BKNG-S HOOD-S NBIS-L NKE-S CRWD-L,-1.1459625367347026,0.0,False
 2026-12-16,shares net %,OLD top 5 (descriptive),5,,,,,,,,,AMZN-P RKLB-P MRNA-P HPE-C SHOP-P,-1.5333931674348875,0.0,False
-2026-12-17,direction,H11 GV-B M1 + VT,26,6.0,7.0,-0.038461538461538464,0.0,26.0,0.0,0.0,,ACN-C AMZN-C ANET-C APH-C ARM-C C-C COIN-C CRWV-C GLW-C HOOD-C INTC-C KLAC-C LRCX-C MRK-C MRNA-C MRVL-C MS-C MSTR-C NBIS-C NVDA-C NXPI-C ORCL-C PLTR-C QCOM-C VRT-C XOM-C,,,False
-2026-12-17,direction,H13 checklist v2 (>= 4 of 5),5,2.0,1.0,0.2,0.0,5.0,0.0,0.0,,MSTR-C COIN-C HOOD-C BA-C XOM-C,,,False
-2026-12-17,direction,H13b checklist v2 exact (5m squeeze),5,4.0,0.0,0.8,0.0,5.0,0.0,0.0,,COIN-C BA-C COHR-C C-C CSCO-C,,,True
-2026-12-17,direction,H14 v2 step 3 x2 (>= 5 of 6),5,2.0,1.0,0.2,0.0,5.0,0.0,0.0,,MSTR-C COIN-C HOOD-C BA-C XOM-C,,,False
-2026-12-17,direction,H7 top5 not moved > +0.5 %,1,0.0,0.0,0.0,0.0,1.0,0.0,0.0,,MCD-P,,,False
+2026-12-17,direction,H11 GV-B M1 + VT,26,6.0,7.0,-0.038461538461538464,26.0,0.0,7.0,19.0,-0.46153846153846156,ACN-C AMZN-C ANET-C APH-C ARM-C C-C COIN-C CRWV-C GLW-C HOOD-C INTC-C KLAC-C LRCX-C MRK-C MRNA-C MRVL-C MS-C MSTR-C NBIS-C NVDA-C NXPI-C ORCL-C PLTR-C QCOM-C VRT-C XOM-C,,,False
+2026-12-17,direction,H13 checklist v2 (>= 4 of 5),5,2.0,1.0,0.2,5.0,0.0,4.0,1.0,0.6,MSTR-C COIN-C HOOD-C BA-C XOM-C,,,False
+2026-12-17,direction,H13b checklist v2 exact (5m squeeze),5,4.0,0.0,0.8,5.0,0.0,5.0,0.0,1.0,COIN-C BA-C COHR-C C-C CSCO-C,,,True
+2026-12-17,direction,H14 v2 step 3 x2 (>= 5 of 6),5,2.0,1.0,0.2,5.0,0.0,4.0,1.0,0.6,MSTR-C COIN-C HOOD-C BA-C XOM-C,,,False
+2026-12-17,direction,H7 top5 not moved > +0.5 %,1,0.0,0.0,0.0,1.0,0.0,0.0,1.0,-1.0,MCD-P,,,False
 2026-12-17,direction,H9 SPY against the gap (+/-0.5 %),1,0.0,1.0,-1.0,0.0,1.0,0.0,0.0,,SPY-S gap +1.26% 13:00 -2.01%,,,False
-2026-12-17,direction,OLD top5 (all),5,3.0,1.0,0.4,0.0,5.0,0.0,0.0,,MCD-P PLTR-C MSTR-C COIN-C HOOD-C,,,False
-2026-12-17,direction,random same-side control,5,3.0,0.0,0.6,0.0,5.0,0.0,0.0,,ANET-C ACN-C SPCX-P KLAC-C PLTR-C,,,False
+2026-12-17,direction,OLD top5 (all),5,3.0,1.0,0.4,5.0,0.0,3.0,2.0,0.2,MCD-P PLTR-C MSTR-C COIN-C HOOD-C,,,False
+2026-12-17,direction,random same-side control,5,3.0,0.0,0.6,5.0,0.0,4.0,1.0,0.6,ANET-C ACN-C SPCX-P KLAC-C PLTR-C,,,False
 2026-12-17,direction (options flow),F1 options flow (P1 day after),20,6.0,6.0,0.0,,,,,,GILD-L NVDA-L ACN-L COIN-L KLAC-L INTC-L CRWV-L NBIS-L MSTR-L NFLX-L BA-S COHR-S SPCX-S NKE-S SHOP-S NXPI-S PLTR-S LRCX-S UBER-S CRWD-S,,,True
 2026-12-17,direction (options flow),F3 options flow (P1 day after),20,6.0,8.0,-0.1,,,,,,BKNG-S CSCO-S RKLB-S MSTR-S ACN-S ARM-S SMCI-S COHR-S GOOG-S MRNA-S TJX-L COIN-L KLAC-L CRWV-L PLTR-L NBIS-L ANET-L APH-L CRWD-L ORCL-L,,,False
 2026-12-17,paper option P&L,paper P0gf,2,,,,,,,,,RKLB-ATM SMCI-ATM,-4.570000000000001,50.0,False
@@ -728,3 +729,99 @@ date,category,stream,n,P1_right,P1_wrong,P1_net_per_signal,P2_scored,P2_pending,
 2026-12-17,shares net %,H16 pullback limit (filled),2,,,,,,,,,MSTR-C XOM-C,1.4993305158223338,100.0,True
 2026-12-17,shares net %,H17 compression at a level,5,,,,,,,,,NFLX-S CRM-S GILD-S BKNG-S NKE-S,-0.44581061028969965,20.0,False
 2026-12-17,shares net %,OLD top 5 (descriptive),5,,,,,,,,,MCD-P PLTR-C MSTR-C COIN-C HOOD-C,0.6296024922474264,60.0,False
+2026-12-18,direction,H10 V2 all tickers,1,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,GILD-C,,,False
+2026-12-18,direction,H11 GV-B M1 + VT,3,3.0,0.0,1.0,3.0,0.0,2.0,1.0,0.3333333333333333,ARM-P COIN-P NKE-P,,,True
+2026-12-18,direction,H13 checklist v2 (>= 4 of 5),5,2.0,2.0,0.0,5.0,0.0,1.0,3.0,-0.4,ACN-C ORCL-P MCD-C VRT-P TJX-C,,,False
+2026-12-18,direction,H13b checklist v2 exact (5m squeeze),5,1.0,2.0,-0.2,5.0,0.0,1.0,3.0,-0.4,ACN-C ORCL-P VRT-P TJX-C ABBV-C,,,False
+2026-12-18,direction,H14 v2 step 3 x2 (>= 5 of 6),5,3.0,2.0,0.2,5.0,0.0,2.0,2.0,0.0,ACN-C ORCL-P MCD-C RKLB-C MRNA-P,,,False
+2026-12-18,direction,H7 top5 not moved > +0.5 %,3,2.0,1.0,0.3333333333333333,3.0,0.0,2.0,1.0,0.3333333333333333,VRT-P XOM-C AMZN-C,,,False
+2026-12-18,direction,H9 SPY against the gap (+/-0.5 %),1,1.0,0.0,1.0,0.0,1.0,0.0,0.0,,SPY-L gap -0.29% 13:00 +1.44%,,,True
+2026-12-18,direction,OLD top5 (all),5,3.0,1.0,0.4,5.0,0.0,3.0,2.0,0.2,VRT-P TJX-C CRWD-C XOM-C AMZN-C,,,False
+2026-12-18,direction,random same-side control,5,4.0,1.0,0.6,5.0,0.0,3.0,0.0,0.6,APH-C COHR-C MRVL-C HOOD-C GILD-C,,,False
+2026-12-18,direction (options flow),F1 options flow (P1 day after),20,10.0,8.0,0.1,,,,,,COIN-L KLAC-L NVDA-L MSTR-L ARM-L CRWV-L GOOG-L SMCI-L NFLX-L MRVL-L BA-S CRM-S NKE-S RKLB-S UBER-S HOOD-S VRT-S XOM-S GILD-S SHOP-S,,,True
+2026-12-18,direction (options flow),F3 options flow (P1 day after),20,9.0,8.0,0.05,,,,,,SHOP-S GILD-S CRWD-S COIN-S NFLX-S UBER-S IBM-S KLAC-S ADBE-S GLW-S NKE-L BKNG-L SMCI-L APH-L ARM-L MSTR-L ACN-L NVDA-L GOOG-L LRCX-L,,,False
+2026-12-18,paper option P&L,paper RC,2,,,,,,,,,SPCX-ATM SPCX-d30,-26.119999999999997,0.0,False
+2026-12-18,paper option P&L,paper STC,3,,,,,,,,,BE-ATM BE-d30 OXY-ATM,-4.253333333333334,33.33333333333333,True
+2026-12-18,paper option P&L,paper ST_dfb,2,,,,,,,,,NFLX-ATM NFLX-d30,-30.200000000000003,0.0,False
+2026-12-18,shares net %,H14 picks (descriptive),5,,,,,,,,,ACN-C ORCL-P MCD-C RKLB-C MRNA-P,-0.4915056972996223,20.0,False
+2026-12-18,shares net %,H15 (H13 picks),5,,,,,,,,,ACN-C ORCL-P MCD-C VRT-P TJX-C,0.07816935001086492,40.0,False
+2026-12-18,shares net %,H16 pullback limit (filled),2,,,,,,,,,ORCL-P VRT-P,-0.5976304697637269,0.0,False
+2026-12-18,shares net %,H17 compression at a level,5,,,,,,,,,KLAC-L SPCX-L GLW-L CRM-S MRVL-L,-0.3407511217750792,20.0,False
+2026-12-18,shares net %,OLD top 5 (descriptive),5,,,,,,,,,VRT-P TJX-C CRWD-C XOM-C AMZN-C,0.767644095381147,80.0,True
+2026-12-21,direction,H11 GV-B M1 + VT,5,2.0,0.0,0.4,0.0,5.0,0.0,0.0,,GOOG-C NOW-C NVDA-C ORCL-C RKLB-C,,,True
+2026-12-21,direction,H13 checklist v2 (>= 4 of 5),5,1.0,3.0,-0.4,0.0,5.0,0.0,0.0,,NBIS-P HOOD-P BE-P MRVL-P MRNA-P,,,False
+2026-12-21,direction,H13b checklist v2 exact (5m squeeze),5,2.0,2.0,0.0,0.0,5.0,0.0,0.0,,HOOD-P MRNA-P CSCO-P COHR-P MS-P,,,False
+2026-12-21,direction,H14 v2 step 3 x2 (>= 5 of 6),5,1.0,3.0,-0.4,0.0,5.0,0.0,0.0,,NBIS-P HOOD-P BE-P MRVL-P MRNA-P,,,False
+2026-12-21,direction,H7 top5 not moved > +0.5 %,2,0.0,1.0,-0.5,0.0,2.0,0.0,0.0,,GOOG-C NKE-P,,,False
+2026-12-21,direction,H9 SPY against the gap (+/-0.5 %),1,0.0,0.0,0.0,0.0,1.0,0.0,0.0,,SPY-S gap +0.55% 13:00 -0.03%,,,False
+2026-12-21,direction,OLD top5 (all),5,0.0,4.0,-0.8,0.0,5.0,0.0,0.0,,ARM-P CRWD-P HOOD-P GOOG-C NKE-P,,,False
+2026-12-21,direction,random same-side control,5,2.0,2.0,0.0,0.0,5.0,0.0,0.0,,CSCO-P UBER-P COHR-P CRWD-P BKNG-C,,,False
+2026-12-21,direction (options flow),F1 options flow (P1 day after),20,6.0,5.0,0.05,,,,,,MRNA-L SMCI-L NVDA-L NFLX-L SPCX-L RKLB-L TJX-L IBM-L CRWD-L HOOD-L BA-S BKNG-S GILD-S MS-S ABBV-S ACN-S NKE-S UBER-S KLAC-S SHOP-S,,,True
+2026-12-21,direction (options flow),F3 options flow (P1 day after),20,5.0,8.0,-0.15,,,,,,NKE-S APH-S TJX-S CSCO-S NVDA-S CRWV-S NBIS-S SMCI-S QCOM-S MSTR-S HPE-L SHOP-L MRNA-L GILD-L CRWD-L RKLB-L GLW-L HOOD-L COHR-L MRVL-L,,,False
+2026-12-21,paper option P&L,paper P0c2,2,,,,,,,,,SPCX-ATM SPCX-d30,-7.21,0.0,False
+2026-12-21,paper option P&L,paper P0f,2,,,,,,,,,NKE-ATM NKE-d30,17.439999999999998,100.0,False
+2026-12-21,paper option P&L,paper P0w,3,,,,,,,,,NKE-ATM HOOD-ATM HOOD-d30,-1.2399999999999995,33.33333333333333,False
+2026-12-21,paper option P&L,paper P10c2,2,,,,,,,,,SPCX-ATM SPCX-d30,-13.605,0.0,False
+2026-12-21,paper option P&L,paper P10f,2,,,,,,,,,NKE-ATM NKE-d30,19.51,50.0,True
+2026-12-21,paper option P&L,paper P10w,3,,,,,,,,,HOOD-ATM NKE-ATM HOOD-d30,2.3900000000000006,33.33333333333333,False
+2026-12-21,paper option P&L,paper P12a,2,,,,,,,,,NKE-ATM NKE-d30,17.439999999999998,100.0,False
+2026-12-21,paper option P&L,paper P12b,2,,,,,,,,,NKE-ATM NKE-d30,17.439999999999998,100.0,False
+2026-12-21,paper option P&L,paper P12c,2,,,,,,,,,NKE-ATM NKE-d30,17.439999999999998,100.0,False
+2026-12-21,paper option P&L,paper P1f,2,,,,,,,,,NKE-ATM NKE-d30,17.439999999999998,100.0,False
+2026-12-21,paper option P&L,paper P1mf,2,,,,,,,,,NKE-ATM NKE-d30,19.51,50.0,True
+2026-12-21,paper option P&L,paper P1mw,3,,,,,,,,,HOOD-ATM NKE-ATM HOOD-d30,2.3900000000000006,33.33333333333333,False
+2026-12-21,paper option P&L,paper P1w,3,,,,,,,,,NKE-ATM HOOD-ATM HOOD-d30,-1.2399999999999995,33.33333333333333,False
+2026-12-21,paper option P&L,paper P2f,2,,,,,,,,,NKE-ATM NKE-d30,17.439999999999998,100.0,False
+2026-12-21,paper option P&L,paper P2mf,2,,,,,,,,,NKE-ATM NKE-d30,19.51,50.0,True
+2026-12-21,paper option P&L,paper P2mw,3,,,,,,,,,HOOD-ATM NKE-ATM HOOD-d30,2.3900000000000006,33.33333333333333,False
+2026-12-21,paper option P&L,paper P2w,3,,,,,,,,,NKE-ATM HOOD-ATM HOOD-d30,-1.2399999999999995,33.33333333333333,False
+2026-12-21,paper option P&L,paper P3f,2,,,,,,,,,NKE-ATM NKE-d30,17.439999999999998,100.0,False
+2026-12-21,paper option P&L,paper P3mf,2,,,,,,,,,NKE-ATM NKE-d30,19.51,50.0,True
+2026-12-21,paper option P&L,paper P3mw,3,,,,,,,,,HOOD-ATM NKE-ATM HOOD-d30,2.3900000000000006,33.33333333333333,False
+2026-12-21,paper option P&L,paper P3w,3,,,,,,,,,NKE-ATM HOOD-ATM HOOD-d30,-1.2399999999999995,33.33333333333333,False
+2026-12-21,paper option P&L,paper P4f,2,,,,,,,,,NKE-ATM NKE-d30,17.439999999999998,100.0,False
+2026-12-21,paper option P&L,paper P4mf,2,,,,,,,,,NKE-ATM NKE-d30,19.51,50.0,True
+2026-12-21,paper option P&L,paper P4mw,2,,,,,,,,,HOOD-ATM NKE-ATM,17.28,50.0,False
+2026-12-21,paper option P&L,paper P4w,1,,,,,,,,,NKE-ATM,15.15,100.0,False
+2026-12-21,paper option P&L,paper P5c2,2,,,,,,,,,SPCX-d30 SPCX-ATM,-20.995,0.0,False
+2026-12-21,paper option P&L,paper P5f,2,,,,,,,,,NKE-ATM NKE-d30,17.439999999999998,100.0,False
+2026-12-21,paper option P&L,paper P5mf,2,,,,,,,,,NKE-ATM NKE-d30,19.51,50.0,True
+2026-12-21,paper option P&L,paper P5mw,2,,,,,,,,,HOOD-ATM NKE-ATM,17.28,50.0,False
+2026-12-21,paper option P&L,paper P5w,2,,,,,,,,,NKE-ATM HOOD-d30,-2.425,50.0,False
+2026-12-21,paper option P&L,paper P7f,2,,,,,,,,,NKE-ATM NKE-d30,17.439999999999998,100.0,False
+2026-12-21,paper option P&L,paper P7mf,2,,,,,,,,,NKE-ATM NKE-d30,19.51,50.0,True
+2026-12-21,paper option P&L,paper P7mw,3,,,,,,,,,HOOD-ATM NKE-ATM HOOD-d30,2.3900000000000006,33.33333333333333,False
+2026-12-21,paper option P&L,paper P7w,3,,,,,,,,,NKE-ATM HOOD-ATM HOOD-d30,-1.2399999999999995,33.33333333333333,False
+2026-12-21,paper option P&L,paper P8f,2,,,,,,,,,NKE-ATM NKE-d30,17.439999999999998,100.0,False
+2026-12-21,paper option P&L,paper P8w,3,,,,,,,,,HOOD-ATM NKE-ATM HOOD-d30,0.6500000000000004,33.33333333333333,False
+2026-12-21,paper option P&L,paper P9f,2,,,,,,,,,NKE-ATM NKE-d30,19.51,50.0,True
+2026-12-21,paper option P&L,paper P9w,3,,,,,,,,,HOOD-ATM NKE-ATM HOOD-d30,2.3900000000000006,33.33333333333333,False
+2026-12-21,paper option P&L,paper ST1,3,,,,,,,,,NKE-ATM NKE-d30 CRM-d30,8.526666666666666,66.66666666666666,False
+2026-12-21,paper option P&L,paper STC,8,,,,,,,,,NVDA-ATM NVDA-d30 TSLA-d30 XOM-ATM META-ATM META-d30 PLTR-ATM PLTR-d30,-11.02375,25.0,False
+2026-12-21,paper option P&L,paper STP0,3,,,,,,,,,NKE-ATM NKE-d30 CRM-d30,8.829999999999998,66.66666666666666,False
+2026-12-21,paper option P&L,paper STP1,3,,,,,,,,,NKE-ATM NKE-d30 CRM-d30,8.829999999999998,66.66666666666666,False
+2026-12-21,paper option P&L,paper STP10,3,,,,,,,,,CRM-d30 NKE-ATM NKE-d30,,0.0,False
+2026-12-21,paper option P&L,paper STP11,3,,,,,,,,,CRM-d30 NKE-d30 NKE-ATM,-2.926666666666667,33.33333333333333,False
+2026-12-21,paper option P&L,paper STP12a,3,,,,,,,,,NKE-ATM NKE-d30 CRM-d30,8.829999999999998,66.66666666666666,False
+2026-12-21,paper option P&L,paper STP12b,3,,,,,,,,,NKE-ATM NKE-d30 CRM-d30,8.829999999999998,66.66666666666666,False
+2026-12-21,paper option P&L,paper STP12c,3,,,,,,,,,NKE-ATM NKE-d30 CRM-d30,8.829999999999998,66.66666666666666,False
+2026-12-21,paper option P&L,paper STP1m,3,,,,,,,,,CRM-d30 NKE-ATM NKE-d30,,0.0,False
+2026-12-21,paper option P&L,paper STP2,3,,,,,,,,,NKE-ATM NKE-d30 CRM-d30,8.829999999999998,66.66666666666666,False
+2026-12-21,paper option P&L,paper STP2m,3,,,,,,,,,CRM-d30 NKE-ATM NKE-d30,,0.0,False
+2026-12-21,paper option P&L,paper STP3,3,,,,,,,,,NKE-ATM NKE-d30 CRM-d30,8.829999999999998,66.66666666666666,False
+2026-12-21,paper option P&L,paper STP3m,3,,,,,,,,,CRM-d30 NKE-ATM NKE-d30,,0.0,False
+2026-12-21,paper option P&L,paper STP7,3,,,,,,,,,NKE-ATM NKE-d30 CRM-d30,8.829999999999998,66.66666666666666,False
+2026-12-21,paper option P&L,paper STP7m,3,,,,,,,,,CRM-d30 NKE-ATM NKE-d30,,0.0,False
+2026-12-21,paper option P&L,paper STP8,3,,,,,,,,,CRM-d30 NKE-ATM NKE-d30,17.799999999999997,66.66666666666666,False
+2026-12-21,paper option P&L,paper STP9,3,,,,,,,,,CRM-d30 NKE-ATM NKE-d30,,0.0,False
+2026-12-21,paper option P&L,paper ST_dch,3,,,,,,,,,NKE-ATM NKE-d30 CRM-d30,8.829999999999998,66.66666666666666,False
+2026-12-21,paper option P&L,paper ST_mom2,1,,,,,,,,,CRM-d30,-9.11,0.0,False
+2026-12-21,paper option P&L,paper ST_s70,3,,,,,,,,,NKE-ATM NKE-d30 CRM-d30,8.829999999999998,66.66666666666666,False
+2026-12-21,paper option P&L,paper ST_s85,2,,,,,,,,,NKE-ATM NKE-d30,17.799999999999997,100.0,False
+2026-12-21,paper option P&L,paper ST_su70,3,,,,,,,,,NKE-ATM NKE-d30 CRM-d30,8.829999999999998,66.66666666666666,False
+2026-12-21,paper option P&L,paper ST_t1130,3,,,,,,,,,NKE-ATM NKE-d30 CRM-d30,8.829999999999998,66.66666666666666,False
+2026-12-21,shares net %,H14 picks (descriptive),5,,,,,,,,,NBIS-P HOOD-P BE-P MRVL-P MRNA-P,-0.9530905224155084,20.0,False
+2026-12-21,shares net %,H15 (H13 picks),5,,,,,,,,,NBIS-P HOOD-P BE-P MRVL-P MRNA-P,-0.9530905224155084,20.0,False
+2026-12-21,shares net %,H16 pullback limit (filled),4,,,,,,,,,NBIS-P HOOD-P BE-P MRVL-P,0.3157592024090911,75.0,True
+2026-12-21,shares net %,H17 compression at a level,5,,,,,,,,,CRM-L NOW-L SMCI-L HPE-L CRWV-L,0.3006803691877634,60.0,False
+2026-12-21,shares net %,OLD top 5 (descriptive),5,,,,,,,,,ARM-P CRWD-P HOOD-P GOOG-C NKE-P,-0.8971674479695814,20.0,False
