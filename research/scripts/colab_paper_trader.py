@@ -407,10 +407,11 @@ def v2_picks_fast(today, t_end):
 # (call: close above VWAP, put: close below). VWAP_MIN_PCT = 1.6 (owner, 2026-12-16; chosen between 1.5 and 1.75 on the Dec 7-16 data, re-check after a week of vwap_gate logs). It is the same test the VWAP stop uses, so an entry that
 # the stop would sell on the first check can no longer happen. Applies to every rule set except the random controls (RC, STC), which stay unchanged as the baseline.
 # Missing data = no entry (logged). Every decision is logged to entry_gate_<day>.csv (the evidence for tuning the numbers; was vwap_gate_<day>.csv until 2026-12-16). The gate looks at CLOSED 5-min bars only (changed 2026-12-17).
-VWAP_MIN_PCT = 1.6
+VWAP_MIN_PCT = 1.0                           # owner, 2026-12-21: the floor was 1.6 (too strict: 4 of 101 setups passed on Dec 17); now a BAND, 1.0 to 1.5 % on the right side of VWAP
+VWAP_MAX_PCT = 1.5                           # ceiling of the band: further from VWAP is stretched
 MAX_DAY_MOVE_PCT = 6.0                       # owner authority, 2026-12-17 (see entry_gate): no entry when the stock already moved more than this in the trade's direction versus the prior close
 NOCHASE_WHY = f'stock already moved over {MAX_DAY_MOVE_PCT} % from the prior close, chasing'
-VWAP_WHY = f'stock not at least {VWAP_MIN_PCT} % on the right side of VWAP'
+VWAP_WHY = f'stock not between {VWAP_MIN_PCT} and {VWAP_MAX_PCT} % on the right side of VWAP'
 TREND_WHY = '5-min ribbon and momentum not both in the trade direction'
 # 5-MIN CONFIRM (owner, 2026-12-17): the S&P 500 sets (ST) are signalled on 15-min bars, and their entry comes minutes later. Before buying, the stock's own last CLOSED 5-min bars are re-read:
 # the 5-min ribbon and the 5-min momentum colour must both point the trade's way (call: lime + aqua, put: red + red) AND the VWAP rule above must hold. All bars here are closed bars only.
@@ -490,7 +491,7 @@ def entry_gate(tk, side, trend=False):
         sgn = 1 if side == 'CALL' else -1
         dist = sgn * (st['close'] - st['vwap']) / st['vwap'] * 100; rib, mc = st['rib'], st['mcol']
         run = sgn * (st['close'] - st['day_open']) / st['atr'] if st['atr'] == st['atr'] and st['atr'] > 0 else None
-        v_ok = bool(dist >= VWAP_MIN_PCT); t_ok = (rib == ('lime' if side == 'CALL' else 'red')) and (mc == ('aqua' if side == 'CALL' else 'red')); r_ok = run is not None and run <= RUN_CAP_ATR
+        v_ok = bool(VWAP_MIN_PCT <= dist <= VWAP_MAX_PCT); t_ok = (rib == ('lime' if side == 'CALL' else 'red')) and (mc == ('aqua' if side == 'CALL' else 'red')); r_ok = run is not None and run <= RUN_CAP_ATR
         pc = st.get('prev_close'); mv = sgn * (st['close'] / pc - 1) * 100 if pc == pc and pc else None; n_ok = mv is None or mv <= MAX_DAY_MOVE_PCT      # no previous close = the no-chase filter does nothing
         ok = v_ok and (t_ok or not trend) and r_ok and n_ok
         why = 'ok' if ok else (VWAP_WHY if not v_ok else TREND_WHY if (trend and not t_ok) else (NOCHASE_WHY if not n_ok else RUN_WHY if run is not None else 'no ATR'))
