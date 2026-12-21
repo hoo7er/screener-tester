@@ -9,3 +9,5 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 10:07:04,ST1,TRIAL,NKE261231C00032000,BUY,0.82,re-sent higher,e387946b-de0b-4c24-8eb6-89ac9492e7e8,step 1
 10:07:04,ST1,TRIAL,NKE261231C00033000,BUY,0.37,re-sent higher,51709911-b2e1-4f03-9bdb-721a0ac0c8b5,step 1
 10:08:36,ST1,TRIAL,NKE261231C00032000,BUY,0.83,re-sent higher,95b0c05e-e723-48eb-b89d-ac260d079986,step 2
+10:15:31,ST1,TRIAL,NKE261231C00032000,BUY,0.83,cancelled,95b0c05e-e723-48eb-b89d-ac260d079986,not filled in time or trader already sold
+10:15:31,ST1,TRIAL,NKE261231C00033000,BUY,0.37,cancelled,51709911-b2e1-4f03-9bdb-721a0ac0c8b5,not filled in time or trader already sold
