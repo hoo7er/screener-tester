@@ -8,6 +8,8 @@
   {"date": "2026-12-16", "what": "VWAP entry gate: the last 5-minute close must be at least 1.6% on the right side of VWAP", "applies": "all_but_controls"},
   {"date": "2026-12-17", "what": "Entries allowed until 10:20 AM PT (was 10:00)", "applies": "all"},
   {"date": "2026-12-17", "what": "No-chase filter: skip a stock that already moved over 6% in the trade's direction versus the prior close", "applies": "all_but_controls"},
-    {"date": "2026-12-21", "what": "VWAP entry gate is now a band: 1.0 to 1.5% on the right side of VWAP (was at least 1.6%)", "applies": "all_but_controls"}
+    {"date": "2026-12-21", "what": "VWAP entry gate is now a band: 1.0 to 1.5% on the right side of VWAP (was at least 1.6%)", "applies": "all_but_controls"},
+    {"date": "2026-12-21", "what": "Run cap tightened to 0.5 ATR from the open (was 0.8)", "applies": "all_but_controls"},
+    {"date": "2026-12-21", "what": "New entry check: no entry when the stock's 1-hour trend has already faded or is flat", "applies": "all_but_controls"}
  ]
 }
