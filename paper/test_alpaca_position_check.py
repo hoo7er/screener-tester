@@ -241,8 +241,6 @@ d2 = tempfile.mkdtemp(); f2 = Boom(); ex2 = A.Executor(f2, d2, "2026-12-15", ("P
 ex2.step(t(7, 46), positions())
 check(f2.posted and f2.posted[0]["side"] == "buy", "activities endpoint failing never blocks trading")
 
-print("\nALL PASSED" if not FAILS else f"\n{len(FAILS)} FAILED: {FAILS}")
-sys.exit(1 if FAILS else 0)
 
 # 15) no buys before 7:15 AM PT (owner authority 2026-12-17): an entry first seen at 7:10 is skipped, and stays skipped
 ex, f, d = make()
@@ -264,3 +262,6 @@ ex, f, d = make()
 ps = positions(); ps[0]["stock_entry"] = 219.9
 ex.step(t(7, 20), ps)
 check([x for x in f.posted if x["side"] == "buy"], "$219.90 stock (inside the range) -> buy sent")
+
+print("\nALL PASSED" if not FAILS else f"\n{len(FAILS)} FAILED: {FAILS}")
+sys.exit(1 if FAILS else 0)
