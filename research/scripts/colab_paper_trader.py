@@ -260,7 +260,17 @@ def auth_watch():
     except Exception: pass
     save(); print('##[error]' + msg, flush=True)
     raise RuntimeError(msg)
+import threading as _thr
+CALL_T = {'quote': [], 'chain': []}; _CALL_L = _thr.Lock()                  # per-call seconds since the last round log (measurement only)
+def _call_t(kind, t0):
+    try:
+        with _CALL_L: CALL_T[kind].append(time.time() - t0)
+    except Exception: pass
 def q_quotes(syms):
+    _t0 = time.time()
+    try: return _q_quotes(syms)
+    finally: _call_t('quote', _t0)
+def _q_quotes(syms):
     out = {}
     for i in range(0, len(syms), 40):
         try: out.update(cl.get_quotes(syms[i:i + 40]).json() if LIB == 'schwab-py' else cl.quotes(syms[i:i + 40]).json()); auth_seen()
@@ -279,6 +289,10 @@ def q_hist5(sym, days):
     c.index = pd.to_datetime(c.datetime, unit='ms', utc=True).dt.tz_convert(ET); c = c.rename(columns=str.capitalize)[['Open', 'High', 'Low', 'Close', 'Volume']]
     m = c.index.hour * 60 + c.index.minute; return c[(m >= 570) & (m < 960)].sort_index()
 def q_chain(sym, side, d0, d1):
+    _t0 = time.time()
+    try: return _q_chain(sym, side, d0, d1)
+    finally: _call_t('chain', _t0)
+def _q_chain(sym, side, d0, d1):
     try:
         if LIB == 'schwab-py':
             ct = cl.Options.ContractType.CALL if side == 'CALL' else cl.Options.ContractType.PUT
@@ -978,6 +992,7 @@ ST_MASKS.update({'time_0945-1030': _st_ok, 'time_1030-1130': _st_ok, 'time_1130-
                  'score_70': lambda d: d.opp >= 70, 'score_85': lambda d: d.opp >= 85, 'score_92': lambda d: d.opp >= 92,
                  'hot_fire_hiatr': lambda d: _st_hot(d) & pd.Series((d.atr.rank(pct=True) >= 2 / 3).values, index=d.index)})
 ST_WINDOWS = {v[0]: v[2] for v in _ST_NEW.values() if v[2]}          # tester name -> (lo, hi) bar-close minutes ET
+ST_PREFETCH_WORKERS = 10                                              # was 4: the (up to 12) candidates' quote + chain lookups now run in one wave (speed only; same calls, same data)
 ST_CACHE = {}                                                        # (ticker, side, bar) -> (spot, contracts): several rule sets often signal the same stock in one round
 def st_score_panel(df, atr_rank):
     """Copy of tester.core.score_panel (checklist + opp score)."""
@@ -1234,6 +1249,13 @@ def st_rows_parallel(items, B):
         return serial(items)
 ST_T = {}                                                              # bar end (ns) -> stage times of that round, for st_timing_<day>.csv / st_entry_timing_<day>.csv (measurement only, never read by the trading logic)
 def _iso(t): return t.strftime('%H:%M:%S.%f')[:-3] if t is not None else ''
+def _call_stats():
+    try:
+        with _CALL_L:
+            q, c = CALL_T['quote'], CALL_T['chain']; CALL_T['quote'], CALL_T['chain'] = [], []
+        f = lambda L, fn: round(fn(L), 2) if L else None
+        return dict(quote_calls=len(q), quote_avg_s=f(q, lambda L: sum(L) / len(L)), quote_max_s=f(q, max), chain_calls=len(c), chain_avg_s=f(c, lambda L: sum(L) / len(L)), chain_max_s=f(c, max))
+    except Exception: return {}
 def st_timing_round(B, B_pt, entered):
     try:
         T = ST_T.get(B.value)
@@ -1243,6 +1265,7 @@ def st_timing_round(B, B_pt, entered):
                    scored=_iso(T.get('scored')), score_s=round((T['scored'] - T['round_start']).total_seconds(), 2) if T.get('scored') else None, prefetch_s=round(T.get('prefetch_s', 0), 2), option_checks=T.get('tries', 0), entries=entered,
                    round_end=_iso(end), bar_close_to_scored_s=round((T['scored'] - B_pt).total_seconds(), 2) if T.get('scored') else None, bar_close_to_round_end_s=round((end - B_pt).total_seconds(), 2))
         f = f'{OUT}/st_timing_{today}.csv'; pd.DataFrame([row]).to_csv(f, mode='a', header=not os.path.exists(f), index=False)
+        f2 = f'{OUT}/st_calls_{today}.csv'; pd.DataFrame([dict(day=str(today), bar=B_pt.strftime('%H:%M'), prefetch_s=row['prefetch_s'], **_call_stats())]).to_csv(f2, mode='a', header=not os.path.exists(f2), index=False)
     except Exception: pass
 def st_timing_entry(B, sid, tk, rows, fresh):
     try:
@@ -1265,7 +1288,7 @@ def st_prefetch(items, B):
         except Exception: pass
     from concurrent.futures import ThreadPoolExecutor
     _t = time.time()
-    with ThreadPoolExecutor(4) as ex: list(ex.map(one, todo))
+    with ThreadPoolExecutor(ST_PREFETCH_WORKERS) as ex: list(ex.map(one, todo))
     try: ST_T[B.value]['prefetch_s'] = ST_T[B.value].get('prefetch_s', 0) + time.time() - _t
     except Exception: pass
 def st_round(B, B_pt):
