@@ -1,7 +1,7 @@
 {
  "version": "selector v4 (2026-12-21)",
- "as_of": "2026-12-18",
- "valid_for": "2026-12-21",
+ "as_of": "2026-12-21",
+ "valid_for": "2026-12-22",
  "chosen": [
   "ST1",
   "ST2",
@@ -218,10 +218,10 @@
  "detail": {
   "ST1": {
    "tier": "TRIAL",
-   "days": 1,
-   "trades": 5,
-   "avg_day_ret": -13.126,
-   "score": -10.285,
+   "days": 2,
+   "trades": 8,
+   "avg_day_ret": -2.3,
+   "score": -6.241,
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
@@ -231,7 +231,7 @@
    "days": 1,
    "trades": 3,
    "avg_day_ret": -3.92,
-   "score": -8.751,
+   "score": -7.169,
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
@@ -271,7 +271,7 @@
    "days": 1,
    "trades": 2,
    "avg_day_ret": -30.2,
-   "score": -13.131,
+   "score": -11.549,
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
@@ -308,40 +308,40 @@
   },
   "ST_mom2": {
    "tier": "TRIAL",
-   "days": 0,
-   "trades": 0,
-   "avg_day_ret": 0.0,
-   "score": 0.0,
+   "days": 1,
+   "trades": 1,
+   "avg_day_ret": -9.11,
+   "score": -8.034,
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
   },
   "ST_s70": {
    "tier": "TRIAL",
-   "days": 1,
-   "trades": 1,
-   "avg_day_ret": -25.1,
-   "score": -12.281,
+   "days": 2,
+   "trades": 4,
+   "avg_day_ret": -8.135,
+   "score": -7.909,
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
   },
   "ST_s85": {
    "tier": "TRIAL",
-   "days": 0,
-   "trades": 0,
-   "avg_day_ret": 0.0,
-   "score": 0.0,
+   "days": 2,
+   "trades": 3,
+   "avg_day_ret": -3.65,
+   "score": -6.627,
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
   },
   "ST_s92": {
    "tier": "TRIAL",
-   "days": 0,
-   "trades": 0,
-   "avg_day_ret": 0.0,
-   "score": 0.0,
+   "days": 1,
+   "trades": 1,
+   "avg_day_ret": -25.1,
+   "score": -10.699,
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
@@ -368,11 +368,11 @@
   },
   "STP0": {
    "tier": "TRIAL",
-   "days": 0,
-   "trades": 0,
-   "avg_day_ret": 0.0,
-   "score": 0.0,
-   "profitable": false,
+   "days": 1,
+   "trades": 3,
+   "avg_day_ret": 8.83,
+   "score": -5.044,
+   "profitable": true,
    "why": "trial slot: S&P 500 twin of a research rule set (owner 2026-12-21)",
    "twins": []
   },
@@ -418,11 +418,11 @@
   },
   "STP8": {
    "tier": "TRIAL",
-   "days": 0,
-   "trades": 0,
-   "avg_day_ret": 0.0,
-   "score": 0.0,
-   "profitable": false,
+   "days": 1,
+   "trades": 2,
+   "avg_day_ret": 17.8,
+   "score": -3.549,
+   "profitable": true,
    "why": "trial slot: S&P 500 twin of a research rule set (owner 2026-12-21)",
    "twins": []
   },
@@ -618,17 +618,17 @@
   },
   "STP11": {
    "tier": "TRIAL",
-   "days": 0,
-   "trades": 0,
-   "avg_day_ret": 0.0,
-   "score": 0.0,
+   "days": 1,
+   "trades": 3,
+   "avg_day_ret": -2.927,
+   "score": -7.003,
    "profitable": false,
    "why": "trial slot: S&P 500 twin of a research rule set (owner 2026-12-21)",
    "twins": []
   }
  },
- "days_of_data": 13,
- "strategies_scored": 76,
+ "days_of_data": 14,
+ "strategies_scored": 83,
  "self_grade": {
   "graded_days": 0,
   "mean_diff": null,

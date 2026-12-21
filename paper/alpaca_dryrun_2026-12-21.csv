@@ -1,0 +1,114 @@
+day,rule_set,tier,ticker,occ_symbol,action,qty,type,limit_price,time_in_force,decided_pt,premium_usd,status,note,trader_reason,trader_ret_pct
+2026-12-21,STP11,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP11,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.04,day,2026-12-21 09:55 PT,204.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),option stop -8%,-8.21
+2026-12-21,ST_s70,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_s70,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.02,day,2026-12-21 12:45 PT,202.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-9.11
+2026-12-21,ST_su70,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_su70,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.02,day,2026-12-21 12:45 PT,202.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-9.11
+2026-12-21,STP0,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP0,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.02,day,2026-12-21 12:45 PT,202.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-9.11
+2026-12-21,STP1,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP1,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.02,day,2026-12-21 12:45 PT,202.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-9.11
+2026-12-21,STP2,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP2,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.02,day,2026-12-21 12:45 PT,202.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-9.11
+2026-12-21,STP3,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP3,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.02,day,2026-12-21 12:45 PT,202.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-9.11
+2026-12-21,STP7,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP7,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.02,day,2026-12-21 12:45 PT,202.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-9.11
+2026-12-21,STP12a,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP12a,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.02,day,2026-12-21 12:45 PT,202.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-9.11
+2026-12-21,STP12b,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP12b,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.02,day,2026-12-21 12:45 PT,202.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-9.11
+2026-12-21,STP12c,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP12c,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.02,day,2026-12-21 12:45 PT,202.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-9.11
+2026-12-21,STP8,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP9,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.19,day,2026-12-21 09:29 PT,218.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP10,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.19,day,2026-12-21 09:29 PT,218.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP1m,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.19,day,2026-12-21 09:29 PT,218.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP2m,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.19,day,2026-12-21 09:29 PT,218.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP3m,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.19,day,2026-12-21 09:29 PT,218.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP7m,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.19,day,2026-12-21 09:29 PT,218.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_mom2,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_mom2,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.02,day,2026-12-21 12:45 PT,202.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-9.11
+2026-12-21,ST_dch,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_dch,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.02,day,2026-12-21 12:45 PT,202.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-9.11
+2026-12-21,ST_t1130,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.22,day,2026-12-21 09:29 PT,222.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_t1130,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.02,day,2026-12-21 12:45 PT,202.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-9.11
+2026-12-21,ST1,TRIAL,CRM,CRM261231P00152500,BUY,1,limit,2.25,day,2026-12-21 09:30 PT,224.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST1,TRIAL,CRM,CRM261231P00152500,SELL,1,limit,2.02,day,2026-12-21 12:45 PT,202.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-10.02
+2026-12-21,STP3,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP3,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,STP11,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP11,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.93,day,2026-12-21 12:45 PT,93.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,9.73
+2026-12-21,ST_dch,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_dch,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,ST_dch,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_dch,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,ST_t1130,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_t1130,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,ST_t1130,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_t1130,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,ST1,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST1,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,ST1,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST1,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,STP11,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP11,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.37,day,2026-12-21 10:10 PT,37.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),option stop -8%,-10.3
+2026-12-21,STP9,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.83,day,2026-12-21 10:05 PT,83.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP9,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,40.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP10,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.83,day,2026-12-21 10:05 PT,83.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP10,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,40.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP1m,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.83,day,2026-12-21 10:05 PT,83.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP1m,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,40.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP2m,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.83,day,2026-12-21 10:05 PT,83.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP2m,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,40.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP3m,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.83,day,2026-12-21 10:05 PT,83.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP3m,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,40.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_s70,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_s70,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,STP3,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP3,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,ST_s70,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_s70,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,ST_s85,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_s85,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,STP7,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP7,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,STP7,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP7,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,STP8,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP8,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,STP8,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP8,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,STP12a,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP12a,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,STP12a,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP12a,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,STP12b,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP12b,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,STP12b,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP12b,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,STP12c,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP12c,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,STP12c,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP12c,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,STP7m,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.83,day,2026-12-21 10:05 PT,83.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP2,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP2,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,STP2,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP2,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,STP1,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP1,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,STP1,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP1,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,STP0,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP0,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,STP0,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,STP0,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,ST_su70,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,41.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_su70,TRIAL,NKE,NKE261231C00033000,SELL,1,limit,0.49,day,2026-12-21 11:40 PT,49.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,18.79
+2026-12-21,ST_su70,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_su70,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,ST_s85,TRIAL,NKE,NKE261231C00032000,BUY,1,limit,0.85,day,2026-12-21 10:05 PT,84.75,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-21,ST_s85,TRIAL,NKE,NKE261231C00032000,SELL,1,limit,0.99,day,2026-12-21 11:40 PT,99.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),profit lock +15% at the bid,16.81
+2026-12-21,STP7m,TRIAL,NKE,NKE261231C00033000,BUY,1,limit,0.41,day,2026-12-21 10:05 PT,40.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
