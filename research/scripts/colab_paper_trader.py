@@ -621,6 +621,19 @@ _ST_NEW = {  # token: (tester name, plain words, bar-close window in minutes ET 
     'ST_hiatr': ('hot_fire_hiatr', 'squeeze fired after orange/red compression in a high-volatility stock (top third by ATR)', None)}
 for _tok, (_strat, _txt, _w) in _ST_NEW.items():
     VARIANTS[f"{_tok} = S&P 500 scan, tester {_strat} ({_txt})  | exits as P0"] = dict(stop='vwap', hold=True, sameday=True, gapskip=False, cat=40, st=True, strat=_strat, max_day=5, tries=10)
+# STP* (added 2026-12-21, owner: 'when it comes to actual live trading paper money on live paper, we use the whole s&p'; the 49-stock list is for training and testing only): the S&P 500 TWIN of every same-day
+# 49-stock rule set. A twin takes the S&P 500 entry signal of ST_su70 (a full screener setup with score 70+; the 49-stock sets all share the screener checklist as their entry) and keeps the ORIGINAL set's exits,
+# execution (limit-at-mid buy, sell at the ask ...), daily loss limit, VWAP buffer, profit lock and SPY/QQQ day filter. The scan-timing variants (...w entries until 10:00, ...f 5-minute rescans, P6 late scan) are the
+# same recipe on the S&P scan (it already rescans every 15 min with the 5-min confirm until the 10:20 cut-off), so they share one twin. Overnight sets (P4 / P5 families) and the multi-timeframe c1-c3 sets get none.
+TWIN_OF = {}                                                # original rule-set token -> its S&P 500 twin token
+_tw_seen = {}
+for _k, _v in list(VARIANTS.items()):
+    _tok = _k.split(' ')[0]
+    if _v.get('st') or _v.get('rand') or _v.get('mtf') or not _v.get('sameday', True): continue
+    _rec = tuple(sorted((a, str(b)) for a, b in _v.items() if a not in ('fast', 'window', 'late', 'cat')))
+    if _rec in _tw_seen: TWIN_OF[_tok] = _tw_seen[_rec]; continue
+    _tw = 'STP' + _tok[1:]; _tw_seen[_rec] = _tw; TWIN_OF[_tok] = _tw
+    VARIANTS[f"{_tw} = S&P 500 twin of {_tok}: entry as ST_su70 (screener setup, score 70+), exits and execution of {_tok}"] = dict({a: b for a, b in _v.items() if a not in ('fast', 'window', 'late')}, st=True, strat='score_setup_70', max_day=5, tries=10, twin=_tok)
 WIN_END = dt.time(10, 20)                                    # owner, 2026-12-16: entries until 10:20 PT (was 10:00)
 def entry_vars(vns, mid, bid, ask):
     """Per-rule-set entry state for a new contract (P8 / P9 / P10 / m twins: pending buy limit; others: open at mid + 1/4)."""
@@ -1096,7 +1109,7 @@ def _st_try(vn, r, side, B, lag, fresh=False):
         rows.append(dict(rec, strategy=sid, bar_end=B.astimezone(PT).strftime('%H:%M'), lag_min=round(lag, 1), opp=round(float(r.opp), 1), retry=int(fresh)))
         print('ST', sid, tk, side, kind, o.symbol, f'bid {bid} ask {ask} spread {spr:.1f}% IV {iv:.2f} HV {hv:.2f} lag {lag:.0f}m ->', why, flush=True)
         if ok and not TEST_MODE:
-            with POSLOCK: pos.append(dict(rec, status='open', st=True, control=bool(cfg.get('rand')), signal_end=B.astimezone(PT).strftime('%Y-%m-%d %H:%M'), vars={vn: dict(status='open', held=False)}))
+            with POSLOCK: pos.append(dict(rec, status='open', st=True, control=bool(cfg.get('rand')), signal_end=B.astimezone(PT).strftime('%Y-%m-%d %H:%M'), vars=entry_vars([vn], mid, bid, ask)))
             got = True
     if rows: pd.DataFrame(rows).to_csv(ST_SIGS, mode='a', header=not os.path.exists(ST_SIGS), index=False)
     if got:
@@ -1292,6 +1305,12 @@ def st_prefetch(items, B):
     with ThreadPoolExecutor(ST_PREFETCH_WORKERS) as ex: list(ex.map(one, todo))
     try: ST_T[B.value]['prefetch_s'] = ST_T[B.value].get('prefetch_s', 0) + time.time() - _t
     except Exception: pass
+def st_day_gaps():
+    """(SPY gap %, QQQ gap %) for today, looked up once per day for the twins' day filters (NaN if unavailable: the ...g filters then sit out, the others enter)."""
+    if 'gaps' not in ST_DAY:
+        try: ST_DAY['gaps'] = (spy_gap(), spy_gap('QQQ'))
+        except Exception: ST_DAY['gaps'] = (float('nan'), float('nan'))
+    return ST_DAY['gaps']
 def st_round(B, B_pt):
     """One 15-min round: refresh every stock's bars, build the panel for the bar that closed at B, pick signals, try the options."""
     t0 = time.time(); c0 = ST_STATS['calls']; rows, ctx, nobar, fail = [], {}, 0, 0
@@ -1323,6 +1342,7 @@ def st_round(B, B_pt):
     for vn, cfg in VARIANTS.items():
         if not cfg.get('st'): continue
         if cfg.get('retired'): out[vn.split(' ')[0]] = 'retired: no entries'; continue
+        if cfg.get('twin') and not day_ok(cfg, *st_day_gaps()): out[vn.split(' ')[0]] = 'day filter: sits out today'; continue          # twins keep their original set's SPY / QQQ day filter
         sid = vn.split(' ')[0]; held = {p['ticker'] for p in pos if p['day'] == str(today) and vn in p.get('vars', {})}; tries = ST_DAY.setdefault(sid, {})
         if cfg.get('rand'):
             if B_pt.time() != dt.time(7, 0) or ST_DAY.get('ctrl_done') or held: out[sid] = 'control: first bar only'; continue
