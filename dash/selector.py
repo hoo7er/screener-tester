@@ -38,7 +38,7 @@ try:
 except Exception:                                    # scipy missing: normal approximation (fine from about 20 days)
     _st = None
 
-VERSION = "selector v2 (2026-12-17)"
+VERSION = "selector v3 (2026-12-21)"
 K_SHRINK = 5
 PROV_MIN_DAYS, PROV_MIN_TRADES = 5, 20
 EARLY_WIN_DAYS, EARLY_WIN_TRADES = 2, 15                # owner, 2026-12-17 ('option 2'): any same-day rule set with a POSITIVE average day, 2+ days and 15+ trades also trades on Live Paper, labelled EARLY (thin evidence)
@@ -49,7 +49,7 @@ TOP_K = 3
 GRADE_MIN_DAYS = 20
 CONTROLS = ("RC", "STC")
 NEVER_LIVE = ("RC", "STC")                             # the random controls exist only to be compared against: never chosen for live orders
-SP500_SETS_ONLY = True      # FOUNDATIONAL RULE (owner, 2026-12-17): everything on Live Paper scans the whole S&P 500; 49-stock sets are paper research only and need an S&P twin first (see dash/PROTOCOL.md)                                 # Live Paper (Alpaca) trades only rule sets that scan the WHOLE S&P 500: ST1, ST2 and the ST_* ledger sets. The 49-stock P sets stay on the board for research only (owner, 2026-12-16)
+SP500_SETS_ONLY = False     # owner, 2026-12-21: "let all the rule sets have the opportunity" - the 49-stock sets may trade on Alpaca too (was True: FOUNDATIONAL RULE of 2026-12-17): everything on Live Paper scans the whole S&P 500; 49-stock sets are paper research only and need an S&P twin first (see dash/PROTOCOL.md)                                 # Live Paper (Alpaca) trades only rule sets that scan the WHOLE S&P 500: ST1, ST2 and the ST_* ledger sets. The 49-stock P sets stay on the board for research only (owner, 2026-12-16)
 TRIAL_SETS = ("ST1", "ST2", "ST_t0945", "ST_t1030", "ST_t1130", "ST_dfb", "ST_dch", "ST_dcb", "ST_mom1", "ST_mom2", "ST_s70", "ST_s85", "ST_s92", "ST_su70", "ST_hiatr")   # all the S&P 500 scan sets get a trial slot until the track record ranks them (owner, 2026-12-16)
 RETIRE_MIN_DAYS, RETIRE_MIN_TRADES, RETIRE_P = 20, 100, 0.10
 WINNERS_ONLY = True                                    # owner, 2026-12-17: 'we only use winning strategies and revamp the loser ones'. Live Paper trades only rule sets with a POSITIVE average day over at least PROV_MIN_DAYS days / PROV_MIN_TRADES trades (5 / 20);
@@ -57,6 +57,7 @@ WINNERS_ONLY = True                                    # owner, 2026-12-17: 'we 
 FOUNDATION_UNTIL_WINNER = True                         # owner, 2026-12-17: 'lets trade our foundational rule for now': while NO strategy has a winning record, Live Paper trades all the S&P 500 sets under the foundation rules (the old trial
                                                        # slots, labelled FOUNDATION); the day one strategy qualifies, only the winners trade. Set False for 'nothing trades until somebody wins'.
 RECORD_SINCE = "2026-12-17"                            # owner, 2026-12-17: the S&P 500 sets (ST*) count only days from today, the first day of the revamped entry rules (1.6% VWAP gate; the 5-min confirm, run cap, 5% spread and more tries follow) - older days are not their record; owner: "no we start today"
+RESEARCH_TRIAL = True                                  # owner, 2026-12-21: while the foundation fallback is on (nobody has a winning record), EVERY same-day rule set on the board (49-stock P sets and twins too, never RC/STC, never P4/P5 overnight families, never retired) also gets a trial slot, so all of them build live-mirror data
 SAME_DAY_ONLY = True                                   # the Alpaca sender does not hold overnight (P4/P5 families sell the next day), so only same-day sets can fill the live slots (owner, 2026-12-16); they stay on the board
 PROTECTED = ("P0",) + CONTROLS                       # never retired
 
@@ -303,6 +304,15 @@ def run(paper_dir, out_dir, as_of=None):
                                  avg_day_ret=float(r.avg_day_ret) if r is not None else 0.0, score=float(r.score) if r is not None else 0.0, profitable=bool(r.profitable) if r is not None else False,
                                  why="trial slot: Forward Ledger strategy, track record too short to rank", twins=[])
         out["members"][ts] = [ts]
+    if RESEARCH_TRIAL and not board.empty and (not WINNERS_ONLY or (FOUNDATION_UNTIL_WINNER and ch.empty)):   # the 49-stock research sets and their twins: trial slots after the S&P 500 sets
+        for r in board.sort_values(["score", "rule_set"], ascending=[False, True]).itertuples():
+            ts = str(r.rule_set)
+            if ts in out["chosen"] or ts in out["retired"] or ts.startswith(NEVER_LIVE) or (SAME_DAY_ONLY and overnight(ts)):
+                continue
+            out["chosen"].append(ts); out["trial"].append(ts)
+            out["detail"][ts] = dict(tier="TRIAL", days=int(r.days), trades=int(r.trades), avg_day_ret=float(r.avg_day_ret), score=float(r.score), profitable=bool(r.profitable),
+                                     why="trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)", twins=[])
+            out["members"][ts] = [ts]
     if not board.empty:                                                                                    # early winners: positive average, 2+ days, 15+ trades; any family, same-day only, never the controls or retired sets
         e = board[(board.avg_day_ret > 0) & (board.days >= EARLY_WIN_DAYS) & (board.trades >= EARLY_WIN_TRADES) & ~board.rule_set.astype(str).str.startswith(NEVER_LIVE)]
         if SP500_SETS_ONLY:
@@ -333,7 +343,8 @@ def ensure_choice(paper_dir, today):
     today = str(today); p = os.path.join(paper_dir, "selector_chosen.json")
     try:
         with open(p) as f:
-            if str(json.load(f).get("valid_for")) == today:
+            j = json.load(f)
+            if str(j.get("valid_for")) == today and j.get("version") == VERSION:
                 return f"selector choice for {today} already present"
     except Exception:
         pass

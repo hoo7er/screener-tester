@@ -12,5 +12,7 @@ Goal: profit on the Alpaca paper account. One place tests, ranks and categorizes
 8. Every executed Alpaca trade, win or lose, gets an autopsy (dash/trade_autopsy.py). Losses are reviewed for shared causes; a pattern is a candidate to test, not a conclusion.
 
 
+## Update 2026-12-21 (owner: "let all the rule sets have the opportunity"): while nobody has a winning record, every same-day rule set (the 49-stock P sets and twins too; never RC/STC, never the overnight P4/P5 families) also gets a trial slot on Alpaca paper (`RESEARCH_TRIAL`, `SP500_SETS_ONLY=False` in `dash/selector.py`). The paragraph below is the 2026-12-17 rule it relaxes.
+
 ## Foundational rule: Live Paper always uses the whole S&P 500 (owner, 2026-12-17)
 The 49-stock universe is for paper research and training only. Any strategy that trades on Alpaca (Live Paper) must scan all ~500 S&P 500 stocks. A rule set that was researched on the 49 stocks is not promoted as it is: it gets an S&P 500 twin (built like the ST_* sets), the twin builds its own paper record from day 0, and only the twin can be chosen for Live Paper. The selector enforces this (`SP500_SETS_ONLY` in `dash/selector.py`, early winners and trial slots included); do not relax it.
