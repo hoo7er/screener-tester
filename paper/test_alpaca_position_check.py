@@ -60,7 +60,7 @@ def positions(status="open", exit_px=None):
     v = dict(status=status, entry_px=6.35, entry_pt="2026-12-15 07:46")
     if exit_px is not None:
         v.update(exit_px=exit_px, exit_reason="same-day close 12:45 PT")
-    return [dict(day="2026-12-15", symbol="AMZN  261224P00255000", ticker="AMZN", entry_px=6.35, entry_pt="2026-12-15 07:46", spread_pct=3.0, bid=6.30, ask=6.40, vars={"P2f x": v})]
+    return [dict(day="2026-12-15", symbol="AMZN  261224P00255000", ticker="AMZN", entry_px=6.35, entry_pt="2026-12-15 07:46", spread_pct=3.0, stock_entry=150.0, bid=6.30, ask=6.40, vars={"P2f x": v})]
 
 
 def make():
@@ -251,3 +251,16 @@ check(not [x for x in f.posted if x["side"] == "buy"], "entry seen at 7:10 AM PT
 ex.step(t(7, 16), positions())
 check(not [x for x in f.posted if x["side"] == "buy"], "the 7:10 entry stays skipped at 7:16")
 check("before 07:15" in open(ex.lp).read(), "skip reason written to the order log")
+
+# 16) foundational rule (owner 2026-12-21): only stocks priced $10-$220 at entry
+for px_, label in ((397.3, "TSLA-like $397"), (8.5, "a $8.50 stock"), (None, "no stock price")):
+    ex, f, d = make()
+    ps = positions()
+    ps[0]["stock_entry"] = px_
+    ex.step(t(7, 20), ps)
+    check(not [x for x in f.posted if x["side"] == "buy"], f"{label} -> no buy")
+    check("foundational rule" in open(ex.lp).read(), f"{label}: skip reason written to the order log")
+ex, f, d = make()
+ps = positions(); ps[0]["stock_entry"] = 219.9
+ex.step(t(7, 20), ps)
+check([x for x in f.posted if x["side"] == "buy"], "$219.90 stock (inside the range) -> buy sent")

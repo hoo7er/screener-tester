@@ -38,6 +38,7 @@ MAX_BUYS_PER_DAY = 25                      # user, 2026-12-16: paper money, coll
 MAX_PREMIUM_PER_ORDER = 2500.0              # was 1000
 MAX_DAY_PREMIUM = 15000.0                # was 4000, raised so 25 buys fit
 MAX_OPEN_CONTRACTS = 15                     # was 6
+STOCK_MIN_PRICE, STOCK_MAX_PRICE = 10.0, 220.0   # FOUNDATIONAL RULE (owner, 2026-12-21): Live Paper only trades stocks priced $10 to $220 at entry, for every strategy (dash/PROTOCOL.md)
 EARLIEST_BUY = dt.time(7, 15)             # owner authority, 2026-12-17: paper trades entered 6:30-7:14 AM PT lost far more (7:00-7:14: avg -20 %, 3 % won on 384 trades; before 7:00: -16 %) than later ones (7:45-8:29: -1.3 %, 45 % won), so Alpaca buys nothing before 7:15 PT
 MAX_SPREAD_PCT = 5.0                       # user, 2026-12-14: only mirror entries whose option bid-ask spread was 5 % or less (the paper trader itself still allows 8 %)
 STALE_ENTRY_MIN = 20
@@ -330,6 +331,7 @@ class Executor:
         elif halted: why = "halted (alpaca_halt.txt)"
         elif occ is None: why = "invalid contract symbol"
         elif now.timetz().replace(tzinfo=None) < EARLIEST_BUY: why = f"before {EARLIEST_BUY.strftime('%H:%M')} PT: entries in the first 45 minutes after the open have lost money"
+        elif not isinstance(p.get("stock_entry"), (int, float)) or not (STOCK_MIN_PRICE <= p["stock_entry"] <= STOCK_MAX_PRICE): why = f"stock price {p.get('stock_entry')} is outside the ${STOCK_MIN_PRICE:.0f}-${STOCK_MAX_PRICE:.0f} range (foundational rule)"
         elif t0 is None or (now - t0).total_seconds() > STALE_ENTRY_MIN * 60: why = "stale entry (seen more than 20 min after the trader entered)"
         elif not isinstance(p.get("spread_pct"), (int, float)) or p["spread_pct"] > MAX_SPREAD_PCT: why = f"spread {p.get('spread_pct')} % is over the {MAX_SPREAD_PCT:.0f} % limit"
         elif px * 100 * QTY > MAX_PREMIUM_PER_ORDER: why = f"premium over ${MAX_PREMIUM_PER_ORDER:.0f}"

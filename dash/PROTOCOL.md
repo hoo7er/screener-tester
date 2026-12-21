@@ -17,5 +17,8 @@ Goal: profit on the Alpaca paper account. One place tests, ranks and categorizes
 ## Foundational rule: Live Paper always uses the whole S&P 500 (owner, 2026-12-17)
 The 49-stock universe is for paper research and training only. Any strategy that trades on Alpaca (Live Paper) must scan all ~500 S&P 500 stocks. A rule set that was researched on the 49 stocks is not promoted as it is: it gets an S&P 500 twin (built like the ST_* sets), the twin builds its own paper record from day 0, and only the twin can be chosen for Live Paper. The selector enforces this (`SP500_SETS_ONLY` in `dash/selector.py`, early winners and trial slots included); do not relax it.
 
+## FOUNDATIONAL RULE: Live Paper price range $10-$220 (owner, 2026-12-21)
+Every strategy on Live Paper, with no exceptions, trades only stocks priced between $10 and $220 at entry. The Alpaca sender enforces it (`STOCK_MIN_PRICE`, `STOCK_MAX_PRICE` in `paper/alpaca_exec.py`; a trade with no stock price is skipped too). Do not relax it without the owner.
+
 ## Live-stream universe filter (owner, 2026-12-21)
 Live Paper's live scan watches up to 300 symbols on the Schwab stream (about 3 s median delay in the Dec 18 probe). Stocks qualify by: **price range $10 to $220**, plus two volume rules (values to be confirmed by the owner; placeholders: average daily volume above a minimum, and today's volume at least 1.5x normal for the time of day). The rest of the S&P 500 is watched with a fast live-quote screen and swapped into the stream when it moves. Bars are never downloaded for live decisions; if the stream drops it reconnects on its own.
