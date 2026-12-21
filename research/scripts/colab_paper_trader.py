@@ -416,10 +416,10 @@ TREND_WHY = '5-min ribbon and momentum not both in the trade direction'
 # 5-MIN CONFIRM (owner, 2026-12-17): the S&P 500 sets (ST) are signalled on 15-min bars, and their entry comes minutes later. Before buying, the stock's own last CLOSED 5-min bars are re-read:
 # the 5-min ribbon and the 5-min momentum colour must both point the trade's way (call: lime + aqua, put: red + red) AND the VWAP rule above must hold. All bars here are closed bars only.
 # RUN CAP (owner, 2026-12-17, after BE was bought at the top of a +5 % first hour): no entry if the stock has already run more than RUN_CAP_ATR daily ranges (ATR10, in dollars) from today's open in the trade's direction.
-# 0.8 = what would have blocked that BE entry (it had run 0.84); it applies to every gated rule set and is NOT re-checked later (a pullback entry needs its own research). Missing ATR = no entry.
+# (0.5 since 2026-12-21, owner authority: CRM bought late in the leg.) 0.8 was what would have blocked that BE entry (it had run 0.84); it applies to every gated rule set and is NOT re-checked later (a pullback entry needs its own research). Missing ATR = no entry.
 # VOLUME LOG (owner, 2026-12-17): every decision also records 5-min and 1-min volume features (vs the same time of day on earlier days, change vs the previous bar, rising 3 bars in a row). They change NO decision: research data.
 # Every decision is logged once per stock and 5-min bucket to entry_gate_<day>.csv.
-RUN_CAP_ATR = 0.8
+RUN_CAP_ATR = 0.5                                # 0.8 until 2026-12-21; replay of 288 past entries: trades that had already run 0.5+ ATR averaged -9.2 % vs -4.7 % for the rest
 RUN_WHY = f'stock already ran more than {RUN_CAP_ATR} ATR from the open'
 _FS = {}; _VG = {}
 def q_hist1(sym, days=2):
