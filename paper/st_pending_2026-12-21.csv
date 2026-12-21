@@ -58,3 +58,36 @@ pt,rule_set,ticker,side,action,n,why
 07:25:29,ST_dcb,NVDA,CALL,still waiting,2,stock not at least 1.6 % on the right side of VWAP
 07:25:29,ST_s70,NFLX,CALL,still waiting,2,stock not at least 1.6 % on the right side of VWAP
 07:25:30,ST_su70,NFLX,CALL,still waiting,2,stock not at least 1.6 % on the right side of VWAP
+07:30:18,ST1,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:30:20,ST1,HOOD,PUT,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:30:29,ST1,NFLX,CALL,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+07:30:29,ST2,NFLX,CALL,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+07:30:31,ST_t0945,NFLX,CALL,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+07:30:39,ST_dcb,NVDA,CALL,dropped: spread > 5%,0,
+07:30:41,ST_s70,NFLX,CALL,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+07:30:43,ST_su70,NFLX,CALL,still waiting,3,stock not at least 1.6 % on the right side of VWAP
+07:30:53,ST2,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:30:56,ST_t0945,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:30:56,ST_t1030,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:31:05,ST_dch,HOOD,PUT,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:31:17,ST_s70,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:31:18,ST_s85,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:31:18,ST_s92,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:31:19,ST_su70,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:31:21,ST_hiatr,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:35:27,ST1,NFLX,CALL,still waiting,4,stock not at least 1.6 % on the right side of VWAP
+07:35:27,ST2,NFLX,CALL,still waiting,4,stock not at least 1.6 % on the right side of VWAP
+07:35:27,ST_t0945,NFLX,CALL,still waiting,4,stock not at least 1.6 % on the right side of VWAP
+07:35:27,ST_s70,NFLX,CALL,still waiting,4,stock not at least 1.6 % on the right side of VWAP
+07:35:27,ST_su70,NFLX,CALL,still waiting,4,stock not at least 1.6 % on the right side of VWAP
+07:35:29,ST1,SLB,CALL,dropped: spread > 5%,0,
+07:35:31,ST1,HOOD,PUT,dropped: spread > 5%,0,
+07:35:31,ST2,SLB,CALL,dropped: spread > 5%,0,
+07:35:31,ST_t0945,SLB,CALL,dropped: spread > 5%,0,
+07:35:31,ST_t1030,SLB,CALL,dropped: spread > 5%,0,
+07:35:31,ST_dch,HOOD,PUT,dropped: spread > 5%,0,
+07:35:31,ST_s70,SLB,CALL,dropped: spread > 5%,0,
+07:35:31,ST_s85,SLB,CALL,dropped: spread > 5%,0,
+07:35:31,ST_s92,SLB,CALL,dropped: spread > 5%,0,
+07:35:32,ST_su70,SLB,CALL,dropped: spread > 5%,0,
+07:35:32,ST_hiatr,SLB,CALL,dropped: spread > 5%,0,
