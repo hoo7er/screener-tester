@@ -27,3 +27,8 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 07:32,IBM,CALL,0.07,1.6,False,lime,aqua,0.072,0.8,1.35,0.122,0.266,False,0.42,2.782,False,False,stock not at least 1.6 % on the right side of VWAP
 07:33,SPCX,PUT,1.302,1.6,False,lime,red,0.468,0.8,2.54,0.693,0.992,False,0.373,1.087,False,False,stock not at least 1.6 % on the right side of VWAP
 07:35,NFLX,CALL,0.436,1.6,True,red,blue,0.483,0.8,1.78,1.11,1.436,False,0.755,1.872,True,False,stock not at least 1.6 % on the right side of VWAP
+07:40,NFLX,CALL,0.467,1.6,True,red,blue,0.5,0.8,1.83,0.695,0.666,False,0.432,0.612,False,False,stock not at least 1.6 % on the right side of VWAP
+07:45,SLB,CALL,0.503,1.6,True,red,blue,0.46,0.8,1.94,0.695,1.175,False,0.488,0.984,False,False,stock not at least 1.6 % on the right side of VWAP
+07:45,NFLX,CALL,0.803,1.6,True,red,blue,0.626,0.8,2.2,0.856,1.073,False,0.504,1.25,False,False,stock not at least 1.6 % on the right side of VWAP
+07:45,AMZN,CALL,-0.181,1.6,True,red,blue,0.038,0.8,0.87,0.961,1.282,False,0.59,1.228,False,False,stock not at least 1.6 % on the right side of VWAP
+07:46,MRVL,PUT,-0.243,1.6,True,lime,yellow,0.236,0.8,0.56,0.451,1.023,False,0.344,0.738,False,False,stock not at least 1.6 % on the right side of VWAP

@@ -91,3 +91,26 @@ pt,rule_set,ticker,side,action,n,why
 07:35:31,ST_s92,SLB,CALL,dropped: spread > 5%,0,
 07:35:32,ST_su70,SLB,CALL,dropped: spread > 5%,0,
 07:35:32,ST_hiatr,SLB,CALL,dropped: spread > 5%,0,
+07:40:25,ST1,NFLX,CALL,still waiting,5,stock not at least 1.6 % on the right side of VWAP
+07:40:25,ST2,NFLX,CALL,still waiting,5,stock not at least 1.6 % on the right side of VWAP
+07:40:26,ST_t0945,NFLX,CALL,still waiting,5,stock not at least 1.6 % on the right side of VWAP
+07:40:26,ST_s70,NFLX,CALL,still waiting,5,stock not at least 1.6 % on the right side of VWAP
+07:40:26,ST_su70,NFLX,CALL,still waiting,5,stock not at least 1.6 % on the right side of VWAP
+07:45:21,ST1,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:45:21,ST1,NFLX,CALL,expired,5,
+07:45:21,ST2,NFLX,CALL,expired,5,
+07:45:21,ST_t0945,NFLX,CALL,expired,5,
+07:45:21,ST_s70,NFLX,CALL,expired,5,
+07:45:21,ST_su70,NFLX,CALL,expired,5,
+07:45:23,ST1,NFLX,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:45:33,ST1,AMZN,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:45:46,ST2,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:45:46,ST2,NFLX,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:45:46,ST2,AMZN,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:45:49,ST_t1030,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:46:03,ST_dcb,MRVL,PUT,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:46:09,ST_s70,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:46:09,ST_s85,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:46:10,ST_s92,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:46:12,ST_su70,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+07:46:14,ST_hiatr,SLB,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
