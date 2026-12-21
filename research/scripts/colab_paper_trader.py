@@ -421,6 +421,21 @@ TREND_WHY = '5-min ribbon and momentum not both in the trade direction'
 # Every decision is logged once per stock and 5-min bucket to entry_gate_<day>.csv.
 RUN_CAP_ATR = 0.5                                # 0.8 until 2026-12-21; replay of 288 past entries: trades that had already run 0.5+ ATR averaged -9.2 % vs -4.7 % for the rest
 RUN_WHY = f'stock already ran more than {RUN_CAP_ATR} ATR from the open'
+# 1-HOUR FADE (owner, 2026-12-21, after the CRM put was bought when its leg was already dying): no entry when the stock's own 1-hour trend (move over the last 12 closed 5-min bars) has already faded in the trade's direction:
+# it is below H1_FADE_FRAC of the peak it reached over the last hour (peak at least H1_PEAK_MIN %), or it is flat/against (at most H1_FLAT %). Needs 25 closed 5-min bars today (from 08:35 PT); before that the check does nothing.
+# Replay of 85 past entries after 08:35 PT: blocked 38 averaged -9.9 % (16 % win), kept 47 averaged +0.6 % (51 % win).
+H1_FADE_FRAC, H1_PEAK_MIN, H1_FLAT = 0.5, 0.3, 0.1
+H1_WHY = '1-hour trend already fading or flat in the trade direction'
+def h1_moves(closes):
+    """Unsigned 1-hour moves (percent, over 12 bars) at each of the last 13 closed 5-min bars, or None with fewer than 25 closes."""
+    c = [float(x) for x in closes]
+    if len(c) < 25: return None
+    return [(c[j] - c[j - 12]) / c[j] * 100 for j in range(len(c) - 13, len(c))]
+def h1_ok(moves, sgn):
+    """False if the 1-hour trend in direction sgn (+1 call, -1 put) has faded or is flat; True when there is no data."""
+    if moves is None: return True
+    m = [sgn * x for x in moves]; cur, pk = m[-1], max(m)
+    return not ((pk > H1_PEAK_MIN and cur < H1_FADE_FRAC * pk) or cur <= H1_FLAT)
 _FS = {}; _VG = {}
 def q_hist1(sym, days=2):
     """1-min regular-hours bars (None if the client cannot serve them). Used only for the volume log."""
@@ -477,7 +492,7 @@ def five_state(tk):
             tp = (td.High + td.Low + td.Close) / 3; vw = float((tp * td.Volume).sum() / max(td.Volume.sum(), 1))
             prev = d5[d5.index.date < cut.date()]                                                   # NO-CHASE (other chat, owner authority 2026-12-17): the previous session's last close
             st = dict(close=float(last.close), vwap=vw, rib=str(last.rib), mcol=str(last.mcol), day_open=float(td.Open.iloc[0]), atr=_atr10(d5, cut.date()),
-                      prev_close=float(prev.Close.iloc[-1]) if len(prev) else float('nan'))
+                      prev_close=float(prev.Close.iloc[-1]) if len(prev) else float('nan'), h1=h1_moves(td.Close.values))
             st.update(_vol5(d5, td)); st.update(_vol1(tk, now.astimezone(ET).replace(second=0, microsecond=0)))
     except Exception as ex:
         st = None
@@ -493,8 +508,9 @@ def entry_gate(tk, side, trend=False):
         run = sgn * (st['close'] - st['day_open']) / st['atr'] if st['atr'] == st['atr'] and st['atr'] > 0 else None
         v_ok = bool(VWAP_MIN_PCT <= dist <= VWAP_MAX_PCT); t_ok = (rib == ('lime' if side == 'CALL' else 'red')) and (mc == ('aqua' if side == 'CALL' else 'red')); r_ok = run is not None and run <= RUN_CAP_ATR
         pc = st.get('prev_close'); mv = sgn * (st['close'] / pc - 1) * 100 if pc == pc and pc else None; n_ok = mv is None or mv <= MAX_DAY_MOVE_PCT      # no previous close = the no-chase filter does nothing
-        ok = v_ok and (t_ok or not trend) and r_ok and n_ok
-        why = 'ok' if ok else (VWAP_WHY if not v_ok else TREND_WHY if (trend and not t_ok) else (NOCHASE_WHY if not n_ok else RUN_WHY if run is not None else 'no ATR'))
+        h_ok = h1_ok(st.get('h1'), sgn)
+        ok = v_ok and (t_ok or not trend) and r_ok and n_ok and h_ok
+        why = 'ok' if ok else (VWAP_WHY if not v_ok else TREND_WHY if (trend and not t_ok) else (NOCHASE_WHY if not n_ok else H1_WHY if not h_ok else RUN_WHY if run is not None else 'no ATR'))
     _VG[k] = (ok, why)
     try:
         v = st or {}
