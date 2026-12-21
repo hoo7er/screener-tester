@@ -74,3 +74,4 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 08:56,NBIS,CALL,0.033,1.0,False,lime,aqua,-0.785,0.8,-4.35,0.963,2.098,False,0.293,0.419,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:56,VRT,PUT,0.437,1.0,False,red,red,-0.168,0.8,-1.77,0.507,1.067,False,0.509,1.757,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:57,BE,CALL,-1.117,1.0,False,red,yellow,-0.995,0.8,-2.18,0.638,0.888,False,0.409,0.729,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01,SPCX,CALL,-0.881,1.0,False,lime,aqua,-0.478,0.8,-2.58,1.174,1.209,True,0.702,0.954,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP

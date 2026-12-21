@@ -224,3 +224,22 @@ pt,rule_set,ticker,side,action,n,why
 08:55:25,STP12b,LRCX,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:55:25,STP12c,LRCX,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:55:25,STP11,LRCX,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:00:23,ST_t1130,LRCX,PUT,dropped: spread > 5%,0,
+09:00:24,ST_s70,LRCX,PUT,dropped: spread > 5%,0,
+09:00:26,ST_su70,LRCX,PUT,dropped: spread > 5%,0,
+09:00:28,STP0,LRCX,PUT,dropped: spread > 5%,0,
+09:00:30,STP1,LRCX,PUT,dropped: spread > 5%,0,
+09:00:32,STP2,LRCX,PUT,dropped: spread > 5%,0,
+09:00:34,STP3,LRCX,PUT,dropped: spread > 5%,0,
+09:00:34,STP7,LRCX,PUT,dropped: spread > 5%,0,
+09:00:34,STP8,LRCX,PUT,dropped: spread > 5%,0,
+09:00:34,STP9,LRCX,PUT,dropped: spread > 5%,0,
+09:00:34,STP10,LRCX,PUT,dropped: spread > 5%,0,
+09:00:34,STP1m,LRCX,PUT,dropped: spread > 5%,0,
+09:00:34,STP2m,LRCX,PUT,dropped: spread > 5%,0,
+09:00:34,STP3m,LRCX,PUT,dropped: spread > 5%,0,
+09:00:34,STP7m,LRCX,PUT,dropped: spread > 5%,0,
+09:00:34,STP12a,LRCX,PUT,dropped: spread > 5%,0,
+09:00:34,STP12b,LRCX,PUT,dropped: spread > 5%,0,
+09:00:34,STP12c,LRCX,PUT,dropped: spread > 5%,0,
+09:00:34,STP11,LRCX,PUT,dropped: spread > 5%,0,
