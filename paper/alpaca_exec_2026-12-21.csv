@@ -11,3 +11,5 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 10:08:36,ST1,TRIAL,NKE261231C00032000,BUY,0.83,re-sent higher,95b0c05e-e723-48eb-b89d-ac260d079986,step 2
 10:15:31,ST1,TRIAL,NKE261231C00032000,BUY,0.83,cancelled,95b0c05e-e723-48eb-b89d-ac260d079986,not filled in time or trader already sold
 10:15:31,ST1,TRIAL,NKE261231C00033000,BUY,0.37,cancelled,51709911-b2e1-4f03-9bdb-721a0ac0c8b5,not filled in time or trader already sold
+11:12:11,ST_t1130,TRIAL,CRM261231P00152500,SELL,1.85,sent,29e52d19-8393-45c8-a9d4-5e914c240021,no-comeback stop: bid 1.85 is -17.0 % vs fill 2.23 after 97 min (rule: -15 % or worse); break-even is very unlikely
+11:12:11,ST_t1130,TRIAL,CRM261231P00152500,SELL,1.85,filled,29e52d19-8393-45c8-a9d4-5e914c240021,"avg 1.85, result -17.04%"
