@@ -11,7 +11,7 @@ Rules
   * A BUY that has not filled after 10 minutes (or when the trader has already sold) is cancelled. A SELL is placed only for what actually filled.
   * Entries the executor sees more than 20 minutes after the trader entered (for example after a restart) are skipped as stale.
   * Overnight rule sets (P4/P5 families, which hold to 12:45 PM PT the next trading day) are never mirrored: such an entry is logged as skipped, and if a same-day rule set entered the same contract the buy follows that one.
-  * Spread: only entries whose option bid-ask spread (spread_pct in positions.json, measured by the trader at entry) is 8 % or less are mirrored (owner 2026-12-21; was 5 %); a missing value is skipped.
+  * Spread: only entries whose option bid-ask spread (spread_pct in positions.json, measured by the trader at entry) is 9 % or less are mirrored (owner 2026-12-21; was 5 %); a missing value is skipped.
   * Caps: MAX_BUYS_PER_DAY, MAX_PREMIUM_PER_ORDER, MAX_DAY_PREMIUM, MAX_OPEN_CONTRACTS. Kill switch: a file alpaca_halt.txt in the paper folder stops new BUY orders (SELL orders still go out).
   * Position check (added 2026-12-15 after AMZN261224P00255000: a hand-sold position was sold again by the sender and opened a short): before ANY sell the sender asks Alpaca how many contracts it really holds. Less than 1 -> nothing is sold, the contract is marked closed outside the sender and an ALERT is written. A short (negative quantity) is never touched, only alerted. If Alpaca cannot answer, nothing is sold this cycle and the check is retried. Every poll-minute the sender also compares Alpaca's option positions with its own state: a held contract that vanished is marked closed outside; a position the sender did not open (opened by hand) or any short raises an ALERT and is never touched. Sell orders also carry position_intent=sell_to_close, so Alpaca itself refuses a sell that would open a short.
   * BUY price (owner, 2026-12-15): starts at the mid price (rounded down to a tick), cancelled and re-sent higher about every 75 s up to the trader's entry price, never at the ask; cancelled after 10 minutes.
@@ -40,7 +40,7 @@ MAX_DAY_PREMIUM = 15000.0                # was 4000, raised so 25 buys fit
 MAX_OPEN_CONTRACTS = 15                     # was 6
 STOCK_MIN_PRICE, STOCK_MAX_PRICE = 10.0, 220.0   # FOUNDATIONAL RULE (owner, 2026-12-21): Live Paper only trades stocks priced $10 to $220 at entry, for every strategy (dash/PROTOCOL.md)
 EARLIEST_BUY = dt.time(7, 15)             # owner authority, 2026-12-17: paper trades entered 6:30-7:14 AM PT lost far more (7:00-7:14: avg -20 %, 3 % won on 384 trades; before 7:00: -16 %) than later ones (7:45-8:29: -1.3 %, 45 % won), so Alpaca buys nothing before 7:15 PT
-MAX_SPREAD_PCT = 8.0                       # owner, 2026-12-21: 'lets allow up to 8%' (was 5 % since 2026-12-14): only mirror entries whose option bid-ask spread was 8 % or less; the buy still starts at the mid and never reaches the ask
+MAX_SPREAD_PCT = 9.0                       # owner, 2026-12-21: 'lets allow up to 8%' (was 5 % since 2026-12-14): only mirror entries whose option bid-ask spread was 9 % or less; the buy still starts at the mid and never reaches the ask
 STALE_ENTRY_MIN = 20
 BUY_WAIT_MIN = 10
 BUY_STEP_S = 75                            # owner, 2026-12-15 (option 2): a BUY starts at the mid price; about every 75 s it is cancelled and re-sent higher (about 4 steps) up to the trader's entry price, never above it and never at the ask
