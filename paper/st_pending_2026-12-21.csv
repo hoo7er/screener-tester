@@ -178,3 +178,7 @@ pt,rule_set,ticker,side,action,n,why
 08:10:29,ST_su70,BE,PUT,dropped: spread > 5%,0,
 08:15:20,ST1,NFLX,CALL,expired,5,
 08:15:20,ST2,NFLX,CALL,expired,5,
+08:30:27,ST1,AAPL,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:30:52,ST_dch,AAPL,CALL,waiting,0,stock not at least 1.6 % on the right side of VWAP
+08:35:23,ST1,AAPL,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
+08:35:23,ST_dch,AAPL,CALL,still waiting,1,stock not at least 1.6 % on the right side of VWAP
