@@ -47,7 +47,7 @@ def push(msg):
         return
     git("commit", "-q", "-m", msg)
     for _ in range(4):
-        a = git("pull", "--rebase", "-q")
+        a = git("pull", "--rebase", "--autostash", "-q")     # the trader keeps writing files while this runs: without --autostash git refuses ("cannot rebase: You have unstaged changes") and nothing is saved (2026-12-18 08:52 and 2026-12-21 09:37)
         if a.returncode == 0:
             b = git("push", "-q")
             if b.returncode == 0:
