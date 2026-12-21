@@ -4,3 +4,8 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 09:32:06,ST_t1130,TRIAL,CRM261231P00152500,BUY,2.22,re-sent higher,b28a3fc2-7f86-412f-9678-cc2baab25210,step 2
 09:33:39,ST_t1130,TRIAL,CRM261231P00152500,BUY,2.23,re-sent higher,5de9da0f-9fd5-48d2-b823-c364bd290a16,step 3
 09:35:00,ST_t1130,TRIAL,CRM261231P00152500,BUY,2.23,filled,5de9da0f-9fd5-48d2-b823-c364bd290a16,avg 2.23
+10:05:28,ST1,TRIAL,NKE261231C00032000,BUY,0.81,sent,ec284140-6131-47fa-824f-3aa924484af2,"leader of ST1; starts at the mid price 0.81, steps up to at most 0.83 | lowered to the live Alpaca quote (bid 0.79 ask 0.84) | Alpaca quote bid 0.79 ask 0.84 (ask vs our limit +3.7%)"
+10:05:28,ST1,TRIAL,NKE261231C00033000,BUY,0.36,sent,1a25271d-ba01-4e5c-bb4d-dea63e475781,"leader of ST1; starts at the mid price 0.36, steps up to at most 0.37 | lowered to the live Alpaca quote (bid 0.35 ask 0.38) | Alpaca quote bid 0.35 ask 0.38 (ask vs our limit +5.6%)"
+10:07:04,ST1,TRIAL,NKE261231C00032000,BUY,0.82,re-sent higher,e387946b-de0b-4c24-8eb6-89ac9492e7e8,step 1
+10:07:04,ST1,TRIAL,NKE261231C00033000,BUY,0.37,re-sent higher,51709911-b2e1-4f03-9bdb-721a0ac0c8b5,step 1
+10:08:36,ST1,TRIAL,NKE261231C00032000,BUY,0.83,re-sent higher,95b0c05e-e723-48eb-b89d-ac260d079986,step 2
