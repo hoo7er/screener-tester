@@ -22,3 +22,6 @@ Every strategy on Live Paper, with no exceptions, trades only stocks priced betw
 
 ## Live-stream universe filter (owner, 2026-12-21)
 Live Paper's live scan watches up to 300 symbols on the Schwab stream (about 3 s median delay in the Dec 18 probe). Stocks qualify by: **price range $10 to $220**, plus two volume rules (values to be confirmed by the owner; placeholders: average daily volume above a minimum, and today's volume at least 1.5x normal for the time of day). The rest of the S&P 500 is watched with a fast live-quote screen and swapped into the stream when it moves. Bars are never downloaded for live decisions; if the stream drops it reconnects on its own.
+
+## FOUNDATIONAL RULE: near-real-time execution (owner, 2026-12-18 and 2026-12-21: "DO NOT FORGET THAT")
+Every Live Paper decision runs on the live Schwab stream (about 3-6 seconds from the market), never on downloaded bars; if the stream drops it reconnects on its own. Lag is unacceptable: a signal that arrives minutes late is a bad trade (the Dec 18 probe found a 3 s median delay; the old per-stock download scan was 8-12 minutes behind). Any new strategy (for example the VWAP mean-reversion fade, 2.1% from VWAP) must be built on the stream, and its entry-to-bar delay is logged and checked before it can be promoted.
