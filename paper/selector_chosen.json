@@ -1,5 +1,5 @@
 {
- "version": "selector v2 (2026-12-17)",
+ "version": "selector v3 (2026-12-21)",
  "as_of": "2026-12-18",
  "valid_for": "2026-12-21",
  "chosen": [
@@ -17,7 +17,58 @@
   "ST_s85",
   "ST_s92",
   "ST_su70",
-  "ST_hiatr"
+  "ST_hiatr",
+  "P2f",
+  "P1f",
+  "P0f",
+  "P6mg",
+  "P6g",
+  "P6m",
+  "P6",
+  "P3f",
+  "P3gw",
+  "P0gw",
+  "P10gw",
+  "P3mgw",
+  "P9gw",
+  "P0gf",
+  "P3w",
+  "P8gw",
+  "P0c3",
+  "P0w",
+  "P8f",
+  "P0c2",
+  "P3gf",
+  "P9f",
+  "P3",
+  "P0c1",
+  "P0g",
+  "P3mf",
+  "P0",
+  "P3g",
+  "P11",
+  "P9g",
+  "P8gf",
+  "P8g",
+  "P10c3",
+  "P9gf",
+  "P10f",
+  "P9w",
+  "P1mf",
+  "P7mf",
+  "P10w",
+  "P7",
+  "P10gf",
+  "P8w",
+  "P10g",
+  "P9",
+  "P7mgf",
+  "P10c1",
+  "P8",
+  "P10c2",
+  "P10",
+  "P3mgf",
+  "P3mw"
  ],
  "trial": [
   "ST1",
@@ -34,7 +85,58 @@
   "ST_s85",
   "ST_s92",
   "ST_su70",
-  "ST_hiatr"
+  "ST_hiatr",
+  "P2f",
+  "P1f",
+  "P0f",
+  "P6mg",
+  "P6g",
+  "P6m",
+  "P6",
+  "P3f",
+  "P3gw",
+  "P0gw",
+  "P10gw",
+  "P3mgw",
+  "P9gw",
+  "P0gf",
+  "P3w",
+  "P8gw",
+  "P0c3",
+  "P0w",
+  "P8f",
+  "P0c2",
+  "P3gf",
+  "P9f",
+  "P3",
+  "P0c1",
+  "P0g",
+  "P3mf",
+  "P0",
+  "P3g",
+  "P11",
+  "P9g",
+  "P8gf",
+  "P8g",
+  "P10c3",
+  "P9gf",
+  "P10f",
+  "P9w",
+  "P1mf",
+  "P7mf",
+  "P10w",
+  "P7",
+  "P10gf",
+  "P8w",
+  "P10g",
+  "P9",
+  "P7mgf",
+  "P10c1",
+  "P8",
+  "P10c2",
+  "P10",
+  "P3mgf",
+  "P3mw"
  ],
  "proven": [],
  "provisional": [],
@@ -83,6 +185,159 @@
   ],
   "ST_hiatr": [
    "ST_hiatr"
+  ],
+  "P2f": [
+   "P2f"
+  ],
+  "P1f": [
+   "P1f"
+  ],
+  "P0f": [
+   "P0f"
+  ],
+  "P6mg": [
+   "P6mg"
+  ],
+  "P6g": [
+   "P6g"
+  ],
+  "P6m": [
+   "P6m"
+  ],
+  "P6": [
+   "P6"
+  ],
+  "P3f": [
+   "P3f"
+  ],
+  "P3gw": [
+   "P3gw"
+  ],
+  "P0gw": [
+   "P0gw"
+  ],
+  "P10gw": [
+   "P10gw"
+  ],
+  "P3mgw": [
+   "P3mgw"
+  ],
+  "P9gw": [
+   "P9gw"
+  ],
+  "P0gf": [
+   "P0gf"
+  ],
+  "P3w": [
+   "P3w"
+  ],
+  "P8gw": [
+   "P8gw"
+  ],
+  "P0c3": [
+   "P0c3"
+  ],
+  "P0w": [
+   "P0w"
+  ],
+  "P8f": [
+   "P8f"
+  ],
+  "P0c2": [
+   "P0c2"
+  ],
+  "P3gf": [
+   "P3gf"
+  ],
+  "P9f": [
+   "P9f"
+  ],
+  "P3": [
+   "P3"
+  ],
+  "P0c1": [
+   "P0c1"
+  ],
+  "P0g": [
+   "P0g"
+  ],
+  "P3mf": [
+   "P3mf"
+  ],
+  "P0": [
+   "P0"
+  ],
+  "P3g": [
+   "P3g"
+  ],
+  "P11": [
+   "P11"
+  ],
+  "P9g": [
+   "P9g"
+  ],
+  "P8gf": [
+   "P8gf"
+  ],
+  "P8g": [
+   "P8g"
+  ],
+  "P10c3": [
+   "P10c3"
+  ],
+  "P9gf": [
+   "P9gf"
+  ],
+  "P10f": [
+   "P10f"
+  ],
+  "P9w": [
+   "P9w"
+  ],
+  "P1mf": [
+   "P1mf"
+  ],
+  "P7mf": [
+   "P7mf"
+  ],
+  "P10w": [
+   "P10w"
+  ],
+  "P7": [
+   "P7"
+  ],
+  "P10gf": [
+   "P10gf"
+  ],
+  "P8w": [
+   "P8w"
+  ],
+  "P10g": [
+   "P10g"
+  ],
+  "P9": [
+   "P9"
+  ],
+  "P7mgf": [
+   "P7mgf"
+  ],
+  "P10c1": [
+   "P10c1"
+  ],
+  "P8": [
+   "P8"
+  ],
+  "P10c2": [
+   "P10c2"
+  ],
+  "P10": [
+   "P10"
+  ],
+  "P3mgf": [
+   "P3mgf"
+  ],
+  "P3mw": [
+   "P3mw"
   ]
  },
  "detail": {
@@ -235,16 +490,526 @@
    "profitable": false,
    "why": "trial slot: Forward Ledger strategy, track record too short to rank",
    "twins": []
+  },
+  "P2f": {
+   "tier": "TRIAL",
+   "days": 8,
+   "trades": 121,
+   "avg_day_ret": -1.966,
+   "score": -4.947,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P1f": {
+   "tier": "TRIAL",
+   "days": 9,
+   "trades": 123,
+   "avg_day_ret": -2.332,
+   "score": -4.97,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P0f": {
+   "tier": "TRIAL",
+   "days": 8,
+   "trades": 121,
+   "avg_day_ret": -2.052,
+   "score": -5.0,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P6mg": {
+   "tier": "TRIAL",
+   "days": 1,
+   "trades": 2,
+   "avg_day_ret": 16.085,
+   "score": -5.417,
+   "profitable": true,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P6g": {
+   "tier": "TRIAL",
+   "days": 1,
+   "trades": 3,
+   "avg_day_ret": 15.9,
+   "score": -5.448,
+   "profitable": true,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P6m": {
+   "tier": "TRIAL",
+   "days": 3,
+   "trades": 7,
+   "avg_day_ret": 1.408,
+   "score": -5.545,
+   "profitable": true,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P6": {
+   "tier": "TRIAL",
+   "days": 6,
+   "trades": 15,
+   "avg_day_ret": -2.153,
+   "score": -5.591,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P3f": {
+   "tier": "TRIAL",
+   "days": 8,
+   "trades": 106,
+   "avg_day_ret": -3.036,
+   "score": -5.606,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P3gw": {
+   "tier": "TRIAL",
+   "days": 2,
+   "trades": 19,
+   "avg_day_ret": 1.831,
+   "score": -6.418,
+   "profitable": true,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P0gw": {
+   "tier": "TRIAL",
+   "days": 2,
+   "trades": 20,
+   "avg_day_ret": 1.592,
+   "score": -6.486,
+   "profitable": true,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P10gw": {
+   "tier": "TRIAL",
+   "days": 2,
+   "trades": 13,
+   "avg_day_ret": 0.893,
+   "score": -6.686,
+   "profitable": true,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P3mgw": {
+   "tier": "TRIAL",
+   "days": 2,
+   "trades": 12,
+   "avg_day_ret": -0.55,
+   "score": -7.098,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P9gw": {
+   "tier": "TRIAL",
+   "days": 2,
+   "trades": 14,
+   "avg_day_ret": -1.572,
+   "score": -7.39,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P0gf": {
+   "tier": "TRIAL",
+   "days": 3,
+   "trades": 37,
+   "avg_day_ret": -3.627,
+   "score": -7.433,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P3w": {
+   "tier": "TRIAL",
+   "days": 7,
+   "trades": 47,
+   "avg_day_ret": -6.441,
+   "score": -7.806,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P8gw": {
+   "tier": "TRIAL",
+   "days": 2,
+   "trades": 13,
+   "avg_day_ret": -3.169,
+   "score": -7.846,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P0c3": {
+   "tier": "TRIAL",
+   "days": 4,
+   "trades": 15,
+   "avg_day_ret": -6.036,
+   "score": -8.081,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P0w": {
+   "tier": "TRIAL",
+   "days": 7,
+   "trades": 52,
+   "avg_day_ret": -6.961,
+   "score": -8.109,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P8f": {
+   "tier": "TRIAL",
+   "days": 8,
+   "trades": 71,
+   "avg_day_ret": -7.268,
+   "score": -8.21,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P0c2": {
+   "tier": "TRIAL",
+   "days": 6,
+   "trades": 35,
+   "avg_day_ret": -6.971,
+   "score": -8.219,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P3gf": {
+   "tier": "TRIAL",
+   "days": 3,
+   "trades": 35,
+   "avg_day_ret": -6.1,
+   "score": -8.361,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P9f": {
+   "tier": "TRIAL",
+   "days": 8,
+   "trades": 65,
+   "avg_day_ret": -7.675,
+   "score": -8.46,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P3": {
+   "tier": "TRIAL",
+   "days": 3,
+   "trades": 6,
+   "avg_day_ret": -6.739,
+   "score": -8.601,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P0c1": {
+   "tier": "TRIAL",
+   "days": 7,
+   "trades": 29,
+   "avg_day_ret": -7.943,
+   "score": -8.682,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P0g": {
+   "tier": "TRIAL",
+   "days": 1,
+   "trades": 3,
+   "avg_day_ret": -9.933,
+   "score": -9.753,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P3mf": {
+   "tier": "TRIAL",
+   "days": 8,
+   "trades": 57,
+   "avg_day_ret": -9.775,
+   "score": -9.753,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P0": {
+   "tier": "TRIAL",
+   "days": 4,
+   "trades": 7,
+   "avg_day_ret": -10.477,
+   "score": -10.055,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P3g": {
+   "tier": "TRIAL",
+   "days": 1,
+   "trades": 3,
+   "avg_day_ret": -11.783,
+   "score": -10.062,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P11": {
+   "tier": "TRIAL",
+   "days": 1,
+   "trades": 1,
+   "avg_day_ret": -12.06,
+   "score": -10.108,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P9g": {
+   "tier": "TRIAL",
+   "days": 1,
+   "trades": 3,
+   "avg_day_ret": -12.343,
+   "score": -10.155,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P8gf": {
+   "tier": "TRIAL",
+   "days": 3,
+   "trades": 26,
+   "avg_day_ret": -11.357,
+   "score": -10.332,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P8g": {
+   "tier": "TRIAL",
+   "days": 1,
+   "trades": 3,
+   "avg_day_ret": -13.76,
+   "score": -10.391,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P10c3": {
+   "tier": "TRIAL",
+   "days": 3,
+   "trades": 8,
+   "avg_day_ret": -11.889,
+   "score": -10.532,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P9gf": {
+   "tier": "TRIAL",
+   "days": 3,
+   "trades": 24,
+   "avg_day_ret": -12.028,
+   "score": -10.584,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P10f": {
+   "tier": "TRIAL",
+   "days": 8,
+   "trades": 60,
+   "avg_day_ret": -11.137,
+   "score": -10.591,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P9w": {
+   "tier": "TRIAL",
+   "days": 7,
+   "trades": 26,
+   "avg_day_ret": -11.32,
+   "score": -10.652,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P1mf": {
+   "tier": "TRIAL",
+   "days": 9,
+   "trades": 62,
+   "avg_day_ret": -11.204,
+   "score": -10.673,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P7mf": {
+   "tier": "TRIAL",
+   "days": 8,
+   "trades": 60,
+   "avg_day_ret": -11.504,
+   "score": -10.817,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P10w": {
+   "tier": "TRIAL",
+   "days": 7,
+   "trades": 25,
+   "avg_day_ret": -11.788,
+   "score": -10.925,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P7": {
+   "tier": "TRIAL",
+   "days": 3,
+   "trades": 5,
+   "avg_day_ret": -13.154,
+   "score": -11.006,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P10gf": {
+   "tier": "TRIAL",
+   "days": 3,
+   "trades": 23,
+   "avg_day_ret": -14.485,
+   "score": -11.505,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P8w": {
+   "tier": "TRIAL",
+   "days": 7,
+   "trades": 31,
+   "avg_day_ret": -12.835,
+   "score": -11.536,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P10g": {
+   "tier": "TRIAL",
+   "days": 1,
+   "trades": 2,
+   "avg_day_ret": -20.995,
+   "score": -11.597,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P9": {
+   "tier": "TRIAL",
+   "days": 2,
+   "trades": 4,
+   "avg_day_ret": -16.407,
+   "score": -11.629,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P7mgf": {
+   "tier": "TRIAL",
+   "days": 3,
+   "trades": 23,
+   "avg_day_ret": -15.466,
+   "score": -11.873,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P10c1": {
+   "tier": "TRIAL",
+   "days": 6,
+   "trades": 18,
+   "avg_day_ret": -13.78,
+   "score": -11.933,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P8": {
+   "tier": "TRIAL",
+   "days": 2,
+   "trades": 4,
+   "avg_day_ret": -17.58,
+   "score": -11.964,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P10c2": {
+   "tier": "TRIAL",
+   "days": 6,
+   "trades": 19,
+   "avg_day_ret": -13.838,
+   "score": -11.965,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P10": {
+   "tier": "TRIAL",
+   "days": 2,
+   "trades": 3,
+   "avg_day_ret": -18.372,
+   "score": -12.19,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P3mgf": {
+   "tier": "TRIAL",
+   "days": 3,
+   "trades": 23,
+   "avg_day_ret": -16.467,
+   "score": -12.248,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
+  },
+  "P3mw": {
+   "tier": "TRIAL",
+   "days": 6,
+   "trades": 22,
+   "avg_day_ret": -14.683,
+   "score": -12.426,
+   "profitable": false,
+   "why": "trial slot: research rule set (49 stocks), mirrored on Alpaca paper so its live data builds (owner 2026-12-21)",
+   "twins": []
   }
  },
  "days_of_data": 13,
  "strategies_scored": 76,
  "self_grade": {
-  "graded_days": 0,
-  "mean_diff": null,
+  "graded_days": 1,
+  "mean_diff": -1.968,
   "t": null,
-  "verdict": "too early: the selector has not been graded on any day yet"
+  "verdict": "too early: 1 graded days of 20 needed (running average: chosen -1.97%/day vs the average rule set)"
  },
- "note": "No strategy has a winning record yet (needs a positive average day over 5 days and 20 trades, counted from 2026-12-17); nothing qualifies: Live Paper trades the foundation rules on all the S&P 500 sets for now. Every strategy keeps running on paper to build its record. TRIAL slots (ST1, ST2, ST_t0945, ST_t1030, ST_t1130, ST_dfb, ST_dch, ST_dcb, ST_mom1, ST_mom2, ST_s70, ST_s85, ST_s92, ST_su70, ST_hiatr): Forward Ledger strategies traded on Alpaca paper while their track record builds; they are not ranked evidence.",
+ "note": "No strategy has a winning record yet (needs a positive average day over 5 days and 20 trades, counted from 2026-12-17); nothing qualifies: Live Paper trades the foundation rules on all the S&P 500 sets for now. Every strategy keeps running on paper to build its record. TRIAL slots (ST1, ST2, ST_t0945, ST_t1030, ST_t1130, ST_dfb, ST_dch, ST_dcb, ST_mom1, ST_mom2, ST_s70, ST_s85, ST_s92, ST_su70, ST_hiatr, P2f, P1f, P0f, P6mg, P6g, P6m, P6, P3f, P3gw, P0gw, P10gw, P3mgw, P9gw, P0gf, P3w, P8gw, P0c3, P0w, P8f, P0c2, P3gf, P9f, P3, P0c1, P0g, P3mf, P0, P3g, P11, P9g, P8gf, P8g, P10c3, P9gf, P10f, P9w, P1mf, P7mf, P10w, P7, P10gf, P8w, P10g, P9, P7mgf, P10c1, P8, P10c2, P10, P3mgf, P3mw): Forward Ledger strategies traded on Alpaca paper while their track record builds; they are not ranked evidence.",
  "retired": {}
 }
