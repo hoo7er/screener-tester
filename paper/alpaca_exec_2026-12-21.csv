@@ -1,0 +1,6 @@
+time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
+09:29:21,ST_t1130,TRIAL,CRM261231P00152500,BUY,2.18,sent,ad90f6bd-3e0d-4e30-8987-90d3b617051a,"leader of ST_t1130; starts at the mid price 2.18, steps up to at most 2.23 | Alpaca quote bid 2.17 ask 2.32 (ask vs our limit +6.4%)"
+09:30:37,ST_t1130,TRIAL,CRM261231P00152500,BUY,2.2,re-sent higher,acfd745a-4080-43e0-9b1c-00363788463f,step 1
+09:32:06,ST_t1130,TRIAL,CRM261231P00152500,BUY,2.22,re-sent higher,b28a3fc2-7f86-412f-9678-cc2baab25210,step 2
+09:33:39,ST_t1130,TRIAL,CRM261231P00152500,BUY,2.23,re-sent higher,5de9da0f-9fd5-48d2-b823-c364bd290a16,step 3
+09:35:00,ST_t1130,TRIAL,CRM261231P00152500,BUY,2.23,filled,5de9da0f-9fd5-48d2-b823-c364bd290a16,avg 2.23
