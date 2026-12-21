@@ -38,3 +38,17 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 07:50,MRVL,PUT,-0.341,1.6,True,lime,yellow,0.216,0.8,0.46,0.437,1.207,True,0.481,0.961,False,False,stock not at least 1.6 % on the right side of VWAP
 07:55,NFLX,CALL,0.927,1.6,True,red,blue,0.705,0.8,2.43,1.056,0.713,False,0.544,0.64,False,False,stock not at least 1.6 % on the right side of VWAP
 07:55,MRVL,PUT,0.004,1.6,True,lime,yellow,0.282,0.8,0.8,0.524,0.874,False,0.499,1.054,False,False,stock not at least 1.6 % on the right side of VWAP
+08:00,BE,PUT,1.042,1.6,True,red,yellow,0.942,0.8,1.93,0.348,0.837,False,0.3,1.076,False,False,stock not at least 1.6 % on the right side of VWAP
+08:00,OXY,CALL,0.327,1.6,True,red,blue,0.264,0.8,1.28,1.379,2.301,False,1.069,1.044,True,False,stock not at least 1.6 % on the right side of VWAP
+08:00,NFLX,CALL,0.86,1.6,True,red,blue,0.691,0.8,2.38,0.897,0.737,False,0.553,1.285,False,False,stock not at least 1.6 % on the right side of VWAP
+08:01,BA,CALL,0.805,1.6,True,lime,aqua,0.622,0.8,4.47,2.362,2.496,False,0.707,0.357,False,False,stock not at least 1.6 % on the right side of VWAP
+08:01,RKLB,PUT,1.087,1.6,False,red,red,0.239,0.8,-3.14,1.08,1.043,False,0.665,3.394,True,False,stock not at least 1.6 % on the right side of VWAP
+08:02,BE,CALL,-1.042,1.6,False,red,yellow,-0.942,0.8,-1.93,0.348,0.837,False,0.3,1.076,False,False,stock not at least 1.6 % on the right side of VWAP
+08:02,NKE,CALL,0.475,1.6,False,lime,aqua,0.261,0.8,0.27,1.477,0.83,False,0.523,1.228,False,False,stock not at least 1.6 % on the right side of VWAP
+08:03,ARM,PUT,0.247,1.6,False,lime,yellow,0.071,0.8,-0.07,0.801,0.688,False,0.361,1.201,False,False,stock not at least 1.6 % on the right side of VWAP
+08:03,BE,PUT,1.042,1.6,False,red,yellow,0.942,0.8,1.93,0.348,0.837,False,0.3,1.076,False,False,stock not at least 1.6 % on the right side of VWAP
+08:03,SPCX,PUT,1.455,1.6,False,lime,yellow,0.562,0.8,2.92,0.907,0.896,False,0.672,1.155,False,False,stock not at least 1.6 % on the right side of VWAP
+08:05,NFLX,CALL,0.94,1.6,True,red,blue,0.73,0.8,2.5,0.924,1.208,False,0.685,1.12,True,False,stock not at least 1.6 % on the right side of VWAP
+08:05,BE,PUT,0.729,1.6,True,red,yellow,0.878,0.8,1.63,0.375,0.915,False,0.31,0.962,False,False,stock not at least 1.6 % on the right side of VWAP
+08:06,RKLB,PUT,0.581,1.6,False,lime,red,0.164,0.8,-3.64,1.681,1.695,True,0.502,0.923,False,False,stock not at least 1.6 % on the right side of VWAP
+08:07,CRM,CALL,0.057,1.6,False,lime,yellow,-0.328,0.8,0.52,0.792,1.353,False,0.416,0.466,False,False,stock not at least 1.6 % on the right side of VWAP
