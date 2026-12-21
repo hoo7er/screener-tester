@@ -243,3 +243,4 @@ pt,rule_set,ticker,side,action,n,why
 09:00:34,STP12b,LRCX,PUT,dropped: spread > 5%,0,
 09:00:34,STP12c,LRCX,PUT,dropped: spread > 5%,0,
 09:00:34,STP11,LRCX,PUT,dropped: spread > 5%,0,
+09:15:41,ST_dcb,BE,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
