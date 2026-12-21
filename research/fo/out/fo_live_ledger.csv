@@ -11,3 +11,7 @@ date,all_n,all_win_pct,all_avg_net_pct,fo_n,fo_win_pct,fo_avg_net_pct,fo_trades,
 2026-12-15,50,56.0,0.219,0,,,,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
 2026-12-16,53,37.736,-0.125,1,0.0,-0.48,CRWV-C@07:30,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
 2026-12-17,48,75.0,0.67,2,50.0,0.198,SHOP-C@10:00 ADBE-C@09:15,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
+2026-12-18,51,56.863,0.214,2,0.0,-1.989,QCOM-P@07:30 ORCL-P@10:00,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
+2026-12-19,23,34.783,-0.149,7,57.143,0.04,MSTR-C@06:45 NKE-P@08:45 COHR-P@07:00 ORCL-P@07:00 COIN-P@07:00 GOOG-P@07:00 NVDA-P@07:00,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
+2026-12-20,32,25.0,-0.267,0,,,,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
+2026-12-21,52,40.385,-0.306,2,50.0,-0.844,CRWV-P@07:30 LRCX-P@07:00,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
