@@ -61,3 +61,7 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 08:26,AMZN,PUT,0.431,1.6,False,red,red,0.078,0.8,-0.58,1.147,1.177,False,0.479,0.572,False,False,stock not at least 1.6 % on the right side of VWAP
 08:30,AAPL,CALL,0.168,1.6,True,red,blue,0.744,0.8,0.57,0.691,1.018,False,0.346,0.782,True,False,stock not at least 1.6 % on the right side of VWAP
 08:35,AAPL,CALL,-0.042,1.6,True,red,blue,0.632,0.8,0.36,0.798,1.303,True,0.677,1.646,True,False,stock not at least 1.6 % on the right side of VWAP
+08:40,AAPL,CALL,-0.04,1.6,True,red,blue,0.632,0.8,0.36,1.107,1.152,True,0.594,0.74,False,False,stock not at least 1.6 % on the right side of VWAP
+08:41,NFLX,PUT,-0.225,1.6,False,red,red,-0.511,0.8,-1.87,0.647,0.666,False,0.409,1.525,False,False,stock not at least 1.6 % on the right side of VWAP
+08:46,NFLX,PUT,0.166,1.6,False,red,red,-0.373,0.8,-1.47,0.861,1.404,False,0.573,1.136,False,False,stock not at least 1.6 % on the right side of VWAP
+08:47,ANET,PUT,0.247,1.6,False,red,red,0.198,0.8,-0.81,0.899,0.322,False,0.719,4.567,False,False,stock not at least 1.6 % on the right side of VWAP
