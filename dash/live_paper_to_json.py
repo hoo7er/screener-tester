@@ -172,6 +172,11 @@ def build(paper_dir, out_dir, today=None):
     alerts = []
     for f in sorted(glob.glob(os.path.join(paper_dir, "ALERT_alpaca_*.txt"))):
         alerts += [f"{os.path.basename(f)[13:23]} {ln.strip()}" for ln in open(f) if ln.strip()]
+    try:                                                                       # known explanations (dash/lp_annotations.json), e.g. the CRM put the sender lost track of on Dec 21
+        _notes = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lp_annotations.json"))).get("contract_notes", {})
+        alerts = [a + "".join(f" [Update: {n}]" for sym, n in _notes.items() if sym in a) for a in alerts]
+    except Exception:
+        pass
     todays = [o for o in orders if o["day"] == today]
     if alerts and any(a.startswith(today) for a in alerts):
         sender = "ALERT: see below"

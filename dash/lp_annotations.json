@@ -1,0 +1,5 @@
+{
+ "contract_notes": {
+  "CRM261231P00155000": "Placed by the bot, not by hand: ST_t1130 sent this buy at 9:25 AM PT on Dec 21, then that trader run was cancelled in a restart before the order filled. It filled at 9:37 AM PT (3.15), the sender had lost its record, so nothing managed it: it was held overnight and closed at 7:44 AM PT on Dec 22 at 3.70. Fixed on Dec 22: the sender now cancels orphan buys and adopts orphaned positions."
+ }
+}

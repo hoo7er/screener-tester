@@ -5,14 +5,29 @@ so a doubled sell (like AMZN on Dec 15) shows up as the loss it was."""
 import csv, glob, json, os
 
 
-def realized(fills):
-    """fills: list of dict(time, symbol, side, qty, price). Returns per-contract rows (sorted by first fill time)."""
+def _pt(ts):
+    """'2026-12-21T17:37:54Z' -> 'Dec 21 9:37 AM PT' (the owner reads Pacific time only)."""
+    try:
+        import datetime as dt
+        from zoneinfo import ZoneInfo
+        d = dt.datetime.fromisoformat(str(ts).replace("Z", "+00:00")).astimezone(ZoneInfo("America/Los_Angeles"))
+        return f"{d:%b} {d.day} {d.hour % 12 or 12}:{d:%M} {'AM' if d.hour < 12 else 'PM'} PT"
+    except Exception:
+        return str(ts)[:16]
+
+
+def realized(fills, carry=None):
+    """fills: list of dict(time, symbol, side, qty, price). Returns per-contract rows (sorted by first fill time).
+    carry: {symbol: open lots [[signed qty, price, fill time], ...]} left open by earlier days (2026-12-22: a position bought on Dec 21 and sold on Dec 22 must be matched, not booked as a short).
+    Each row also holds open_lots (to carry into the next day), carried_in / carried_since / carried_px when it started the day open, and the order ids."""
     by = {}
     for f in sorted(fills, key=lambda x: str(x.get("time", ""))):
         by.setdefault(f["symbol"], []).append(f)
     out = []
     for sym, fs in by.items():
-        lots, pnl, closed_n = [], 0.0, 0                      # lots: [signed qty, price]; positive = long, negative = short
+        lots = [list(l) for l in (carry or {}).get(sym, [])]                  # lots: [signed qty, price, fill time]; positive = long, negative = short
+        c0 = [list(l) for l in lots]
+        pnl, closed_n = 0.0, 0
         bought = sold = 0.0
         for f in fs:
             q, px = float(f.get("qty") or 0), float(f.get("price") or 0)
@@ -32,20 +47,38 @@ def realized(fills):
                 if abs(lots[0][0]) < 1e-9:
                     lots.pop(0)
             if abs(q_s) > 1e-9:
-                lots.append([q_s, px])
+                lots.append([q_s, px, str(f.get("time", ""))])
         left = sum(l[0] for l in lots)
         out.append(dict(symbol=sym, first=str(fs[0].get("time", "")), fills=len(fs), bought_usd=round(bought, 2), sold_usd=round(sold, 2),
-                        realized_usd=round(pnl, 2), still_open=left if abs(left) > 1e-9 else 0))
+                        realized_usd=round(pnl, 2), still_open=left if abs(left) > 1e-9 else 0, open_lots=[list(l) for l in lots],
+                        carried_in=sum(l[0] for l in c0) if c0 else 0, carried_since=(c0[0][2] if c0 else ""), carried_px=(c0[0][1] if c0 else None),
+                        order_ids=[str(f.get("order_id", "")) for f in fs]))
     return sorted(out, key=lambda r: r["first"])
 
 
 def build(paper_dir, today):
     """Returns a dict for the page: today's per-contract table, day totals, equity history. Empty days are left out; no file -> note."""
-    days = []
+    days, carry = [], {}
+    try:
+        notes = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lp_annotations.json"))).get("contract_notes", {})
+    except Exception:
+        notes = {}
     for f in sorted(glob.glob(os.path.join(paper_dir, "alpaca_fills_*.json"))):
         try:
             j = json.load(open(f))
-            rows = realized(j.get("fills") or [])
+            rows = realized(j.get("fills") or [], carry)
+            for r in rows:                                     # positions still open at the end of this day go into the next day's matching
+                if r["open_lots"]:
+                    carry[r["symbol"]] = r["open_lots"]
+                else:
+                    carry.pop(r["symbol"], None)
+                r["note"] = notes.get(r["symbol"], "")
+                if r["carried_in"]:
+                    r["overnight"] = f"carried in from an earlier day (bought {_pt(r['carried_since'])} at {r['carried_px']})"
+                elif r["still_open"] and j.get("day") != today:
+                    r["overnight"] = "held overnight (still open at the close)"
+                else:
+                    r["overnight"] = ""
             if not rows and j.get("day") != today:
                 continue
             days.append(dict(day=j.get("day"), updated=j.get("updated", ""), contracts=rows, realized_usd=round(sum(r["realized_usd"] for r in rows), 2), fills=len(j.get("fills") or [])))
