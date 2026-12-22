@@ -1,0 +1,31 @@
+name: holdings-watch
+# READ-ONLY. Every 10 minutes during the session (6:00 AM - 1:50 PM PST) it compares what the Alpaca PAPER account really holds with the sender's records on branch paper-data
+# (paper/holdings_watch.py). It sends no order and changes nothing. The job turns RED (GitHub then notifies by its normal Actions notifications) when a position is unmanaged,
+# a short, still held after the close time, overnight past day 2, or an open buy order is more than 15 minutes old. Owner request 2026-12-22.
+# Cron is UTC and fixed: 14-21 UTC = 6:00 AM - 1:59 PM PST (7:00 AM - 2:59 PM PDT after March 8, 2027: adjust then).
+on:
+  schedule:
+    - cron: "*/10 14-21 * * 1-5"
+  workflow_dispatch:
+concurrency:
+  group: holdings-watch
+  cancel-in-progress: true
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: paper-data
+          path: pd
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - env:
+          ALPACA_PAPER_KEY_ID: ${{ secrets.ALPACA_PAPER_KEY_ID }}
+          ALPACA_PAPER_SECRET_KEY: ${{ secrets.ALPACA_PAPER_SECRET_KEY }}
+        shell: bash
+        run: python paper/holdings_watch.py pd/paper/alpaca_state.json | tee -a "$GITHUB_STEP_SUMMARY"

@@ -273,15 +273,16 @@ class Executor:
                     self._alp_long.add(sym)
         self.cancel_orphan_buys(now)
         self.record_fills(now)
+        self.write_holdings(now, pos)
         mine = {st["occ"]: (k, st) for k, st in self.state.items() if st.get("occ") and (st.get("day") == self.day or (st.get("overnight") and st["status"] in ("buy_sent", "held", "sell_sent")))}
         for sym, q in held.items():
             if q < 0:
-                self.alert(now, "short:" + sym, f"{sym}: Alpaca paper shows a SHORT position ({q:g}). The sender never opens shorts and will not touch it. Close it by hand (buy to close).")
+                self.alert(now, f"short:{sym}:{now:%H}{now.minute // 10}", f"{sym}: Alpaca paper shows a SHORT position ({q:g}). The sender never opens shorts and will not touch it. Close it by hand (buy to close).")
             elif sym not in mine or mine[sym][1]["status"] in ("done", "no_buy", "skipped", "closed_outside"):
                 if q > 0:
                     if (sym not in mine or mine[sym][1]["status"] == "no_buy") and self.adopt(now, sym):
                         continue
-                    self.alert(now, "unknown:" + sym, f"{sym}: Alpaca paper holds {q:g} contract(s) the sender did not open or has already finished with (opened by hand?). The sender will not touch it.")
+                    self.alert(now, f"unknown:{sym}:{now:%H}{now.minute // 10}", f"{sym}: Alpaca paper holds {q:g} contract(s) the sender did not open or has already finished with (opened by hand?). The sender will not touch it.")
         for sym, (key, st) in mine.items():
             if st["status"] == "held" and held.get(sym, 0.0) < QTY:
                 t = st.get("held_t")
@@ -290,6 +291,24 @@ class Executor:
                 self.closed_outside(now, key, st, f"Alpaca shows {held.get(sym, 0.0):g} contracts held but the sender thought it held 1 (sold or closed by hand?).")
 
     # ---------- orphans: orders and positions of a run that was killed ----------
+    def write_holdings(self, now, pos):
+        """alpaca_holdings.json (owner, 2026-12-22: 'our scanners need to do significantly better in finding if we have any positions still holding'): every minute, every option position Alpaca really holds, with who manages it. Never raises."""
+        try:
+            by_occ = {st["occ"]: (k, st) for k, st in self.state.items() if st.get("occ") and st.get("status") in ("buy_sent", "held", "sell_sent")}
+            rows = []
+            for p in pos or []:
+                sym = str(p.get("symbol", "")).upper()
+                if not OCC.match(sym):
+                    continue
+                k, st = by_occ.get(sym, (None, None))
+                rows.append(dict(occ=sym, qty=p.get("qty"), side=p.get("side"), avg_entry=p.get("avg_entry_price"), price=p.get("current_price"), unrealized_pl=p.get("unrealized_pl"),
+                                 managed_by=(st["leader"] if st else None), state_key=k, state_status=(st["status"] if st else None), overnight=bool(st and st.get("overnight")), entry_day=(st or {}).get("day")))
+            tmp = os.path.join(self.dir, "alpaca_holdings.json.tmp")
+            json.dump(dict(updated=now.isoformat(timespec="seconds"), day=self.day, positions=rows, unmanaged=[r["occ"] for r in rows if not r["managed_by"]]), open(tmp, "w"), indent=1)
+            os.replace(tmp, os.path.join(self.dir, "alpaca_holdings.json"))
+        except Exception:
+            pass
+
     def _known_ids(self):
         ids = set()
         for st in self.state.values():
