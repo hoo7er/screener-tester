@@ -2377,3 +2377,15 @@ pt,rule_set,ticker,side,action,n,why
 08:45:45,ST_dcb,FCX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:45:46,ST_mom2,BBY,PUT,dropped: spread > 9%,0,
 08:45:50,ST_hiatr,SLB,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:50:23,ST1,PYPL,CALL,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:50:27,ST_dfb,PLTR,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:50:27,ST_dch,PYPL,CALL,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:50:30,ST_dcb,MS,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:50:34,ST_dcb,FCX,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:50:37,ST_hiatr,SLB,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:55:26,ST1,PYPL,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:55:29,ST_dfb,PLTR,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:55:29,ST_dch,PYPL,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:55:31,ST_dcb,MS,PUT,dropped: spread > 9%,0,
+08:55:35,ST_dcb,FCX,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:55:38,ST_hiatr,SLB,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
