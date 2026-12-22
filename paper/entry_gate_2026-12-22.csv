@@ -325,3 +325,14 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 09:06,AMZN,PUT,0.145,1.0,False,red,red,0.006,0.5,-0.47,0.912,1.481,False,0.814,2.526,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 09:06,INTC,CALL,-0.698,1.0,False,lime,aqua,-0.656,0.5,-6.22,1.571,2.827,False,1.538,4.814,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 09:07,CRWD,PUT,0.159,1.0,False,red,red,0.12,0.5,1.33,0.418,1.158,False,0.398,1.219,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:10,CSCO,PUT,0.721,1.0,True,lime,yellow,0.285,0.5,1.54,0.247,0.543,False,0.29,0.869,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:10,CRWD,PUT,0.203,1.0,True,red,red,0.13,0.5,1.37,0.669,1.415,True,0.796,2.887,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:10,META,CALL,0.282,1.0,True,red,blue,0.104,0.5,1.35,1.049,0.867,False,0.669,0.971,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:11,AMZN,PUT,0.111,1.0,False,red,red,-0.008,0.5,-0.5,0.776,0.846,False,0.373,0.622,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:11,INTC,CALL,-0.447,1.0,False,lime,aqua,-0.602,0.5,-5.99,1.187,0.626,False,0.515,0.673,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:15,CSCO,PUT,0.651,1.0,True,lime,yellow,0.267,0.5,1.48,0.438,1.387,False,0.25,0.442,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:15,META,CALL,0.251,1.0,True,red,red,0.095,0.5,1.33,1.213,1.074,False,0.499,0.515,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:16,XOM,PUT,0.29,1.0,False,red,red,0.063,0.5,-1.64,1.099,0.895,False,0.645,1.023,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:16,AMZN,PUT,0.136,1.0,False,red,red,0.004,0.5,-0.47,0.991,1.274,False,0.543,0.856,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:16,BA,PUT,0.168,1.0,False,red,red,0.105,0.5,0.58,0.773,0.593,False,0.417,0.499,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:17,CSCO,PUT,0.651,1.0,False,lime,yellow,0.267,0.5,1.48,0.438,1.387,False,0.25,0.442,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
