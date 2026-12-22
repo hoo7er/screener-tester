@@ -1,0 +1,4 @@
+pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,rv5,acc5,up3_5,rv1,acc1,up3_1,passed,why
+06:51,PLTR,PUT,-0.111,1.0,False,red,red,-0.127,0.5,1.01,0.612,0.897,False,0.497,1.435,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+06:56,MSTR,CALL,-0.751,1.0,False,lime,aqua,0.01,0.5,0.33,0.439,1.035,True,0.742,0.922,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+06:56,SPCX,PUT,0.757,1.0,False,red,red,0.33,0.5,1.74,0.576,0.822,False,0.51,0.829,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
