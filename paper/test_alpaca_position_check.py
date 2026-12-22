@@ -49,6 +49,8 @@ class Fake:
             self.orders[oid] = dict(id=oid, status="filled", filled_qty="1", filled_avg_price=body["limit_price"], side=body["side"], symbol=body["symbol"])
             self.pos[body["symbol"]] = self.pos.get(body["symbol"], 0) + (1 if body["side"] == "buy" else -1)
             return self.orders[oid]
+        if method == "GET" and path == "/v2/orders":                       # order list (orphan check, 2026-12-22): this test has none
+            return []
         if method == "GET" and path.startswith("/v2/orders/"):
             return self.orders[path.rsplit("/", 1)[1]]
         if method == "DELETE":

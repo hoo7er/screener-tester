@@ -16,6 +16,7 @@ Rules
   * Position check (added 2026-12-15 after AMZN261224P00255000: a hand-sold position was sold again by the sender and opened a short): before ANY sell the sender asks Alpaca how many contracts it really holds. Less than 1 -> nothing is sold, the contract is marked closed outside the sender and an ALERT is written. A short (negative quantity) is never touched, only alerted. If Alpaca cannot answer, nothing is sold this cycle and the check is retried. Every poll-minute the sender also compares Alpaca's option positions with its own state: a held contract that vanished is marked closed outside; a position the sender did not open (opened by hand) or any short raises an ALERT and is never touched. Sell orders also carry position_intent=sell_to_close, so Alpaca itself refuses a sell that would open a short.
   * BUY price (owner, 2026-12-15): starts at the mid price (rounded down to a tick), cancelled and re-sent higher about every 75 s up to the trader's entry price, never at the ask; cancelled after 10 minutes.
   * Profit ladder (owner, 2026-12-15): target 15 % in hour 1 after the fill, 8 % in hour 2, 5 % in hour 3, any profit from hour 4; once reached, hold while the bid rises and sell when it turns down (see ladder()).
+  * Orphans (added 2026-12-22 after CRM261231P00155000: a run was cancelled right after it sent a buy, the order filled 10 minutes later and nothing managed it overnight): every order of this sender has a client_order_id starting 'scr-'. Each minute the sender (a) cancels open 'scr-' BUY orders today that its own state does not know, and (b) when Alpaca holds a long the state does not know, looks the contract up in the last days' orders; if a filled 'scr-' buy is there, it ADOPTS the position (and any open 'scr-' sell) and manages it: +15 % lock at the bid, the profit ladder, the no-comeback stop, flat at 12:45 PM PT (the clock starts at the adoption). A position with no 'scr-' buy (really opened by hand) is still only alerted.
   * Idempotent: deterministic client_order_id per contract, state kept in alpaca_state.json, so a restarted run never buys the same contract twice.
 Outputs in the paper folder: alpaca_exec_<day>.csv (every order action and its result), alpaca_state.json, ALERT_alpaca_<day>.txt when something is wrong (login rejected, repeated API errors, a position that could not be sold).
 Nothing here can raise into the trader: the loop runs in its own thread and catches everything.
@@ -55,6 +56,8 @@ SELL_STEP_STOP = 0.05
 QUOTE_SANITY = 0.80                        # an Alpaca bid is used for a stop-loss sell only if it is within 20 % below the trader's exit price (otherwise the data is distrusted)
 SELL_FLOOR = 0.5
 POLL_S = 20
+FLAT_T = dt.time(12, 45)                    # same-day close: the trader flats at 12:45 PM PT; adopted positions follow the same clock
+ORPHAN_LOOKBACK_D = 6                       # how far back the order list is searched when adopting
 OCC = re.compile(r"^[A-Z]{1,6}\d{6}[CP]\d{8}$")
 AUTH_CODES = (401, 403)
 
@@ -129,6 +132,7 @@ class Executor:
         self.sp, self.lp = os.path.join(paper_dir, "alpaca_state.json"), os.path.join(paper_dir, f"alpaca_exec_{self.day}.csv")
         self.state = json.load(open(self.sp)) if os.path.exists(self.sp) else {}
         self.errs, self.alerted, self.dead, self.salt = 0, set(), False, ""
+        self._orph_rows, self._adopt_tried = {}, set()
 
     # ---------- bookkeeping ----------
     def save(self):
@@ -241,6 +245,7 @@ class Executor:
                 held[sym] = self._signed_qty(p)
                 if held[sym] > 0:
                     self._alp_long.add(sym)
+        self.cancel_orphan_buys(now)
         self.record_fills(now)
         mine = {st["occ"]: (k, st) for k, st in self.state.items() if st.get("occ") and st.get("day") == self.day}
         for sym, q in held.items():
@@ -248,6 +253,8 @@ class Executor:
                 self.alert(now, "short:" + sym, f"{sym}: Alpaca paper shows a SHORT position ({q:g}). The sender never opens shorts and will not touch it. Close it by hand (buy to close).")
             elif sym not in mine or mine[sym][1]["status"] in ("done", "no_buy", "skipped", "closed_outside"):
                 if q > 0:
+                    if (sym not in mine or mine[sym][1]["status"] == "no_buy") and self.adopt(now, sym):
+                        continue
                     self.alert(now, "unknown:" + sym, f"{sym}: Alpaca paper holds {q:g} contract(s) the sender did not open or has already finished with (opened by hand?). The sender will not touch it.")
         for sym, (key, st) in mine.items():
             if st["status"] == "held" and held.get(sym, 0.0) < QTY:
@@ -255,6 +262,105 @@ class Executor:
                 if t and (now - dt.datetime.fromisoformat(t)).total_seconds() < 60:   # a fill can take a moment to show as a position
                     continue
                 self.closed_outside(now, key, st, f"Alpaca shows {held.get(sym, 0.0):g} contracts held but the sender thought it held 1 (sold or closed by hand?).")
+
+    # ---------- orphans: orders and positions of a run that was killed ----------
+    def _known_ids(self):
+        ids = set()
+        for st in self.state.values():
+            for f in ("buy_id", "sell_id"):
+                if st.get(f):
+                    ids.add(st[f])
+        return ids
+
+    def cancel_orphan_buys(self, now):
+        """Open BUY orders this sender sent today that its state does not know (the run that sent them was killed): cancel them so nothing fills unmanaged. A fill that slips in during the cancel is adopted by the next reconcile."""
+        try:
+            oo = self.api_call(now, "GET", "/v2/orders", params={"status": "open", "limit": "100", "direction": "desc"})
+        except ApiError:
+            return
+        known = self._known_ids()
+        for o in oo or []:
+            if not str(o.get("client_order_id", "")).startswith(f"scr-{self.day}") or str(o.get("side")) != "buy" or o.get("id") in known:
+                continue
+            try:
+                self.api_call(now, "DELETE", f"/v2/orders/{o['id']}")
+            except ApiError:
+                pass                                                               # it may have filled a moment ago: the adoption below picks the position up
+            self.row(now, "ORPHAN", o.get("symbol", ""), "BUY", o.get("limit_price", ""), "cancelled", "orphan buy order: sent by an earlier run that was killed, unknown to this run, cancelled so it cannot fill unmanaged", o["id"])
+            self.alert(now, "orphanbuy:" + str(o["id"]), f"{o.get('symbol')}: cancelled an open buy order left by a killed run (order {str(o['id'])[:8]}, limit {o.get('limit_price')}).")
+
+    @staticmethod
+    def paper_symbol(occ):
+        return occ[:-15].ljust(6) + occ[-15:]                                       # CRM261231P00155000 -> 'CRM   261231P00155000' (the form the trader's logs use)
+
+    def adopt(self, now, sym):
+        """Alpaca holds a long the state does not know. If a filled 'scr-' (this sender's) buy for it is in the recent orders, take it over; else False (a real hand-made position stays alert-only)."""
+        if sym in self._adopt_tried:
+            return False
+        self._adopt_tried.add(sym)
+        try:
+            after = (now - dt.timedelta(days=ORPHAN_LOOKBACK_D)).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            oo = self.api_call(now, "GET", "/v2/orders", params={"status": "all", "symbols": sym, "after": after, "limit": "100", "direction": "desc"})
+        except ApiError:
+            self._adopt_tried.discard(sym)                                         # Alpaca could not answer: try again at the next reconcile
+            return False
+        mineo = [o for o in oo or [] if str(o.get("client_order_id", "")).startswith("scr-")]
+        filled = lambda o: int(float(o.get("filled_qty") or 0)) >= QTY
+        buys = sorted((o for o in mineo if o.get("side") == "buy" and filled(o)), key=lambda o: str(o.get("filled_at") or ""), reverse=True)
+        if not buys:
+            return False
+        b = buys[0]
+        if any(o.get("side") == "sell" and filled(o) and str(o.get("filled_at") or "") > str(b.get("filled_at") or "") for o in mineo):
+            return False                                                           # the sender already sold after that buy: whatever Alpaca holds now is something else
+        px = float(b.get("filled_avg_price") or b.get("limit_price") or 0)
+        if px <= 0:
+            return False
+        key = f"orphan|{sym}"
+        st = dict(day=self.day, leader="ORPHAN", symbol=self.paper_symbol(sym), occ=sym, buy_px=px, buy_id=b["id"], buy_t=now.isoformat(), held_t=now.isoformat(), fill_t=now.isoformat(),
+                  filled_px=px, status="held", orphan=True, bought_at=str(b.get("filled_at") or ""), note="adopted after a restart")
+        opens = [o for o in mineo if o.get("side") == "sell" and o.get("status") in ("new", "partially_filled", "accepted", "pending_new", "held")]
+        if opens:
+            lp = float(opens[0].get("limit_price") or px)
+            st.update(status="sell_sent", sell_px0=lp, sell_px=lp, sell_id=opens[0]["id"], sell_t=now.isoformat(), sell_n=0, urgent=False)
+        self.state[key] = st
+        self.row(now, "ORPHAN", sym, "ADOPT", px, "adopted", f"bought {st['bought_at'][:16]} (order {str(b['id'])[:8]}), record lost in a restart; now managed again: +15 % lock, profit ladder, no-comeback stop, flat at 12:45 PM PT (clock starts now)", b["id"])
+        self.alert(now, "adopt:" + sym, f"{sym}: adopted a position this sender bought ({st['bought_at'][:16]} UTC, fill {px}) whose record was lost in a restart; it is managed again from {now:%H:%M} PT (+15 % lock, profit ladder, no-comeback stop, flat at 12:45 PM PT).")
+        return True
+
+    def sell_orphan(self, now, key, st, bid, reason, urgent=False):
+        occ = st["occ"]
+        q = self.held_qty(now, occ)                                                # same check as every sell
+        if q < QTY:
+            self.closed_outside(now, key, st, f"adopted-position sale cancelled: Alpaca shows {q:g} contracts held (closed by hand?).")
+            return
+        lim = round_px(bid, "sell")
+        o = self.place(now, st["leader"], occ, "sell", lim, self.cid(key, "S0"))
+        st.update(status="sell_sent", sell_px0=lim, sell_px=lim, sell_id=o["id"], sell_t=now.isoformat(), sell_n=0, urgent=urgent)
+        self.row(now, st["leader"], occ, "SELL", lim, "sent", reason, o["id"])
+
+    def manage_orphans(self, now):
+        for key, st in list(self.state.items()):
+            if not st.get("orphan") or st.get("day") != self.day:
+                continue
+            if st["status"] == "sell_sent":
+                self.advance(now, {}, key, st, {})
+                continue
+            if st["status"] != "held":
+                continue
+            aq = self.alp_quote(st["occ"])
+            if not (aq and 0 < aq[0] <= aq[1]):
+                continue
+            bid, pt = aq[0], now.strftime("%H:%M")
+            rows = self._orph_rows.setdefault(st["occ"], [])
+            if not rows or rows[-1][0] != pt:
+                rows.append((pt, bid, "1m"))
+            g = (bid / st["filled_px"] - 1) * 100
+            if now.timetz().replace(tzinfo=None) >= FLAT_T:
+                self.sell_orphan(now, key, st, bid, f"same-day close 12:45 PM PT (adopted position, bid {bid} is {g:+.1f} % vs fill {st['filled_px']})")
+            elif g >= 15.0:
+                self.sell_orphan(now, key, st, bid, f"profit lock +15 % at the bid ({g:+.1f} %, adopted position)")
+            else:
+                self.ladder(now, st["leader"], st["occ"], key, st)
 
     def record_fills(self, now):
         """Write every fill Alpaca shows for today (the sender's own and any made by hand) to alpaca_fills_<day>.json, for the Live Paper page. Best effort, never required."""
@@ -283,6 +389,12 @@ class Executor:
         self.reconcile(now)
         if self.dead:
             return
+        try:
+            self.manage_orphans(now)
+        except ApiError:
+            pass
+        except Exception as e:
+            self.alert(now, "orphan-bug", f"executor error while managing an adopted position {type(e).__name__}: {str(e)[:120]}")
         order = {rs: i for i, rs in enumerate(self.sets)}
         for p in positions:
             vs = [(order[tok(vn)], tok(vn), vn, v) for vn, v in (p.get("vars") or {}).items() if tok(vn) in order]
@@ -372,6 +484,8 @@ class Executor:
     def ladder_rows(self, st):
         """(time PT 'HH:MM', bid, source) rows newer than the last one looked at. Prefers the 1-minute log (minute_<day>.csv, written by the minute logger); else the trader's 5-minute quote log."""
         last = st.get("lad_pt", "")
+        if st.get("orphan"):                                                       # adopted position: the trader does not log its quotes, so the sender keeps its own one-per-minute bid rows
+            return [r for r in self._orph_rows.get(st["occ"], []) if r[0] > last]
         mf = os.path.join(self.dir, f"minute_{self.day}.csv")
         if os.path.exists(mf):
             with open(mf, newline="") as fh:
@@ -528,6 +642,8 @@ class Executor:
                     st["status"] = "no_buy"; self.row(now, st["leader"], st["occ"], "BUY", st["buy_px"], "cancelled", "session end", st["buy_id"])
                 except ApiError:
                     pass
+            if st["status"] == "held" and st.get("orphan"):
+                self.alert(now, "unsold:" + key, f"{st['occ']}: adopted position still held at the close; check Alpaca paper.")
             if st["status"] == "sell_sent":
                 self.alert(now, "unsold:" + key, f"{st['occ']}: sell order not filled by the close; position may still be open at Alpaca paper.")
         self.save()
