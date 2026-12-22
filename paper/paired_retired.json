@@ -1,0 +1,82 @@
+{
+ "rule": "paired retirement, owner 2026-12-22",
+ "as_of": "2026-12-22",
+ "retired": [
+  "P8f",
+  "P9f"
+ ],
+ "last_check": [
+  {
+   "set": "P10f",
+   "sibling": "P0f",
+   "days": 10,
+   "mean_diff": -4.584,
+   "share_worse": 0.8,
+   "p": 0.1943
+  },
+  {
+   "set": "P1f",
+   "sibling": "P0f",
+   "days": 10,
+   "mean_diff": 0.0,
+   "share_worse": 0.0,
+   "p": 1.0
+  },
+  {
+   "set": "P2f",
+   "sibling": "P0f",
+   "days": 10,
+   "mean_diff": 0.069,
+   "share_worse": 0.0,
+   "p": 1.0
+  },
+  {
+   "set": "P3f",
+   "sibling": "P0f",
+   "days": 10,
+   "mean_diff": -1.261,
+   "share_worse": 0.6,
+   "p": 0.3008
+  },
+  {
+   "set": "P4f",
+   "sibling": "P0f",
+   "days": 10,
+   "mean_diff": 0.392,
+   "share_worse": 0.3,
+   "p": 0.5625
+  },
+  {
+   "set": "P5f",
+   "sibling": "P0f",
+   "days": 10,
+   "mean_diff": -3.393,
+   "share_worse": 0.7,
+   "p": 0.0312
+  },
+  {
+   "set": "P7f",
+   "sibling": "P0f",
+   "days": 10,
+   "mean_diff": 0.0,
+   "share_worse": 0.0,
+   "p": 1.0
+  },
+  {
+   "set": "P8f",
+   "sibling": "P0f",
+   "days": 10,
+   "mean_diff": -4.43,
+   "share_worse": 0.9,
+   "p": 0.002
+  },
+  {
+   "set": "P9f",
+   "sibling": "P0f",
+   "days": 10,
+   "mean_diff": -4.401,
+   "share_worse": 0.9,
+   "p": 0.0049
+  }
+ ]
+}
