@@ -116,3 +116,33 @@ def summary(a):
     if a.get("equity_today") is not None:
         s += f"; equity {a['equity_today']:,.2f}" + (f" ({a['equity_today'] - a['last_close_equity']:+,.2f} vs last close)" if a.get("last_close_equity") else "")
     return s
+
+
+def hand_closed(paper_dir, known_occs, mine_ids=()):
+    """Closed round trips the sender knows nothing about: sells of a contract that is in none of the sender's records (`known_occs`) and whose order the sender did not send, matched FIFO against the
+    account's own earlier buys. Returns [dict(day, symbol, buy, sell, qty, pct, usd)] (day = the Pacific day of the sell). Never includes a short."""
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    fills = []
+    for f in sorted(glob.glob(os.path.join(paper_dir, "alpaca_fills_*.json"))):
+        try:
+            fills += json.load(open(f)).get("fills") or []
+        except Exception:
+            pass
+    lots, out = {}, []
+    for f in sorted(fills, key=lambda x: str(x.get("time", ""))):
+        sym, q, px = f.get("symbol"), float(f.get("qty") or 0), float(f.get("price") or 0)
+        if str(f.get("side")).startswith("sell"):
+            need, cost, got = q, 0.0, 0.0
+            L = lots.setdefault(sym, [])
+            while need > 1e-9 and L:
+                take = min(need, L[0][0]); cost += take * L[0][1]; got += take; L[0][0] -= take; need -= take
+                if L[0][0] < 1e-9:
+                    L.pop(0)
+            if got > 0 and sym not in known_occs and str(f.get("order_id")) not in set(mine_ids):
+                t = dt.datetime.fromisoformat(str(f["time"]).replace("Z", "+00:00")).astimezone(ZoneInfo("America/Los_Angeles"))
+                buy = cost / got
+                out.append(dict(day=t.strftime("%Y-%m-%d"), time_pt=t.strftime("%H:%M"), symbol=sym, buy=round(buy, 4), sell=px, qty=got, pct=round((px / buy - 1) * 100, 2), usd=round((px - buy) * got * 100, 2)))
+        else:
+            lots.setdefault(sym, []).append([q, px])
+    return out

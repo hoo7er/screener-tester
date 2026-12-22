@@ -132,10 +132,22 @@ def build(paper_dir, out_dir, today=None):
         trades.append(dict(day=st.get("day"), contract=contract(sym), occ_symbol=sym, rule_set=leader, state=label, buy_limit=num(st.get("buy_px")), buy_fill=num(bf), sell_fill=num(sf),
                            result_pct=num(ret), result_usd=usd, paper_result_pct=num(pm.get((st.get("day"), str(sym), leader))), note=st.get("note", "") or ""))
     trades.sort(key=lambda t: (t["day"], t["contract"]), reverse=True)
+    trades_state = list(trades)                                                # what the sender itself managed (the daily review and the strategy table use only these)
+    hand = []                                                                  # positions closed BY HAND that the sender had lost track of (owner, 2026-12-22: "i have a win today from a sold position i had to manually do and its not counting that one")
+    try:
+        import alpaca_truth as AT0
+        ids = {str(x) for f in glob.glob(os.path.join(paper_dir, "alpaca_exec_*.csv")) for x in pd.read_csv(f).fillna("")["order_id"]} | {str(st.get(k)) for st in state.values() for k in ("buy_id", "sell_id")}
+        hand = AT0.hand_closed(paper_dir, {st.get("occ") for st in state.values() if st.get("occ")}, ids)
+    except Exception:
+        hand = []
+    for h in hand:
+        trades.append(dict(day=h["day"], contract=contract(h["symbol"]), occ_symbol=h["symbol"], rule_set="BY HAND", state="closed", buy_limit=None, buy_fill=num(h["buy"]), sell_fill=num(h["sell"]),
+                           result_pct=num(h["pct"]), result_usd=h["usd"], paper_result_pct=None, note=f"bought by the sender, but its record was lost; sold by hand at {h['time_pt']} PT. Counted in the totals, not in any strategy."))
+    trades.sort(key=lambda t: (t["day"], t["contract"]), reverse=True)
     closed = [t for t in trades if t["state"] == "closed" and t["result_pct"] is not None]
     wins = [t for t in closed if t["result_pct"] > 0]
     # strategies
-    used = set(chosen) | set(next_chosen) | {t["rule_set"] for t in trades if t["rule_set"]} | {o["rule_set"] for o in orders if o["rule_set"]}
+    used = set(chosen) | set(next_chosen) | {t["rule_set"] for t in trades_state if t["rule_set"]} | {o["rule_set"] for o in orders if o["rule_set"]}
     strategies = []
     for rs in sorted(used):
         pc = paper[paper.rs == rs]
@@ -212,14 +224,17 @@ def build(paper_dir, out_dir, today=None):
                 live_closed=len(closed), live_wins=len(wins), live_losses=len(closed) - len(wins), live_open=sum(1 for t in trades if t["state"] in ("open", "buying", "selling")),
                 live_skipped=sum(1 for t in trades if t["state"] == "skipped"), live_not_filled=sum(1 for t in trades if t["state"] == "not filled"),
                 live_usd=round(sum(t["result_usd"] for t in closed if t["result_usd"] is not None), 2), live_avg_pct=num(sum(t["result_pct"] for t in closed) / len(closed)) if closed else None,
-                alerts=" | ".join(alerts[-3:]), alert_count=len(alerts),
+                alerts=" | ".join(alerts[-3:]), alert_count=len(alerts), hand_closed=len(hand), hand_usd=round(sum(h["usd"] for h in hand), 2),
                 matched_n=len(both), matched_live_avg=num(sum(t["result_pct"] for t in both) / len(both)) if both else None,
                 matched_paper_avg=num(sum(t["paper_result_pct"] for t in both) / len(both)) if both else None)
     review_rows = []
     try:
         import daily_review as DR
-        loss, review_rows, hypo = DR.build(paper, paper_dir, trades, out_dir, os.path.dirname(os.path.abspath(__file__)))
+        loss, review_rows, hypo = DR.build(paper, paper_dir, trades_state, out_dir, os.path.dirname(os.path.abspath(__file__)))
         head["post_mortem"] = DR.post_mortem(review_rows, loss, today)
+        hd = [h for h in hand if h["day"] == today]
+        if hd:
+            head["post_mortem"] += " Closed by hand today (counted in the totals above, not in any strategy): " + "; ".join(f"{contract(h['symbol'])} {h['usd']:+.0f} USD ({h['pct']:+.1f} %)" for h in hd) + "."
     except Exception as e:
         loss, hypo = [], []
         for nm in ("lp_loss", "lp_review", "lp_hypo"):
