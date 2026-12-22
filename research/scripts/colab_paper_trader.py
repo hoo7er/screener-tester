@@ -814,6 +814,21 @@ def do_picks():
 if TEST_MODE:
     do_picks(); raise SystemExit('TEST_MODE: picks and contracts shown above (saved to paper/test/), no positions opened.')
 
+def shadow_quotes(now):
+    """LOGGING ONLY (2026-12-22, owner: exit replay): keeps recording the option quote and the stock's last price for every contract entered today AFTER all its rule sets have exited, until the
+    same-day close, to paper/quotes_after_<day>.csv. One batched quote call per 5-min check. Changes no decision."""
+    try:
+        if now.time() > (dt.datetime.combine(today, FLAT_T) + dt.timedelta(minutes=5)).time(): return
+        cl = [p for p in pos if p['day'] == str(today) and p['status'] != 'open']
+        if not cl: return
+        syms = sorted({p['symbol'] for p in cl}); tks = sorted({p['ticker'] for p in cl}); qs = q_quotes(syms + tks); rows = []
+        for p in {p['symbol']: p for p in cl}.values():
+            q = (qs.get(p['symbol']) or {}).get('quote', {}); sq = (qs.get(p['ticker']) or {}).get('quote', {})
+            if not q.get('bidPrice') and not q.get('askPrice'): continue
+            rows.append(dict(pt=now.strftime('%H:%M'), symbol=p['symbol'], ticker=p['ticker'], bid=q.get('bidPrice'), ask=q.get('askPrice'), mark=q.get('mark'), stock=sq.get('lastPrice')))
+        if rows: pd.DataFrame(rows).to_csv(f'{OUT}/quotes_after_{today}.csv', mode='a', header=not os.path.exists(f'{OUT}/quotes_after_{today}.csv'), index=False)
+    except Exception as ex: print('shadow quote log error (logging only):', type(ex).__name__, str(ex)[:100], flush=True)
+
 def check(now):
     op = [p for p in pos if p['status'] == 'open']
     if not op: return
@@ -1502,6 +1517,45 @@ MANUAL_RETIRED = sorted(k.split(' ')[0] for k, v in VARIANTS.items() if v.get('s
 for _vn, _cfg in VARIANTS.items():
     if _cfg.get('sell_at_ask') and not _cfg.get('rand'): _cfg['retired'] = True
 print('RETIRED by the owner 2026-12-22 (sell only at the ask; no new entries):', MANUAL_RETIRED, flush=True)
+# PAIRED RETIREMENT (owner, 2026-12-22: 'yes' to faster retiring; LEDGER 'Registration 2026-12-22 (b)'; reference copy research/scripts/paired_retire.py): a set that changes ONE parameter of P0 is compared with
+#   its sibling keeping P0's parameter under the same suffix (P<k><suffix> vs P0<suffix>, k = 1-5 and 7-11; P12a/b/c vs P2f; STP<k><suffix> vs STP0<suffix>). Retired (no NEW entries) when, on >= 10 days with
+#   filled trades in both, its daily mean ret_pct is below the sibling's on >= 70 % of the days AND a one-sided sign-flip test of the daily differences gives p < 0.01. Sticky (paired_retired.json).
+#   P0 sets, controls and ST_* sets are never retired by it. Any failure here retires nothing.
+import re, itertools
+def _pr_partner(tok, toks):
+    m = re.match(r'^(STP|P)(\d+)([a-z0-9]*)$', tok)
+    if not m: return None
+    pre, k, suf = m.groups()
+    if pre == 'P' and k == '12' and suf in ('a', 'b', 'c'): return 'P2f' if 'P2f' in toks else None
+    if k in ('0', '6', '12'): return None
+    c = f'{pre}0{suf}'; return c if c in toks else None
+def _pr_p(d):
+    d = np.asarray(d, float); n = len(d); obs = d.mean()
+    if n <= 16: sums = np.array([np.mean(d * np.array(sg)) for sg in itertools.product((1, -1), repeat=n)])
+    else: sums = (d * np.random.default_rng(0).choice((1, -1), size=(20000, n))).mean(1)
+    return float((sums <= obs + 1e-12).mean())
+PAIRED_RETIRED = []
+try:
+    _PRJ = f'{OUT}/paired_retired.json'
+    try: PAIRED_RETIRED = list(json.load(open(_PRJ)).get('retired', []))
+    except Exception: PAIRED_RETIRED = []
+    if os.path.exists(TRADES):
+        _t = pd.read_csv(TRADES); _t = _t[_t.ret_pct.notna()]; _t['rs'] = _t.variant.astype(str).str.split(' ').str[0]
+        _dm = _t.groupby(['rs', 'day']).ret_pct.mean(); _have = set(_dm.index.get_level_values(0)); _toks = {k.split(' ')[0] for k in VARIANTS}; _rep = []
+        for _x in sorted(_toks):
+            _y = _pr_partner(_x, _toks)
+            if _y is None or _x not in _have or _y not in _have: continue
+            _a, _b = _dm.loc[_x], _dm.loc[_y]; _c = _a.index.intersection(_b.index)
+            if len(_c) < 10: continue
+            _d = (_a.loc[_c] - _b.loc[_c]).values; _pv = _pr_p(_d); _sh = float((_d < 0).mean())
+            _rep.append(dict(set=_x, sibling=_y, days=len(_c), mean_diff=round(float(_d.mean()), 3), share_worse=round(_sh, 3), p=round(_pv, 4)))
+            if _sh >= 0.70 and _pv < 0.01 and _x not in PAIRED_RETIRED: PAIRED_RETIRED.append(_x)
+        json.dump(dict(rule='paired retirement, owner 2026-12-22', as_of=str(today), retired=sorted(PAIRED_RETIRED), last_check=_rep), open(_PRJ, 'w'), indent=1)
+    for _vn, _cfg in VARIANTS.items():
+        if _vn.split(' ')[0] in PAIRED_RETIRED and not _cfg.get('rand'): _cfg['retired'] = True
+    print('RETIRED by the paired rule (worse than the P0 sibling, sticky):', sorted(PAIRED_RETIRED), flush=True)
+except Exception as _ex:
+    print('paired retirement check failed (nothing retired by it):', type(_ex).__name__, str(_ex)[:160], flush=True)
 ST_THREAD = threading.Thread(target=st_worker, daemon=True) if (ST_ENABLED and not TEST_MODE) else None
 if ST_THREAD is not None: ST_THREAD.start()
 ST_PEND_THREAD = threading.Thread(target=st_pending_worker, daemon=True) if (ST_ENABLED and not TEST_MODE) else None
@@ -1514,13 +1568,13 @@ while True:
     if now.time() >= dt.time(13, 5): break
     if not os.path.exists(PICKS) and now.time() >= dt.time(7, 0, 40):
         do_picks(); continue
-    if now.time() >= dt.time(6, 35): check(now)
+    if now.time() >= dt.time(6, 35): check(now); shadow_quotes(now)
     auth_watch()
     if dt.time(6, 45) <= now.time() <= (dt.time(10, 21) if not EARLY_CLOSE_TODAY else WIN_END) and now.strftime('%H:%M') not in FAST_DONE:
         FAST_DONE.add(now.strftime('%H:%M')); fast_scan(now); mtf_scan(now)
     if dt.time(7, 15) <= now.time() <= (dt.time(10, 21) if not EARLY_CLOSE_TODAY else WIN_END) and now.minute % 15 == 0 and now.strftime('%H:%M') not in DONE_SCANS and os.path.exists(PICKS):
         DONE_SCANS.add(now.strftime('%H:%M')); late_scan(now)
-    if os.path.exists(PICKS) and now.time() > dt.time(10, 26) and not any(p['status'] == 'open' for p in pos) and not (ST_THREAD is not None and ST_THREAD.is_alive()) and not (ST_PEND_THREAD is not None and ST_PEND_THREAD.is_alive()): break
+    if os.path.exists(PICKS) and now.time() > dt.time(10, 26) and not any(p['status'] == 'open' for p in pos) and not (any(p['day'] == str(today) for p in pos) and now.time() <= (dt.datetime.combine(today, FLAT_T) + dt.timedelta(minutes=5)).time()) and not (ST_THREAD is not None and ST_THREAD.is_alive()) and not (ST_PEND_THREAD is not None and ST_PEND_THREAD.is_alive()): break
     nxt = (now + dt.timedelta(minutes=5 - now.minute % 5)).replace(second=25, microsecond=0)
     if not os.path.exists(PICKS) and nxt.time() > dt.time(7, 0, 40) and now.time() < dt.time(7, 0, 40): nxt = dt.datetime.combine(today, dt.time(7, 0, 40), PT)
     sleep_until(nxt)

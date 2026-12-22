@@ -1,3 +1,5 @@
+> **WITHDRAWN 2026-12-22:** the owner will not trade shares ("I wont be selling options or buying stock shares"). Kept for the record only; H16 stays a forward simulation.
+
 # H16 pullback limit -- spec for an Alpaca live-paper SHARE rule set (owner OK 2026-12-22)
 
 Frozen rule (pre-registration 'FORWARD H16 ... and H17', 2026-11-30; script `research/scripts/pullback_fwd.py` is the reference):
