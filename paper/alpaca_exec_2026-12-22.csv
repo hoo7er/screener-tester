@@ -1,0 +1,2 @@
+time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
+07:05:58,ST_dcb,TRIAL,COIN261231P00096000,BUY,4.56,skipped,,before 07:15 PT: entries in the first 45 minutes after the open have lost money

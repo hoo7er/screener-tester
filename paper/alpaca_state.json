@@ -690,5 +690,15 @@
   "buy_t": "2026-12-21T10:05:28.725978-08:00",
   "buy_step_t": "2026-12-21T10:07:04.189759-08:00",
   "buy_n": 1
+ },
+ "2026-12-22|COIN  261231P00096000": {
+  "day": "2026-12-22",
+  "leader": "ST_dcb",
+  "symbol": "COIN  261231P00096000",
+  "occ": "COIN261231P00096000",
+  "buy_px": 4.5625,
+  "t0": "2026-12-22T07:05:58.164986-08:00",
+  "status": "skipped",
+  "note": "before 07:15 PT: entries in the first 45 minutes after the open have lost money"
  }
 }
