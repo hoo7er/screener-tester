@@ -38,7 +38,7 @@ try:
 except Exception:                                    # scipy missing: normal approximation (fine from about 20 days)
     _st = None
 
-VERSION = "selector v4 (2026-12-21)"
+VERSION = "selector v5 (2026-12-22)"
 K_SHRINK = 5
 PROV_MIN_DAYS, PROV_MIN_TRADES = 5, 20
 EARLY_WIN_DAYS, EARLY_WIN_TRADES = 2, 15                # owner, 2026-12-17 ('option 2'): any same-day rule set with a POSITIVE average day, 2+ days and 15+ trades also trades on Live Paper, labelled EARLY (thin evidence)
@@ -59,7 +59,8 @@ FOUNDATION_UNTIL_WINNER = True                         # owner, 2026-12-17: 'let
 RECORD_SINCE = "2026-12-17"                            # owner, 2026-12-17: the S&P 500 sets (ST*) count only days from today, the first day of the revamped entry rules (1.6% VWAP gate; the 5-min confirm, run cap, 5% spread and more tries follow) - older days are not their record; owner: "no we start today"
 TWIN_SETS = ("STP0", "STP1", "STP2", "STP3", "STP7", "STP8", "STP9", "STP10", "STP1m", "STP2m", "STP3m", "STP7m", "STP0g", "STP2g", "STP3g", "STP7g", "STP8g", "STP9g", "STP10g", "STP2mg", "STP3mg", "STP7mg", "STP12a", "STP12b", "STP12c", "STP11")   # owner, 2026-12-21: the S&P 500 twins of the same-day 49-stock sets (entry of ST_su70, exits/execution of the original); they trade live on Alpaca through trial slots while nobody qualifies
 RESEARCH_TRIAL = True
-SAME_DAY_ONLY = True                                   # the Alpaca sender does not hold overnight (P4/P5 families sell the next day), so only same-day sets can fill the live slots (owner, 2026-12-16); they stay on the board
+OVERNIGHT_TWINS = ("STP4", "STP4m", "STP4g", "STP4mg", "STP5", "STP5m")   # owner, 2026-12-22: "i think we should allow overnight positions, force a 2-3 day sell": S&P 500 twins of the P4 / P5 sets; the sender holds at most 3 of their contracts overnight and sells them at 12:45 PM PT on day 2 (never on a Friday or before a holiday)
+SAME_DAY_ONLY = False                                 # was True until 2026-12-22: the sender now holds overnight sets (STP4 / STP5 twins) up to 3 contracts at a time, so they may fill live slots; the 49-stock P4 / P5 sets are still kept off Alpaca by SP500_SETS_ONLY. Old note:                                   # the Alpaca sender does not hold overnight (P4/P5 families sell the next day), so only same-day sets can fill the live slots (owner, 2026-12-16); they stay on the board
 PROTECTED = ("P0",) + CONTROLS                       # never retired
 
 
@@ -72,7 +73,7 @@ def load(paper_dir):
     t = pd.read_csv(os.path.join(paper_dir, "trades.csv"))
     t = t[t.ret_pct.notna() & t.exit_px.notna()].copy()
     t["rs"] = t.variant.astype(str).str.split(" ").str[0]
-    fam = t.rs.str.extract(r"^P(\d+)")[0]
+    fam = t.rs.str.extract(r"^(?:ST)?P(\d+)")[0]
     later = t.exit_pt.astype(str).str[:10] > t.day.astype(str)
     outage = t.exit_reason.astype(str).str.contains("left open overnight") | (later & ~fam.isin(["4", "5"]))
     return t[~outage].copy()
@@ -178,6 +179,7 @@ def choose(D, N):
 def overnight(rs):
     """P4 and P5 families hold to 12:45 PM PT of the next trading day (same rule as paper/alpaca_exec.overnight; suffix letters w/f/g/m and cN twins ignored)."""
     rs = str(rs)
+    rs = "P" + rs[3:] if rs.startswith("STP") else rs
     b = rs[:-2] if (rs[-2:-1] == "c" and rs[-1:].isdigit()) else rs
     while b and b[-1] in "wfgm" and b != "P":
         b = b[:-1]
@@ -306,7 +308,7 @@ def run(paper_dir, out_dir, as_of=None):
                                  why="trial slot: Forward Ledger strategy, track record too short to rank", twins=[])
         out["members"][ts] = [ts]
     if RESEARCH_TRIAL and (not WINNERS_ONLY or (FOUNDATION_UNTIL_WINNER and ch.empty)):                    # the S&P 500 twins of the research sets: trial slots after the 15 ST sets
-        for ts in TWIN_SETS:
+        for ts in OVERNIGHT_TWINS + TWIN_SETS:
             if ts in out["chosen"] or ts in out["retired"]:
                 continue
             row = board[board.rule_set == ts] if not board.empty else board

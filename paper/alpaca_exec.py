@@ -57,6 +57,9 @@ QUOTE_SANITY = 0.80                        # an Alpaca bid is used for a stop-lo
 SELL_FLOOR = 0.5
 POLL_S = 20
 FLAT_T = dt.time(12, 45)                    # same-day close: the trader flats at 12:45 PM PT; adopted positions follow the same clock
+MAX_OVERNIGHT = 3                          # owner, 2026-12-22: "i think we should allow overnight positions, force a 2-3 day sell": at most 3 overnight contracts open at once
+OVERNIGHT_FLAT_T = dt.time(12, 50)          # fallback day-2 sale (the trader's own day-2 time stop at 12:45 PT normally fires first and is mirrored)
+EXCHANGE_HOLIDAYS = {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24", "2026-12-24", "2027-11-26"}   # closed days AND early closes (10:00 AM PT): no overnight entry the day before; keep in step with run_daily.HOLIDAYS
 ORPHAN_LOOKBACK_D = 6                       # how far back the order list is searched when adopting
 OCC = re.compile(r"^[A-Z]{1,6}\d{6}[CP]\d{8}$")
 AUTH_CODES = (401, 403)
@@ -69,11 +72,29 @@ def is_auth_error(code, msg=""):
 
 
 def overnight(rs):
-    """P4 and P5 families hold to 12:45 PM PT of the next trading day (suffix letters w/f/g/m and cN twins ignored)."""
+    """P4 and P5 families and their S&P 500 twins (STP4, STP4m, STP5 ...) hold to 12:45 PM PT of the next trading day (suffix letters w/f/g/m and cN twins ignored)."""
+    rs = "P" + rs[3:] if str(rs).startswith("STP") else rs
     b = rs[:-2] if (rs[-2:-1] == "c" and rs[-1:].isdigit()) else rs
     while b and b[-1] in "wfgm" and b != "P":
         b = b[:-1]
     return b in ("P4", "P5")
+
+
+def next_day_ok_for_overnight(day):
+    """True when `day` is Monday-Thursday and the next weekday is a normal full trading day (no weekend, holiday or early close in between)."""
+    d = dt.date.fromisoformat(str(day))
+    if d.weekday() >= 4:
+        return False
+    return (d + dt.timedelta(days=1)).isoformat() not in EXCHANGE_HOLIDAYS
+
+
+def busdays_between(a, b):
+    """Weekdays from date a up to date b (Mon-Fri; holidays are not removed)."""
+    d, e, n = dt.date.fromisoformat(str(a)), dt.date.fromisoformat(str(b)), 0
+    while d < e:
+        d += dt.timedelta(days=1)
+        n += d.weekday() < 5
+    return n
 
 
 def tok(v):
@@ -247,7 +268,7 @@ class Executor:
                     self._alp_long.add(sym)
         self.cancel_orphan_buys(now)
         self.record_fills(now)
-        mine = {st["occ"]: (k, st) for k, st in self.state.items() if st.get("occ") and st.get("day") == self.day}
+        mine = {st["occ"]: (k, st) for k, st in self.state.items() if st.get("occ") and (st.get("day") == self.day or (st.get("overnight") and st["status"] in ("buy_sent", "held", "sell_sent")))}
         for sym, q in held.items():
             if q < 0:
                 self.alert(now, "short:" + sym, f"{sym}: Alpaca paper shows a SHORT position ({q:g}). The sender never opens shorts and will not touch it. Close it by hand (buy to close).")
@@ -377,6 +398,23 @@ class Executor:
     def cid(self, key, tag):
         return f"scr-{self.day}{self.salt}-{hashlib.sha1(key.encode()).hexdigest()[:12]}-{tag}"
 
+    def overnight_open(self):
+        """Contracts the sender holds (or is buying / selling) as overnight positions, from today or an earlier day."""
+        return sum(1 for s_ in self.state.values() if s_.get("overnight") and s_["status"] in ("buy_sent", "held", "sell_sent"))
+
+    def manage_overnight(self, now):
+        """Day-2 safety net for overnight positions: the trader's own day-2 time stop (12:45 PT) is mirrored by advance(); if it has not fired by 12:50 PT, or the position is older than day 2, sell at Alpaca's bid."""
+        for key, st in list(self.state.items()):
+            if not st.get("overnight") or st.get("status") != "held" or st.get("day") == self.day:
+                continue
+            aq = self.alp_quote(st["occ"])
+            if not (aq and 0 < aq[0] <= aq[1]):
+                continue
+            late = now.timetz().replace(tzinfo=None) >= OVERNIGHT_FLAT_T or busdays_between(st["day"], self.day) >= 2      # past the day-2 close, or already older than day 2 (a missed close)
+            if late:
+                g = (aq[0] / st["filled_px"] - 1) * 100 if st.get("filled_px") else 0.0
+                self.sell_orphan(now, key, st, aq[0], f"day-2 close (overnight position, fallback sale at the bid {aq[0]}, {g:+.1f} % vs fill {st.get('filled_px')})", urgent=True)
+
     def totals(self):
         buys = [s for s in self.state.values() if s.get("day") == self.day and s.get("buy_id") and s["status"] != "no_buy"]
         return len(buys), sum(s["buy_px"] * 100 * QTY for s in buys), sum(1 for s in self.state.values() if s["status"] in ("buy_sent", "held", "sell_sent"))
@@ -395,6 +433,12 @@ class Executor:
             pass
         except Exception as e:
             self.alert(now, "orphan-bug", f"executor error while managing an adopted position {type(e).__name__}: {str(e)[:120]}")
+        try:
+            self.manage_overnight(now)
+        except ApiError:
+            pass
+        except Exception as e:
+            self.alert(now, "overnight-bug", f"executor error while managing an overnight position {type(e).__name__}: {str(e)[:120]}")
         order = {rs: i for i, rs in enumerate(self.sets)}
         for p in positions:
             vs = [(order[tok(vn)], tok(vn), vn, v) for vn, v in (p.get("vars") or {}).items() if tok(vn) in order]
@@ -425,18 +469,24 @@ class Executor:
         entered = [x for x in vs if x[3].get("status") in ("open", "closed") and not (x[3].get("status") == "closed" and x[3].get("exit_px") is None)]
         if not entered:
             return
+        ov = [x for x in entered if overnight(x[1])]
         same_day = [x for x in entered if not overnight(x[1])]
-        if not same_day:                                                           # only overnight rule sets (P4/P5 families) entered it: they hold past the close, so they are not mirrored (1-day max hold, no unattended overnight)
+        ov_ok = bool(ov) and next_day_ok_for_overnight(self.day) and self.overnight_open() < MAX_OVERNIGHT
+        if ov_ok:                                                                  # owner, 2026-12-22: overnight sets may lead (up to MAX_OVERNIGHT contracts at once, never Friday or before a holiday / early close); sold at 12:45 PM PT on day 2
+            entered = ov + same_day
+        elif same_day:
+            entered = same_day
+        else:                                                                      # only overnight rule sets entered it and there is no overnight slot (cap, Friday, holiday): not mirrored
             _, rs0, _, v0 = entered[0]
+            why0 = f"overnight rule set: no overnight slot ({self.overnight_open()} of {MAX_OVERNIGHT} used, or Friday / the day before a holiday or early close)"
             self.state[key] = dict(day=self.day, leader=rs0, symbol=p["symbol"], occ=occ_symbol(p["symbol"]), buy_px=float(v0.get("entry_px", p["entry_px"])), t0=now.isoformat(),
-                                   status="skipped", note="overnight rule set: not mirrored on Alpaca yet")
-            self.row(now, rs0, occ_symbol(p["symbol"]) or p["symbol"], "BUY", round(float(v0.get("entry_px", p["entry_px"])), 2), "skipped", "overnight rule set: not mirrored on Alpaca yet")
+                                   status="skipped", note=why0)
+            self.row(now, rs0, occ_symbol(p["symbol"]) or p["symbol"], "BUY", round(float(v0.get("entry_px", p["entry_px"])), 2), "skipped", why0)
             return
-        entered = same_day
         _, rs, vn, v = entered[0]
         px = float(v.get("entry_px", p["entry_px"]))
         occ, t0 = occ_symbol(p["symbol"]), parse_pt(v.get("entry_pt") or p.get("entry_pt"))
-        base = dict(day=self.day, leader=rs, symbol=p["symbol"], occ=occ, buy_px=px, t0=now.isoformat())
+        base = dict(day=self.day, leader=rs, symbol=p["symbol"], occ=occ, buy_px=px, t0=now.isoformat(), **({"overnight": True} if overnight(rs) else {}))
         n, prem, openc = self.totals()
         why = None
         if os.environ.get("ALPACA_EXECUTE") != "paper": why = "ALPACA_EXECUTE is not 'paper'"
@@ -588,7 +638,7 @@ class Executor:
                     o = self.place(now, rs, occ, "buy", px, self.cid(key, f"B{n}"))
                     st.update(buy_px=px, buy_id=o["id"], buy_step_t=now.isoformat(), buy_n=n)
                     self.row(now, rs, occ, "BUY", px, "re-sent higher", f"step {n}", o["id"])
-        if st["status"] == "held" and not sold and not gone:
+        if st["status"] == "held" and not sold and not gone and st.get("day") == self.day:      # the hourly ladder / no-comeback stop run on the entry day only; day 2 follows the trader's exits and the 12:45 PM PT sale
             self.ladder(now, rs, occ, key, st)
         if st["status"] == "held" and sold:
             q = self.held_qty(now, occ)                                            # raises ApiError if Alpaca cannot answer: no sell this cycle, retried at the next poll
@@ -634,6 +684,9 @@ class Executor:
     def finish(self, now):
         """End of the session: cancel unfilled BUYs; flag contracts still held at Alpaca."""
         for key, st in self.state.items():
+            if st.get("overnight") and st.get("day") != self.day and st["status"] == "held":
+                self.alert(now, "unsold:" + key, f"{st['occ']}: overnight position (bought {st.get('day')}) still held at the close of day 2; check Alpaca paper.")
+                continue
             if st.get("day") != self.day and st["status"] != "sell_sent":
                 continue
             if st["status"] == "buy_sent":

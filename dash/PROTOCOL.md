@@ -12,6 +12,8 @@ Goal: profit on the Alpaca paper account. One place tests, ranks and categorizes
 8. Every executed Alpaca trade, win or lose, gets an autopsy (dash/trade_autopsy.py). Losses are reviewed for shared causes; a pattern is a candidate to test, not a conclusion.
 
 
+## Update 2026-12-22 (owner: "i think we should allow overnight positions, force a 2-3 day sell to limit the theta decay cost"): Live Paper may now hold overnight. The S&P 500 twins of the P4 / P5 sets (`STP4`, `STP4m`, `STP4g`, `STP4mg`, `STP5`, `STP5m`, `OVERNIGHT_TWINS` in `dash/selector.py`) get trial slots; the sender (`paper/alpaca_exec.py`) lets them lead a contract when fewer than 3 overnight contracts are open (`MAX_OVERNIGHT`), never on a Friday or on the day before an exchange holiday or early close, and sells them at 12:45 PM PT on the next trading day (the trader's day-2 time stop is mirrored; fallback sale at the Alpaca bid at 12:50 PM PT). The hourly ladder and the no-comeback stop run on the entry day only. Twins of the 49-stock P4 / P5 sets stay paper-only research.
+
 ## Update 2026-12-21 (owner: "let all the rule sets have the opportunity"): while nobody has a winning record, every same-day rule set (the 49-stock P sets and twins too; never RC/STC, never the overnight P4/P5 families) also gets a trial slot on Alpaca paper (`RESEARCH_TRIAL`, `SP500_SETS_ONLY=False` in `dash/selector.py`). The paragraph below is the 2026-12-17 rule it relaxes.
 
 ## Foundational rule: Live Paper always uses the whole S&P 500 (owner, 2026-12-17)
