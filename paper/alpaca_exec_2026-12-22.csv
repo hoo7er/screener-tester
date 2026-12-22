@@ -1,2 +1,10 @@
 time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 07:05:58,ST_dcb,TRIAL,COIN261231P00096000,BUY,4.56,skipped,,before 07:15 PT: entries in the first 45 minutes after the open have lost money
+08:15:16,ST1,TRIAL,COIN261231P00098000,BUY,6.05,sent,937cea72-319e-436d-9095-915de3e7579f,"leader of ST1; starts at the mid price 6.05, steps up to at most 6.2 | lowered to the live Alpaca quote (bid 5.85 ask 6.25) | Alpaca quote bid 5.85 ask 6.25 (ask vs our limit +3.3%)"
+08:15:16,ST1,TRIAL,COIN270108P00085000,BUY,1.97,sent,690b98e1-dc0d-4495-871d-626df183a226,"leader of ST1; starts at the mid price 1.97, steps up to at most 2.01 | Alpaca quote bid 1.93 ask 2.07 (ask vs our limit +5.1%)"
+08:16:35,ST1,TRIAL,COIN261231P00098000,BUY,6.1,re-sent higher,4ad5bc3f-809d-4d20-b0a7-4aea23fc704b,step 1
+08:16:35,ST1,TRIAL,COIN270108P00085000,BUY,1.98,re-sent higher,4e924c4d-0d13-45f6-8f58-c673004898ee,step 1
+08:17:53,ST1,TRIAL,COIN261231P00098000,BUY,6.15,re-sent higher,210f7500-0ca5-476a-bf3a-5ecece844b31,step 2
+08:17:53,ST1,TRIAL,COIN270108P00085000,BUY,1.99,re-sent higher,22748ac4-87c2-44d3-ba82-b5bd91ce469e,step 2
+08:19:12,ST1,TRIAL,COIN261231P00098000,BUY,6.2,re-sent higher,850b7991-028c-408a-a5ed-253febf02017,step 3
+08:19:12,ST1,TRIAL,COIN270108P00085000,BUY,2.0,re-sent higher,97ceaaab-d8e5-4321-8869-b3d37c388db2,step 3
