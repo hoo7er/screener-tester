@@ -537,6 +537,18 @@ def pick_contracts(tk, side, spot, today):
     otm = C[(C.adelta >= 0.20) & (C.adelta <= 0.35)]; otm = otm.iloc[(otm.adelta - 0.30).abs().argsort()[:1]] if len(otm) else otm
     return [('ATM', atm.iloc[0])] + ([('d30', otm.iloc[0])] if len(otm) else [])
 
+def pick_contracts_min(tk, side, spot, today, min_days=9):
+    """P0f9 (added 2026-12-22, owner): the same two slots as pick_contracts (ATM and |delta| 0.20-0.35 nearest 0.30) but on the nearest expiry at least min_days calendar days out (instead of 4+)."""
+    d = pd.Timestamp(today); exp = (d + pd.Timedelta(days=min_days)); exp = exp + pd.Timedelta(days=(4 - exp.dayofweek) % 7)
+    ch = q_chain(tk, side, (exp - pd.Timedelta(days=4)).date(), (exp + pd.Timedelta(days=7)).date())
+    if not ch: return []
+    C = pd.DataFrame(ch); C = C[pd.to_datetime(C.exp) >= d + pd.Timedelta(days=min_days)]
+    if C.empty: return []
+    C = C[C.exp == C.exp.min()].copy(); C['adelta'] = C.delta.abs()
+    atm = C.iloc[(C.strike - spot).abs().argsort()[:1]]
+    otm = C[(C.adelta >= 0.20) & (C.adelta <= 0.35)]; otm = otm.iloc[(otm.adelta - 0.30).abs().argsort()[:1]] if len(otm) else otm
+    return [('ATM', atm.iloc[0])] + ([('d30', otm.iloc[0])] if len(otm) else [])
+
 def pick_contracts_tight(tk, side, spot, today):
     """Same two contract slots as pick_contracts (ATM and d30) but chosen for the TIGHTEST spread: the two nearest expiries (4+ days out), ATM slot = |delta| 0.40-0.65, d30 slot = |delta| 0.20-0.40,
     live bid and ask required; lowest spread % wins (ties: closest to delta 0.50 / 0.30). Falls back to pick_contracts when nothing has a live two-sided quote."""
@@ -652,6 +664,11 @@ for _k, _v in list(VARIANTS.items()):
     if _rec in _tw_seen: TWIN_OF[_tok] = _tw_seen[_rec]; continue
     _tw = 'STP' + _tok[1:]; _tw_seen[_rec] = _tw; TWIN_OF[_tok] = _tw
     VARIANTS[f"{_tw} = S&P 500 twin of {_tok}: entry as ST_su70 (screener setup, score 70+), exits and execution of {_tok}"] = dict({a: b for a, b in _v.items() if a not in ('fast', 'window', 'late')}, st=True, strat='score_setup_70', max_day=5, tries=10, twin=_tok)
+# P0f9 (added 2026-12-22, owner: 'yes. lets tackle this' to the paper comparison of 2026-12-22, LEDGER 'Registration 2026-12-22'): P0f's FAST entries, gates, filters, fills and exits, ONLY the contract
+#   changes: nearest expiry at least 9 calendar days out (P0f: nearest 4+ days out, ~7 DTE). Its own positions (it never shares P0f's contracts). Frozen before its first live day, 2026-12-23. No twins.
+_P0KEY = [k for k in VARIANTS if k.split(' ')[0] == 'P0'][0]
+VARIANTS['P0f9 = P0f twin: options at least 9 days to expiry (nearest expiry 9+ days out instead of 4+) | FAST entries: checklist on 5-min bars, rescanned every 5 min 06:45-10:00 PT'] = dict(VARIANTS[_P0KEY], dte_min=9)
+DTE9S = [k for k, v in VARIANTS.items() if v.get('dte_min')]
 EARLY_CLOSES = {'2026-12-24', '2027-11-26'}                 # the exchange closes at 1:00 PM ET = 10:00 AM PT (options 10:15 AM PT)
 EARLY_CLOSE_TODAY = dt.datetime.now(PT).date().isoformat() in EARLY_CLOSES
 # EARLY-CLOSE DAY (owner, 2026-12-22: 'it can do a day trade on thursday if there is time, but all positions must be sold'): entries only until 8:45 AM PT and EVERYTHING is sold at 9:40 AM PT (options trade until 10:15 AM PT), not 12:45 PM PT.
@@ -779,7 +796,7 @@ def do_picks():
             vars_ = {vn: (dict(status='pending', held=False, buy_lim=round(mid + cfg.get('buy_frac', 0.25) * (ask - bid), 4), buy_until=(dt.datetime.now(PT) + dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M'),
                                **({'entry_px': round(mid + cfg['buy_frac'] * (ask - bid), 4)} if 'buy_frac' in cfg else {}))
                           if cfg.get('limit_only') else dict(status='open', held=False))
-                     for vn, cfg in VARIANTS.items() if not cfg.get('late') and not cfg.get('fast') and not cfg.get('mtf') and not cfg.get('rand') and not cfg.get('st') and day_ok(cfg, g, gq) and (not late or (cfg.get('window') and not wlate))} if ok else {}
+                     for vn, cfg in VARIANTS.items() if not cfg.get('late') and not cfg.get('fast') and not cfg.get('mtf') and not cfg.get('rand') and not cfg.get('st') and not cfg.get('dte_min') and day_ok(cfg, g, gq) and (not late or (cfg.get('window') and not wlate))} if ok else {}
             if ok and NO_ENTRY_TODAY: ok, why = False, 'Friday: no new entries (weekend theta)'
             elif ok and late and not vars_: ok, why = False, 'started too late (after 07:15 PT), not entered'
             elif ok and not vars_: ok, why = False, f'day filters (SPY {g:+.2f}%, QQQ {gq:+.2f}%)'
@@ -1006,6 +1023,26 @@ def fast_scan(now):
                        stock_entry=float(r.close), atr10=a10, scan=now.strftime('%H:%M'), qqq_gap=round(gq, 3) if gq == gq else None)
             rows.append(rec); print(' ', r.ticker, r.side, kind, o.symbol, f'spread {spr:.1f}% IV {iv:.2f} HV {hv:.2f} ->', why, flush=True)
             if ok and not TEST_MODE: pos.append(dict(rec, status='open', vars=entry_vars(fv, mid, bid, ask)))
+    # P0f9 (2026-12-22): same 5-min top 5 and the same gates, contracts 9+ days to expiry, its own positions
+    v9 = [vn for vn in DTE9S if day_ok(VARIANTS[vn], g, gq)]
+    held9 = {p['ticker'] for p in pos if p['day'] == str(today) and any(k in DTE9S for k in p.get('vars', {}))}
+    for r in (PA.itertuples() if (v9 and not PA.empty) else []):
+        if r.ticker in held9: continue
+        try:
+            if r.ticker not in HVC: HVC[r.ticker] = (hv20(r.ticker), atr10(r.ticker))
+            hv, a10 = HVC[r.ticker]
+            for kind, o in pick_contracts_min(r.ticker, r.side, r.close, today, 9):
+                bid, ask = o.bid or 0, o.ask or 0; mid = (bid + ask) / 2 if ask else np.nan
+                spr = (ask - bid) / mid * 100 if mid and mid > 0 else np.nan; iv = (o.iv or 0) / 100
+                ok = bool(spr == spr and spr <= 8 and iv > 0 and iv < hv and vwap_gate(r.ticker, r.side))
+                why = 'taken (P0f9: 9+ days to expiry)' if ok else ('P0f9: spread > 8%' if not (spr == spr and spr <= 8) else ('P0f9: IV >= HV' if not (iv > 0 and iv < hv) else 'P0f9: ' + VWAP_WHY))
+                rec = dict(day=str(today), ticker=r.ticker, side=r.side, chk=r.chk, kind=kind, symbol=o.symbol, exp=o.exp, strike=o.strike, delta=o.delta,
+                           bid=bid, ask=ask, spread_pct=round(spr, 2) if spr == spr else None, iv=round(iv, 4), hv20=round(hv, 4), decision=why, spy_gap=round(g, 3) if g == g else None,
+                           entry_px=round(mid + 0.25 * (ask - bid), 4) if mid == mid else None, entry_pt=dt.datetime.now(PT).strftime('%Y-%m-%d %H:%M PT'),
+                           stock_entry=float(r.close), atr10=a10, scan=now.strftime('%H:%M'), qqq_gap=round(gq, 3) if gq == gq else None)
+                rows.append(rec); print(' ', r.ticker, r.side, kind, o.symbol, f'spread {spr:.1f}% IV {iv:.2f} HV {hv:.2f} ->', why, flush=True)
+                if ok and not TEST_MODE: pos.append(dict(rec, status='open', vars=entry_vars(v9, mid, bid, ask)))
+        except Exception as ex: print('P0f9 entry error (other rule sets unaffected):', r.ticker, type(ex).__name__, str(ex)[:120], flush=True)
     FP = f'{OUT}/fast_picks_{today}.csv'
     if rows: pd.DataFrame(rows).to_csv(FP, mode='a', header=not os.path.exists(FP), index=False)
     save()
@@ -1459,6 +1496,12 @@ except Exception: RETIRED = {}
 for _vn, _cfg in VARIANTS.items():
     if _vn.split(' ')[0] in RETIRED and not _cfg.get('rand'): _cfg['retired'] = True
 if RETIRED: print('RETIRED rule sets (no new entries):', sorted(RETIRED), flush=True)
+# ASK-ONLY SETS RETIRED (owner, 2026-12-22: 'yes' to retiring the 'm' sets after the paper comparison of 2026-12-22: selling only at the ask was worse than the plain twin in 29 of 32 pairs, median -9.6 pt
+#   per trade). Every rule set with sell_at_ask (P10, P10c1-c3, P1m-P7m and their g / w / f twins, the STP...m twins) stops opening NEW positions; positions it already holds are still managed and closed. Sticky in code.
+MANUAL_RETIRED = sorted(k.split(' ')[0] for k, v in VARIANTS.items() if v.get('sell_at_ask') and not v.get('rand'))
+for _vn, _cfg in VARIANTS.items():
+    if _cfg.get('sell_at_ask') and not _cfg.get('rand'): _cfg['retired'] = True
+print('RETIRED by the owner 2026-12-22 (sell only at the ask; no new entries):', MANUAL_RETIRED, flush=True)
 ST_THREAD = threading.Thread(target=st_worker, daemon=True) if (ST_ENABLED and not TEST_MODE) else None
 if ST_THREAD is not None: ST_THREAD.start()
 ST_PEND_THREAD = threading.Thread(target=st_pending_worker, daemon=True) if (ST_ENABLED and not TEST_MODE) else None
