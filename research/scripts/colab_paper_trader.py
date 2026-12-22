@@ -640,12 +640,14 @@ for _tok, (_strat, _txt, _w) in _ST_NEW.items():
 # STP* (added 2026-12-21, owner: 'when it comes to actual live trading paper money on live paper, we use the whole s&p'; the 49-stock list is for training and testing only): the S&P 500 TWIN of every same-day
 # 49-stock rule set. A twin takes the S&P 500 entry signal of ST_su70 (a full screener setup with score 70+; the 49-stock sets all share the screener checklist as their entry) and keeps the ORIGINAL set's exits,
 # execution (limit-at-mid buy, sell at the ask ...), daily loss limit, VWAP buffer, profit lock and SPY/QQQ day filter. The scan-timing variants (...w entries until 10:00, ...f 5-minute rescans, P6 late scan) are the
-# same recipe on the S&P scan (it already rescans every 15 min with the 5-min confirm until the 10:20 cut-off), so they share one twin. Overnight sets (P4 / P5 families) and the multi-timeframe c1-c3 sets get none.
+# same recipe on the S&P scan (it already rescans every 15 min with the 5-min confirm until the 10:20 cut-off), so they share one twin. The multi-timeframe c1-c3 sets get none.
+# OVERNIGHT TWINS (owner, 2026-12-22: 'i think we should allow overnight positions, force a 2-3 day sell to limit the theta decay cost'): the P4 / P5 families now get S&P 500 twins too (STP4, STP4m, STP4g, STP4mg, STP5, STP5m ...). They keep the original's
+# exits: held past the close and sold at 12:45 PT on the NEXT trading day (1-day max hold, the P4 / P5 rule). They never enter on a Friday or on the day before an exchange holiday (see day_ok).
 TWIN_OF = {}                                                # original rule-set token -> its S&P 500 twin token
 _tw_seen = {}
 for _k, _v in list(VARIANTS.items()):
     _tok = _k.split(' ')[0]
-    if _v.get('st') or _v.get('rand') or _v.get('mtf') or not _v.get('sameday', True): continue
+    if _v.get('st') or _v.get('rand') or _v.get('mtf'): continue
     _rec = tuple(sorted((a, str(b)) for a, b in _v.items() if a not in ('fast', 'window', 'late', 'cat')))
     if _rec in _tw_seen: TWIN_OF[_tok] = _tw_seen[_rec]; continue
     _tw = 'STP' + _tok[1:]; _tw_seen[_rec] = _tw; TWIN_OF[_tok] = _tw
@@ -710,6 +712,11 @@ if dt.date.weekday(today) >= 5: raise SystemExit('weekend -- nothing to do')
 # 2026-12-17, user: 'lets trade our foundational rule for now, we can trade fridays ... i want more trading days': FRIDAY ENTRIES ARE NOW ALLOWED for every SAME-DAY rule set (all S&P 500 sets, P0-P3, P6-P12 ...: sold by 12:45 PT, nothing is held over the weekend).
 #   The overnight sets (P4 / P5 families, sameday=False) still do not enter on a Friday (they would sit through the weekend). NO_ENTRY_TODAY stays as a global off-switch (False).
 FRIDAY = dt.date.weekday(today) == 4
+EXCHANGE_HOLIDAYS = {'2026-12-25', '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24'}   # keep in step with paper/run_daily.py HOLIDAYS
+_nx = today + dt.timedelta(days=1)
+while dt.date.weekday(_nx) >= 5: _nx += dt.timedelta(days=1)
+EARLY_CLOSES = {'2026-12-24', '2027-11-26'}                 # the exchange closes at 10:00 AM PT: the 12:45 PT day-2 sale could not happen
+NEXT_DAY_CLOSED = _nx.isoformat() in EXCHANGE_HOLIDAYS or _nx.isoformat() in EARLY_CLOSES      # the next trading day is a holiday or an early close: an overnight set would sit through it
 NO_ENTRY_TODAY = False
 AUTH_ERR = dict(n=0, first=None, last='')    # consecutive Schwab LOGIN rejections (expired / wrong refresh token); see auth_watch()
 print('Schwab client:', LIB, '| open positions carried over:', sum(p['status'] == 'open' for p in pos), '| rule sets:', len(VARIANTS))
@@ -722,7 +729,7 @@ def spy_gap(sym='SPY'):
 def day_ok(cfg, g, gq):
     """Day filter per rule set: ...g twins need BOTH SPY and QQQ gaps within their window; the others keep the frozen 1 % SPY-gap skip (if gapskip)."""
     if NO_ENTRY_TODAY: return False                    # global off-switch (unused: Fridays are allowed since 2026-12-17)
-    if FRIDAY and not cfg.get('sameday', True): return False   # Friday: overnight sets (P4 / P5 families) do not enter, nothing may sit over the weekend
+    if (FRIDAY or NEXT_DAY_CLOSED) and not cfg.get('sameday', True): return False   # Friday / the day before an exchange holiday: overnight sets (P4 / P5 families and their STP twins) do not enter, nothing may sit over the weekend or a holiday
     if cfg.get('retired'): return False                # retired by the nightly selector (clear loser): no NEW entries; open positions are still managed
     if cfg.get('daywin'): lo, hi = cfg['daywin']; return all(x == x and lo <= abs(x) <= hi for x in (g, gq))
     return not (g == g and abs(g) >= SPY_GAP_SKIP and cfg['gapskip'])
