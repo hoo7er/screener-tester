@@ -57,6 +57,9 @@ QUOTE_SANITY = 0.80                        # an Alpaca bid is used for a stop-lo
 SELL_FLOOR = 0.5
 POLL_S = 20
 FLAT_T = dt.time(12, 45)                    # same-day close: the trader flats at 12:45 PM PT; adopted positions follow the same clock
+EARLY_CLOSES = {"2026-12-24", "2027-11-26"}   # exchange closes 1:00 PM ET = 10:00 AM PT (options 10:15 AM PT): owner 2026-12-22, "it can do a day trade on thursday if there is time, but all positions must be sold"
+EARLY_LAST_BUY = dt.time(8, 45)             # early-close day: no buys after 8:45 AM PT
+EARLY_FLAT_T = dt.time(9, 40)               # early-close day: everything is sold at 9:40 AM PT (the trader flats then; fallback sale at the bid 5 minutes later)
 MAX_OVERNIGHT = 3                          # owner, 2026-12-22: "i think we should allow overnight positions, force a 2-3 day sell": at most 3 overnight contracts open at once
 OVERNIGHT_FLAT_T = dt.time(12, 50)          # fallback day-2 sale (the trader's own day-2 time stop at 12:45 PT normally fires first and is mirrored)
 EXCHANGE_HOLIDAYS = {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24", "2026-12-24", "2027-11-26"}   # closed days AND early closes (10:00 AM PT): no overnight entry the day before; keep in step with run_daily.HOLIDAYS
@@ -154,6 +157,8 @@ class Executor:
         self.state = json.load(open(self.sp)) if os.path.exists(self.sp) else {}
         self.errs, self.alerted, self.dead, self.salt = 0, set(), False, ""
         self._orph_rows, self._adopt_tried = {}, set()
+        self.early = str(day) in EARLY_CLOSES
+        self.flat_t = EARLY_FLAT_T if self.early else FLAT_T
 
     # ---------- bookkeeping ----------
     def save(self):
@@ -376,8 +381,8 @@ class Executor:
             if not rows or rows[-1][0] != pt:
                 rows.append((pt, bid, "1m"))
             g = (bid / st["filled_px"] - 1) * 100
-            if now.timetz().replace(tzinfo=None) >= FLAT_T:
-                self.sell_orphan(now, key, st, bid, f"same-day close 12:45 PM PT (adopted position, bid {bid} is {g:+.1f} % vs fill {st['filled_px']})")
+            if now.timetz().replace(tzinfo=None) >= self.flat_t:
+                self.sell_orphan(now, key, st, bid, f"same-day close {self.flat_t.strftime('%H:%M')} PT (adopted position, bid {bid} is {g:+.1f} % vs fill {st['filled_px']})")
             elif g >= 15.0:
                 self.sell_orphan(now, key, st, bid, f"profit lock +15 % at the bid ({g:+.1f} %, adopted position)")
             else:
@@ -415,6 +420,20 @@ class Executor:
                 g = (aq[0] / st["filled_px"] - 1) * 100 if st.get("filled_px") else 0.0
                 self.sell_orphan(now, key, st, aq[0], f"day-2 close (overnight position, fallback sale at the bid {aq[0]}, {g:+.1f} % vs fill {st.get('filled_px')})", urgent=True)
 
+    def manage_flat(self, now):
+        """Fallback for same-day positions (owner, 2026-12-22: all positions must be sold on an early-close day): the trader's own 12:45 PM PT (9:40 AM PT on an early-close day) sale is mirrored by advance(); if a position is still held 5 minutes later, sell it at Alpaca's bid."""
+        t = now.timetz().replace(tzinfo=None)
+        if t < (dt.datetime.combine(dt.date.today(), self.flat_t) + dt.timedelta(minutes=5)).time():
+            return
+        for key, st in list(self.state.items()):
+            if st.get("day") != self.day or st.get("overnight") or st.get("orphan") or st.get("status") != "held":
+                continue
+            aq = self.alp_quote(st["occ"])
+            if not (aq and 0 < aq[0] <= aq[1]):
+                continue
+            g = (aq[0] / st["filled_px"] - 1) * 100 if st.get("filled_px") else 0.0
+            self.sell_orphan(now, key, st, aq[0], f"same-day close fallback: still held {self.flat_t.strftime('%H:%M')}+5 min PT, sold at the Alpaca bid {aq[0]} ({g:+.1f} % vs fill {st.get('filled_px')})", urgent=True)
+
     def totals(self):
         buys = [s for s in self.state.values() if s.get("day") == self.day and s.get("buy_id") and s["status"] != "no_buy"]
         return len(buys), sum(s["buy_px"] * 100 * QTY for s in buys), sum(1 for s in self.state.values() if s["status"] in ("buy_sent", "held", "sell_sent"))
@@ -433,6 +452,12 @@ class Executor:
             pass
         except Exception as e:
             self.alert(now, "orphan-bug", f"executor error while managing an adopted position {type(e).__name__}: {str(e)[:120]}")
+        try:
+            self.manage_flat(now)
+        except ApiError:
+            pass
+        except Exception as e:
+            self.alert(now, "flat-bug", f"executor error while selling the same-day close {type(e).__name__}: {str(e)[:120]}")
         try:
             self.manage_overnight(now)
         except ApiError:
@@ -492,6 +517,7 @@ class Executor:
         if os.environ.get("ALPACA_EXECUTE") != "paper": why = "ALPACA_EXECUTE is not 'paper'"
         elif halted: why = "halted (alpaca_halt.txt)"
         elif occ is None: why = "invalid contract symbol"
+        elif self.early and now.timetz().replace(tzinfo=None) >= EARLY_LAST_BUY: why = f"early-close day: no buys after {EARLY_LAST_BUY.strftime('%H:%M')} PT (the exchange closes at 10:00 AM PT, everything must be sold by {EARLY_FLAT_T.strftime('%H:%M')})"
         elif now.timetz().replace(tzinfo=None) < EARLIEST_BUY: why = f"before {EARLIEST_BUY.strftime('%H:%M')} PT: entries in the first 45 minutes after the open have lost money"
         elif not isinstance(p.get("stock_entry"), (int, float)) or not (STOCK_MIN_PRICE <= p["stock_entry"] <= STOCK_MAX_PRICE): why = f"stock price {p.get('stock_entry')} is outside the ${STOCK_MIN_PRICE:.0f}-${STOCK_MAX_PRICE:.0f} range (foundational rule)"
         elif t0 is None or (now - t0).total_seconds() > STALE_ENTRY_MIN * 60: why = "stale entry (seen more than 20 min after the trader entered)"

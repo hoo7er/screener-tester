@@ -145,6 +145,41 @@ ex.state[f"2026-12-22|{SYM}"] = dict(day="2026-12-22", leader="STP4", symbol=SYM
 ex.finish(t(13, 4))
 check("still held" not in alerts(d, "2026-12-22"), "end of day 1: an overnight position held on purpose raises no alert")
 
+
+# 9) early-close day (Thu 2026-12-24): buys until 8:45 AM PT only; everything sold by 9:40 (fallback 9:45)
+ex, f, d = mk("2026-12-24", sets=("ST1",))
+ex.step(t(8, 31, day=24), [pos("2026-12-24", {"ST1 = x": V()}, entry_pt="08:30")])
+k24 = f"2026-12-24|{SYM}"
+check(ex.state[k24]["status"] in ("buy_sent", "held") and any(o["side"] == "buy" for o in f.posted), "early-close day: a buy at 8:31 is allowed")
+ex, f, d = mk("2026-12-24", sets=("ST1",))
+ex.step(t(8, 50, day=24), [pos("2026-12-24", {"ST1 = x": V()}, entry_pt="08:49")])
+check(ex.state[k24]["status"] == "skipped" and "early-close day" in ex.state[k24]["note"] and not f.posted, "early-close day: a buy at 8:50 is skipped")
+ex, f, d = mk("2026-12-24", sets=("ST1", "STP4"))
+ex.step(t(8, 31, day=24), [pos("2026-12-24", {"STP4 = twin": V(), "ST1 = x": V()}, entry_pt="08:30")])
+check(ex.state[k24]["leader"] == "ST1" and not ex.state[k24].get("overnight"), "early-close day: no overnight (the next day is a holiday)")
+ex, f, d = mk("2026-12-24", sets=("ST1",))
+ex.state[k24] = dict(day="2026-12-24", leader="ST1", symbol=SYM, occ=OCC, buy_px=3.05, filled_px=3.05, status="held", buy_id="b0", held_t="2026-12-24T07:40:00-08:00", fill_t="2026-12-24T07:40:00-08:00", buy_t="2026-12-24T07:31:00-08:00")
+f.pos[OCC] = 1
+ex.step(t(9, 41, day=24), [pos("2026-12-24", {"ST1 = x": V()})])
+check(not f.posted, "early-close day: no fallback sale at 9:41 (the trader's 9:40 sale comes first)")
+ex.step(t(9, 46, day=24), [pos("2026-12-24", {"ST1 = x": V()})])
+check(f.posted and f.posted[-1]["side"] == "sell" and ex.state[k24]["status"] in ("sell_sent", "done") and "same-day close fallback" in open(ex.lp).read(), "early-close day: a position still held at 9:46 is sold at the Alpaca bid")
+ex, f, d = mk("2026-12-24", sets=("ST1",))
+ex.state[k24] = dict(day="2026-12-24", leader="ST1", symbol=SYM, occ=OCC, buy_px=3.05, filled_px=3.05, status="held", buy_id="b0", held_t="2026-12-24T07:40:00-08:00", fill_t="2026-12-24T07:40:00-08:00", buy_t="2026-12-24T07:31:00-08:00")
+f.pos[OCC] = 1
+ex.step(t(9, 41, day=24), [pos("2026-12-24", {"ST1 = x": V("closed", exit_px=2.9, exit_reason="same-day close 9:40 PT (early-close day)")})])
+check(ex.state[k24]["status"] in ("sell_sent", "done") and "same-day close 9:40" in open(ex.lp).read(), "early-close day: the trader's 9:40 sale is mirrored")
+
+# 10) normal day fallback: a same-day position still held at 12:51 is sold at the bid
+ex, f, d = mk("2026-12-23", sets=("ST1",))
+k23 = f"2026-12-23|{SYM}"
+ex.state[k23] = dict(day="2026-12-23", leader="ST1", symbol=SYM, occ=OCC, buy_px=3.05, filled_px=3.05, status="held", buy_id="b0", held_t="2026-12-23T07:40:00-08:00", fill_t="2026-12-23T07:40:00-08:00", buy_t="2026-12-23T07:31:00-08:00")
+f.pos[OCC] = 1
+ex.step(t(12, 46, day=23), [pos("2026-12-23", {"ST1 = x": V()})])
+check(not f.posted, "normal day: no fallback at 12:46")
+ex.step(t(12, 51, day=23), [pos("2026-12-23", {"ST1 = x": V()})])
+check(f.posted and f.posted[-1]["side"] == "sell", "normal day: a same-day position still held at 12:51 is sold at the bid")
+
 # 8) helpers
 check(A.overnight("STP4") and A.overnight("STP4mg") and A.overnight("STP5m") and A.overnight("P4f") and not A.overnight("STP0") and not A.overnight("STP10g") and not A.overnight("ST1") and not A.overnight("STP11"), "overnight() recognises the P4/P5 twins and nothing else")
 print("ALL PASSED" if not FAILS else f"{len(FAILS)} FAILED"); sys.exit(1 if FAILS else 0)
