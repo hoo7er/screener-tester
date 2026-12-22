@@ -2344,3 +2344,36 @@ pt,rule_set,ticker,side,action,n,why
 08:36:01,ST_dcb,FCX,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:36:04,ST_mom2,BBY,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:36:13,ST_hiatr,SLB,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:27,ST1,HPE,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:31,ST1,AMZN,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:31,ST2,HPE,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:34,ST2,SCHW,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:34,ST2,AMZN,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:38,ST_dcb,TSLA,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:41,ST1,PYPL,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:45,ST1,BAC,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:45,ST2,BAC,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:48,ST_t1130,COIN,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+08:40:52,ST_dfb,PLTR,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:52,ST_dch,PYPL,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:57,ST_dcb,MS,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:59,ST_dcb,CSCO,PUT,dropped: spread > 9%,0,
+08:41:08,ST_dcb,FCX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:11,ST_mom2,BBY,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:15,ST_hiatr,SLB,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:17,ST1,BAC,PUT,dropped: IV >= HV,0,
+08:45:20,ST1,HPE,PUT,expired,5,
+08:45:20,ST1,AMZN,CALL,expired,5,
+08:45:20,ST2,HPE,PUT,expired,5,
+08:45:20,ST2,SCHW,CALL,expired,5,
+08:45:20,ST2,AMZN,CALL,expired,5,
+08:45:20,ST_dcb,TSLA,PUT,expired,5,
+08:45:24,ST1,PYPL,CALL,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:27,ST2,BAC,PUT,dropped: IV >= HV,0,
+08:45:32,ST_t1130,COIN,PUT,entered on re-check,0,
+08:45:38,ST_dfb,PLTR,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:38,ST_dch,PYPL,CALL,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:41,ST_dcb,MS,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:45,ST_dcb,FCX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:46,ST_mom2,BBY,PUT,dropped: spread > 9%,0,
+08:45:50,ST_hiatr,SLB,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
