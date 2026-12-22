@@ -2389,3 +2389,60 @@ pt,rule_set,ticker,side,action,n,why
 08:55:31,ST_dcb,MS,PUT,dropped: spread > 9%,0,
 08:55:35,ST_dcb,FCX,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:55:38,ST_hiatr,SLB,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:00:23,ST1,PYPL,CALL,expired,5,
+09:00:23,ST_dfb,PLTR,PUT,expired,5,
+09:00:23,ST_dch,PYPL,CALL,expired,5,
+09:00:23,ST_dcb,FCX,PUT,expired,5,
+09:00:23,ST_hiatr,SLB,PUT,expired,5,
+09:00:33,ST1,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:00:37,ST1,CRWD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:00:52,ST2,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:00:53,ST2,META,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:00:54,ST_t1130,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:00:56,ST_dch,CRWD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:09,ST_s70,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:10,ST_s85,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:10,ST_su70,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:11,ST_hiatr,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:13,STP0,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:13,STP1,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:13,STP2,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:14,STP3,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:14,STP7,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:15,STP8,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:15,STP9,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:15,STP10,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:16,STP1m,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:16,STP2m,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:16,STP3m,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:17,STP7m,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:17,STP12a,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:17,STP12b,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:18,STP12c,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:18,STP11,CSCO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:27,ST1,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:32,ST1,CRWD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:32,ST2,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,ST2,META,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,ST_t1130,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,ST_dch,CRWD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,ST_s70,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,ST_s85,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,ST_su70,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,ST_hiatr,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP0,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP1,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP2,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP3,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP7,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP8,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP9,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP10,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP1m,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP2m,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP3m,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP7m,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP12a,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP12b,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP12c,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05:36,STP11,CSCO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP

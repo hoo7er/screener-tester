@@ -310,3 +310,18 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 08:56,NFLX,PUT,0.676,1.0,False,red,red,0.118,0.5,-0.1,0.545,0.603,False,0.6,1.595,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:56,SMCI,CALL,1.03,1.0,False,lime,aqua,0.253,0.5,-2.47,1.23,1.799,True,0.5,0.301,False,True,ok
 08:57,HOOD,PUT,0.367,1.0,False,lime,red,0.029,0.5,1.43,0.217,0.596,False,0.552,1.604,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:00,CSCO,PUT,0.566,1.0,True,lime,red,0.235,0.5,1.36,0.256,0.327,False,0.284,0.481,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:00,CRWD,PUT,-0.256,1.0,True,lime,red,0.027,0.5,0.92,0.318,0.385,False,0.295,0.473,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:00,META,CALL,0.357,1.0,True,lime,blue,0.127,0.5,1.41,1.101,1.504,True,1.255,1.716,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01,NFLX,PUT,0.715,1.0,False,red,red,0.138,0.5,-0.05,0.791,1.423,False,0.548,0.765,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01,COIN,PUT,1.676,1.0,False,red,red,0.569,0.5,3.48,0.709,0.534,False,0.535,0.66,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01,AMZN,PUT,-0.031,1.0,False,lime,red,-0.07,0.5,-0.65,0.566,0.798,False,0.339,0.823,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:02,HOOD,PUT,0.453,1.0,False,lime,red,0.05,0.5,1.52,0.408,1.685,False,0.908,1.884,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:03,CSCO,PUT,0.566,1.0,False,lime,red,0.235,0.5,1.36,0.256,0.327,False,0.284,0.481,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05,CSCO,PUT,0.79,1.0,True,lime,red,0.302,0.5,1.6,0.504,1.923,False,0.727,2.536,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05,CRWD,PUT,0.159,1.0,True,red,red,0.12,0.5,1.33,0.418,1.158,False,0.398,1.219,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:05,META,CALL,0.18,1.0,True,red,blue,0.065,0.5,1.24,0.915,0.86,False,0.839,0.948,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:06,NFLX,PUT,0.729,1.0,False,red,red,0.149,0.5,-0.02,0.729,0.994,False,0.953,2.313,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:06,AMZN,PUT,0.145,1.0,False,red,red,0.006,0.5,-0.47,0.912,1.481,False,0.814,2.526,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:06,INTC,CALL,-0.698,1.0,False,lime,aqua,-0.656,0.5,-6.22,1.571,2.827,False,1.538,4.814,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:07,CRWD,PUT,0.159,1.0,False,red,red,0.12,0.5,1.33,0.418,1.158,False,0.398,1.219,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
