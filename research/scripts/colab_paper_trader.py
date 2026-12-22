@@ -652,7 +652,11 @@ for _k, _v in list(VARIANTS.items()):
     if _rec in _tw_seen: TWIN_OF[_tok] = _tw_seen[_rec]; continue
     _tw = 'STP' + _tok[1:]; _tw_seen[_rec] = _tw; TWIN_OF[_tok] = _tw
     VARIANTS[f"{_tw} = S&P 500 twin of {_tok}: entry as ST_su70 (screener setup, score 70+), exits and execution of {_tok}"] = dict({a: b for a, b in _v.items() if a not in ('fast', 'window', 'late')}, st=True, strat='score_setup_70', max_day=5, tries=10, twin=_tok)
-WIN_END = dt.time(10, 20)                                    # owner, 2026-12-16: entries until 10:20 PT (was 10:00)
+EARLY_CLOSES = {'2026-12-24', '2027-11-26'}                 # the exchange closes at 1:00 PM ET = 10:00 AM PT (options 10:15 AM PT)
+EARLY_CLOSE_TODAY = dt.datetime.now(PT).date().isoformat() in EARLY_CLOSES
+# EARLY-CLOSE DAY (owner, 2026-12-22: 'it can do a day trade on thursday if there is time, but all positions must be sold'): entries only until 8:45 AM PT and EVERYTHING is sold at 9:40 AM PT (options trade until 10:15 AM PT), not 12:45 PM PT.
+WIN_END = dt.time(8, 45) if EARLY_CLOSE_TODAY else dt.time(10, 20)      # owner, 2026-12-16: entries until 10:20 PT (was 10:00); early-close days 8:45
+FLAT_T = dt.time(9, 40) if EARLY_CLOSE_TODAY else dt.time(12, 45)       # same-day close: everything still open is sold at the bid from this time
 def entry_vars(vns, mid, bid, ask):
     """Per-rule-set entry state for a new contract (P8 / P9 / P10 / m twins: pending buy limit; others: open at mid + 1/4)."""
     out = {}
@@ -715,7 +719,6 @@ FRIDAY = dt.date.weekday(today) == 4
 EXCHANGE_HOLIDAYS = {'2026-12-25', '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24'}   # keep in step with paper/run_daily.py HOLIDAYS
 _nx = today + dt.timedelta(days=1)
 while dt.date.weekday(_nx) >= 5: _nx += dt.timedelta(days=1)
-EARLY_CLOSES = {'2026-12-24', '2027-11-26'}                 # the exchange closes at 10:00 AM PT: the 12:45 PT day-2 sale could not happen
 NEXT_DAY_CLOSED = _nx.isoformat() in EXCHANGE_HOLIDAYS or _nx.isoformat() in EARLY_CLOSES      # the next trading day is a holiday or an early close: an overnight set would sit through it
 NO_ENTRY_TODAY = False
 AUTH_ERR = dict(n=0, first=None, last='')    # consecutive Schwab LOGIN rejections (expired / wrong refresh token); see auth_watch()
@@ -826,7 +829,7 @@ def check(now):
                     close_var(p, vn, bid, f'profit lock +{int(round(_lk * 100))}% at the bid', now); continue
                 if v.get('ask_lim'):                             # P10 sell limit at the ask placed at an earlier check
                     posted = dt.datetime.strptime(v['ask_posted'], '%Y-%m-%d %H:%M').replace(tzinfo=PT)
-                    late = posted.date() < now.date() or posted.time() >= dt.time(12, 45) or now.time() >= dt.time(12, 45)
+                    late = posted.date() < now.date() or posted.time() >= FLAT_T or now.time() >= FLAT_T
                     if bid >= v['ask_lim']: close_var(p, vn, v['ask_lim'], v['sell_why'] + ' (ask limit filled)', now)
                     elif late: close_var(p, vn, bid, v['sell_why'] + ' (ask limit unfilled by 12:45 PT -> bid)', now)
                     else: v['ask_lim'] = round(ask if ask and ask > bid else bid, 4)    # re-post at the new ask
@@ -837,8 +840,8 @@ def check(now):
                     continue
                 if cfg['sameday']:
                     if bd > 0: sell(p, vn, cfg, bid, ask, 'left open overnight (Colab missed the 12:45 close)', now); continue
-                    if now.time() >= dt.time(12, 45): sell(p, vn, cfg, bid, ask, 'same-day close 12:45 PT', now); continue
-                elif (bd >= 1 or FRIDAY) and now.time() >= dt.time(12, 45):       # overnight sets: 1-day max hold (12:45 PT on the next trading day); Friday: nothing stays over the weekend
+                    if now.time() >= FLAT_T: sell(p, vn, cfg, bid, ask, 'same-day close ' + ('9:40 PT (early-close day)' if EARLY_CLOSE_TODAY else '12:45 PT'), now); continue
+                elif (bd >= 1 or FRIDAY) and now.time() >= FLAT_T:       # overnight sets: 1-day max hold (12:45 PT on the next trading day); Friday: nothing stays over the weekend
                     sell(p, vn, cfg, bid, ask, 'time stop day 2 (1-day max hold)' if bd >= 1 else 'Friday close 12:45 PT (no weekend hold)', now); continue
                 if bid <= (1 - cfg['cat'] / 100) * e0: sell(p, vn, cfg, bid, ask, f"option stop -{cfg['cat']}%", now); continue
                 if v['held']:
@@ -883,8 +886,8 @@ def late_scan(now):
     try: _pk = set(pd.read_csv(PICKS).ticker) if os.path.exists(PICKS) and os.path.getsize(PICKS) > 0 else set()   # an empty picks file (no picks today) has no columns: never let that stop the trader
     except Exception: _pk = set()
     picked = {p['ticker'] for p in pos if p['day'] == str(today)} | _pk
-    g = spy_gap(); gq = spy_gap('QQQ'); lates = [vn for vn in LATES if day_ok(VARIANTS[vn], g, gq)] if now.time() <= dt.time(9, 31) else []
-    wins = [vn for vn in WINS if day_ok(VARIANTS[vn], g, gq)] if now.time() <= dt.time(10, 21) else []
+    g = spy_gap(); gq = spy_gap('QQQ'); lates = [vn for vn in LATES if day_ok(VARIANTS[vn], g, gq)] if now.time() <= min(dt.time(9, 31), WIN_END) else []
+    wins = [vn for vn in WINS if day_ok(VARIANTS[vn], g, gq)] if now.time() <= (dt.time(10, 21) if not EARLY_CLOSE_TODAY else WIN_END) else []
     if not lates and not wins: print('late scan', now.strftime('%H:%M'), f': day filters (SPY {g:+.2f}%, QQQ {gq:+.2f}%) / window over, no entries', flush=True); return
     PA = v2_picks(today, t_end)
     P = PA[~PA.ticker.isin(picked)].head(2) if (lates and not PA.empty) else PA.iloc[0:0]          # P6 family: as frozen (2 new per scan, not picked today)
@@ -1230,7 +1233,7 @@ def st_stream_bars(tk, B):
 def st_catchup():
     """History repair, not live trading: after each (re)connection, once the first full stream bucket has begun, download today's bars ONCE per streamed stock so the buckets before the stream joined are in ST_HIST (gap-free). Rounds meanwhile use what is there."""
     seen = None
-    while dt.datetime.now(PT).time() < dt.time(10, 20):
+    while dt.datetime.now(PT).time() < WIN_END:
         if not (ST_SS['on'] and ST_SS['frm'] is not None) or seen == ST_SS['frm'] or dt.datetime.now(ET) < ST_SS['frm'] + pd.Timedelta(seconds=20): time.sleep(5); continue
         seen = frm = ST_SS['frm']
         for tk in [t for t in st_stream_symbols() if t in ST_HIST]:
@@ -1390,9 +1393,9 @@ def st_round(B, B_pt):
     st_log(**out); st_timing_round(B, B_pt, sum(v for k, v in out.items() if k.endswith('_entered_today') and isinstance(v, int)))
 def st_rest_loader():
     """The rest of the S&P 500 (the priority universe is already in): download each stock's history once; with the stream there is no per-round download, so all 500 are scanned. Joins ST_HIST as each one lands."""
-    while not ST_SS['syms'] and dt.datetime.now(PT).time() < dt.time(10, 20): time.sleep(2)
+    while not ST_SS['syms'] and dt.datetime.now(PT).time() < WIN_END: time.sleep(2)
     for tk in [t for t in st_stream_symbols() if t not in ST_UNIVERSE and t not in ST_HIST]:
-        if dt.datetime.now(PT).time() >= dt.time(10, 20): return
+        if dt.datetime.now(PT).time() >= WIN_END: return
         d = st_hist(tk, 75)
         if d is not None and len(d) >= 2000: ST_HIST[tk] = d
         time.sleep(ST_PAUSE)
@@ -1403,7 +1406,7 @@ def st_worker():
         t0 = time.time(); todo = [t for t in SP500 if '.' not in t and t in ST_UNIVERSE]; bad = 0
         if ST_STREAM: threading.Thread(target=st_stream_loop, daemon=True).start()
         for tk in todo:
-            if dt.datetime.now(PT).time() >= dt.time(10, 20): return
+            if dt.datetime.now(PT).time() >= WIN_END: return
             d = st_hist(tk, 75)
             if d is not None and len(d) >= 2000: ST_HIST[tk] = d
             else: bad += 1
@@ -1470,9 +1473,9 @@ while True:
         do_picks(); continue
     if now.time() >= dt.time(6, 35): check(now)
     auth_watch()
-    if dt.time(6, 45) <= now.time() <= dt.time(10, 21) and now.strftime('%H:%M') not in FAST_DONE:
+    if dt.time(6, 45) <= now.time() <= (dt.time(10, 21) if not EARLY_CLOSE_TODAY else WIN_END) and now.strftime('%H:%M') not in FAST_DONE:
         FAST_DONE.add(now.strftime('%H:%M')); fast_scan(now); mtf_scan(now)
-    if dt.time(7, 15) <= now.time() <= dt.time(10, 21) and now.minute % 15 == 0 and now.strftime('%H:%M') not in DONE_SCANS and os.path.exists(PICKS):
+    if dt.time(7, 15) <= now.time() <= (dt.time(10, 21) if not EARLY_CLOSE_TODAY else WIN_END) and now.minute % 15 == 0 and now.strftime('%H:%M') not in DONE_SCANS and os.path.exists(PICKS):
         DONE_SCANS.add(now.strftime('%H:%M')); late_scan(now)
     if os.path.exists(PICKS) and now.time() > dt.time(10, 26) and not any(p['status'] == 'open' for p in pos) and not (ST_THREAD is not None and ST_THREAD.is_alive()) and not (ST_PEND_THREAD is not None and ST_PEND_THREAD.is_alive()): break
     nxt = (now + dt.timedelta(minutes=5 - now.minute % 5)).replace(second=25, microsecond=0)
