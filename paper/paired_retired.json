@@ -17,7 +17,7 @@
   {
    "set": "P1f",
    "sibling": "P0f",
-   "days": 10,
+   "days": 11,
    "mean_diff": 0.0,
    "share_worse": 0.0,
    "p": 1.0
@@ -25,18 +25,18 @@
   {
    "set": "P2f",
    "sibling": "P0f",
-   "days": 10,
-   "mean_diff": 0.069,
+   "days": 11,
+   "mean_diff": 0.062,
    "share_worse": 0.0,
    "p": 1.0
   },
   {
    "set": "P3f",
    "sibling": "P0f",
-   "days": 10,
-   "mean_diff": -1.261,
-   "share_worse": 0.6,
-   "p": 0.3008
+   "days": 11,
+   "mean_diff": 1.321,
+   "share_worse": 0.545,
+   "p": 0.6387
   },
   {
    "set": "P4f",
@@ -57,7 +57,7 @@
   {
    "set": "P7f",
    "sibling": "P0f",
-   "days": 10,
+   "days": 11,
    "mean_diff": 0.0,
    "share_worse": 0.0,
    "p": 1.0
