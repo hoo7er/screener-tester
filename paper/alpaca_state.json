@@ -770,5 +770,25 @@
   "t0": "2026-12-23T07:00:26.505692-08:00",
   "status": "skipped",
   "note": "before 07:15 PT: entries in the first 45 minutes after the open have lost money"
+ },
+ "2026-12-23|CRWD  261231C00260000": {
+  "day": "2026-12-23",
+  "leader": "ST_dch",
+  "symbol": "CRWD  261231C00260000",
+  "occ": "CRWD261231C00260000",
+  "buy_px": 6.75,
+  "t0": "2026-12-23T07:35:45.296995-08:00",
+  "status": "skipped",
+  "note": "stock price 257.68 is outside the $10-$220 range (foundational rule)"
+ },
+ "2026-12-23|CRWD  261231C00265000": {
+  "day": "2026-12-23",
+  "leader": "ST_dch",
+  "symbol": "CRWD  261231C00265000",
+  "occ": "CRWD261231C00265000",
+  "buy_px": 4.775,
+  "t0": "2026-12-23T07:35:45.296995-08:00",
+  "status": "skipped",
+  "note": "stock price 257.68 is outside the $10-$220 range (foundational rule)"
  }
 }
