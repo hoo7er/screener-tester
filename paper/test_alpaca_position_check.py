@@ -244,13 +244,16 @@ ex2.step(t(7, 46), positions())
 check(f2.posted and f2.posted[0]["side"] == "buy", "activities endpoint failing never blocks trading")
 
 
-# 15) no buys before 7:15 AM PT (owner authority 2026-12-17): an entry first seen at 7:10 is skipped, and stays skipped
+# 15) no buys before 7:00 AM PT (owner 2026-12-23, was 7:15): an entry first seen at 6:50 is skipped and stays skipped; one at 7:00 is sent
 ex, f, d = make()
-ex.step(t(7, 10), positions())
-check(not [x for x in f.posted if x["side"] == "buy"], "entry seen at 7:10 AM PT -> no buy")
-ex.step(t(7, 16), positions())
-check(not [x for x in f.posted if x["side"] == "buy"], "the 7:10 entry stays skipped at 7:16")
-check("before 07:15" in open(ex.lp).read(), "skip reason written to the order log")
+ex.step(t(6, 50), positions())
+check(not [x for x in f.posted if x["side"] == "buy"], "entry seen at 6:50 AM PT -> no buy")
+ex.step(t(7, 2), positions())
+check(not [x for x in f.posted if x["side"] == "buy"], "the 6:50 entry stays skipped at 7:02")
+check("before 07:00" in open(ex.lp).read(), "skip reason written to the order log")
+ex, f, d = make()
+ex.step(t(7, 0, 5), positions())
+check([x for x in f.posted if x["side"] == "buy"], "entry seen at 7:00 AM PT -> buy sent")
 
 # 16) foundational rule (owner 2026-12-21): only stocks priced $10-$220 at entry
 for px_, label in ((397.3, "TSLA-like $397"), (8.5, "a $8.50 stock"), (None, "no stock price")):
