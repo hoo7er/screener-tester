@@ -790,5 +790,45 @@
   "t0": "2026-12-23T07:35:45.296995-08:00",
   "status": "skipped",
   "note": "stock price 257.68 is outside the $10-$220 range (foundational rule)"
+ },
+ "2026-12-23|TSLA  261231C00392500": {
+  "day": "2026-12-23",
+  "leader": "ST_mom1",
+  "symbol": "TSLA  261231C00392500",
+  "occ": "TSLA261231C00392500",
+  "buy_px": 8.375,
+  "t0": "2026-12-23T09:45:34.155458-08:00",
+  "status": "skipped",
+  "note": "stock price 393.21 is outside the $10-$220 range (foundational rule)"
+ },
+ "2026-12-23|TSLA  261231C00400000": {
+  "day": "2026-12-23",
+  "leader": "ST_mom1",
+  "symbol": "TSLA  261231C00400000",
+  "occ": "TSLA261231C00400000",
+  "buy_px": 4.975,
+  "t0": "2026-12-23T09:45:34.155458-08:00",
+  "status": "skipped",
+  "note": "stock price 393.21 is outside the $10-$220 range (foundational rule)"
+ },
+ "2026-12-23|TSLA  261231C00395000": {
+  "day": "2026-12-23",
+  "leader": "ST_mom2",
+  "symbol": "TSLA  261231C00395000",
+  "occ": "TSLA261231C00395000",
+  "buy_px": 7.225,
+  "t0": "2026-12-23T09:46:18.698403-08:00",
+  "status": "skipped",
+  "note": "stock price 393.5 is outside the $10-$220 range (foundational rule)"
+ },
+ "2026-12-23|TSLA  261231C00402500": {
+  "day": "2026-12-23",
+  "leader": "ST_mom2",
+  "symbol": "TSLA  261231C00402500",
+  "occ": "TSLA261231C00402500",
+  "buy_px": 4.1625,
+  "t0": "2026-12-23T09:46:18.698403-08:00",
+  "status": "skipped",
+  "note": "stock price 393.5 is outside the $10-$220 range (foundational rule)"
  }
 }
