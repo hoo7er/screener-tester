@@ -1,0 +1,2 @@
+time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
+07:00:26,ST1,TRIAL,BE261231C00205000,BUY,10.97,skipped,,before 07:15 PT: entries in the first 45 minutes after the open have lost money
