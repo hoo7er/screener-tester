@@ -8,22 +8,23 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | category | stream | days | days won | n | P1 right / wrong | P1 net / signal | P2 net / signal | paper mean ret % |
 |---|---|---|---|---|---|---|---|---|
 | direction | H9 SPY against the gap (+/-0.5 %) | 18 | 10 | 18 | 10 / 7 | +0.17 |  | |
-| direction | H11 GV-B M1 + VT | 18 | 4 | 224 | 98 / 64 | +0.15 | -0.08 | |
-| direction | H7 top5 not moved > +0.5 % | 20 | 4 | 46 | 15 / 15 | +0.00 | -0.02 | |
-| direction | H14 v2 step 3 x2 (>= 5 of 6) | 21 | 3 | 94 | 31 / 35 | -0.04 | +0.00 | |
-| direction | H13b checklist v2 exact (5m squeeze) | 21 | 2 | 101 | 33 / 29 | +0.04 | +0.07 | |
-| direction | OLD top5 (all) | 23 | 2 | 115 | 31 / 46 | -0.13 | -0.19 | |
+| direction | H11 GV-B M1 + VT | 18 | 4 | 224 | 98 / 64 | +0.15 | -0.02 | |
+| direction | H7 top5 not moved > +0.5 % | 21 | 4 | 49 | 15 / 15 | +0.00 | +0.00 | |
+| direction | H14 v2 step 3 x2 (>= 5 of 6) | 22 | 3 | 99 | 32 / 35 | -0.03 | +0.00 | |
+| direction | H13b checklist v2 exact (5m squeeze) | 22 | 2 | 106 | 36 / 30 | +0.06 | +0.05 | |
+| direction | H8 top5 1H orange/red | 17 | 2 | 29 | 5 / 11 | -0.21 | -0.41 | |
+| direction | OLD top5 (all) | 24 | 2 | 120 | 32 / 47 | -0.12 | -0.16 | |
 | direction | H10 V2 all tickers | 6 | 1 | 10 | 3 / 3 | +0.00 | +0.20 | |
-| direction | H13 checklist v2 (>= 4 of 5) | 21 | 1 | 104 | 32 / 38 | -0.06 | -0.04 | |
-| direction | H8 top5 1H orange/red | 16 | 1 | 27 | 4 / 11 | -0.26 | -0.50 | |
-| direction | random same-side control | 23 | 1 | 115 | 34 / 46 | -0.10 | -0.10 | |
+| direction | H13 checklist v2 (>= 4 of 5) | 22 | 1 | 109 | 34 / 40 | -0.06 | -0.02 | |
+| direction | random same-side control | 24 | 1 | 120 | 35 / 47 | -0.10 | -0.10 | |
 | direction | H11 GV-A M1 + V2 | 2 | 0 | 2 | 0 / 0 | +0.00 | +0.00 | |
-| direction (options flow) | F1 options flow (P1 day after) | 14 | 10 | 280 | 95 / 102 | -0.03 |  | |
-| direction (options flow) | F3 options flow (P1 day after) | 13 | 5 | 260 | 94 / 99 | -0.02 |  | |
+| direction (options flow) | F1 options flow (P1 day after) | 15 | 11 | 300 | 98 / 105 | -0.02 |  | |
+| direction (options flow) | F3 options flow (P1 day after) | 14 | 5 | 280 | 95 / 104 | -0.03 |  | |
 | paper option P&L | paper P4mf | 10 | 2 | 126 |  | | | -8.57 |
 | paper option P&L | paper P6m | 6 | 2 | 19 |  | | | +7.73 |
 | paper option P&L | paper P0c1 | 7 | 1 | 29 |  | | | -6.82 |
 | paper option P&L | paper P10f | 10 | 1 | 126 |  | | | -11.54 |
+| paper option P&L | paper P12a | 3 | 1 | 9 |  | | | +3.85 |
 | paper option P&L | paper P1mf | 11 | 1 | 128 |  | | | -11.54 |
 | paper option P&L | paper P2mf | 10 | 1 | 126 |  | | | -11.54 |
 | paper option P&L | paper P3 | 5 | 1 | 9 |  | | | -14.72 |
@@ -41,17 +42,18 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | paper option P&L | paper P7mf | 10 | 1 | 126 |  | | | -11.94 |
 | paper option P&L | paper P8 | 4 | 1 | 7 |  | | | -18.20 |
 | paper option P&L | paper P9f | 10 | 1 | 126 |  | | | -7.43 |
-| paper option P&L | paper RC | 3 | 1 | 5 |  | | | -8.35 |
-| paper option P&L | paper STC | 3 | 1 | 12 |  | | | -8.84 |
-| paper option P&L | paper ST_dcb | 1 | 1 | 1 |  | | | +17.26 |
+| paper option P&L | paper RC | 4 | 1 | 7 |  | | | -10.22 |
+| paper option P&L | paper STC | 4 | 1 | 14 |  | | | -10.98 |
+| paper option P&L | paper ST_dcb | 2 | 1 | 3 |  | | | +1.63 |
 | paper option P&L | paper P0 | 5 | 0 | 9 |  | | | -14.56 |
-| paper option P&L | paper P0c2 | 7 | 0 | 37 |  | | | -6.69 |
+| paper option P&L | paper P0c2 | 8 | 0 | 38 |  | | | -6.56 |
 | paper option P&L | paper P0c3 | 4 | 0 | 15 |  | | | -6.04 |
-| paper option P&L | paper P0f | 10 | 0 | 126 |  | | | -2.18 |
+| paper option P&L | paper P0f | 11 | 0 | 132 |  | | | -2.23 |
+| paper option P&L | paper P0f9 | 1 | 0 | 2 |  | | | -4.34 |
 | paper option P&L | paper P0g | 1 | 0 | 3 |  | | | -9.93 |
 | paper option P&L | paper P0gf | 3 | 0 | 38 |  | | | -2.80 |
 | paper option P&L | paper P0gw | 2 | 0 | 23 |  | | | +3.31 |
-| paper option P&L | paper P0w | 8 | 0 | 58 |  | | | -3.86 |
+| paper option P&L | paper P0w | 9 | 0 | 59 |  | | | -3.84 |
 | paper option P&L | paper P1 | 5 | 0 | 9 |  | | | -14.56 |
 | paper option P&L | paper P10 | 3 | 0 | 5 |  | | | -25.71 |
 | paper option P&L | paper P10c1 | 7 | 0 | 29 |  | | | -8.03 |
@@ -62,15 +64,14 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | paper option P&L | paper P10gw | 2 | 0 | 23 |  | | | -4.57 |
 | paper option P&L | paper P10w | 8 | 0 | 58 |  | | | -10.83 |
 | paper option P&L | paper P11 | 1 | 0 | 1 |  | | | -12.06 |
-| paper option P&L | paper P12a | 2 | 0 | 3 |  | | | +10.62 |
-| paper option P&L | paper P12b | 2 | 0 | 3 |  | | | +10.62 |
-| paper option P&L | paper P12c | 2 | 0 | 3 |  | | | +10.62 |
-| paper option P&L | paper P1f | 11 | 0 | 128 |  | | | -2.22 |
+| paper option P&L | paper P12b | 3 | 0 | 9 |  | | | +2.19 |
+| paper option P&L | paper P12c | 3 | 0 | 9 |  | | | +2.19 |
+| paper option P&L | paper P1f | 12 | 0 | 134 |  | | | -2.26 |
 | paper option P&L | paper P1m | 3 | 0 | 5 |  | | | -25.71 |
 | paper option P&L | paper P1mw | 8 | 0 | 58 |  | | | -10.83 |
-| paper option P&L | paper P1w | 8 | 0 | 58 |  | | | -3.86 |
+| paper option P&L | paper P1w | 9 | 0 | 59 |  | | | -3.84 |
 | paper option P&L | paper P2 | 5 | 0 | 9 |  | | | -14.56 |
-| paper option P&L | paper P2f | 10 | 0 | 126 |  | | | -2.14 |
+| paper option P&L | paper P2f | 11 | 0 | 132 |  | | | -2.19 |
 | paper option P&L | paper P2g | 1 | 0 | 3 |  | | | -9.93 |
 | paper option P&L | paper P2gf | 3 | 0 | 38 |  | | | -2.80 |
 | paper option P&L | paper P2gw | 2 | 0 | 23 |  | | | +3.31 |
@@ -79,8 +80,8 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | paper option P&L | paper P2mgf | 3 | 0 | 38 |  | | | -15.93 |
 | paper option P&L | paper P2mgw | 2 | 0 | 23 |  | | | -4.57 |
 | paper option P&L | paper P2mw | 8 | 0 | 58 |  | | | -10.83 |
-| paper option P&L | paper P2w | 8 | 0 | 58 |  | | | -3.86 |
-| paper option P&L | paper P3f | 10 | 0 | 126 |  | | | -5.90 |
+| paper option P&L | paper P2w | 9 | 0 | 59 |  | | | -3.84 |
+| paper option P&L | paper P3f | 11 | 0 | 132 |  | | | -5.72 |
 | paper option P&L | paper P3g | 1 | 0 | 3 |  | | | -11.78 |
 | paper option P&L | paper P3gf | 3 | 0 | 38 |  | | | -7.19 |
 | paper option P&L | paper P3gw | 2 | 0 | 23 |  | | | +3.82 |
@@ -89,7 +90,7 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | paper option P&L | paper P3mgf | 3 | 0 | 38 |  | | | -18.59 |
 | paper option P&L | paper P3mgw | 2 | 0 | 23 |  | | | -4.67 |
 | paper option P&L | paper P3mw | 8 | 0 | 58 |  | | | -15.56 |
-| paper option P&L | paper P3w | 8 | 0 | 58 |  | | | -5.80 |
+| paper option P&L | paper P3w | 9 | 0 | 59 |  | | | -5.74 |
 | paper option P&L | paper P4 | 5 | 0 | 9 |  | | | -14.56 |
 | paper option P&L | paper P4c2 | 7 | 0 | 37 |  | | | -6.74 |
 | paper option P&L | paper P4c3 | 4 | 0 | 15 |  | | | -6.04 |
@@ -107,7 +108,7 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | paper option P&L | paper P5w | 8 | 0 | 58 |  | | | -6.41 |
 | paper option P&L | paper P6g | 1 | 0 | 5 |  | | | +14.69 |
 | paper option P&L | paper P7 | 4 | 0 | 7 |  | | | -18.03 |
-| paper option P&L | paper P7f | 10 | 0 | 126 |  | | | -2.18 |
+| paper option P&L | paper P7f | 11 | 0 | 132 |  | | | -2.23 |
 | paper option P&L | paper P7g | 1 | 0 | 3 |  | | | -9.93 |
 | paper option P&L | paper P7gf | 3 | 0 | 38 |  | | | -2.80 |
 | paper option P&L | paper P7gw | 2 | 0 | 23 |  | | | +3.31 |
@@ -116,19 +117,19 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | paper option P&L | paper P7mgf | 3 | 0 | 38 |  | | | -17.26 |
 | paper option P&L | paper P7mgw | 2 | 0 | 23 |  | | | -4.57 |
 | paper option P&L | paper P7mw | 8 | 0 | 58 |  | | | -10.83 |
-| paper option P&L | paper P7w | 8 | 0 | 58 |  | | | -3.86 |
+| paper option P&L | paper P7w | 9 | 0 | 59 |  | | | -3.84 |
 | paper option P&L | paper P8f | 10 | 0 | 126 |  | | | -6.76 |
 | paper option P&L | paper P8g | 1 | 0 | 3 |  | | | -13.76 |
 | paper option P&L | paper P8gf | 3 | 0 | 38 |  | | | -9.83 |
 | paper option P&L | paper P8gw | 2 | 0 | 23 |  | | | -1.43 |
-| paper option P&L | paper P8w | 8 | 0 | 58 |  | | | -9.20 |
+| paper option P&L | paper P8w | 9 | 0 | 59 |  | | | -9.18 |
 | paper option P&L | paper P9 | 3 | 0 | 5 |  | | | -11.50 |
 | paper option P&L | paper P9g | 1 | 0 | 3 |  | | | -12.34 |
 | paper option P&L | paper P9gf | 3 | 0 | 38 |  | | | -11.29 |
 | paper option P&L | paper P9gw | 2 | 0 | 23 |  | | | -1.49 |
-| paper option P&L | paper P9w | 8 | 0 | 58 |  | | | -8.27 |
-| paper option P&L | paper ST1 | 6 | 0 | 23 |  | | | -5.71 |
-| paper option P&L | paper ST2 | 5 | 0 | 12 |  | | | -6.24 |
+| paper option P&L | paper P9w | 9 | 0 | 59 |  | | | -8.13 |
+| paper option P&L | paper ST1 | 7 | 0 | 24 |  | | | -6.19 |
+| paper option P&L | paper ST2 | 6 | 0 | 13 |  | | | -7.08 |
 | paper option P&L | paper STP0 | 2 | 0 | 5 |  | | | +0.26 |
 | paper option P&L | paper STP1 | 2 | 0 | 5 |  | | | +0.26 |
 | paper option P&L | paper STP10 | 2 | 0 | 5 |  | | | +0.00 |
@@ -145,10 +146,11 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | paper option P&L | paper STP7m | 2 | 0 | 5 |  | | | +0.00 |
 | paper option P&L | paper STP8 | 2 | 0 | 5 |  | | | +10.68 |
 | paper option P&L | paper STP9 | 2 | 0 | 5 |  | | | +0.00 |
-| paper option P&L | paper ST_dch | 1 | 0 | 3 |  | | | +8.83 |
+| paper option P&L | paper ST_dch | 2 | 0 | 5 |  | | | -6.28 |
 | paper option P&L | paper ST_dfb | 1 | 0 | 2 |  | | | -30.20 |
-| paper option P&L | paper ST_hiatr | 2 | 0 | 5 |  | | | -7.54 |
-| paper option P&L | paper ST_mom2 | 1 | 0 | 1 |  | | | -9.11 |
+| paper option P&L | paper ST_hiatr | 3 | 0 | 6 |  | | | -9.13 |
+| paper option P&L | paper ST_mom1 | 1 | 0 | 2 |  | | | -1.21 |
+| paper option P&L | paper ST_mom2 | 2 | 0 | 3 |  | | | -5.32 |
 | paper option P&L | paper ST_s70 | 3 | 0 | 6 |  | | | -3.96 |
 | paper option P&L | paper ST_s85 | 3 | 0 | 5 |  | | | -2.93 |
 | paper option P&L | paper ST_s92 | 2 | 0 | 3 |  | | | -16.76 |
@@ -156,26 +158,65 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | paper option P&L | paper ST_t0945 | 1 | 0 | 1 |  | | | -25.10 |
 | paper option P&L | paper ST_t1030 | 1 | 0 | 2 |  | | | -12.59 |
 | paper option P&L | paper ST_t1130 | 2 | 0 | 5 |  | | | -0.64 |
-| shares net % | H16 pullback limit (filled) | 16 | 9 | 44 |  | | | +0.23 |
-| shares net % | H14 picks (descriptive) | 16 | 2 | 76 |  | | | -0.22 |
-| shares net % | H17 compression at a level | 16 | 2 | 80 |  | | | -0.03 |
-| shares net % | H18 RSI(2) 5-day (by signal date) | 6 | 2 | 23 |  | | | +1.78 |
-| shares net % | OLD top 5 (descriptive) | 16 | 1 | 80 |  | | | -0.39 |
-| shares net % | H15 (H13 picks) | 16 | 0 | 80 |  | | | -0.40 |
+| shares net % | H16 pullback limit (filled) | 17 | 11 | 47 |  | | | +0.23 |
+| shares net % | H17 compression at a level | 17 | 3 | 85 |  | | | -0.05 |
+| shares net % | H14 picks (descriptive) | 17 | 2 | 81 |  | | | -0.24 |
+| shares net % | OLD top 5 (descriptive) | 17 | 1 | 85 |  | | | -0.40 |
+| shares net % | H15 (H13 picks) | 17 | 0 | 85 |  | | | -0.41 |
 
 ## Day by day (winner in bold)
 
 | date | category | stream | n | P1 right / wrong | P1 net / signal | P2 net / signal (scored) | paper mean ret % | picks |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-22 | direction | **H11 GV-B M1 + VT** | 15 | 8 / 1 | +0.47 | pending | | ANET-P APH-P BE-P COHR-P GLW-P HPE-P INTC-P KLAC-P LRCX-P NVDA-P NXPI-P ORCL-P QCOM-P SMCI-P VRT-P |
-| 2026-12-22 | direction | H13 checklist v2 (>= 4 of 5) | 5 | 2 / 2 | +0.00 | pending | | SMCI-P RKLB-P VRT-P ORCL-P NBIS-P |
-| 2026-12-22 | direction | H13b checklist v2 exact (5m squeeze) | 5 | 2 / 0 | +0.40 | pending | | APH-P COIN-P HPE-P HOOD-P SPCX-P |
-| 2026-12-22 | direction | H14 v2 step 3 x2 (>= 5 of 6) | 5 | 2 / 2 | +0.00 | pending | | SMCI-P RKLB-P VRT-P ORCL-P MRNA-C |
-| 2026-12-22 | direction | H7 top5 not moved > +0.5 % | 3 | 1 / 0 | +0.33 | pending | | NVDA-P ORCL-P ABBV-C |
-| 2026-12-22 | direction | H8 top5 1H orange/red | 3 | 1 / 0 | +0.33 | pending | | NVDA-P ORCL-P ABBV-C |
+| 2026-12-23 | direction | H13 checklist v2 (>= 4 of 5) | 5 | 2 / 2 | +0.00 | pending | | BE-C TJX-C NBIS-C RKLB-C CRWD-C |
+| 2026-12-23 | direction | H13b checklist v2 exact (5m squeeze) | 5 | 3 / 1 | +0.40 | pending | | CRM-C NBIS-C BE-C VRT-C CRWD-C |
+| 2026-12-23 | direction | H14 v2 step 3 x2 (>= 5 of 6) | 5 | 1 / 0 | +0.20 | pending | | BE-C TJX-C NOW-C CRM-C BA-P |
+| 2026-12-23 | direction | H7 top5 not moved > +0.5 % | 3 | 0 / 0 | +0.00 | pending | | NKE-C TJX-C MS-C |
+| 2026-12-23 | direction | **H8 top5 1H orange/red** | 2 | 1 / 0 | +0.50 | pending | | BE-C NKE-C |
+| 2026-12-23 | direction | OLD top5 (all) | 5 | 1 / 1 | +0.00 | pending | | NBIS-C BE-C NKE-C TJX-C MS-C |
+| 2026-12-23 | direction | random same-side control | 5 | 1 / 1 | +0.00 | pending | | VRT-P NOW-C APH-C NKE-C NXPI-C |
+| 2026-12-23 | direction (options flow) | **F1 options flow (P1 day after)** | 20 | 3 / 3 | +0.00 | n/a | | KLAC-L MSTR-L NXPI-L COIN-L COHR-L LRCX-L XOM-L NVDA-L GLW-L NFLX-L SHOP-S PLTR-S CSCO-S BA-S VRT-S ANET-S GILD-S IBM-S MRK-S ABBV-S |
+| 2026-12-23 | direction (options flow) | F3 options flow (P1 day after) | 20 | 1 / 5 | -0.20 | n/a | | COHR-S CSCO-S SMCI-S MRK-S LRCX-S ADBE-S CRM-S SHOP-S CRWV-S ANET-S HPE-L MSTR-L RKLB-L KLAC-L MRVL-L APH-L ABBV-L GILD-L ARM-L GOOG-L |
+| 2026-12-23 | paper | paper P0c2 | 1 | | | | -1.64 | NBIS-ATM |
+| 2026-12-23 | paper | paper P0f | 6 | | | | -3.19 | MRVL-ATM RKLB-d30 MSTR-d30 MSTR-ATM NBIS-ATM NBIS-d30 |
+| 2026-12-23 | paper | paper P0f9 | 2 | | | | -4.34 | MRVL-ATM MSTR-ATM |
+| 2026-12-23 | paper | paper P0w | 1 | | | | -2.44 | NBIS-ATM |
+| 2026-12-23 | paper | **paper P12a** | 6 | | | | +0.46 | RKLB-d30 MSTR-d30 MSTR-ATM MRVL-ATM NBIS-ATM NBIS-d30 |
+| 2026-12-23 | paper | paper P12b | 6 | | | | -2.02 | MSTR-d30 RKLB-d30 MSTR-ATM MRVL-ATM NBIS-ATM NBIS-d30 |
+| 2026-12-23 | paper | paper P12c | 6 | | | | -2.02 | MSTR-d30 RKLB-d30 MSTR-ATM MRVL-ATM NBIS-ATM NBIS-d30 |
+| 2026-12-23 | paper | paper P1f | 6 | | | | -3.19 | MRVL-ATM RKLB-d30 MSTR-d30 MSTR-ATM NBIS-ATM NBIS-d30 |
+| 2026-12-23 | paper | paper P1w | 1 | | | | -2.44 | NBIS-ATM |
+| 2026-12-23 | paper | paper P2f | 6 | | | | -3.19 | MRVL-ATM RKLB-d30 MSTR-d30 MSTR-ATM NBIS-ATM NBIS-d30 |
+| 2026-12-23 | paper | paper P2w | 1 | | | | -2.44 | NBIS-ATM |
+| 2026-12-23 | paper | paper P3f | 6 | | | | -2.02 | MSTR-d30 RKLB-d30 MSTR-ATM MRVL-ATM NBIS-ATM NBIS-d30 |
+| 2026-12-23 | paper | paper P3w | 1 | | | | -2.44 | NBIS-ATM |
+| 2026-12-23 | paper | paper P7f | 6 | | | | -3.19 | MRVL-ATM RKLB-d30 MSTR-d30 MSTR-ATM NBIS-ATM NBIS-d30 |
+| 2026-12-23 | paper | paper P7w | 1 | | | | -2.44 | NBIS-ATM |
+| 2026-12-23 | paper | paper P8w | 1 | | | | -7.86 | NBIS-ATM |
+| 2026-12-23 | paper | paper P9w | 1 | | | |  | NBIS-ATM |
+| 2026-12-23 | paper | paper RC | 2 | | | | -14.89 | GOOG-ATM GOOG-d30 |
+| 2026-12-23 | paper | paper ST1 | 1 | | | | -17.08 | BE-ATM |
+| 2026-12-23 | paper | paper ST2 | 1 | | | | -17.08 | BE-ATM |
+| 2026-12-23 | paper | paper STC | 2 | | | | -23.88 | SMCI-ATM SMCI-d30 |
+| 2026-12-23 | paper | paper ST_dcb | 2 | | | | -6.19 | TSLA-ATM TSLA-d30 |
+| 2026-12-23 | paper | paper ST_dch | 2 | | | | -28.94 | CRWD-ATM CRWD-d30 |
+| 2026-12-23 | paper | paper ST_hiatr | 1 | | | | -17.08 | BE-ATM |
+| 2026-12-23 | paper | paper ST_mom1 | 2 | | | | -1.21 | TSLA-ATM TSLA-d30 |
+| 2026-12-23 | paper | paper ST_mom2 | 2 | | | | -3.42 | TSLA-ATM TSLA-d30 |
+| 2026-12-23 | shares | H14 picks (descriptive) | 5 | | | | -0.49 | BE-C TJX-C NOW-C CRM-C BA-P |
+| 2026-12-23 | shares | H15 (H13 picks) | 5 | | | | -0.53 | BE-C TJX-C NBIS-C RKLB-C CRWD-C |
+| 2026-12-23 | shares | **H16 pullback limit (filled)** | 3 | | | | +0.27 | NBIS-C RKLB-C CRWD-C |
+| 2026-12-23 | shares | H17 compression at a level | 5 | | | | -0.46 | CRM-S NVDA-S VRT-S ORCL-S NXPI-S |
+| 2026-12-23 | shares | OLD top 5 (descriptive) | 5 | | | | -0.60 | NBIS-C BE-C NKE-C TJX-C MS-C |
+| 2026-12-22 | direction | **H11 GV-B M1 + VT** | 15 | 8 / 1 | +0.47 | +0.87 (15) | | ANET-P APH-P BE-P COHR-P GLW-P HPE-P INTC-P KLAC-P LRCX-P NVDA-P NXPI-P ORCL-P QCOM-P SMCI-P VRT-P |
+| 2026-12-22 | direction | H13 checklist v2 (>= 4 of 5) | 5 | 2 / 2 | +0.00 | +0.40 (5) | | SMCI-P RKLB-P VRT-P ORCL-P NBIS-P |
+| 2026-12-22 | direction | H13b checklist v2 exact (5m squeeze) | 5 | 2 / 0 | +0.40 | -0.40 (5) | | APH-P COIN-P HPE-P HOOD-P SPCX-P |
+| 2026-12-22 | direction | H14 v2 step 3 x2 (>= 5 of 6) | 5 | 2 / 2 | +0.00 | +0.00 (5) | | SMCI-P RKLB-P VRT-P ORCL-P MRNA-C |
+| 2026-12-22 | direction | H7 top5 not moved > +0.5 % | 3 | 1 / 0 | +0.33 | +0.33 (3) | | NVDA-P ORCL-P ABBV-C |
+| 2026-12-22 | direction | H8 top5 1H orange/red | 3 | 1 / 0 | +0.33 | +0.33 (3) | | NVDA-P ORCL-P ABBV-C |
 | 2026-12-22 | direction | H9 SPY against the gap (+/-0.5 %) | 1 | 0 / 1 | -1.00 | pending | | SPY-L gap -0.36% 13:00 -0.03% |
-| 2026-12-22 | direction | OLD top5 (all) | 5 | 2 / 1 | +0.20 | pending | | NVDA-P ORCL-P ABBV-C NBIS-P RKLB-P |
-| 2026-12-22 | direction | random same-side control | 5 | 1 / 0 | +0.20 | pending | | NKE-C SPCX-P PLTR-C MCD-P BKNG-P |
+| 2026-12-22 | direction | OLD top5 (all) | 5 | 2 / 1 | +0.20 | +0.60 (5) | | NVDA-P ORCL-P ABBV-C NBIS-P RKLB-P |
+| 2026-12-22 | direction | random same-side control | 5 | 1 / 0 | +0.20 | +0.00 (5) | | NKE-C SPCX-P PLTR-C MCD-P BKNG-P |
 | 2026-12-22 | direction (options flow) | **F1 options flow (P1 day after)** | 20 | 3 / 5 | -0.10 | n/a | | UBER-L NFLX-L NKE-L GOOG-L CRM-L NVDA-L NOW-L COIN-L MRK-L NBIS-L ANET-S PLTR-S CSCO-S ABBV-S NXPI-S COHR-S AMZN-S SPCX-S MSTR-S IBM-S |
 | 2026-12-22 | direction (options flow) | F3 options flow (P1 day after) | 20 | 3 / 6 | -0.15 | n/a | | BKNG-S HPE-S RKLB-S GILD-S GLW-S MRVL-S MRNA-S ABBV-S CRWD-S MRK-S CRWV-L LRCX-L COHR-L CSCO-L UBER-L SHOP-L NBIS-L CRM-L NOW-L PLTR-L |
 | 2026-12-22 | paper | paper P0f | 1 | | | | -17.58 | SMCI-d30 |
@@ -533,7 +574,6 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | 2026-12-15 | shares | H15 (H13 picks) | 5 | | | | +0.28 | HPE-C MCD-P IBM-P BKNG-P RKLB-C |
 | 2026-12-15 | shares | **H16 pullback limit (filled)** | 2 | | | | +1.40 | IBM-P RKLB-C |
 | 2026-12-15 | shares | H17 compression at a level | 5 | | | | -0.82 | INTC-S CRWD-S ANET-S LRCX-S TJX-L |
-| 2026-12-15 | shares | H18 RSI(2) 5-day (by signal date) | 2 | | | | +0.25 | ORCL-- IBM-1 |
 | 2026-12-15 | shares | OLD top 5 (descriptive) | 5 | | | | +0.19 | IBM-P GLW-P C-P BKNG-P TJX-P |
 | 2026-12-14 | direction | H11 GV-B M1 + VT | 3 | 1 / 1 | +0.00 | -0.67 (3) | | MCD-C ORCL-C RKLB-C |
 | 2026-12-14 | direction | H13 checklist v2 (>= 4 of 5) | 5 | 2 / 3 | -0.20 | -0.20 (5) | | MRVL-C GLW-C BKNG-P GOOG-C MRNA-P |
@@ -642,8 +682,7 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | 2026-12-11 | shares | H14 picks (descriptive) | 5 | | | | -1.26 | HOOD-P NXPI-P MSTR-P SPCX-P RKLB-P |
 | 2026-12-11 | shares | H15 (H13 picks) | 5 | | | | -1.18 | HOOD-P NXPI-P MSTR-P BE-P BA-C |
 | 2026-12-11 | shares | H16 pullback limit (filled) | 5 | | | | -0.26 | HOOD-P NXPI-P MSTR-P BE-P BA-C |
-| 2026-12-11 | shares | H17 compression at a level | 5 | | | | +0.12 | ADBE-S UBER-S MRNA-S NXPI-L GILD-S |
-| 2026-12-11 | shares | **H18 RSI(2) 5-day (by signal date)** | 1 | | | | +0.98 | NFLX-- |
+| 2026-12-11 | shares | **H17 compression at a level** | 5 | | | | +0.12 | ADBE-S UBER-S MRNA-S NXPI-L GILD-S |
 | 2026-12-11 | shares | OLD top 5 (descriptive) | 5 | | | | -1.20 | INTC-P QCOM-P BE-P HOOD-P BA-C |
 | 2026-12-10 | direction | H11 GV-B M1 + VT | 5 | 0 / 5 | -1.00 | -0.60 (5) | | ADBE-P C-P INTC-P LRCX-P QCOM-P |
 | 2026-12-10 | direction | H13 checklist v2 (>= 4 of 5) | 5 | 0 / 4 | -0.80 | -1.00 (5) | | GOOG-C LRCX-C UBER-C C-C NBIS-C |
@@ -760,7 +799,6 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | 2026-12-10 | shares | H15 (H13 picks) | 5 | | | | -1.34 | GOOG-C LRCX-C UBER-C C-C NBIS-C |
 | 2026-12-10 | shares | H16 pullback limit (filled) | 4 | | | | -1.80 | GOOG-C LRCX-C C-C NBIS-C |
 | 2026-12-10 | shares | H17 compression at a level | 5 | | | | -0.06 | GILD-S CRM-S LRCX-S GLW-L NVDA-L |
-| 2026-12-10 | shares | H18 RSI(2) 5-day (by signal date) | 2 | | | | -3.98 | MRNA-1 GILD-1 |
 | 2026-12-10 | shares | OLD top 5 (descriptive) | 5 | | | | -1.67 | NBIS-C COHR-C ARM-C VRT-C BKNG-C |
 | 2026-12-09 | direction | H10 V2 all tickers | 1 | 0 / 1 | -1.00 | -1.00 (1) | | SPCX-C |
 | 2026-12-09 | direction | **H11 GV-B M1 + VT** | 1 | 1 / 0 | +1.00 | -1.00 (1) | | CRWD-P |
@@ -928,7 +966,6 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | 2026-12-07 | shares | H15 (H13 picks) | 5 | | | | -0.78 | NXPI-P XOM-C MRVL-P MRNA-P RKLB-P |
 | 2026-12-07 | shares | **H16 pullback limit (filled)** | 2 | | | | +0.70 | NXPI-P XOM-C |
 | 2026-12-07 | shares | H17 compression at a level | 5 | | | | -1.50 | C-S MRK-L COIN-S PLTR-S MSTR-S |
-| 2026-12-07 | shares | H18 RSI(2) 5-day (by signal date) | 1 | | | | -11.29 | SHOP-- |
 | 2026-12-07 | shares | OLD top 5 (descriptive) | 5 | | | | -0.64 | QCOM-P BE-P MRVL-P RKLB-P XOM-C |
 | 2026-12-04 | direction | H11 GV-B M1 + VT | 18 | 16 / 2 | +0.78 | -1.00 (18) | | ANET-P APH-P ARM-P BE-P CRWV-P GLW-P HPE-P INTC-P KLAC-P LRCX-P MRVL-P NBIS-P NVDA-P NXPI-P ORCL-P QCOM-P SMCI-P VRT-P |
 | 2026-12-04 | direction | H13 checklist v2 (>= 4 of 5) | 5 | 3 / 2 | +0.20 | +0.20 (5) | | COHR-P BE-P MRVL-P RKLB-P NFLX-C |
@@ -960,18 +997,17 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | 2026-12-03 | shares | H15 (H13 picks) | 5 | | | | -0.30 | C-P BKNG-P MS-P HPE-C VRT-C |
 | 2026-12-03 | shares | H16 pullback limit (filled) | 2 | | | | +0.44 | HPE-C VRT-C |
 | 2026-12-03 | shares | **H17 compression at a level** | 5 | | | | +1.08 | INTC-L MRK-L SPCX-L RKLB-L XOM-S |
-| 2026-12-03 | shares | H18 RSI(2) 5-day (by signal date) | 1 | | | | -2.57 | GILD-1 |
 | 2026-12-03 | shares | OLD top 5 (descriptive) | 5 | | | | -0.14 | C-P UBER-P MS-P GILD-P CRWV-P |
-| 2026-12-02 | direction | H13 checklist v2 (>= 4 of 5) | 5 | 1 / 1 | +0.00 | -0.20 (5) | | ADBE-C SMCI-P GILD-C AMZN-C HOOD-P |
-| 2026-12-02 | direction | H13b checklist v2 exact (5m squeeze) | 5 | 1 / 1 | +0.00 | +0.00 (5) | | ADBE-C SMCI-P GOOG-P MCD-C ABBV-C |
-| 2026-12-02 | direction | **H14 v2 step 3 x2 (>= 5 of 6)** | 5 | 2 / 1 | +0.20 | +0.20 (5) | | ADBE-C SMCI-P GILD-C HOOD-P NBIS-P |
+| 2026-12-02 | direction | H13 checklist v2 (>= 4 of 5) | 5 | 1 / 1 | +0.00 | -0.20 (5) | | SMCI-P ADBE-C GILD-C AMZN-C HOOD-P |
+| 2026-12-02 | direction | H13b checklist v2 exact (5m squeeze) | 5 | 1 / 1 | +0.00 | +0.00 (5) | | SMCI-P ADBE-C GOOG-P MCD-C ABBV-C |
+| 2026-12-02 | direction | **H14 v2 step 3 x2 (>= 5 of 6)** | 5 | 2 / 1 | +0.20 | +0.20 (5) | | SMCI-P ADBE-C GILD-C HOOD-P NBIS-P |
 | 2026-12-02 | direction | H7 top5 not moved > +0.5 % | 4 | 1 / 1 | +0.00 | +0.00 (4) | | AMZN-C ADBE-C HOOD-P NBIS-P |
 | 2026-12-02 | direction | OLD top5 (all) | 5 | 1 / 2 | -0.20 | +0.20 (5) | | AMZN-C NVDA-P ADBE-C HOOD-P NBIS-P |
 | 2026-12-02 | direction | random same-side control | 5 | 0 / 3 | -0.60 | -0.20 (5) | | GILD-P GLW-C ADBE-C APH-C SHOP-C |
 | 2026-12-02 | paper | paper P6 | 4 | | | | +23.86 | RKLB-ATM RKLB-d30 CRWV-ATM CRWV-d30 |
 | 2026-12-02 | paper | **paper P6m** | 4 | | | | +28.64 | RKLB-ATM RKLB-d30 CRWV-ATM CRWV-d30 |
-| 2026-12-02 | shares | **H14 picks (descriptive)** | 5 | | | | +0.23 | ADBE-C SMCI-P GILD-C HOOD-P NBIS-P |
-| 2026-12-02 | shares | H15 (H13 picks) | 5 | | | | +0.02 | ADBE-C SMCI-P GILD-C AMZN-C HOOD-P |
+| 2026-12-02 | shares | **H14 picks (descriptive)** | 5 | | | | +0.23 | SMCI-P ADBE-C GILD-C HOOD-P NBIS-P |
+| 2026-12-02 | shares | H15 (H13 picks) | 5 | | | | +0.02 | SMCI-P ADBE-C GILD-C AMZN-C HOOD-P |
 | 2026-12-02 | shares | H16 pullback limit (filled) | 1 | | | | -0.58 | GILD-C |
 | 2026-12-02 | shares | H17 compression at a level | 5 | | | | -0.10 | CRWV-L UBER-S TJX-S PLTR-L ANET-L |
 | 2026-12-02 | shares | OLD top 5 (descriptive) | 5 | | | | -0.04 | AMZN-C NVDA-P ADBE-C HOOD-P NBIS-P |
@@ -985,9 +1021,8 @@ Direction score = (P1 right-first - wrong-first) / n, 07:00 PT entry, frozen P1 
 | 2026-12-01 | direction | random same-side control | 5 | 2 / 3 | -0.20 | +0.20 (5) | | COIN-P AMZN-P GLW-P BA-C HOOD-P |
 | 2026-12-01 | shares | H14 picks (descriptive) | 4 | | | | -0.01 | QCOM-P NKE-P XOM-P SHOP-P |
 | 2026-12-01 | shares | H15 (H13 picks) | 5 | | | | -1.04 | QCOM-P NKE-P XOM-P MSTR-C BE-C |
-| 2026-12-01 | shares | H16 pullback limit (filled) | 2 | | | | +1.81 | MSTR-C BE-C |
+| 2026-12-01 | shares | **H16 pullback limit (filled)** | 2 | | | | +1.81 | MSTR-C BE-C |
 | 2026-12-01 | shares | H17 compression at a level | 5 | | | | +0.41 | SHOP-L ORCL-L NOW-S MRNA-L KLAC-L |
-| 2026-12-01 | shares | **H18 RSI(2) 5-day (by signal date)** | 16 | | | | +3.83 | INTC-- GOOG-- MRVL-- CRWV-- XOM-- CSCO-- KLAC-- HOOD-- MCD-1 ABBV-1 BA-- VRT-- RKLB-- C-- SMCI-- GLW-- |
 | 2026-12-01 | shares | OLD top 5 (descriptive) | 5 | | | | -1.05 | NVDA-C ADBE-P BE-C MRK-C XOM-P |
 | 2026-11-30 | direction | H13 checklist v2 (>= 4 of 5) | 5 | 2 / 2 | +0.00 | -0.20 (5) | | CRWV-C NBIS-C VRT-C ORCL-C GOOG-C |
 | 2026-11-30 | direction | H13b checklist v2 exact (5m squeeze) | 5 | 3 / 1 | +0.40 | +0.60 (5) | | NVDA-C CRM-P NBIS-C VRT-C GOOG-C |
