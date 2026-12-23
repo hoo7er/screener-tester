@@ -379,3 +379,18 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 09:46,GOOG,CALL,0.022,1.0,False,lime,aqua,-0.163,0.5,-0.47,0.497,1.325,True,0.602,1.072,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 09:48,NVDA,CALL,1.541,1.0,False,lime,aqua,0.687,0.5,2.16,2.241,1.424,True,1.939,1.359,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 09:48,HOOD,CALL,0.675,1.0,False,lime,blue,-0.025,0.5,0.6,0.855,1.827,False,1.054,1.419,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:50,XOM,CALL,0.442,1.0,True,lime,blue,0.45,0.5,0.52,0.646,1.499,False,0.32,0.536,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:50,MS,PUT,-0.035,1.0,True,lime,blue,0.28,0.5,0.35,0.335,1.031,False,0.385,0.507,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:50,MRVL,CALL,0.516,1.0,True,lime,aqua,0.287,0.5,-0.56,0.312,0.476,False,0.376,0.785,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:50,HOOD,CALL,0.638,1.0,True,lime,blue,-0.032,0.5,0.57,0.734,0.698,False,0.451,0.464,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:50,NVDA,CALL,1.599,1.0,True,lime,aqua,0.722,0.5,2.31,2.569,1.169,True,1.963,0.931,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:50,CAT,CALL,0.618,1.0,True,lime,aqua,0.47,0.5,0.73,0.531,1.312,False,0.656,1.719,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:51,PLTR,PUT,-0.352,1.0,False,red,red,-0.27,0.5,-0.81,0.391,0.725,False,0.456,1.173,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:51,GOOG,CALL,0.049,1.0,False,lime,aqua,-0.152,0.5,-0.44,0.75,1.23,True,0.684,0.885,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:51,NBIS,CALL,1.157,1.0,False,lime,aqua,0.284,0.5,0.86,0.868,1.113,True,1.269,1.684,False,True,ok
+09:55,XOM,CALL,0.368,1.0,True,lime,blue,0.421,0.5,0.45,0.639,1.094,True,0.701,2.076,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:55,MS,PUT,-0.057,1.0,True,lime,aqua,0.271,0.5,0.33,0.818,2.465,True,0.907,0.903,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:55,MRVL,CALL,0.532,1.0,True,lime,aqua,0.291,0.5,-0.54,0.387,1.314,False,0.536,1.104,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:55,HOOD,CALL,0.394,1.0,True,lime,blue,-0.092,0.5,0.33,0.513,0.741,False,0.566,1.992,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:55,NVDA,CALL,1.267,1.0,True,lime,aqua,0.654,0.5,2.02,2.003,0.68,False,1.194,0.646,True,False,stock already ran more than 0.5 ATR from the open
+09:55,CAT,CALL,0.626,1.0,True,lime,aqua,0.476,0.5,0.75,0.448,0.682,False,0.411,1.027,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
