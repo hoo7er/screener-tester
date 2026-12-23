@@ -348,3 +348,36 @@ pt,rule_set,ticker,side,action,n,why
 08:16:47,ST_mom2,SLB,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:16:47,ST_mom2,PLTR,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:16:49,ST_hiatr,FTNT,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:20:28,ST_dch,BA,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:20:31,ST_dch,SLB,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:20:35,ST_dch,META,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:20:37,ST_dcb,IBM,PUT,dropped: spread > 9%,0,
+08:20:37,ST_mom1,SLB,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:20:41,ST_mom1,AMZN,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:20:44,ST_mom1,PLTR,CALL,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:20:44,ST_mom2,BA,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:20:48,ST1,FTNT,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:20:48,ST2,FTNT,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:20:52,ST2,SMCI,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:20:56,ST2,NFLX,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:20:59,ST_dcb,CRWD,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:21:01,ST_dcb,META,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:21:03,ST_mom2,SLB,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:21:05,ST_mom2,PLTR,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:21:05,ST_hiatr,FTNT,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:25:24,ST_dch,BA,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:25:26,ST_dch,SLB,PUT,dropped: spread > 9%,0,
+08:25:29,ST_dch,META,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:25:29,ST_mom1,SLB,PUT,dropped: spread > 9%,0,
+08:25:33,ST_mom1,AMZN,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:25:37,ST_mom1,PLTR,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:25:37,ST_mom2,BA,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:25:41,ST1,FTNT,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:25:41,ST2,FTNT,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:25:44,ST2,SMCI,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:25:48,ST2,NFLX,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:25:51,ST_dcb,CRWD,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:25:53,ST_dcb,META,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:25:55,ST_mom2,SLB,PUT,dropped: spread > 9%,0,
+08:25:57,ST_mom2,PLTR,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:25:57,ST_hiatr,FTNT,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
