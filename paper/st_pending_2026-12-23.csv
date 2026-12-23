@@ -275,3 +275,15 @@ pt,rule_set,ticker,side,action,n,why
 07:46:14,ST_mom1,BA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
 07:46:22,ST_hiatr,SMCI,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
 07:46:24,ST_hiatr,FTNT,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:50:27,ST_dch,META,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:50:31,ST_hiatr,ANET,CALL,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:50:35,ST_hiatr,HOOD,CALL,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:50:39,ST_mom1,BA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:50:44,ST_hiatr,SMCI,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:50:48,ST_hiatr,FTNT,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:55:27,ST_dch,META,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:55:30,ST_hiatr,ANET,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:55:34,ST_hiatr,HOOD,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:55:38,ST_mom1,BA,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:55:41,ST_hiatr,SMCI,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:55:45,ST_hiatr,FTNT,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
