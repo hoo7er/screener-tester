@@ -31,3 +31,16 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 07:16,ANET,PUT,-1.289,1.0,True,lime,aqua,-0.759,0.5,-2.66,0.659,0.686,False,0.817,1.365,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 07:17,INTC,CALL,0.726,1.0,False,lime,aqua,0.225,0.5,-0.55,0.528,0.832,False,0.741,1.348,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 07:18,NBIS,CALL,0.775,1.0,False,lime,aqua,0.231,0.5,0.47,0.354,0.725,False,0.712,1.596,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:20,HOOD,CALL,-1.428,1.0,True,red,blue,-0.529,0.5,-1.39,0.808,1.35,False,0.626,0.599,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:20,COIN,CALL,-1.343,1.0,True,red,blue,-0.349,0.5,-1.78,1.148,1.622,True,0.913,0.558,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:20,AMD,CALL,-0.107,1.0,True,red,blue,0.178,0.5,-0.14,0.901,1.459,True,0.944,1.451,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:20,SNDK,CALL,-0.444,1.0,True,red,red,0.014,0.5,-1.63,0.785,1.419,False,1.027,1.296,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:20,SMCI,CALL,-0.076,1.0,True,red,blue,0.597,0.5,2.14,1.21,1.612,False,1.163,1.488,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:20,ANET,PUT,-0.518,1.0,True,lime,aqua,-0.613,0.5,-1.96,1.173,1.786,False,0.554,0.481,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:21,AMZN,PUT,0.463,1.0,False,red,red,0.373,0.5,0.68,0.828,2.302,False,0.929,1.032,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:21,BA,PUT,0.419,1.0,False,red,red,0.386,0.5,0.5,0.712,1.452,False,0.967,0.88,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:25,HOOD,CALL,-1.07,1.0,True,red,blue,-0.455,0.5,-1.1,0.606,0.655,False,0.573,0.945,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:25,COIN,CALL,-0.895,1.0,True,red,blue,-0.272,0.5,-1.41,0.632,0.545,False,0.585,0.633,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:25,AMD,CALL,-0.017,1.0,True,red,blue,0.193,0.5,-0.06,0.488,0.595,False,0.538,0.599,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:25,SNDK,CALL,-0.371,1.0,True,red,red,0.021,0.5,-1.59,0.5,0.679,False,0.499,0.415,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:25,SMCI,CALL,-0.276,1.0,True,red,blue,0.549,0.5,1.93,0.393,0.329,False,0.314,0.488,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
