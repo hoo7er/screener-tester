@@ -1556,6 +1556,24 @@ try:
     print('RETIRED by the paired rule (worse than the P0 sibling, sticky):', sorted(PAIRED_RETIRED), flush=True)
 except Exception as _ex:
     print('paired retirement check failed (nothing retired by it):', type(_ex).__name__, str(_ex)[:160], flush=True)
+# AUTO-ADOPTED CHANGES (owner, 2026-12-23: "i'd like it to be automatic, i would just like to be informed/updated that the action took place"; LEDGER 'Registration 2026-12-23 (b)').
+#   Written ONLY by the daily Alpaca review run (research/scripts/auto_change_check.py must pass before it pushes). Each entry changes run-time settings of named
+#   Alpaca-feeding rule sets, or retires one; it takes effect at the next session. Allowed keys: cat (option stop %), stop ('vwap' / 'none'), vbuf (VWAP buffer %),
+#   lock (profit lock, fraction), hold, gapskip, daywin, daylimit, max_day, tries, retired. Never controls (rand). Any failure here changes nothing.
+AUTO_CHANGES = [
+    # {'id': 'A1', 'adopted': 'YYYY-MM-DD', 'sets': ['ST1'], 'set': {'lock': 0.10}, 'why': 'one line + ledger reference'},   (plain literals only)
+]
+AUTO_KEYS = {'cat', 'stop', 'vbuf', 'lock', 'hold', 'gapskip', 'daywin', 'daylimit', 'max_day', 'tries', 'retired'}
+try:
+    _applied = []
+    for _ch in AUTO_CHANGES:
+        _kv = {k: v for k, v in _ch.get('set', {}).items() if k in AUTO_KEYS}
+        for _vn, _cfg in VARIANTS.items():
+            if _vn.split(' ')[0] in _ch.get('sets', []) and not _cfg.get('rand'):
+                _cfg.update(_kv); _applied.append((_ch.get('id'), _vn.split(' ')[0]))
+    if AUTO_CHANGES: print('AUTO-ADOPTED changes applied:', _applied, flush=True)
+except Exception as _ex:
+    print('auto-adopted changes failed (no change applied):', type(_ex).__name__, str(_ex)[:160], flush=True)
 ST_THREAD = threading.Thread(target=st_worker, daemon=True) if (ST_ENABLED and not TEST_MODE) else None
 if ST_THREAD is not None: ST_THREAD.start()
 ST_PEND_THREAD = threading.Thread(target=st_pending_worker, daemon=True) if (ST_ENABLED and not TEST_MODE) else None
