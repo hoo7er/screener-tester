@@ -235,3 +235,43 @@ pt,rule_set,ticker,side,action,n,why
 07:35:56,STP12b,APP,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
 07:35:56,STP12c,APP,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
 07:35:56,STP11,APP,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40:25,ST1,SNDK,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40:29,ST1,SMCI,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40:29,ST2,SMCI,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40:29,ST_dch,SNDK,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40:33,ST_dcb,AMD,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40:33,ST_hiatr,SMCI,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40:35,ST_t0945,APP,PUT,dropped: spread > 9%,0,
+07:40:35,ST_t1030,APP,PUT,dropped: spread > 9%,0,
+07:40:35,ST_dch,APP,PUT,dropped: spread > 9%,0,
+07:40:38,ST_dch,META,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40:38,ST_mom1,APP,PUT,dropped: spread > 9%,0,
+07:40:38,ST_s70,APP,PUT,dropped: spread > 9%,0,
+07:40:38,ST_s85,APP,PUT,dropped: spread > 9%,0,
+07:40:38,ST_s92,APP,PUT,dropped: spread > 9%,0,
+07:40:39,ST_su70,APP,PUT,dropped: spread > 9%,0,
+07:40:42,ST_hiatr,ANET,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40:46,ST_hiatr,HOOD,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40:46,STP0,APP,PUT,dropped: spread > 9%,0,
+07:40:46,STP1,APP,PUT,dropped: spread > 9%,0,
+07:40:46,STP2,APP,PUT,dropped: spread > 9%,0,
+07:40:46,STP3,APP,PUT,dropped: spread > 9%,0,
+07:40:46,STP7,APP,PUT,dropped: spread > 9%,0,
+07:40:46,STP8,APP,PUT,dropped: spread > 9%,0,
+07:40:46,STP9,APP,PUT,dropped: spread > 9%,0,
+07:40:46,STP12a,APP,PUT,dropped: spread > 9%,0,
+07:40:46,STP12b,APP,PUT,dropped: spread > 9%,0,
+07:40:46,STP12c,APP,PUT,dropped: spread > 9%,0,
+07:40:46,STP11,APP,PUT,dropped: spread > 9%,0,
+07:45:22,ST1,SNDK,CALL,expired,5,
+07:45:22,ST1,SMCI,CALL,expired,5,
+07:45:22,ST2,SMCI,CALL,expired,5,
+07:45:22,ST_dch,SNDK,CALL,expired,5,
+07:45:22,ST_dcb,AMD,CALL,expired,5,
+07:45:22,ST_hiatr,SMCI,CALL,expired,5,
+07:45:25,ST_dch,META,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:45:29,ST_hiatr,ANET,CALL,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:45:33,ST_hiatr,HOOD,CALL,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:46:14,ST_mom1,BA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:46:22,ST_hiatr,SMCI,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:46:24,ST_hiatr,FTNT,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
