@@ -450,3 +450,75 @@ pt,rule_set,ticker,side,action,n,why
 08:36:02,STP12b,GOOG,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:36:02,STP12c,GOOG,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:36:02,STP11,GOOG,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:25,ST1,FTNT,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:26,ST2,FTNT,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:29,ST2,SMCI,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:33,ST2,NFLX,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:36,ST_dcb,CRWD,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:40,ST_dcb,META,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:44,ST_mom2,PLTR,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:44,ST_hiatr,FTNT,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:47,ST1,PANW,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:51,ST_t1030,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:51,ST_t1130,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:51,ST_dch,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:55,ST_dch,BLK,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:55,ST_mom1,BLK,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:40:58,ST_mom1,AAPL,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:00,ST_mom1,NKE,PUT,dropped: spread > 9%,0,
+08:41:00,ST_mom2,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:00,ST_s70,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:00,ST_s85,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:00,ST_su70,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:00,STP0,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:00,STP1,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:01,STP2,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:01,STP3,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:01,STP7,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:01,STP8,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:01,STP9,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:01,STP12a,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:01,STP12b,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:01,STP12c,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:41:01,STP11,GOOG,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:19,ST1,GOOG,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:21,ST1,FTNT,CALL,expired,5,
+08:45:21,ST2,FTNT,CALL,expired,5,
+08:45:21,ST2,SMCI,CALL,expired,5,
+08:45:21,ST2,NFLX,CALL,expired,5,
+08:45:21,ST_dcb,CRWD,CALL,expired,5,
+08:45:21,ST_dcb,META,PUT,expired,5,
+08:45:21,ST_mom2,PLTR,CALL,expired,5,
+08:45:21,ST_hiatr,FTNT,CALL,expired,5,
+08:45:24,ST1,FTNT,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:28,ST1,PANW,CALL,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:31,ST_t1030,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:35,ST_t1130,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:37,ST_dch,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:42,ST_dch,BLK,CALL,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:46,ST1,PLTR,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:46,ST_mom1,BLK,CALL,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:50,ST_mom1,AAPL,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:50,ST_mom2,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:50,ST_s70,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:50,ST_s85,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:50,ST2,FTNT,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:50,ST_su70,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:50,STP0,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:51,STP1,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:51,STP2,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:51,STP3,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:51,STP7,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:51,STP8,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:51,STP9,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:51,STP12a,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:51,STP12b,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:51,STP12c,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:45:51,STP11,GOOG,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:46:19,ST_dcb,CRWD,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:46:21,ST_dcb,META,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:46:23,ST_dcb,AMZN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:46:26,ST_dcb,BE,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:46:30,ST_mom2,BLK,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:46:31,ST_mom2,AAPL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:46:32,ST_mom2,NKE,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
