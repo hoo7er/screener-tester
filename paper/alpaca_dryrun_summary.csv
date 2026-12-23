@@ -1,9 +1,4 @@
 rule_set,days,buy_orders,sell_orders,blocked,sold_trades,avg_ret_pct
 ST1,7,24,24,8,24,-6.19
 ST2,6,13,13,6,13,-7.08
-STC,3,12,12,4,12,-8.83
-ST_dcb,1,2,2,0,2,-6.19
-ST_dch,1,2,2,0,2,-28.94
-ST_hiatr,1,1,1,2,1,-17.08
-ST_mom1,1,2,2,0,2,-1.2
-ST_mom2,1,2,2,0,2,-3.42
+STC,4,14,14,4,14,-10.98
