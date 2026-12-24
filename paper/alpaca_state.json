@@ -860,5 +860,25 @@
   "buy_t": "2026-12-24T07:05:25.120237-08:00",
   "buy_step_t": "2026-12-24T07:09:47.299058-08:00",
   "buy_n": 3
+ },
+ "2026-12-24|BE    261231P00220000": {
+  "day": "2026-12-24",
+  "leader": "ST1",
+  "symbol": "BE    261231P00220000",
+  "occ": "BE261231P00220000",
+  "buy_px": 10.2,
+  "t0": "2026-12-24T09:45:16.174637-08:00",
+  "status": "skipped",
+  "note": "early-close day: no buys after 08:45 PT (the exchange closes at 10:00 AM PT, everything must be sold by 09:40)"
+ },
+ "2026-12-24|BE    261231P00202500": {
+  "day": "2026-12-24",
+  "leader": "ST1",
+  "symbol": "BE    261231P00202500",
+  "occ": "BE261231P00202500",
+  "buy_px": 2.565,
+  "t0": "2026-12-24T09:45:16.174637-08:00",
+  "status": "skipped",
+  "note": "early-close day: no buys after 08:45 PT (the exchange closes at 10:00 AM PT, everything must be sold by 09:40)"
  }
 }

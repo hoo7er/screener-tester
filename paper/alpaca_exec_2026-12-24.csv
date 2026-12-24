@@ -7,3 +7,5 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 07:09:47,ST1,TRIAL,COIN261231C00105000,BUY,2.2,re-sent higher,e05ef8d6-0b57-4cf3-a6a0-18c7ff4c9433,step 3
 07:15:26,ST1,TRIAL,COIN261231C00100000,BUY,4.45,cancelled,a9fa4ac3-9ec7-44a1-8b37-48117051c510,not filled in time or trader already sold
 07:15:26,ST1,TRIAL,COIN261231C00105000,BUY,2.2,cancelled,e05ef8d6-0b57-4cf3-a6a0-18c7ff4c9433,not filled in time or trader already sold
+09:45:16,ST1,TRIAL,BE261231P00220000,BUY,10.2,skipped,,"early-close day: no buys after 08:45 PT (the exchange closes at 10:00 AM PT, everything must be sold by 09:40)"
+09:45:16,ST1,TRIAL,BE261231P00202500,BUY,2.56,skipped,,"early-close day: no buys after 08:45 PT (the exchange closes at 10:00 AM PT, everything must be sold by 09:40)"

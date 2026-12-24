@@ -904,3 +904,5 @@ pt,rule_set,ticker,side,action,n,why
 09:30:43,STP12b,MRVL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
 09:30:43,STP12c,MRVL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
 09:30:44,STP11,MRVL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:45:24,ST_dch,BE,PUT,entered on re-check,0,
+09:45:35,ST_dcb,XOM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
