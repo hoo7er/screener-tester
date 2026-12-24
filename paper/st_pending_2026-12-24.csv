@@ -1,0 +1,49 @@
+pt,rule_set,ticker,side,action,n,why
+07:00:33,ST1,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:00:49,ST2,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:08,ST_t0945,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:12,ST_dfb,NKE,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:18,ST_dcb,AVGO,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:20,ST_dcb,CRWD,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:22,ST_mom1,AVGO,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:26,ST_mom2,PLTR,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:26,ST_s70,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:27,ST_s85,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:27,ST_s92,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:27,ST_su70,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:30,ST_hiatr,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:32,STP0,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:33,STP1,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:33,STP2,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:33,STP3,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:34,STP7,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:34,STP8,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:35,STP9,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:35,STP12a,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:35,STP12b,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:36,STP12c,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:36,STP11,COIN,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:23,ST1,COIN,CALL,entered on re-check,0,
+07:05:23,ST2,COIN,CALL,entered on re-check,0,
+07:05:23,ST_t0945,COIN,CALL,entered on re-check,0,
+07:05:27,ST_dfb,NKE,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:30,ST_dcb,AVGO,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:34,ST_dcb,CRWD,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:34,ST_mom1,AVGO,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:37,ST_mom2,PLTR,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:37,ST_s70,COIN,CALL,entered on re-check,0,
+07:05:37,ST_s85,COIN,CALL,entered on re-check,0,
+07:05:37,ST_s92,COIN,CALL,entered on re-check,0,
+07:05:37,ST_su70,COIN,CALL,entered on re-check,0,
+07:05:37,ST_hiatr,COIN,CALL,entered on re-check,0,
+07:05:37,STP0,COIN,CALL,entered on re-check,0,
+07:05:37,STP1,COIN,CALL,entered on re-check,0,
+07:05:37,STP2,COIN,CALL,entered on re-check,0,
+07:05:37,STP3,COIN,CALL,entered on re-check,0,
+07:05:38,STP7,COIN,CALL,entered on re-check,0,
+07:05:38,STP8,COIN,CALL,entered on re-check,0,
+07:05:38,STP9,COIN,CALL,entered on re-check,0,
+07:05:38,STP12a,COIN,CALL,entered on re-check,0,
+07:05:38,STP12b,COIN,CALL,entered on re-check,0,
+07:05:38,STP12c,COIN,CALL,entered on re-check,0,
+07:05:38,STP11,COIN,CALL,entered on re-check,0,
