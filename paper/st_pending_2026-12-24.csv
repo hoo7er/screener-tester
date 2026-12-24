@@ -441,3 +441,49 @@ pt,rule_set,ticker,side,action,n,why
 07:55:56,STP12b,QCOM,CALL,dropped: spread > 9%,0,
 07:55:56,STP12c,QCOM,CALL,dropped: spread > 9%,0,
 07:55:56,STP11,QCOM,CALL,dropped: spread > 9%,0,
+08:00:21,ST1,SLB,CALL,expired,5,
+08:00:21,ST2,SLB,CALL,expired,5,
+08:00:21,ST_t0945,SLB,CALL,expired,5,
+08:00:21,ST_t1030,SLB,CALL,expired,5,
+08:00:21,ST_dfb,NKE,CALL,expired,5,
+08:00:21,ST_mom1,DIS,CALL,expired,5,
+08:00:21,ST_mom2,CVX,CALL,expired,5,
+08:00:21,ST_s70,SLB,CALL,expired,5,
+08:00:21,ST_s85,SLB,CALL,expired,5,
+08:00:21,ST_s92,SLB,CALL,expired,5,
+08:00:21,ST_su70,SLB,CALL,expired,5,
+08:00:21,STP0,SLB,CALL,expired,5,
+08:00:21,STP1,SLB,CALL,expired,5,
+08:00:21,STP2,SLB,CALL,expired,5,
+08:00:21,STP3,SLB,CALL,expired,5,
+08:00:21,STP7,SLB,CALL,expired,5,
+08:00:21,STP8,SLB,CALL,expired,5,
+08:00:21,STP9,SLB,CALL,expired,5,
+08:00:21,STP12a,SLB,CALL,expired,5,
+08:00:21,STP12b,SLB,CALL,expired,5,
+08:00:21,STP12c,SLB,CALL,expired,5,
+08:00:21,STP11,SLB,CALL,expired,5,
+08:00:25,ST_dfb,AAPL,CALL,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00:29,ST_dch,BA,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00:33,ST_dcb,BAC,CALL,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00:33,ST_mom1,BA,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00:36,ST_mom1,PLTR,CALL,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00:40,ST_mom2,DIS,CALL,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00:42,ST1,PFE,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00:58,ST2,PFE,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:01:01,ST_dfb,BAC,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:01:03,ST_dfb,HPE,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:01:14,ST_dcb,HD,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:01:21,ST_hiatr,NOW,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05:23,ST_dfb,AAPL,CALL,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05:27,ST_dch,BA,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05:30,ST_dcb,BAC,CALL,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05:30,ST_mom1,BA,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05:34,ST_mom1,PLTR,CALL,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05:37,ST_mom2,DIS,CALL,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05:39,ST1,PFE,CALL,dropped: spread > 9%,0,
+08:05:39,ST2,PFE,CALL,dropped: spread > 9%,0,
+08:05:41,ST_dfb,BAC,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05:44,ST_dfb,HPE,CALL,dropped: spread > 9%,0,
+08:05:45,ST_dcb,HD,CALL,dropped: IV >= HV,0,
+08:05:49,ST_hiatr,NOW,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
