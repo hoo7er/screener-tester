@@ -17,3 +17,4 @@ date,all_n,all_win_pct,all_avg_net_pct,fo_n,fo_win_pct,fo_avg_net_pct,fo_trades,
 2026-12-21,52,40.385,-0.306,2,50.0,-0.844,CRWV-P@07:30 LRCX-P@07:00,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
 2026-12-22,53,49.057,0.251,6,33.333,0.359,CRWV-P@07:30 NXPI-P@07:30 QCOM-P@07:30 GOOG-P@10:00 PLTR-P@08:30 SMCI-P@07:15,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
 2026-12-23,54,42.593,0.038,1,0.0,-0.96,SHOP-P@07:00,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
+2026-12-24,51,33.333,-0.181,2,50.0,-0.013,COIN-C@07:30 QCOM-C@07:30,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
