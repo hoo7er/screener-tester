@@ -3,3 +3,11 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 06:46,MSTR,CALL,0.764,1.0,False,lime,aqua,0.029,0.5,4.23,0.975,0.617,False,0.585,0.775,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 06:46,NKE,CALL,0.372,1.0,False,lime,aqua,0.231,0.5,0.59,0.361,0.504,False,0.591,1.126,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 06:47,PLTR,CALL,0.186,1.0,False,lime,aqua,0.152,0.5,0.51,0.319,0.632,False,0.382,0.778,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+06:51,NBIS,CALL,-0.056,1.0,False,lime,aqua,0.193,0.5,0.88,0.414,1.053,False,0.832,1.674,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+06:51,MSTR,CALL,0.919,1.0,False,lime,aqua,0.082,0.5,4.56,0.827,0.981,False,0.729,0.903,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+06:51,COIN,CALL,0.572,1.0,False,lime,aqua,-0.072,0.5,2.68,0.633,1.196,False,0.561,0.71,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+06:51,NKE,CALL,0.166,1.0,False,lime,aqua,0.169,0.5,0.42,0.382,1.146,False,0.784,1.415,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+06:56,NBIS,CALL,0.433,1.0,False,lime,aqua,0.27,0.5,1.41,0.389,0.921,False,0.594,0.923,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+06:56,MSTR,CALL,0.529,1.0,False,lime,aqua,0.042,0.5,4.31,1.227,1.19,False,0.74,0.777,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+06:56,COIN,CALL,0.125,1.0,False,lime,aqua,-0.156,0.5,2.28,0.852,1.043,True,0.387,0.433,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+06:56,SPCX,CALL,0.329,1.0,False,lime,aqua,0.001,0.5,0.99,0.883,1.269,True,0.933,1.015,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
