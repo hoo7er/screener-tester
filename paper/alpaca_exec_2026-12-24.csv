@@ -4,3 +4,6 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 07:06:55,ST1,TRIAL,COIN261231C00100000,BUY,4.45,re-sent higher,a9fa4ac3-9ec7-44a1-8b37-48117051c510,step 1
 07:06:55,ST1,TRIAL,COIN261231C00105000,BUY,2.17,re-sent higher,72b8f8b6-0831-40ed-b69a-54e1a92cd9fd,step 1
 07:08:25,ST1,TRIAL,COIN261231C00105000,BUY,2.19,re-sent higher,cb6c9442-9e8d-4cfb-bf48-ca794d8d2735,step 2
+07:09:47,ST1,TRIAL,COIN261231C00105000,BUY,2.2,re-sent higher,e05ef8d6-0b57-4cf3-a6a0-18c7ff4c9433,step 3
+07:15:26,ST1,TRIAL,COIN261231C00100000,BUY,4.45,cancelled,a9fa4ac3-9ec7-44a1-8b37-48117051c510,not filled in time or trader already sold
+07:15:26,ST1,TRIAL,COIN261231C00105000,BUY,2.2,cancelled,e05ef8d6-0b57-4cf3-a6a0-18c7ff4c9433,not filled in time or trader already sold
