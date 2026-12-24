@@ -1,0 +1,5 @@
+pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,rv5,acc5,up3_5,rv1,acc1,up3_1,passed,why
+06:46,NBIS,CALL,0.301,1.0,False,lime,aqua,0.245,0.5,1.24,0.316,0.47,False,0.523,0.755,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+06:46,MSTR,CALL,0.764,1.0,False,lime,aqua,0.029,0.5,4.23,0.975,0.617,False,0.585,0.775,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+06:46,NKE,CALL,0.372,1.0,False,lime,aqua,0.231,0.5,0.59,0.361,0.504,False,0.591,1.126,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+06:47,PLTR,CALL,0.186,1.0,False,lime,aqua,0.152,0.5,0.51,0.319,0.632,False,0.382,0.778,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
