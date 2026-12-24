@@ -906,3 +906,22 @@ pt,rule_set,ticker,side,action,n,why
 09:30:44,STP11,MRVL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
 09:45:24,ST_dch,BE,PUT,entered on re-check,0,
 09:45:35,ST_dcb,XOM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:16,ST_t1130,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:20,ST_dch,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:22,ST_dcb,XOM,CALL,dropped: spread > 9%,0,
+10:00:22,ST_dcb,KO,CALL,dropped: spread > 9%,0,
+10:00:29,ST_mom1,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:30,ST_s70,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:30,ST_s85,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:35,ST_su70,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:36,STP0,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:36,STP1,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:37,STP2,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:37,STP3,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:38,STP7,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:38,STP8,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:38,STP9,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:39,STP12a,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:39,STP12b,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:39,STP12c,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:00:40,STP11,PLTR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
