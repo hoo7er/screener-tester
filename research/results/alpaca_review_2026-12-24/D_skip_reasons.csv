@@ -1,0 +1,9 @@
+reason,count
+spread X % is over the X % limit,21
+overnight rule set: not mirrored on Alpaca yet,3
+premium over $1000,2
+before 07:15 PT: entries in the first 45 minutes after the open have l,2
+stock price 257.68 is outside the $10-$220 range (foundational rule),2
+stock price 393.21 is outside the $10-$220 range (foundational rule),2
+stock price 393.5 is outside the $10-$220 range (foundational rule),2
+early-close day: no buys after 08:45 PT (the exchange closes at 10:00 ,2
