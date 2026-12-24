@@ -277,3 +277,7 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 09:00,F,CALL,0.16,1.0,True,red,blue,0.374,0.5,1.35,0.936,1.091,True,1.291,1.579,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 09:00,SCHW,PUT,-0.034,1.0,True,lime,yellow,0.328,0.5,-0.19,0.352,0.781,False,0.678,1.07,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 09:00,ROST,PUT,0.236,1.0,True,red,aqua,0.762,0.5,0.86,0.638,0.398,False,0.384,0.558,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:15,BA,CALL,0.031,1.0,True,red,blue,-0.082,0.5,0.29,0.793,0.956,False,0.48,0.373,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:15,F,CALL,0.177,1.0,True,lime,red,0.385,0.5,1.38,0.922,1.599,True,1.397,1.095,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:15,ROST,PUT,0.495,1.0,True,red,blue,0.88,0.5,1.13,0.93,0.708,False,0.306,0.531,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:15,KO,CALL,0.051,1.0,True,lime,yellow,0.238,0.5,0.37,1.423,1.403,True,1.747,2.458,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP

@@ -884,3 +884,5 @@ pt,rule_set,ticker,side,action,n,why
 09:00:39,ST2,MCD,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
 09:00:41,ST2,F,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
 09:01:09,ST_mom2,SCHW,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:15:35,ST1,F,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:15:56,ST_dcb,KO,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
