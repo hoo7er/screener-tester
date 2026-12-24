@@ -879,3 +879,8 @@ pt,rule_set,ticker,side,action,n,why
 08:46:10,STP12b,BA,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:46:10,STP12c,BA,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:46:11,STP11,BA,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:00:33,ST1,MCD,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:00:39,ST2,KO,CALL,dropped: IV >= HV,0,
+09:00:39,ST2,MCD,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:00:41,ST2,F,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:01:09,ST_mom2,SCHW,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
