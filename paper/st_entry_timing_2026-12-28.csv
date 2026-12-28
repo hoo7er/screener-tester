@@ -1,0 +1,2 @@
+day,bar,strategy,ticker,kind,symbol,recheck,bar_close,round_start,scored,paper_entry,bar_close_to_paper_entry_s,scored_to_paper_entry_s
+2026-12-28,07:00,STC,SMCI,ATM,SMCI  270108P00027000,0,07:00:00.000,07:00:05.405,07:00:09.503,07:00:47.653,47.65,38.15

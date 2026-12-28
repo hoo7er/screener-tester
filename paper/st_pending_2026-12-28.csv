@@ -1,0 +1,131 @@
+pt,rule_set,ticker,side,action,n,why
+07:00:18,ST1,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:00:20,ST1,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:00:22,ST1,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:00:42,ST2,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:00:43,ST2,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:00:43,ST2,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:00,ST_t0945,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:00,ST_t0945,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:00,ST_t0945,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:14,ST_dcb,PANW,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:16,ST_dcb,AVGO,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:20,ST_s70,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:20,ST_s70,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:20,ST_s70,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:21,ST_s85,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:21,ST_s85,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:21,ST_s85,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:21,ST_s92,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:21,ST_s92,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:21,ST_s92,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:22,ST_su70,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:22,ST_su70,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:22,ST_su70,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:22,ST_hiatr,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:22,ST_hiatr,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:22,ST_hiatr,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:24,STP0,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:24,STP0,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:25,STP0,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:25,STP1,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:25,STP1,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:25,STP1,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:26,STP2,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:26,STP2,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:26,STP2,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:26,STP3,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:26,STP3,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:27,STP3,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:27,STP4,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:27,STP4,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:27,STP4,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:27,STP5,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:27,STP5,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:28,STP5,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:28,STP7,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:28,STP7,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:28,STP7,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:29,STP8,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:29,STP8,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:29,STP8,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:29,STP9,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:29,STP9,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:29,STP9,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:30,STP12a,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:30,STP12a,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:30,STP12a,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:30,STP12b,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:30,STP12b,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:31,STP12b,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:31,STP12c,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:31,STP12c,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:31,STP12c,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:31,STP11,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:32,STP11,HOOD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:32,STP11,DELL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:24,ST1,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:28,ST1,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:29,ST1,DELL,PUT,dropped: spread > 9%,0,
+07:05:29,ST2,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:29,ST2,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:30,ST2,DELL,PUT,dropped: spread > 9%,0,
+07:05:30,ST_t0945,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:30,ST_t0945,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:30,ST_t0945,DELL,PUT,dropped: spread > 9%,0,
+07:05:31,ST_dcb,PANW,PUT,dropped: spread > 9%,0,
+07:05:35,ST_dcb,AVGO,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:35,ST_s70,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:35,ST_s70,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:35,ST_s70,DELL,PUT,dropped: spread > 9%,0,
+07:05:35,ST_s85,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:35,ST_s85,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:35,ST_s85,DELL,PUT,dropped: spread > 9%,0,
+07:05:35,ST_s92,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:35,ST_s92,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:35,ST_s92,DELL,PUT,dropped: spread > 9%,0,
+07:05:36,ST_su70,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:36,ST_su70,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:36,ST_su70,DELL,PUT,dropped: spread > 9%,0,
+07:05:36,ST_hiatr,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:36,ST_hiatr,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:36,ST_hiatr,DELL,PUT,dropped: spread > 9%,0,
+07:05:36,STP0,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:36,STP0,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:36,STP0,DELL,PUT,dropped: spread > 9%,0,
+07:05:36,STP1,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:36,STP1,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:36,STP1,DELL,PUT,dropped: spread > 9%,0,
+07:05:36,STP2,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:36,STP2,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:36,STP2,DELL,PUT,dropped: spread > 9%,0,
+07:05:36,STP3,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:36,STP3,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:37,STP3,DELL,PUT,dropped: spread > 9%,0,
+07:05:37,STP4,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:37,STP4,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:37,STP4,DELL,PUT,dropped: spread > 9%,0,
+07:05:37,STP5,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:37,STP5,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:37,STP5,DELL,PUT,dropped: spread > 9%,0,
+07:05:37,STP7,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:37,STP7,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:37,STP7,DELL,PUT,dropped: spread > 9%,0,
+07:05:37,STP8,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:37,STP8,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:37,STP8,DELL,PUT,dropped: spread > 9%,0,
+07:05:37,STP9,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:37,STP9,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:37,STP9,DELL,PUT,dropped: spread > 9%,0,
+07:05:37,STP12a,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:37,STP12a,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,STP12a,DELL,PUT,dropped: spread > 9%,0,
+07:05:38,STP12b,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,STP12b,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,STP12b,DELL,PUT,dropped: spread > 9%,0,
+07:05:38,STP12c,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,STP12c,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,STP12c,DELL,PUT,dropped: spread > 9%,0,
+07:05:38,STP11,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,STP11,HOOD,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,STP11,DELL,PUT,dropped: spread > 9%,0,
