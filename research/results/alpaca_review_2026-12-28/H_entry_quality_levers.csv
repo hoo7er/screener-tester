@@ -1,0 +1,20 @@
+feature,bucket,n,days,mean_ret,win,diff_vs_rest,lo95,hi95,candidate
+theta % of premium per day,< 5,21,8,-4.4,23.81,0.27,-5.87,8.02,False
+theta % of premium per day,5..10,121,13,-4.34,23.14,0.72,-4.42,6.57,False
+theta % of premium per day,10..20,63,13,-6.07,26.98,-2.02,-8.7,3.36,False
+theta % of premium per day,> 20,7,2,2.05,42.86,6.93,4.69,8.86,False
+IV vs own 10-day median,< 0.9,35,9,-7.96,20.0,-4.1,-10.96,2.95,False
+IV vs own 10-day median,0.9..1.1,129,9,-5.55,23.26,-2.8,-9.47,4.34,False
+IV vs own 10-day median,1.1..1.3,26,5,5.01,53.85,11.07,-2.14,15.93,False
+IV vs own 10-day median,> 1.3,6,1,-5.93,33.33,-1.37,-4.2,1.15,False
+front / back IV (event premium),< 1.10,80,13,-8.18,20.0,-6.06,-10.31,-1.94,True
+front / back IV (event premium),1.10..1.25,108,8,-1.92,32.41,5.95,2.44,9.73,True
+front / back IV (event premium),> 1.25,8,3,-4.76,25.0,-0.17,-9.11,8.41,False
+"room to next level, ATR",< 0.25,181,14,-4.3,28.18,2.36,-1.75,4.59,False
+"room to next level, ATR",0.25..0.5,29,8,-6.85,6.9,-2.56,-4.65,2.05,False
+"distance from level behind, ATR",< 0.25,151,13,-5.09,21.19,-1.54,-7.52,3.23,False
+"distance from level behind, ATR",0.25..0.5,55,11,-2.07,36.36,3.48,-1.28,11.03,False
+"distance from level behind, ATR",0.5..1.0,6,4,-17.13,16.67,-12.85,-25.37,13.08,False
+position in day range (1 = at the extreme in the trade direction),bottom third,29,8,-3.69,6.9,1.11,-2.46,4.92,False
+position in day range (1 = at the extreme in the trade direction),middle,53,8,-4.08,20.75,0.75,-4.45,8.68,False
+position in day range (1 = at the extreme in the trade direction),top third,130,14,-5.09,30.77,-1.15,-6.95,3.54,False
