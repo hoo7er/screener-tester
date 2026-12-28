@@ -1,7 +1,7 @@
 {
  "version": "selector v5 (2026-12-22)",
  "as_of": "2026-12-24",
- "valid_for": "2026-12-25",
+ "valid_for": "2026-12-28",
  "chosen": [
   "ST1",
   "ST2",
@@ -725,6 +725,6 @@
   "t": null,
   "verdict": "too early: the selector has not been graded on any day yet"
  },
- "note": "No strategy has a winning record yet (needs a positive average day over 5 days and 20 trades, counted from 2026-12-17); nothing qualifies: Live Paper trades the foundation rules on all the S&P 500 sets for now. Every strategy keeps running on paper to build its record. TRIAL slots (ST1, ST2, ST_t0945, ST_t1030, ST_t1130, ST_dfb, ST_dch, ST_dcb, ST_mom1, ST_mom2, ST_s70, ST_s85, ST_s92, ST_su70, ST_hiatr, STP4, STP4m, STP4g, STP4mg, STP5, STP5m, STP0, STP1, STP2, STP3, STP7, STP8, STP9, STP10, STP1m, STP2m, STP3m, STP7m, STP0g, STP2g, STP3g, STP7g, STP8g, STP9g, STP10g, STP2mg, STP3mg, STP7mg, STP12a, STP12b, STP12c, STP11): Forward Ledger strategies traded on Alpaca paper while their track record builds; they are not ranked evidence.",
+ "note": "No strategy has a winning record yet (needs a positive average day over 5 days and 20 trades, counted from 2026-12-17); nothing qualifies: Live Paper trades the foundation rules on all the S&P 500 sets for now. Every strategy keeps running on paper to build its record. TRIAL slots (ST1, ST2, ST_t0945, ST_t1030, ST_t1130, ST_dfb, ST_dch, ST_dcb, ST_mom1, ST_mom2, ST_s70, ST_s85, ST_s92, ST_su70, ST_hiatr, STP4, STP4m, STP4g, STP4mg, STP5, STP5m, STP0, STP1, STP2, STP3, STP7, STP8, STP9, STP10, STP1m, STP2m, STP3m, STP7m, STP0g, STP2g, STP3g, STP7g, STP8g, STP9g, STP10g, STP2mg, STP3mg, STP7mg, STP12a, STP12b, STP12c, STP11): Forward Ledger strategies traded on Alpaca paper while their track record builds; they are not ranked evidence. (made at the morning start from days up to 2026-12-24)",
  "retired": {}
 }
