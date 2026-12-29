@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T08:48:58-08:00",
+ "updated": "2026-12-29T08:59:10-08:00",
  "day": "2026-12-29",
  "positions": [
   {
@@ -7,8 +7,8 @@
    "qty": "1",
    "side": "long",
    "avg_entry": "2.17",
-   "price": "2.11",
-   "unrealized_pl": "-6",
+   "price": "2.15",
+   "unrealized_pl": "-2",
    "managed_by": "ST_dch",
    "state_key": "2026-12-29|HOOD  270108P00072000",
    "state_status": "held",
