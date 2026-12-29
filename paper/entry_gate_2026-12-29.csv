@@ -1,0 +1,2 @@
+pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,rv5,acc5,up3_5,rv1,acc1,up3_1,passed,why
+06:56,QCOM,PUT,-0.039,1.0,False,red,red,-0.104,0.5,0.8,0.226,1.022,False,0.623,1.02,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
