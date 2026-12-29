@@ -1,0 +1,12 @@
+time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
+08:20:47,ST_dch,TRIAL,HOOD270108P00072000,BUY,2.13,sent,1458a137-5b08-4d69-b18b-6ce71ddd365b,"leader of ST_dch; starts at the mid price 2.13, steps up to at most 2.17 | lowered to the live Alpaca quote (bid 2.09 ask 2.18) | Alpaca quote bid 2.09 ask 2.18 (ask vs our limit +2.3%)"
+08:20:47,ST_dch,TRIAL,HOOD270108P00069000,BUY,1.04,sent,54d78b5a-5d00-47fb-954c-1c220fd9510f,"leader of ST_dch; starts at the mid price 1.04, steps up to at most 1.05 | lowered to the live Alpaca quote (bid 1.02 ask 1.06) | Alpaca quote bid 1.02 ask 1.06 (ask vs our limit +1.9%)"
+08:21:24,ST_t1030,TRIAL,HOOD270108P00073000,BUY,2.6,sent,63a37185-1849-4f57-b361-fbdaf032d740,"leader of ST_t1030; starts at the mid price 2.6, steps up to at most 2.65 | lowered to the live Alpaca quote (bid 2.54 ask 2.66) | Alpaca quote bid 2.54 ask 2.66 (ask vs our limit +2.3%)"
+08:22:15,ST_dch,TRIAL,HOOD270108P00072000,BUY,2.14,re-sent higher,3ea6fbb0-feb8-4874-b350-36d0215a3cbb,step 1
+08:22:15,ST_dch,TRIAL,HOOD270108P00069000,BUY,1.05,re-sent higher,56238ae9-a391-43b6-bad3-5da0f961e281,step 1
+08:22:57,ST_t1030,TRIAL,HOOD270108P00073000,BUY,2.62,re-sent higher,4e4c0289-6b0a-421a-845b-f643f9e9e424,step 1
+08:23:37,ST_dch,TRIAL,HOOD270108P00072000,BUY,2.15,re-sent higher,d20a3068-294f-43f4-802e-f8d334c0f4b2,step 2
+08:24:18,ST_t1030,TRIAL,HOOD270108P00073000,BUY,2.64,re-sent higher,2c8feb3e-b080-44d9-8d20-e5d176e500c8,step 2
+08:25:00,ST_dch,TRIAL,HOOD270108P00072000,BUY,2.16,re-sent higher,4a92aea6-325b-456f-9d66-ee6e217bce16,step 3
+08:25:35,ST_t1030,TRIAL,HOOD270108P00073000,BUY,2.65,re-sent higher,4e554792-e406-4e1d-896c-00f76ef05ed2,step 3
+08:26:16,ST_dch,TRIAL,HOOD270108P00072000,BUY,2.17,re-sent higher,c825ee06-2cbb-45ed-bf50-d619c368e3fe,step 4
