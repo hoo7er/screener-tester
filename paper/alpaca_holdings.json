@@ -1,20 +1,6 @@
 {
- "updated": "2026-12-29T09:59:30-08:00",
+ "updated": "2026-12-29T10:09:33-08:00",
  "day": "2026-12-29",
- "positions": [
-  {
-   "occ": "HOOD270108P00072000",
-   "qty": "1",
-   "side": "long",
-   "avg_entry": "2.17",
-   "price": "2.38",
-   "unrealized_pl": "21",
-   "managed_by": "ST_dch",
-   "state_key": "2026-12-29|HOOD  270108P00072000",
-   "state_status": "held",
-   "overnight": false,
-   "entry_day": "2026-12-29"
-  }
- ],
+ "positions": [],
  "unmanaged": []
 }

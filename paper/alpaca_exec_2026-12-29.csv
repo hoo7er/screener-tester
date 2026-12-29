@@ -20,3 +20,8 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 09:53:47,ST_hiatr,TRIAL,HOOD270115P00070000,BUY,2.28,re-sent higher,c9a22cd6-8a37-41fe-b605-085ce82509a4,step 2
 09:55:08,ST_hiatr,TRIAL,HOOD270115P00070000,BUY,2.29,re-sent higher,409b1894-7322-4d19-8fa6-03d395771ef1,step 3
 09:56:24,ST_hiatr,TRIAL,HOOD270115P00070000,BUY,2.3,re-sent higher,733316b6-93ea-4124-9df7-1cd4ba832864,step 4
+10:01:02,ST_hiatr,TRIAL,HOOD270115P00075000,BUY,4.85,cancelled,296601a6-a7fa-4abf-b9fb-bdfac06288e8,not filled in time or trader already sold
+10:01:02,ST_hiatr,TRIAL,HOOD270115P00070000,BUY,2.3,cancelled,733316b6-93ea-4124-9df7-1cd4ba832864,not filled in time or trader already sold
+10:05:29,ST_dch,TRIAL,HOOD270108P00072000,SELL,2.61,sent,e9c02633-7167-487f-a2d5-4c5e263ecf09,profit lock +15% at the bid | Alpaca quote bid 2.65 ask 2.76
+10:07:31,ST_dch,TRIAL,HOOD270108P00072000,SELL,2.53,re-sent lower,b81f1f80-559d-48d9-8b88-e2cc7adb31c7,step 1
+10:07:52,ST_dch,TRIAL,HOOD270108P00072000,SELL,2.53,filled,b81f1f80-559d-48d9-8b88-e2cc7adb31c7,"avg 2.53, result 16.59%"
