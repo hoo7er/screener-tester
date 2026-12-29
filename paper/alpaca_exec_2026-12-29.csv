@@ -10,3 +10,6 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 08:25:00,ST_dch,TRIAL,HOOD270108P00072000,BUY,2.16,re-sent higher,4a92aea6-325b-456f-9d66-ee6e217bce16,step 3
 08:25:35,ST_t1030,TRIAL,HOOD270108P00073000,BUY,2.65,re-sent higher,4e554792-e406-4e1d-896c-00f76ef05ed2,step 3
 08:26:16,ST_dch,TRIAL,HOOD270108P00072000,BUY,2.17,re-sent higher,c825ee06-2cbb-45ed-bf50-d619c368e3fe,step 4
+08:29:57,ST_dch,TRIAL,HOOD270108P00072000,BUY,2.17,filled,c825ee06-2cbb-45ed-bf50-d619c368e3fe,avg 2.17
+08:30:48,ST_dch,TRIAL,HOOD270108P00069000,BUY,1.05,cancelled,56238ae9-a391-43b6-bad3-5da0f961e281,not filled in time or trader already sold
+08:31:24,ST_t1030,TRIAL,HOOD270108P00073000,BUY,2.65,cancelled,4e554792-e406-4e1d-896c-00f76ef05ed2,not filled in time or trader already sold
