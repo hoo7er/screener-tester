@@ -1,0 +1,4 @@
+day,symbol,anomaly,price,time_pt
+2026-12-15,AMZN261224P00255000,sell_short with nothing held (opens a SHORT option),7.0,12:46
+2026-12-15,AMZN261224P00255000,short bought back,8.45,12:55
+2026-12-21,CRM261231P00155000,not opened by the sender (hand / overnight),,
