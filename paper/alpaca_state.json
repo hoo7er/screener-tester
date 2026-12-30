@@ -970,5 +970,15 @@
   "buy_t": "2026-12-29T09:51:01.071634-08:00",
   "buy_step_t": "2026-12-29T09:56:24.656289-08:00",
   "buy_n": 4
+ },
+ "2026-12-30|ETN   270115P00330000": {
+  "day": "2026-12-30",
+  "leader": "ST_dch",
+  "symbol": "ETN   270115P00330000",
+  "occ": "ETN270115P00330000",
+  "buy_px": 9.5,
+  "t0": "2026-12-30T07:47:09.780409-08:00",
+  "status": "skipped",
+  "note": "stock price 330.45 is outside the $10-$220 range (foundational rule)"
  }
 }

@@ -1,0 +1,2 @@
+time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
+07:47:09,ST_dch,TRIAL,ETN270115P00330000,BUY,9.5,skipped,,stock price 330.45 is outside the $10-$220 range (foundational rule)

@@ -102,3 +102,44 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 07:36,GILD,PUT,0.281,1.0,True,red,red,0.053,0.5,0.14,0.28,0.494,False,0.707,1.609,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 07:36,P,CALL,1.152,1.0,True,lime,aqua,0.813,0.5,3.37,1.955,0.797,False,0.701,0.375,False,False,stock already ran more than 0.5 ATR from the open
 07:37,BA,PUT,0.331,1.0,False,red,blue,0.07,0.5,0.22,0.285,0.934,False,0.722,1.477,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40,OXY,PUT,-0.123,1.0,True,lime,yellow,-0.0,0.5,0.66,1.153,3.106,True,1.571,1.189,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40,CMG,CALL,-0.02,1.0,True,red,blue,0.171,0.5,0.53,0.305,2.182,False,0.87,1.333,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40,DELL,CALL,-0.242,1.0,True,red,blue,0.411,0.5,1.67,1.619,2.161,True,0.613,0.315,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40,CVX,PUT,-0.083,1.0,True,lime,yellow,0.123,0.5,0.62,1.162,1.953,True,0.988,0.795,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40,PYPL,PUT,0.482,1.0,True,red,red,0.545,0.5,0.6,0.862,1.534,False,0.844,1.06,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40,IBM,CALL,-0.381,1.0,True,red,blue,0.179,0.5,0.49,0.892,2.166,False,0.852,0.953,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40,FTNT,CALL,1.053,1.0,True,red,blue,0.866,0.5,4.64,2.214,1.276,True,1.036,0.996,False,False,5-min ribbon and momentum not both in the trade direction
+07:40,QCOM,PUT,0.667,1.0,True,red,red,0.38,0.5,0.88,0.666,1.432,True,0.796,0.839,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:40,APH,PUT,0.613,1.0,True,red,red,0.189,0.5,0.57,1.17,1.744,False,1.507,0.984,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:41,APO,PUT,0.48,1.0,True,red,red,0.416,0.5,0.99,0.903,1.965,True,2.42,1.92,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:41,META,PUT,0.425,1.0,True,lime,red,1.058,0.5,1.52,1.642,1.596,True,0.613,0.387,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:41,T,PUT,0.229,1.0,True,red,red,0.193,0.5,0.55,1.137,1.586,True,0.946,0.482,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:41,INTC,PUT,1.069,1.0,False,red,red,0.446,0.5,0.92,1.293,1.512,True,0.722,0.507,False,True,ok
+07:41,NVDA,PUT,0.38,1.0,True,lime,red,0.717,0.5,1.75,1.405,1.516,True,0.807,0.691,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:41,CAT,PUT,0.778,1.0,True,red,red,0.586,0.5,1.22,0.508,0.815,False,1.223,0.956,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:41,GILD,PUT,0.212,1.0,True,red,red,0.037,0.5,0.1,1.143,4.573,False,3.102,3.53,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:42,BA,PUT,0.538,1.0,False,red,red,0.215,0.5,0.47,0.856,2.367,False,0.925,0.642,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:45,CVX,PUT,-0.171,1.0,True,lime,yellow,0.069,0.5,0.53,0.51,0.368,False,0.57,1.562,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:45,IBM,CALL,-0.337,1.0,True,red,blue,0.189,0.5,0.51,1.193,1.0,True,0.299,0.201,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:45,QCOM,PUT,0.876,1.0,True,red,red,0.442,0.5,1.12,0.488,0.676,False,0.485,0.539,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:45,CAT,PUT,0.822,1.0,True,red,red,0.647,0.5,1.33,0.745,1.234,False,1.048,0.872,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:45,FTNT,CALL,0.861,1.0,True,red,blue,0.808,0.5,4.47,0.741,0.408,False,0.312,0.615,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:45,APH,PUT,0.666,1.0,True,red,red,0.222,0.5,0.68,0.641,0.677,False,1.368,1.471,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:45,LRCX,PUT,1.132,1.0,True,red,red,1.001,0.5,3.06,1.27,0.78,False,0.601,0.509,False,False,stock already ran more than 0.5 ATR from the open
+07:45,AMAT,PUT,1.07,1.0,True,red,red,0.916,0.5,2.48,0.941,0.411,False,0.785,0.89,False,False,stock already ran more than 0.5 ATR from the open
+07:45,PEP,PUT,0.332,1.0,True,lime,yellow,0.67,0.5,1.17,0.453,0.713,False,0.52,0.707,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:45,META,PUT,0.647,1.0,True,red,red,1.254,0.5,1.78,1.522,0.994,False,1.137,1.258,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:45,GILD,PUT,0.184,1.0,True,lime,red,0.029,0.5,0.08,0.392,0.319,False,0.711,0.235,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:46,T,PUT,0.193,1.0,True,red,red,0.183,0.5,0.53,0.828,0.735,False,1.266,1.393,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:46,NVDA,PUT,0.504,1.0,True,red,red,0.77,0.5,1.9,1.102,0.657,False,0.607,0.774,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:46,HPE,CALL,-0.117,1.0,True,red,blue,0.485,0.5,1.83,0.573,0.402,False,0.507,1.261,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:46,DELL,CALL,-0.53,1.0,True,red,blue,0.309,0.5,1.36,0.744,0.445,False,0.675,1.182,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:46,P,CALL,0.563,1.0,True,lime,blue,0.715,0.5,2.9,1.803,1.133,False,1.589,3.578,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:46,MSFT,CALL,-0.024,1.0,True,red,blue,0.654,0.5,0.45,0.669,0.802,False,0.997,1.829,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:46,VRT,PUT,1.425,1.0,True,red,red,0.609,0.5,1.68,1.281,0.905,False,1.609,2.19,False,False,stock already ran more than 0.5 ATR from the open
+07:46,HOOD,PUT,1.395,1.0,True,red,red,0.89,0.5,2.04,1.238,0.792,False,0.901,0.702,False,False,stock already ran more than 0.5 ATR from the open
+07:47,GM,PUT,0.431,1.0,True,red,red,0.125,0.5,0.35,0.239,0.776,False,1.463,1.239,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:47,ETN,PUT,1.011,1.0,True,red,red,0.386,0.5,0.96,0.444,0.727,False,1.137,1.561,False,True,ok
+07:47,ARE,PUT,0.141,1.0,True,lime,red,0.308,0.5,0.99,0.889,1.296,False,2.322,4.242,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:47,INTC,PUT,1.277,1.0,False,red,red,0.538,0.5,1.2,1.147,0.73,False,0.678,0.72,False,False,stock already ran more than 0.5 ATR from the open
+07:47,COHR,PUT,1.845,1.0,True,red,red,0.278,0.5,1.26,0.645,0.636,False,0.647,0.868,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
