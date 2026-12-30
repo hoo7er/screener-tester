@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T11:15:11-08:00",
+ "updated": "2026-12-30T11:25:49-08:00",
  "day": "2026-12-30",
  "positions": [
   {
@@ -7,8 +7,8 @@
    "qty": "1",
    "side": "long",
    "avg_entry": "4.5",
-   "price": "4.1",
-   "unrealized_pl": "-40",
+   "price": "4.5",
+   "unrealized_pl": "0",
    "managed_by": "ST1",
    "state_key": "2026-12-30|TER   270115P00195000",
    "state_status": "held",

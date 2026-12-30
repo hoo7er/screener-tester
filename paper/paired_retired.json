@@ -17,7 +17,7 @@
   {
    "set": "P1f",
    "sibling": "P0f",
-   "days": 11,
+   "days": 12,
    "mean_diff": 0.0,
    "share_worse": 0.0,
    "p": 1.0
@@ -25,39 +25,39 @@
   {
    "set": "P2f",
    "sibling": "P0f",
-   "days": 11,
-   "mean_diff": 0.062,
+   "days": 12,
+   "mean_diff": 0.057,
    "share_worse": 0.0,
    "p": 1.0
   },
   {
    "set": "P3f",
    "sibling": "P0f",
-   "days": 11,
-   "mean_diff": -1.04,
-   "share_worse": 0.545,
+   "days": 12,
+   "mean_diff": -0.953,
+   "share_worse": 0.5,
    "p": 0.3125
   },
   {
    "set": "P4f",
    "sibling": "P0f",
-   "days": 10,
-   "mean_diff": 0.392,
-   "share_worse": 0.3,
+   "days": 11,
+   "mean_diff": 0.356,
+   "share_worse": 0.273,
    "p": 0.5625
   },
   {
    "set": "P5f",
    "sibling": "P0f",
-   "days": 10,
-   "mean_diff": -3.393,
-   "share_worse": 0.7,
+   "days": 11,
+   "mean_diff": -3.084,
+   "share_worse": 0.636,
    "p": 0.0312
   },
   {
    "set": "P7f",
    "sibling": "P0f",
-   "days": 11,
+   "days": 12,
    "mean_diff": 0.0,
    "share_worse": 0.0,
    "p": 1.0
