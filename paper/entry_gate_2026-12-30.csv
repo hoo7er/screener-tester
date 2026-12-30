@@ -176,3 +176,53 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 07:56,DELL,CALL,0.068,1.0,True,red,blue,0.505,0.5,1.97,0.534,0.646,False,0.396,0.882,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 07:56,MSFT,CALL,-0.022,1.0,True,red,blue,0.659,0.5,0.45,0.521,0.505,False,0.439,0.86,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 07:56,GM,PUT,0.438,1.0,True,red,red,0.161,0.5,0.46,0.814,1.099,True,0.913,0.381,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00,QCOM,PUT,0.703,1.0,True,red,red,0.422,0.5,1.04,0.447,0.899,False,0.726,1.705,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00,CAT,PUT,0.609,1.0,True,red,yellow,0.578,0.5,1.2,0.478,1.463,False,0.566,0.57,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00,APH,PUT,0.562,1.0,True,red,red,0.214,0.5,0.65,0.292,0.843,False,0.663,1.347,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00,PEP,PUT,0.218,1.0,True,lime,yellow,0.634,0.5,1.12,1.15,1.522,False,1.677,1.264,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00,GILD,PUT,0.273,1.0,True,lime,red,0.076,0.5,0.19,0.124,1.046,False,0.144,0.922,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00,HPE,CALL,0.093,1.0,True,red,blue,0.553,0.5,2.07,0.807,1.526,False,0.443,0.538,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00,DELL,CALL,-0.061,1.0,True,red,blue,0.462,0.5,1.83,1.06,1.695,False,0.921,2.675,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00,MSFT,CALL,-0.183,1.0,True,red,blue,0.513,0.5,0.29,0.584,1.248,False,0.695,1.587,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00,AMAT,PUT,0.714,1.0,True,lime,red,0.837,0.5,2.23,0.852,0.804,False,0.789,1.701,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00,NVDA,PUT,0.452,1.0,True,lime,yellow,0.762,0.5,1.88,1.005,1.234,False,0.638,1.139,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:00,GM,PUT,0.289,1.0,True,red,red,0.116,0.5,0.32,0.19,0.312,False,0.453,0.655,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:01,T,PUT,-0.008,1.0,True,lime,yellow,0.101,0.5,0.35,0.559,1.243,False,0.919,0.793,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:01,LRCX,PUT,0.72,1.0,True,lime,yellow,0.906,0.5,2.75,0.853,0.965,False,0.783,1.396,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:01,HAL,PUT,-0.003,1.0,True,lime,yellow,-0.021,0.5,0.56,0.412,1.487,False,0.985,1.215,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:01,TGT,PUT,0.89,1.0,True,red,red,0.51,0.5,1.48,0.532,1.265,False,0.351,0.367,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:01,COHR,PUT,1.597,1.0,True,red,red,0.261,0.5,1.18,0.503,1.131,False,0.627,0.947,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:01,VRT,PUT,1.313,1.0,True,red,red,0.639,0.5,1.78,0.85,0.857,False,1.062,1.293,False,False,stock already ran more than 0.5 ATR from the open
+08:01,HOOD,PUT,1.015,1.0,True,red,red,0.804,0.5,1.78,0.471,0.802,False,0.56,1.788,False,False,stock already ran more than 0.5 ATR from the open
+08:01,APO,PUT,0.307,1.0,True,red,red,0.404,0.5,0.96,0.439,1.249,False,0.478,0.379,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:01,ETN,PUT,0.773,1.0,True,red,red,0.342,0.5,0.84,0.41,1.699,False,3.567,3.786,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:01,BMY,PUT,0.34,1.0,True,red,red,0.041,0.5,0.09,0.395,0.865,False,0.876,1.794,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:01,V,PUT,0.056,1.0,True,lime,yellow,0.062,0.5,0.07,0.651,1.892,False,1.028,1.26,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:02,BA,PUT,0.374,1.0,True,red,red,0.175,0.5,0.4,0.597,0.865,False,0.655,1.251,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:02,MU,PUT,0.979,1.0,True,red,red,0.585,0.5,1.32,0.721,0.744,False,0.628,1.056,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:02,P,CALL,1.19,1.0,True,lime,blue,0.896,0.5,3.76,1.573,0.939,False,0.562,0.575,False,False,5-min ribbon and momentum not both in the trade direction
+08:03,XOM,PUT,-0.077,1.0,False,red,aqua,0.094,0.5,0.4,0.39,0.826,False,0.547,1.423,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05,QCOM,PUT,0.588,1.0,True,red,red,0.395,0.5,0.94,0.19,0.586,False,0.343,0.911,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05,CAT,PUT,0.627,1.0,True,lime,yellow,0.595,0.5,1.23,0.342,0.509,False,0.532,1.086,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05,APH,PUT,0.441,1.0,True,red,red,0.18,0.5,0.55,0.358,1.216,False,0.544,0.597,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05,PEP,PUT,0.062,1.0,True,lime,yellow,0.523,0.5,0.97,0.765,0.788,False,1.678,1.124,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05,GILD,PUT,0.379,1.0,True,red,red,0.125,0.5,0.3,0.152,1.884,True,0.297,0.987,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05,HPE,CALL,-0.038,1.0,True,red,blue,0.515,0.5,1.93,0.442,0.472,False,0.206,0.476,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05,DELL,CALL,-0.259,1.0,True,red,blue,0.395,0.5,1.63,0.779,0.778,False,0.654,1.085,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05,MSFT,CALL,0.007,1.0,True,red,blue,0.68,0.5,0.48,0.661,0.865,False,0.515,0.756,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05,NVDA,PUT,0.322,1.0,True,lime,yellow,0.718,0.5,1.76,0.559,0.593,False,0.272,0.47,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:05,GM,PUT,0.269,1.0,True,red,red,0.112,0.5,0.31,0.111,0.649,False,0.205,0.356,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:06,T,PUT,-0.05,1.0,True,lime,yellow,0.083,0.5,0.31,0.904,1.648,True,0.869,0.42,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:06,AMAT,PUT,0.641,1.0,True,lime,yellow,0.818,0.5,2.17,0.472,0.555,False,0.208,0.409,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:06,LRCX,PUT,0.6,1.0,True,lime,yellow,0.875,0.5,2.65,0.652,0.889,False,0.455,0.699,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:06,HAL,PUT,0.045,1.0,True,lime,yellow,-0.0,0.5,0.6,0.195,0.55,False,0.493,0.884,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:06,ARM,PUT,1.317,1.0,False,red,red,0.839,0.5,2.16,0.435,1.295,False,0.479,0.756,False,False,stock already ran more than 0.5 ATR from the open
+08:06,TGT,PUT,0.798,1.0,True,red,red,0.488,0.5,1.43,1.212,1.146,True,1.537,6.255,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:06,COHR,PUT,1.59,1.0,True,red,red,0.267,0.5,1.21,0.37,0.617,False,0.372,0.842,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:06,APO,PUT,0.448,1.0,True,red,red,0.47,0.5,1.12,0.599,1.329,True,0.213,0.124,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:06,ETN,PUT,0.698,1.0,True,red,red,0.351,0.5,0.86,1.333,2.239,True,0.565,0.168,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:06,BMY,PUT,0.381,1.0,True,red,red,0.068,0.5,0.14,0.217,0.805,False,0.328,0.531,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:06,V,PUT,0.064,1.0,True,lime,yellow,0.069,0.5,0.08,0.366,0.476,False,0.577,1.254,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:06,BA,PUT,0.386,1.0,True,red,red,0.191,0.5,0.43,0.742,1.376,False,0.681,0.8,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:06,MU,PUT,0.84,1.0,True,red,red,0.55,0.5,1.21,0.861,1.023,False,0.536,0.866,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:06,P,CALL,1.143,1.0,True,lime,blue,0.895,0.5,3.76,1.242,0.691,False,1.959,4.861,True,False,5-min ribbon and momentum not both in the trade direction
