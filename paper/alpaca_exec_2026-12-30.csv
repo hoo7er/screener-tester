@@ -12,3 +12,7 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 10:19:46,ST1,TRIAL,TER270115P00230000,BUY,20.4,re-sent higher,e51f4acd-7acf-495c-b088-e6f996b7fb9d,step 3
 10:21:26,ST1,TRIAL,TER270115P00230000,BUY,20.4,filled,e51f4acd-7acf-495c-b088-e6f996b7fb9d,avg 20.4
 10:21:46,ST1,TRIAL,TER270115P00195000,BUY,4.55,filled,a8269603-a50a-41d2-9c3b-9cd3ee0c1dac,avg 4.5
+12:45:29,ST1,TRIAL,TER270115P00230000,SELL,18.7,sent,3e2be5db-1904-4f23-964a-49fa3b5667e4,same-day close 12:45 PT | Alpaca quote bid 19.05 ask 20.70
+12:45:29,ST1,TRIAL,TER270115P00195000,SELL,3.9,sent,15257ee9-908f-46a8-b5b7-20db79e07350,same-day close 12:45 PT | Alpaca quote bid 3.95 ask 4.75
+12:45:49,ST1,TRIAL,TER270115P00230000,SELL,18.7,filled,3e2be5db-1904-4f23-964a-49fa3b5667e4,"avg 18.7, result -8.33%"
+12:45:49,ST1,TRIAL,TER270115P00195000,SELL,3.9,filled,15257ee9-908f-46a8-b5b7-20db79e07350,"avg 3.9, result -13.33%"

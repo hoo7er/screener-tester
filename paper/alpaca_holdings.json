@@ -1,33 +1,6 @@
 {
- "updated": "2026-12-30T12:35:13-08:00",
+ "updated": "2026-12-30T12:46:09-08:00",
  "day": "2026-12-30",
- "positions": [
-  {
-   "occ": "TER270115P00195000",
-   "qty": "1",
-   "side": "long",
-   "avg_entry": "4.5",
-   "price": "3.9",
-   "unrealized_pl": "-60",
-   "managed_by": "ST1",
-   "state_key": "2026-12-30|TER   270115P00195000",
-   "state_status": "held",
-   "overnight": false,
-   "entry_day": "2026-12-30"
-  },
-  {
-   "occ": "TER270115P00230000",
-   "qty": "1",
-   "side": "long",
-   "avg_entry": "20.4",
-   "price": "18.4",
-   "unrealized_pl": "-200",
-   "managed_by": "ST1",
-   "state_key": "2026-12-30|TER   270115P00230000",
-   "state_status": "held",
-   "overnight": false,
-   "entry_day": "2026-12-30"
-  }
- ],
+ "positions": [],
  "unmanaged": []
 }
