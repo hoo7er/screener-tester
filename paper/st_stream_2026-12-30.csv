@@ -1,3 +1,4 @@
 pt,bar,stream_on,stocks_from_stream,stocks_downloaded,msgs,bars,last_msg_age_s,err,waited_s,minute_bars_have,minute_bars_of
 07:00:08,07:00,True,300,0,283,8911,6,,5.3,254,265
 07:15:08,07:15,True,300,0,390,13036,6,,5.2,267,281
+07:30:29,07:30,True,300,0,498,17086,6,,25.2,257,281
