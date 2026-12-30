@@ -1,35 +1,19 @@
 day,rule_set,tier,ticker,occ_symbol,action,qty,type,limit_price,time_in_force,decided_pt,premium_usd,status,note,trader_reason,trader_ret_pct
-2026-12-30,ST_dch,TRIAL,ETN,ETN270115P00330000,BUY,1,limit,9.5,day,2026-12-30 07:47 PT,950.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST_dch,TRIAL,ETN,ETN270115P00330000,SELL,1,limit,8.9,day,2026-12-30 12:30 PT,890.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),VWAP stop,-6.32
-2026-12-30,ST_mom1,TRIAL,ETN,ETN270115P00330000,BUY,1,limit,9.5,day,2026-12-30 07:47 PT,950.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST_mom1,TRIAL,ETN,ETN270115P00330000,SELL,1,limit,8.9,day,2026-12-30 12:30 PT,890.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),VWAP stop,-6.32
-2026-12-30,ST_mom1,TRIAL,COHR,COHR270115P00250000,BUY,1,limit,17.5,day,2026-12-30 07:51 PT,1750.0,blocked,premium over $1000,,
-2026-12-30,ST_mom1,TRIAL,COHR,COHR270115P00250000,SELL,1,limit,17.9,day,2026-12-30 12:45 PT,1790.0,blocked,premium over $1000,same-day close 12:45 PT,2.29
-2026-12-30,ST1,TRIAL,AMD,AMD270108P00485000,BUY,1,limit,24.1,day,2026-12-30 09:56 PT,2410.0,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST1,TRIAL,AMD,AMD270108P00485000,SELL,1,limit,23.0,day,2026-12-30 12:45 PT,2300.0,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-4.56
-2026-12-30,ST1,TRIAL,AMD,AMD270108P00460000,BUY,1,limit,11.85,day,2026-12-30 09:56 PT,1185.0,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST1,TRIAL,AMD,AMD270108P00460000,SELL,1,limit,11.6,day,2026-12-30 12:45 PT,1160.0,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-2.11
-2026-12-30,ST_dch,TRIAL,AMD,AMD270108P00485000,BUY,1,limit,24.1,day,2026-12-30 09:56 PT,2410.0,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST_dch,TRIAL,AMD,AMD270108P00485000,SELL,1,limit,23.0,day,2026-12-30 12:45 PT,2300.0,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-4.56
-2026-12-30,ST_dch,TRIAL,AMD,AMD270108P00460000,BUY,1,limit,11.85,day,2026-12-30 09:56 PT,1185.0,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST_dch,TRIAL,AMD,AMD270108P00460000,SELL,1,limit,11.6,day,2026-12-30 12:45 PT,1160.0,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-2.11
-2026-12-30,ST_dch,TRIAL,TER,TER270115P00195000,BUY,1,limit,4.53,day,2026-12-30 10:15 PT,452.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST_dch,TRIAL,TER,TER270115P00195000,SELL,1,limit,3.9,day,2026-12-30 12:45 PT,390.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-13.81
-2026-12-30,ST_dch,TRIAL,TER,TER270115P00230000,BUY,1,limit,20.38,day,2026-12-30 10:15 PT,2037.5,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST_dch,TRIAL,TER,TER270115P00230000,SELL,1,limit,18.7,day,2026-12-30 12:45 PT,1870.0,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-8.22
-2026-12-30,ST_t1130,TRIAL,TER,TER270115P00195000,BUY,1,limit,4.53,day,2026-12-30 10:15 PT,452.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST_t1130,TRIAL,TER,TER270115P00195000,SELL,1,limit,3.9,day,2026-12-30 12:45 PT,390.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-13.81
-2026-12-30,ST1,TRIAL,TER,TER270115P00195000,BUY,1,limit,4.53,day,2026-12-30 10:15 PT,452.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST1,TRIAL,TER,TER270115P00195000,SELL,1,limit,3.9,day,2026-12-30 12:45 PT,390.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-13.81
-2026-12-30,ST1,TRIAL,TER,TER270115P00230000,BUY,1,limit,20.38,day,2026-12-30 10:15 PT,2037.5,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST1,TRIAL,TER,TER270115P00230000,SELL,1,limit,18.7,day,2026-12-30 12:45 PT,1870.0,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-8.22
-2026-12-30,ST_t1130,TRIAL,TER,TER270115P00230000,BUY,1,limit,20.38,day,2026-12-30 10:15 PT,2037.5,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST_t1130,TRIAL,TER,TER270115P00230000,SELL,1,limit,18.7,day,2026-12-30 12:45 PT,1870.0,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-8.22
-2026-12-30,ST_s85,TRIAL,TER,TER270115P00230000,BUY,1,limit,20.38,day,2026-12-30 10:16 PT,2037.5,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST_s85,TRIAL,TER,TER270115P00230000,SELL,1,limit,18.7,day,2026-12-30 12:45 PT,1870.0,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-8.22
-2026-12-30,ST_s70,TRIAL,TER,TER270115P00230000,BUY,1,limit,20.38,day,2026-12-30 10:16 PT,2037.5,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST_s70,TRIAL,TER,TER270115P00230000,SELL,1,limit,18.7,day,2026-12-30 12:45 PT,1870.0,blocked,premium over $1000; shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-8.22
-2026-12-30,ST_s70,TRIAL,TER,TER270115P00195000,BUY,1,limit,4.53,day,2026-12-30 10:16 PT,452.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST_s70,TRIAL,TER,TER270115P00195000,SELL,1,limit,3.9,day,2026-12-30 12:45 PT,390.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-13.81
-2026-12-30,ST_s85,TRIAL,TER,TER270115P00195000,BUY,1,limit,4.53,day,2026-12-30 10:16 PT,452.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-30,ST_s85,TRIAL,TER,TER270115P00195000,SELL,1,limit,3.9,day,2026-12-30 12:45 PT,390.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-13.81
+2026-12-30,STC,,AAPL,AAPL270108P00342500,BUY,1,limit,4.25,day,2026-12-30 07:00 PT,425.0,would_send,,,
+2026-12-30,STC,,AAPL,AAPL270108P00342500,SELL,1,limit,4.05,day,2026-12-30 07:05 PT,405.0,would_send,,VWAP stop,-4.71
+2026-12-30,STC,,ANET,ANET270108P00235000,BUY,1,limit,5.3,day,2026-12-30 07:00 PT,530.0,would_send,,,
+2026-12-30,STC,,ANET,ANET270108P00235000,SELL,1,limit,5.0,day,2026-12-30 07:05 PT,500.0,would_send,,VWAP stop,-5.66
+2026-12-30,STC,,NEE,NEE270115C00085000,BUY,1,limit,0.83,day,2026-12-30 07:00 PT,83.5,would_send,,,
+2026-12-30,STC,,NEE,NEE270115C00085000,SELL,1,limit,0.81,day,2026-12-30 07:05 PT,81.0,would_send,,VWAP stop,-2.99
+2026-12-30,STC,,META,META270108P00717500,BUY,1,limit,16.41,day,2026-12-30 07:00 PT,1641.25,blocked,premium over $1000,,
+2026-12-30,STC,,META,META270108P00717500,SELL,1,limit,14.6,day,2026-12-30 07:25 PT,1460.0,blocked,premium over $1000,VWAP stop,-11.04
+2026-12-30,STC,,META,META270108P00700000,BUY,1,limit,8.72,day,2026-12-30 07:00 PT,872.5,would_send,,,
+2026-12-30,STC,,META,META270108P00700000,SELL,1,limit,7.55,day,2026-12-30 07:25 PT,755.0,would_send,,VWAP stop,-13.47
+2026-12-30,ST1,,AMD,AMD270108P00485000,BUY,1,limit,24.1,day,2026-12-30 09:56 PT,2410.0,blocked,premium over $1000,,
+2026-12-30,ST1,,AMD,AMD270108P00485000,SELL,1,limit,23.0,day,2026-12-30 12:45 PT,2300.0,blocked,premium over $1000,same-day close 12:45 PT,-4.56
+2026-12-30,ST1,,AMD,AMD270108P00460000,BUY,1,limit,11.85,day,2026-12-30 09:56 PT,1185.0,blocked,premium over $1000,,
+2026-12-30,ST1,,AMD,AMD270108P00460000,SELL,1,limit,11.6,day,2026-12-30 12:45 PT,1160.0,blocked,premium over $1000,same-day close 12:45 PT,-2.11
+2026-12-30,ST1,,TER,TER270115P00230000,BUY,1,limit,20.38,day,2026-12-30 10:15 PT,2037.5,blocked,premium over $1000,,
+2026-12-30,ST1,,TER,TER270115P00230000,SELL,1,limit,18.7,day,2026-12-30 12:45 PT,1870.0,blocked,premium over $1000,same-day close 12:45 PT,-8.22
+2026-12-30,ST1,,TER,TER270115P00195000,BUY,1,limit,4.53,day,2026-12-30 10:15 PT,452.5,would_send,,,
+2026-12-30,ST1,,TER,TER270115P00195000,SELL,1,limit,3.9,day,2026-12-30 12:45 PT,390.0,would_send,,same-day close 12:45 PT,-13.81
