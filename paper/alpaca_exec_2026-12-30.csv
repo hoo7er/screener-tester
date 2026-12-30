@@ -10,3 +10,5 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 10:18:24,ST1,TRIAL,TER270115P00230000,BUY,20.25,re-sent higher,36f8a8c2-5557-4224-945e-e78761c74bb7,step 2
 10:18:24,ST1,TRIAL,TER270115P00195000,BUY,4.55,re-sent higher,a8269603-a50a-41d2-9c3b-9cd3ee0c1dac,step 2
 10:19:46,ST1,TRIAL,TER270115P00230000,BUY,20.4,re-sent higher,e51f4acd-7acf-495c-b088-e6f996b7fb9d,step 3
+10:21:26,ST1,TRIAL,TER270115P00230000,BUY,20.4,filled,e51f4acd-7acf-495c-b088-e6f996b7fb9d,avg 20.4
+10:21:46,ST1,TRIAL,TER270115P00195000,BUY,4.55,filled,a8269603-a50a-41d2-9c3b-9cd3ee0c1dac,avg 4.5
