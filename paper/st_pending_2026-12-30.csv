@@ -1,0 +1,89 @@
+pt,rule_set,ticker,side,action,n,why
+07:00:16,ST1,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:00:20,ST1,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:00:29,ST1,NKE,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:00:41,ST2,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:00:41,ST2,NKE,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:00:43,ST2,FTNT,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:08,ST_t0945,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:08,ST_t0945,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:12,ST_dfb,META,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:19,ST_dch,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:32,ST_mom2,FTNT,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:32,ST_s70,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:33,ST_s70,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:33,ST_s85,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:33,ST_s85,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:34,ST_su70,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:34,ST_su70,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:36,ST_hiatr,FTNT,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:38,STP0,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:38,STP0,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:39,STP1,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:39,STP1,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:39,STP2,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:39,STP2,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:40,STP3,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:40,STP3,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:40,STP4,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:40,STP4,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:41,STP5,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:41,STP5,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:42,STP7,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:42,STP7,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:42,STP8,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:42,STP8,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:43,STP9,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:43,STP9,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:43,STP12a,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:43,STP12a,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:44,STP12b,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:44,STP12b,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:44,STP12c,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:44,STP12c,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:45,STP11,IBM,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01:45,STP11,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:24,ST1,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:28,ST1,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:31,ST1,NKE,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:31,ST2,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:31,ST2,NKE,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:34,ST2,FTNT,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:34,ST_t0945,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:34,ST_t0945,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,ST_dfb,META,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,ST_dch,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,ST_mom2,FTNT,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,ST_s70,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,ST_s70,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,ST_s85,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,ST_s85,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,ST_su70,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:38,ST_su70,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,ST_hiatr,FTNT,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP0,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP0,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP1,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP1,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP2,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP2,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP3,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP3,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP4,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP4,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP5,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP5,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP7,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP7,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP8,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP8,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP9,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP9,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:39,STP12a,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:40,STP12a,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:40,STP12b,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:40,STP12b,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:40,STP12c,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:40,STP12c,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:40,STP11,IBM,CALL,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05:40,STP11,CAT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
