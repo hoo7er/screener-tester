@@ -1,3 +1,5 @@
 time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 07:47:09,ST_dch,TRIAL,ETN270115P00330000,BUY,9.5,skipped,,stock price 330.45 is outside the $10-$220 range (foundational rule)
 07:51:40,ST_mom1,TRIAL,COHR270115P00250000,BUY,17.5,skipped,,stock price 246.51 is outside the $10-$220 range (foundational rule)
+09:56:04,ST1,TRIAL,AMD270108P00485000,BUY,24.1,skipped,,stock price 472.72 is outside the $10-$220 range (foundational rule)
+09:56:04,ST1,TRIAL,AMD270108P00460000,BUY,11.85,skipped,,stock price 472.72 is outside the $10-$220 range (foundational rule)
