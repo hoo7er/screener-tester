@@ -22,3 +22,4 @@ date,all_n,all_win_pct,all_avg_net_pct,fo_n,fo_win_pct,fo_avg_net_pct,fo_trades,
 2026-12-27,18,16.667,-0.142,0,,,,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
 2026-12-28,43,32.558,-0.154,0,,,,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
 2026-12-29,49,46.939,-0.107,0,,,,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
+2026-12-30,53,66.038,0.317,0,,,,"fo-v1 (HGB depth 3, 5-min + 15-min + 1H + SPY/QQQ features, 2h shares target)"
