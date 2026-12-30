@@ -1508,3 +1508,226 @@ pt,rule_set,ticker,side,action,n,why
 08:06:57,STP12b,QCOM,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:06:57,STP12c,QCOM,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
 08:06:57,STP11,QCOM,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:26,ST1,QCOM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:29,ST1,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:33,ST1,APH,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:37,ST1,PEP,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:40,ST1,GILD,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:44,ST1,HPE,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:44,ST2,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:44,ST2,PEP,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:44,ST2,HPE,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:47,ST2,DELL,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:51,ST2,MSFT,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:51,ST_t1030,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:54,ST_dfb,NVDA,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:58,ST_dch,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:10:58,ST_mom1,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:01,ST_mom2,T,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:01,ST_s70,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:01,ST_s70,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:01,ST_s85,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,ST_s85,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,ST_s92,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,ST_s92,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,ST_su70,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,ST_su70,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,ST_hiatr,HPE,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,ST_hiatr,DELL,CALL,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,STP0,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,STP0,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,STP1,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,STP1,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,STP2,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,STP2,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,STP3,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,STP3,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,STP4,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,STP4,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,STP5,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,STP5,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:02,STP7,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:03,STP7,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:03,STP8,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:03,STP8,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:03,STP9,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:03,STP9,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:03,STP12a,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:03,STP12a,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:03,STP12b,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:03,STP12b,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:03,STP12c,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:03,STP12c,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:03,STP11,CAT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:03,STP11,GM,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:07,ST1,AMAT,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:08,ST1,T,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:12,ST1,LRCX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:15,ST1,HAL,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:15,ST2,AMAT,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:15,ST2,LRCX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:19,ST2,TGT,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:21,ST_t1030,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:23,ST_t1030,GM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:23,ST_dch,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:23,ST_dch,T,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:24,ST_dch,GILD,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:28,ST_dch,COHR,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:29,ST_dcb,APH,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:33,ST_dcb,APO,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:37,ST_dcb,ETN,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:40,ST_mom1,BMY,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:42,ST_mom1,V,PUT,dropped: IV >= HV,0,
+08:11:42,ST_mom2,GM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:42,ST_mom2,COHR,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:42,ST_mom2,TGT,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:46,ST_mom2,BA,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:50,ST_mom2,MU,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:50,ST_s70,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:50,ST_s85,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:50,ST_s92,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:50,ST_su70,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:50,ST_hiatr,AMAT,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:50,ST_hiatr,TGT,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:53,ST_hiatr,P,CALL,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:53,STP0,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:53,STP1,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:54,STP2,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:54,STP3,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:54,STP4,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:54,STP5,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:54,STP7,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:54,STP8,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:54,STP9,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:54,STP12a,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:54,STP12b,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:54,STP12c,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:11:54,STP11,QCOM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:24,ST1,QCOM,PUT,expired,5,
+08:15:24,ST1,CAT,PUT,expired,5,
+08:15:24,ST1,APH,PUT,expired,5,
+08:15:24,ST1,PEP,PUT,expired,5,
+08:15:24,ST1,GILD,PUT,expired,5,
+08:15:24,ST1,HPE,CALL,expired,5,
+08:15:24,ST2,CAT,PUT,expired,5,
+08:15:24,ST2,PEP,PUT,expired,5,
+08:15:24,ST2,HPE,CALL,expired,5,
+08:15:24,ST2,DELL,CALL,expired,5,
+08:15:24,ST2,MSFT,CALL,expired,5,
+08:15:24,ST_t1030,CAT,PUT,expired,5,
+08:15:24,ST_dfb,NVDA,PUT,expired,5,
+08:15:24,ST_dch,GM,PUT,expired,5,
+08:15:24,ST_mom1,GM,PUT,expired,5,
+08:15:24,ST_mom2,T,PUT,expired,5,
+08:15:24,ST_s70,CAT,PUT,expired,5,
+08:15:24,ST_s70,GM,PUT,expired,5,
+08:15:24,ST_s85,CAT,PUT,expired,5,
+08:15:24,ST_s85,GM,PUT,expired,5,
+08:15:24,ST_s92,CAT,PUT,expired,5,
+08:15:24,ST_s92,GM,PUT,expired,5,
+08:15:24,ST_su70,CAT,PUT,expired,5,
+08:15:24,ST_su70,GM,PUT,expired,5,
+08:15:24,ST_hiatr,HPE,CALL,expired,5,
+08:15:24,ST_hiatr,DELL,CALL,expired,5,
+08:15:24,STP0,CAT,PUT,expired,5,
+08:15:24,STP0,GM,PUT,expired,5,
+08:15:24,STP1,CAT,PUT,expired,5,
+08:15:24,STP1,GM,PUT,expired,5,
+08:15:24,STP2,CAT,PUT,expired,5,
+08:15:24,STP2,GM,PUT,expired,5,
+08:15:24,STP3,CAT,PUT,expired,5,
+08:15:24,STP3,GM,PUT,expired,5,
+08:15:24,STP4,CAT,PUT,expired,5,
+08:15:24,STP4,GM,PUT,expired,5,
+08:15:24,STP5,CAT,PUT,expired,5,
+08:15:24,STP5,GM,PUT,expired,5,
+08:15:24,STP7,CAT,PUT,expired,5,
+08:15:24,STP7,GM,PUT,expired,5,
+08:15:24,STP8,CAT,PUT,expired,5,
+08:15:24,STP8,GM,PUT,expired,5,
+08:15:24,STP9,CAT,PUT,expired,5,
+08:15:24,STP9,GM,PUT,expired,5,
+08:15:24,STP12a,CAT,PUT,expired,5,
+08:15:24,STP12a,GM,PUT,expired,5,
+08:15:24,STP12b,CAT,PUT,expired,5,
+08:15:24,STP12b,GM,PUT,expired,5,
+08:15:24,STP12c,CAT,PUT,expired,5,
+08:15:24,STP12c,GM,PUT,expired,5,
+08:15:24,STP11,CAT,PUT,expired,5,
+08:15:24,STP11,GM,PUT,expired,5,
+08:15:28,ST1,AMAT,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:33,ST1,T,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:35,ST1,QCOM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:38,ST1,LRCX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:42,ST1,HAL,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:42,ST2,AMAT,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:42,ST2,LRCX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:45,ST2,TGT,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:47,ST_t1030,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:51,ST_t1030,GM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:51,ST1,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:51,ST_dch,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:51,ST_dch,T,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:54,ST_dch,GILD,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:15:58,ST_dch,COHR,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:02,ST1,KKR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:05,ST_dcb,APH,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:11,ST_dcb,APO,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:17,ST_dcb,ETN,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:22,ST_mom1,BMY,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:25,ST_mom2,GM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:29,ST1,AAPL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:29,ST_mom2,COHR,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:31,ST_mom2,TGT,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:34,ST_mom2,BA,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:37,ST_mom2,MU,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
+08:16:38,ST_s70,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:39,ST2,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:39,ST_s85,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:40,ST_s92,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:40,ST_su70,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:40,ST_hiatr,AMAT,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:40,ST_hiatr,TGT,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:43,ST_hiatr,P,CALL,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:43,STP0,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:43,STP1,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:44,STP2,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:44,ST2,KKR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:44,STP3,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:44,STP4,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:44,STP5,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:44,STP7,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:44,STP8,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:44,ST2,AAPL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:44,STP9,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:44,STP12a,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:44,STP12b,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:44,STP12c,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:48,ST2,APD,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:48,STP11,QCOM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:48,ST_t1030,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:54,ST_dfb,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:16:56,ST_dch,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:01,ST_dcb,HOOD,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+08:17:02,ST_dcb,T,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:13,ST_mom2,BMY,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:14,ST_s70,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:14,ST_s85,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:14,ST_s92,CAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:15,ST_s92,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:15,ST_su70,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:17,ST_hiatr,KKR,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:19,ST_hiatr,HPE,CALL,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:23,STP0,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:24,STP1,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:24,STP2,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:25,STP3,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:25,STP4,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:26,STP5,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:26,STP7,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:27,STP8,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:27,STP9,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:28,STP12a,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:29,STP12b,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:29,STP12c,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+08:17:30,STP11,GM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
