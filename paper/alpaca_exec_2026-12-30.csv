@@ -3,3 +3,10 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 07:51:40,ST_mom1,TRIAL,COHR270115P00250000,BUY,17.5,skipped,,stock price 246.51 is outside the $10-$220 range (foundational rule)
 09:56:04,ST1,TRIAL,AMD270108P00485000,BUY,24.1,skipped,,stock price 472.72 is outside the $10-$220 range (foundational rule)
 09:56:04,ST1,TRIAL,AMD270108P00460000,BUY,11.85,skipped,,stock price 472.72 is outside the $10-$220 range (foundational rule)
+10:15:29,ST1,TRIAL,TER270115P00230000,BUY,19.95,sent,d18ffe2b-8a83-4f2a-8919-cab3908ca686,"leader of ST1; starts at the mid price 19.95, steps up to at most 20.4 | Alpaca quote bid 19.20 ask 20.90 (ask vs our limit +4.8%)"
+10:15:29,ST1,TRIAL,TER270115P00195000,BUY,4.45,sent,75f2266e-ee34-436e-9571-e31c69344452,"leader of ST1; starts at the mid price 4.45, steps up to at most 4.55 | Alpaca quote bid 4.40 ask 4.70 (ask vs our limit +5.6%)"
+10:16:53,ST1,TRIAL,TER270115P00230000,BUY,20.1,re-sent higher,89344ee8-0472-4063-bea1-0b039b1019e8,step 1
+10:16:53,ST1,TRIAL,TER270115P00195000,BUY,4.5,re-sent higher,d1876e52-f089-4e07-a2b1-5ee31799f526,step 1
+10:18:24,ST1,TRIAL,TER270115P00230000,BUY,20.25,re-sent higher,36f8a8c2-5557-4224-945e-e78761c74bb7,step 2
+10:18:24,ST1,TRIAL,TER270115P00195000,BUY,4.55,re-sent higher,a8269603-a50a-41d2-9c3b-9cd3ee0c1dac,step 2
+10:19:46,ST1,TRIAL,TER270115P00230000,BUY,20.4,re-sent higher,e51f4acd-7acf-495c-b088-e6f996b7fb9d,step 3
