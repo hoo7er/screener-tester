@@ -980,5 +980,15 @@
   "t0": "2026-12-30T07:47:09.780409-08:00",
   "status": "skipped",
   "note": "stock price 330.45 is outside the $10-$220 range (foundational rule)"
+ },
+ "2026-12-30|COHR  270115P00250000": {
+  "day": "2026-12-30",
+  "leader": "ST_mom1",
+  "symbol": "COHR  270115P00250000",
+  "occ": "COHR270115P00250000",
+  "buy_px": 17.5,
+  "t0": "2026-12-30T07:51:40.629117-08:00",
+  "status": "skipped",
+  "note": "stock price 246.51 is outside the $10-$220 range (foundational rule)"
  }
 }
