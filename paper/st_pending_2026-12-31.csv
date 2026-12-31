@@ -2493,3 +2493,75 @@ pt,rule_set,ticker,side,action,n,why
 09:36:16,STP12c,VRT,PUT,dropped: IV >= HV,0,
 09:36:16,STP11,AMAT,PUT,dropped: IV >= HV,0,
 09:36:16,STP11,VRT,PUT,dropped: IV >= HV,0,
+09:40:25,ST_t1130,SLB,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:40:28,ST_dcb,ADI,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:40:32,ST_dcb,P,PUT,still waiting,5,5-min ribbon and momentum not both in the trade direction
+09:40:35,ST_dcb,META,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:40:39,ST1,NVDA,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:40:43,ST1,COP,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:40:46,ST_dch,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:40:46,ST_dch,NVDA,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:40:46,ST_dch,COP,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:40:50,ST_dch,EQT,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:40:53,ST_dcb,QCOM,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+09:40:55,ST_dcb,SLB,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:40:59,ST_dcb,F,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:40:59,ST_mom1,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:40:59,ST_mom1,EQT,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:41:01,ST_hiatr,P,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+09:45:22,ST_t1130,SLB,PUT,expired,5,
+09:45:22,ST_dcb,ADI,PUT,expired,5,
+09:45:22,ST_dcb,P,PUT,expired,5,
+09:45:22,ST_dcb,META,PUT,expired,5,
+09:45:25,ST1,NVDA,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:45:29,ST1,COP,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:45:33,ST_dch,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:45:33,ST_dch,NVDA,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:45:35,ST_dch,COP,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:45:41,ST_dch,EQT,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:45:43,ST_dcb,QCOM,PUT,entered on re-check,0,
+09:45:47,ST_dcb,SLB,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:45:49,ST1,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:45:52,ST_dcb,F,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:45:52,ST_mom1,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:45:52,ST_mom1,EQT,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:45:56,ST_hiatr,P,PUT,still waiting,3,5-min ribbon and momentum not both in the trade direction
+09:46:16,ST2,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:16,ST2,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:21,ST_t1130,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:21,ST_t1130,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:37,ST_dcb,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:39,ST_mom1,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:40,ST_mom2,CVX,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:40,ST_mom2,EQT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:40,ST_s70,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:40,ST_s70,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:41,ST_s85,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:41,ST_s85,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:41,ST_s92,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:41,ST_s92,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:42,ST_su70,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:42,ST_su70,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:43,ST_hiatr,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:43,STP0,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:43,STP0,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:44,STP1,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:44,STP1,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:44,STP2,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:44,STP2,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:45,STP3,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:45,STP3,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:46,STP7,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:46,STP7,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:46,STP8,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:46,STP8,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:47,STP9,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:47,STP9,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:47,STP12a,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:47,STP12a,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:48,STP12b,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:48,STP12b,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:48,STP12c,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:49,STP12c,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:46:49,STP11,P,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:46:49,STP11,CIEN,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP

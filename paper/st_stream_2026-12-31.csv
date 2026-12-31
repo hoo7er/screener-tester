@@ -10,3 +10,4 @@ pt,bar,stream_on,stocks_from_stream,stocks_downloaded,msgs,bars,last_msg_age_s,e
 09:00:09,09:00,True,298,0,1128,40980,6,,5.5,255,262
 09:15:29,09:15,True,298,0,1236,44973,4,,25.1,239,254
 09:30:28,09:30,True,298,0,1345,49211,5,ConnectionClosedError: no close frame received or sent,25.2,235,261
+09:45:29,09:45,True,298,0,1451,53180,5,ConnectionClosedError: no close frame received or sent,25.3,250,269
