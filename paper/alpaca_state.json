@@ -1066,5 +1066,15 @@
   "urgent": false,
   "sell_fill": 3.9,
   "ret_pct": -13.33
+ },
+ "2026-12-31|NXPI  270108P00265000": {
+  "day": "2026-12-31",
+  "leader": "ST1",
+  "symbol": "NXPI  270108P00265000",
+  "occ": "NXPI270108P00265000",
+  "buy_px": 9.225,
+  "t0": "2026-12-31T08:45:43.269442-08:00",
+  "status": "skipped",
+  "note": "stock price 261.05 is outside the $10-$220 range (foundational rule)"
  }
 }

@@ -1,0 +1,2 @@
+time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
+08:45:43,ST1,TRIAL,NXPI270108P00265000,BUY,9.22,skipped,,stock price 261.05 is outside the $10-$220 range (foundational rule)
