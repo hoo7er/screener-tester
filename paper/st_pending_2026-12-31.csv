@@ -2358,3 +2358,138 @@ pt,rule_set,ticker,side,action,n,why
 09:26:14,STP12b,MSFT,PUT,dropped: IV >= HV,0,
 09:26:14,STP12c,MSFT,PUT,dropped: IV >= HV,0,
 09:26:14,STP11,MSFT,PUT,dropped: IV >= HV,0,
+09:30:24,ST1,NVDA,PUT,expired,5,
+09:30:24,ST2,AMD,PUT,expired,5,
+09:30:24,ST_t1130,WDC,PUT,expired,5,
+09:30:24,ST_t1130,AMD,PUT,expired,5,
+09:30:24,ST_dfb,AVGO,PUT,expired,5,
+09:30:24,ST_dfb,FTNT,PUT,expired,5,
+09:30:24,ST_dch,WDC,PUT,expired,5,
+09:30:24,ST_dch,DXCM,PUT,expired,5,
+09:30:24,ST_dch,NVDA,PUT,expired,5,
+09:30:24,ST_dch,COP,PUT,expired,5,
+09:30:24,ST_dcb,QCOM,PUT,expired,5,
+09:30:24,ST_dcb,CAT,PUT,expired,5,
+09:30:24,ST_s70,SLB,PUT,expired,5,
+09:30:24,ST_s85,SLB,PUT,expired,5,
+09:30:24,ST_su70,SLB,PUT,expired,5,
+09:30:24,ST_hiatr,AMD,PUT,expired,5,
+09:30:24,STP0,SLB,PUT,expired,5,
+09:30:24,STP1,SLB,PUT,expired,5,
+09:30:24,STP2,SLB,PUT,expired,5,
+09:30:24,STP3,SLB,PUT,expired,5,
+09:30:24,STP7,SLB,PUT,expired,5,
+09:30:24,STP8,SLB,PUT,expired,5,
+09:30:24,STP9,SLB,PUT,expired,5,
+09:30:24,STP12a,SLB,PUT,expired,5,
+09:30:24,STP12b,SLB,PUT,expired,5,
+09:30:24,STP12c,SLB,PUT,expired,5,
+09:30:24,STP11,SLB,PUT,expired,5,
+09:30:28,ST_t1130,SLB,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:30:32,ST_dcb,ADI,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:30:35,ST_dcb,P,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:30:39,ST_dcb,META,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:30:41,ST1,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:30:42,ST1,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:30:46,ST1,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:30:50,ST1,COP,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:04,ST2,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:04,ST2,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:05,ST_t1130,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:05,ST_t1130,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:11,ST_dch,CVX,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:11,ST_dch,NVDA,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:11,ST_dch,COP,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:17,ST_dch,EQT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:21,ST_dcb,QCOM,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:22,ST_dcb,HAL,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:22,ST_dcb,SLB,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:24,ST_dcb,F,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:29,ST_mom1,CVX,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:30,ST_mom1,EQT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:32,ST_s70,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:32,ST_s70,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:32,ST_s85,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:32,ST_s85,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:33,ST_s92,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:33,ST_su70,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:33,ST_su70,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:34,ST_hiatr,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:34,ST_hiatr,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:36,ST_hiatr,P,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:36,STP0,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:36,STP0,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:37,STP1,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:37,STP1,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:37,STP2,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:37,STP2,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:38,STP3,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:38,STP3,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:38,STP7,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:38,STP7,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:39,STP8,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:39,STP8,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:39,STP9,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:39,STP9,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:40,STP12a,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:40,STP12a,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:40,STP12b,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:41,STP12b,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:41,STP12c,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:41,STP12c,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:31:42,STP11,AMAT,PUT,waiting,0,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:31:42,STP11,VRT,PUT,waiting,0,5-min ribbon and momentum not both in the trade direction
+09:35:28,ST_t1130,SLB,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:35:31,ST_dcb,ADI,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:35:35,ST_dcb,P,PUT,still waiting,4,5-min ribbon and momentum not both in the trade direction
+09:35:38,ST_dcb,META,PUT,still waiting,4,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:35:40,ST1,AMAT,PUT,dropped: IV >= HV,0,
+09:35:42,ST1,VRT,PUT,dropped: IV >= HV,0,
+09:35:46,ST1,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:35:50,ST1,COP,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:35:50,ST2,AMAT,PUT,dropped: IV >= HV,0,
+09:35:50,ST2,VRT,PUT,dropped: IV >= HV,0,
+09:35:50,ST_t1130,AMAT,PUT,dropped: IV >= HV,0,
+09:35:50,ST_t1130,VRT,PUT,dropped: IV >= HV,0,
+09:35:53,ST_dch,CVX,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:35:53,ST_dch,NVDA,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:35:54,ST_dch,COP,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:35:57,ST_dch,EQT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:36:01,ST_dcb,QCOM,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:36:07,ST_dcb,HAL,PUT,dropped: spread > 9%,0,
+09:36:10,ST_dcb,SLB,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:36:13,ST_dcb,F,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:36:13,ST_mom1,CVX,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:36:13,ST_mom1,EQT,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:36:13,ST_s70,AMAT,PUT,dropped: IV >= HV,0,
+09:36:13,ST_s70,VRT,PUT,dropped: IV >= HV,0,
+09:36:13,ST_s85,AMAT,PUT,dropped: IV >= HV,0,
+09:36:13,ST_s85,VRT,PUT,dropped: IV >= HV,0,
+09:36:13,ST_s92,AMAT,PUT,dropped: IV >= HV,0,
+09:36:13,ST_su70,AMAT,PUT,dropped: IV >= HV,0,
+09:36:13,ST_su70,VRT,PUT,dropped: IV >= HV,0,
+09:36:14,ST_hiatr,AMAT,PUT,dropped: IV >= HV,0,
+09:36:14,ST_hiatr,VRT,PUT,dropped: IV >= HV,0,
+09:36:15,ST_hiatr,P,PUT,still waiting,1,5-min ribbon and momentum not both in the trade direction
+09:36:15,STP0,AMAT,PUT,dropped: IV >= HV,0,
+09:36:15,STP0,VRT,PUT,dropped: IV >= HV,0,
+09:36:15,STP1,AMAT,PUT,dropped: IV >= HV,0,
+09:36:15,STP1,VRT,PUT,dropped: IV >= HV,0,
+09:36:16,STP2,AMAT,PUT,dropped: IV >= HV,0,
+09:36:16,STP2,VRT,PUT,dropped: IV >= HV,0,
+09:36:16,STP3,AMAT,PUT,dropped: IV >= HV,0,
+09:36:16,STP3,VRT,PUT,dropped: IV >= HV,0,
+09:36:16,STP7,AMAT,PUT,dropped: IV >= HV,0,
+09:36:16,STP7,VRT,PUT,dropped: IV >= HV,0,
+09:36:16,STP8,AMAT,PUT,dropped: IV >= HV,0,
+09:36:16,STP8,VRT,PUT,dropped: IV >= HV,0,
+09:36:16,STP9,AMAT,PUT,dropped: IV >= HV,0,
+09:36:16,STP9,VRT,PUT,dropped: IV >= HV,0,
+09:36:16,STP12a,AMAT,PUT,dropped: IV >= HV,0,
+09:36:16,STP12a,VRT,PUT,dropped: IV >= HV,0,
+09:36:16,STP12b,AMAT,PUT,dropped: IV >= HV,0,
+09:36:16,STP12b,VRT,PUT,dropped: IV >= HV,0,
+09:36:16,STP12c,AMAT,PUT,dropped: IV >= HV,0,
+09:36:16,STP12c,VRT,PUT,dropped: IV >= HV,0,
+09:36:16,STP11,AMAT,PUT,dropped: IV >= HV,0,
+09:36:16,STP11,VRT,PUT,dropped: IV >= HV,0,
