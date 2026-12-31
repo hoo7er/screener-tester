@@ -72,7 +72,7 @@
    "m1_rows": 98070,
    "m5_failed": 0,
    "m5_rows": 38699,
-   "seconds": 628,
+   "seconds": 650,
    "signalled": 261
   }
  },
@@ -86,5 +86,5 @@
   "earliest": "2026-04-01",
   "latest": "2026-12-30"
  },
- "updated_pt": "2026-12-30 17:28"
+ "updated_pt": "2026-12-30 18:06"
 }
