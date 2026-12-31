@@ -1562,6 +1562,7 @@ except Exception as _ex:
 #   lock (profit lock, fraction), hold, gapskip, daywin, daylimit, max_day, tries, retired. Never controls (rand). Any failure here changes nothing.
 AUTO_CHANGES = [
     # {'id': 'A1', 'adopted': 'YYYY-MM-DD', 'sets': ['ST1'], 'set': {'lock': 0.10}, 'why': 'one line + ledger reference'},   (plain literals only)
+    {'id': 'A1', 'adopted': '2026-12-31', 'sets': ['ST1'], 'set': {'retired': True}, 'why': 'retire ST1: 36 paper trades, 11 days, mean -5.6 %, day-clustered 95 % interval [-9.2, -1.6]; its 4 real Alpaca trades all lost (-595 $). LEDGER Run 2026-12-31'},
 ]
 AUTO_KEYS = {'cat', 'stop', 'vbuf', 'lock', 'hold', 'gapskip', 'daywin', 'daylimit', 'max_day', 'tries', 'retired'}
 try:
