@@ -2791,3 +2791,97 @@ pt,rule_set,ticker,side,action,n,why
 10:06:03,STP11,CVX,PUT,still waiting,1,stock not between 1.0 and 1.5 % on the right side of VWAP
 10:06:03,STP11,TER,PUT,still waiting,1,5-min ribbon and momentum not both in the trade direction
 10:06:03,STP11,HOOD,PUT,still waiting,1,5-min ribbon and momentum not both in the trade direction
+10:10:27,ST_dcb,NVDA,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:30,ST_mom2,CVX,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:34,ST_mom2,EQT,PUT,still waiting,5,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:36,ST1,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:38,ST1,EQT,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:38,ST_t1130,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:39,ST_t1130,TER,PUT,dropped: spread > 9%,0,
+10:10:40,ST_dch,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:40,ST_dch,EQT,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:43,ST_dcb,GM,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:47,ST_dcb,SLB,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:50,ST_dcb,F,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:50,ST_s70,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:50,ST_s70,TER,PUT,dropped: spread > 9%,0,
+10:10:54,ST_s70,HOOD,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+10:10:54,ST_s85,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:54,ST_s85,TER,PUT,dropped: spread > 9%,0,
+10:10:54,ST_s85,HOOD,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+10:10:54,ST_su70,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:54,ST_su70,TER,PUT,dropped: spread > 9%,0,
+10:10:54,ST_su70,HOOD,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+10:10:56,ST_hiatr,P,PUT,dropped: spread > 9%,0,
+10:10:56,STP0,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:56,STP0,TER,PUT,dropped: spread > 9%,0,
+10:10:56,STP0,HOOD,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+10:10:56,STP1,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:56,STP1,TER,PUT,dropped: spread > 9%,0,
+10:10:56,STP1,HOOD,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+10:10:56,STP2,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:56,STP2,TER,PUT,dropped: spread > 9%,0,
+10:10:56,STP2,HOOD,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+10:10:57,STP3,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:57,STP3,TER,PUT,dropped: spread > 9%,0,
+10:10:57,STP3,HOOD,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+10:10:57,STP7,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:57,STP7,TER,PUT,dropped: spread > 9%,0,
+10:10:57,STP7,HOOD,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+10:10:57,STP8,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:57,STP8,TER,PUT,dropped: spread > 9%,0,
+10:10:57,STP8,HOOD,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+10:10:57,STP9,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:57,STP9,TER,PUT,dropped: spread > 9%,0,
+10:10:57,STP9,HOOD,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+10:10:57,STP12a,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:57,STP12a,TER,PUT,dropped: spread > 9%,0,
+10:10:57,STP12a,HOOD,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+10:10:57,STP12b,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:57,STP12b,TER,PUT,dropped: spread > 9%,0,
+10:10:57,STP12b,HOOD,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+10:10:58,STP12c,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:58,STP12c,TER,PUT,dropped: spread > 9%,0,
+10:10:58,STP12c,HOOD,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+10:10:58,STP11,CVX,PUT,still waiting,2,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:10:58,STP11,TER,PUT,dropped: spread > 9%,0,
+10:10:58,STP11,HOOD,PUT,still waiting,2,5-min ribbon and momentum not both in the trade direction
+10:15:23,ST_dcb,NVDA,PUT,expired,5,
+10:15:23,ST_mom2,CVX,PUT,expired,5,
+10:15:23,ST_mom2,EQT,PUT,expired,5,
+10:15:27,ST1,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:31,ST1,EQT,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:31,ST_t1130,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:31,ST_dch,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:31,ST_dch,EQT,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:35,ST_dcb,GM,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:39,ST_dcb,SLB,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:42,ST_dcb,F,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:42,ST_s70,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:46,ST_s70,HOOD,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
+10:15:46,ST_s85,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:46,ST_s85,HOOD,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
+10:15:46,ST_su70,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:46,ST_su70,HOOD,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
+10:15:46,STP0,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:46,STP0,HOOD,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
+10:15:46,STP1,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:46,STP1,HOOD,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
+10:15:47,STP2,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:47,STP2,HOOD,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
+10:15:47,STP3,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:47,STP3,HOOD,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
+10:15:47,STP7,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:47,STP7,HOOD,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
+10:15:47,STP8,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:47,STP8,HOOD,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
+10:15:47,STP9,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:47,STP9,HOOD,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
+10:15:47,STP12a,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:47,STP12a,HOOD,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
+10:15:47,STP12b,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:47,STP12b,HOOD,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
+10:15:47,STP12c,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:47,STP12c,HOOD,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
+10:15:47,STP11,CVX,PUT,still waiting,3,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:15:47,STP11,HOOD,PUT,dropped: stock already ran more than 0.5 ATR from the open,0,
