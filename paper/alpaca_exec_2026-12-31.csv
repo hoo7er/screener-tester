@@ -3,3 +3,5 @@ time_pt,rule_set,tier,occ_symbol,action,limit_price,status,order_id,note
 09:45:37,ST1,TRIAL,QCOM270115P00157500,BUY,6.25,sent,511971a4-bfe9-49a5-b4df-ce40d73c8de8,"leader of ST1; starts at the mid price 6.25, steps up to at most 6.4 | lowered to the live Alpaca quote (bid 6.10 ask 6.45) | Alpaca quote bid 6.10 ask 6.45 (ask vs our limit +3.2%)"
 09:47:10,ST1,TRIAL,QCOM270115P00157500,BUY,6.3,re-sent higher,afabae91-050a-49de-ba38-f12ef912a7b2,step 1
 09:48:42,ST1,TRIAL,QCOM270115P00157500,BUY,6.35,re-sent higher,32f631c9-0b59-469f-9e53-f039c60a5ead,step 2
+09:50:04,ST1,TRIAL,QCOM270115P00157500,BUY,6.4,re-sent higher,670ed84b-f01b-4fd2-9581-7e67b4813be7,step 3
+09:55:38,ST1,TRIAL,QCOM270115P00157500,BUY,6.4,cancelled,670ed84b-f01b-4fd2-9581-7e67b4813be7,not filled in time or trader already sold

@@ -493,3 +493,21 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 09:45,F,PUT,0.368,1.0,True,red,red,0.261,0.5,1.16,0.334,0.66,False,0.491,1.378,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 09:45,P,PUT,1.465,1.0,True,red,yellow,0.36,0.5,2.7,0.478,1.328,True,0.401,0.397,False,False,5-min ribbon and momentum not both in the trade direction
 09:46,HOOD,PUT,1.345,1.0,False,red,red,0.792,0.5,1.09,1.316,1.173,True,0.616,0.407,False,False,stock already ran more than 0.5 ATR from the open
+09:50,NVDA,PUT,0.833,1.0,True,red,red,0.306,0.5,1.77,0.95,0.706,False,0.721,0.692,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:50,COP,PUT,0.294,1.0,True,red,yellow,0.634,0.5,-0.13,0.356,0.719,False,0.507,0.977,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:50,CVX,PUT,0.068,1.0,True,red,yellow,0.304,0.5,-0.43,0.531,0.886,False,0.497,1.109,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:50,EQT,PUT,0.455,1.0,True,red,yellow,0.161,0.5,0.34,0.305,1.355,False,0.383,0.76,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:50,SLB,PUT,0.822,1.0,True,red,red,1.08,0.5,1.34,1.157,1.015,True,0.99,0.813,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:50,F,PUT,0.447,1.0,True,red,red,0.297,0.5,1.25,0.865,2.558,False,0.71,0.578,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:50,P,PUT,1.322,1.0,True,red,aqua,0.333,0.5,2.57,0.2,0.564,False,0.25,0.459,False,False,5-min ribbon and momentum not both in the trade direction
+09:50,CIEN,PUT,1.466,1.0,True,red,red,0.753,0.5,3.36,0.641,1.033,True,0.67,1.005,True,False,stock already ran more than 0.5 ATR from the open
+09:51,HOOD,PUT,1.29,1.0,False,red,red,0.781,0.5,1.05,0.818,0.548,False,0.518,0.674,False,False,stock already ran more than 0.5 ATR from the open
+09:55,NVDA,PUT,0.808,1.0,True,red,red,0.303,0.5,1.76,0.838,0.776,False,0.686,1.024,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:55,COP,PUT,0.312,1.0,True,red,yellow,0.646,0.5,-0.11,0.412,0.911,False,0.52,1.307,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:55,CVX,PUT,0.116,1.0,True,red,red,0.335,0.5,-0.38,0.505,0.757,False,0.486,1.212,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:55,EQT,PUT,0.386,1.0,True,red,yellow,0.137,0.5,0.28,0.448,1.173,True,0.453,0.93,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:55,SLB,PUT,0.887,1.0,True,red,yellow,1.121,0.5,1.42,0.788,0.799,False,1.059,0.964,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:55,F,PUT,0.394,1.0,True,red,yellow,0.281,0.5,1.21,0.999,1.259,True,1.024,0.732,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:55,P,PUT,1.544,1.0,True,red,aqua,0.388,0.5,2.83,1.306,3.705,False,0.428,0.244,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+09:56,HOOD,PUT,1.31,1.0,False,red,red,0.794,0.5,1.1,0.801,1.021,False,0.876,1.333,True,False,stock already ran more than 0.5 ATR from the open
+09:56,NVDA,PUT,0.808,1.0,False,red,red,0.303,0.5,1.76,0.838,0.776,False,0.686,1.024,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
