@@ -550,3 +550,5 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 10:15,F,PUT,0.167,1.0,True,lime,yellow,0.198,0.5,1.01,0.24,0.199,False,0.262,0.28,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 10:15,HOOD,PUT,1.346,1.0,True,red,red,0.829,0.5,1.21,0.885,1.197,True,1.076,2.634,True,False,stock already ran more than 0.5 ATR from the open
 10:18,NVDA,PUT,0.756,1.0,False,lime,red,0.299,0.5,1.75,0.552,0.758,False,0.587,1.075,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:21,IBM,CALL,-0.623,1.0,False,lime,aqua,-1.025,0.5,-2.52,1.081,1.221,False,0.425,0.631,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+10:22,XOM,CALL,0.023,1.0,False,lime,aqua,-0.496,0.5,0.49,1.07,0.743,False,1.114,1.812,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
