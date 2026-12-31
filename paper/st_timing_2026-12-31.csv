@@ -1,0 +1,2 @@
+day,bar,bar_close,round_start,waited_s,minute_bars_have,minute_bars_of,scored,score_s,prefetch_s,option_checks,entries,round_end,bar_close_to_scored_s,bar_close_to_round_end_s
+2026-12-31,07:00,07:00:00.000,07:00:05.268,5.3,259,265,07:00:08.826,3.56,39.16,264,1,07:01:31.737,8.83,91.74

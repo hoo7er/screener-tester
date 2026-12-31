@@ -1,3 +1,8 @@
 pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,rv5,acc5,up3_5,rv1,acc1,up3_1,passed,why
 06:51,BA,PUT,0.105,1.0,False,red,red,0.057,0.5,0.8,0.895,1.055,True,0.405,0.396,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 06:56,QCOM,PUT,0.082,1.0,False,red,red,0.117,0.5,0.79,0.224,0.557,False,0.727,1.944,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:00,NKE,PUT,-0.024,1.0,True,red,red,-0.018,0.5,0.84,0.823,1.346,False,0.707,1.273,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:00,HOOD,CALL,-0.311,1.0,True,red,aqua,-0.232,0.5,0.74,1.502,1.37,False,1.302,1.824,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:01,LRCX,PUT,0.06,1.0,True,red,red,0.095,0.5,0.86,1.502,3.174,False,2.623,5.193,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:05,HOOD,CALL,-0.53,1.0,True,red,blue,-0.314,0.5,0.47,0.696,0.625,False,0.506,0.314,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:06,CRWV,PUT,0.625,1.0,False,red,red,0.241,0.5,2.68,0.495,0.806,False,0.7,0.887,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
