@@ -58,9 +58,9 @@
    "set": "P3w",
    "sibling": "P0w",
    "days": 10,
-   "mean_diff": -1.455,
+   "mean_diff": -1.381,
    "share_worse": 0.3,
-   "p": 0.1406
+   "p": 0.1641
   },
   {
    "set": "P4f",
