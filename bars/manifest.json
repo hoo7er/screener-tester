@@ -66,17 +66,25 @@
    "m5_rows": 38706,
    "seconds": 602,
    "signalled": 247
+  },
+  "2026-12-30": {
+   "m1_failed": 0,
+   "m1_rows": 98070,
+   "m5_failed": 0,
+   "m5_rows": 38699,
+   "seconds": 628,
+   "signalled": 261
   }
  },
  "m1": {
-  "days": 41,
+  "days": 42,
   "earliest": "2026-11-02",
-  "latest": "2026-12-29"
+  "latest": "2026-12-30"
  },
  "m5": {
-  "days": 189,
+  "days": 190,
   "earliest": "2026-04-01",
-  "latest": "2026-12-29"
+  "latest": "2026-12-30"
  },
- "updated_pt": "2026-12-29 18:23"
+ "updated_pt": "2026-12-30 17:28"
 }
