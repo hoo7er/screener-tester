@@ -23,10 +23,26 @@
    "p": 1.0
   },
   {
+   "set": "P1w",
+   "sibling": "P0w",
+   "days": 10,
+   "mean_diff": 0.0,
+   "share_worse": 0.0,
+   "p": 1.0
+  },
+  {
    "set": "P2f",
    "sibling": "P0f",
    "days": 12,
    "mean_diff": 0.057,
+   "share_worse": 0.0,
+   "p": 1.0
+  },
+  {
+   "set": "P2w",
+   "sibling": "P0w",
+   "days": 10,
+   "mean_diff": 0.0,
    "share_worse": 0.0,
    "p": 1.0
   },
@@ -37,6 +53,14 @@
    "mean_diff": -0.953,
    "share_worse": 0.5,
    "p": 0.3125
+  },
+  {
+   "set": "P3w",
+   "sibling": "P0w",
+   "days": 10,
+   "mean_diff": -1.455,
+   "share_worse": 0.3,
+   "p": 0.1406
   },
   {
    "set": "P4f",
@@ -58,6 +82,14 @@
    "set": "P7f",
    "sibling": "P0f",
    "days": 12,
+   "mean_diff": 0.0,
+   "share_worse": 0.0,
+   "p": 1.0
+  },
+  {
+   "set": "P7w",
+   "sibling": "P0w",
+   "days": 10,
    "mean_diff": 0.0,
    "share_worse": 0.0,
    "p": 1.0
