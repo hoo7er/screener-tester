@@ -1,77 +1,13 @@
 day,rule_set,tier,ticker,occ_symbol,action,qty,type,limit_price,time_in_force,decided_pt,premium_usd,status,note,trader_reason,trader_ret_pct
-2026-12-31,ST1,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:45 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST1,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,ST2,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:46 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST2,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,ST_t1130,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:46 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST_t1130,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,STP9,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.05,day,2026-12-31 08:47 PT,905.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP12b,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP12b,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,STP12a,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP12a,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,STP7,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP7,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,STP3,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP3,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,STP2,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP2,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,STP1,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP1,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,ST_hiatr,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST_hiatr,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,STP12c,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP12c,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,ST_su70,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST_su70,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,ST_s92,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST_s92,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,ST_s85,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST_s85,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,ST_s70,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST_s70,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,STP11,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP11,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:20 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),option stop -8%,-11.11
-2026-12-31,STP0,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP0,TRIAL,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
-2026-12-31,STP8,TRIAL,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:47 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST_dcb,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:45 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST_dcb,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,ST1,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:45 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST1,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,ST2,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST2,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,STP9,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.38,day,2026-12-31 09:46 PT,637.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP9,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,4.85,day,2026-12-31 12:50 PT,485.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT (limit moved to the bid),-23.92
-2026-12-31,STP8,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP8,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,4.85,day,2026-12-31 12:50 PT,485.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT (limit moved to the bid),-24.95
-2026-12-31,STP12c,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP12c,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,STP12b,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP12b,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,STP12a,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP12a,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,STP7,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP7,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,STP3,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP3,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,STP2,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP2,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,STP0,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP0,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,ST_hiatr,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST_hiatr,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,ST_su70,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST_su70,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,ST_s92,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST_s92,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,ST_s85,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST_s85,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,ST_s70,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST_s70,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,ST_t1130,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,ST_t1130,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,STP1,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP1,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
-2026-12-31,STP11,TRIAL,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
-2026-12-31,STP11,TRIAL,QCOM,QCOM270115P00157500,SELL,1,limit,5.9,day,2026-12-31 10:35 PT,590.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),option stop -8%,-8.7
+2026-12-31,STC,,MU,MU270108C00692500,BUY,1,limit,25.43,day,2026-12-31 07:00 PT,2542.5,blocked,premium over $1000,,
+2026-12-31,STC,,MU,MU270108C00692500,SELL,1,limit,22.7,day,2026-12-31 07:25 PT,2270.0,blocked,premium over $1000,VWAP stop,-10.72
+2026-12-31,STC,,MU,MU270108C00725000,BUY,1,limit,12.28,day,2026-12-31 07:00 PT,1227.5,blocked,premium over $1000,,
+2026-12-31,STC,,MU,MU270108C00725000,SELL,1,limit,10.7,day,2026-12-31 07:25 PT,1070.0,blocked,premium over $1000,VWAP stop,-12.83
+2026-12-31,ST1,,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:45 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-31,ST1,,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
+2026-12-31,ST2,,NXPI,NXPI270108P00265000,BUY,1,limit,9.22,day,2026-12-31 08:46 PT,922.5,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-31,ST2,,NXPI,NXPI270108P00265000,SELL,1,limit,8.2,day,2026-12-31 12:45 PT,820.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-11.11
+2026-12-31,ST1,,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:45 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-31,ST1,,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
+2026-12-31,ST2,,QCOM,QCOM270115P00157500,BUY,1,limit,6.46,day,2026-12-31 09:46 PT,646.25,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),,
+2026-12-31,ST2,,QCOM,QCOM270115P00157500,SELL,1,limit,5.55,day,2026-12-31 12:45 PT,555.0,would_send,shared_contract (another chosen rule set holds it too: Alpaca would net them),same-day close 12:45 PT,-14.12
