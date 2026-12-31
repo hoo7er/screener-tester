@@ -17,3 +17,14 @@ pt,ticker,side,dist_pct,min_pct,trend_rule,rib5,mcol5,run_atr,run_cap,move_pct,r
 07:16,APH,PUT,-0.333,1.0,True,lime,red,0.162,0.5,1.22,0.677,1.374,True,0.798,2.228,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 07:16,ACN,PUT,-0.483,1.0,True,lime,aqua,-0.414,0.5,-1.1,0.451,1.737,False,0.82,0.596,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
 07:16,XOM,CALL,0.4,1.0,False,lime,aqua,-0.176,0.5,0.9,0.738,0.817,False,0.821,1.365,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:20,HOOD,CALL,-0.659,1.0,True,red,blue,-0.38,0.5,0.26,0.4,0.67,False,0.434,1.109,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:20,PFE,PUT,0.196,1.0,True,red,red,0.24,0.5,0.57,0.471,0.515,False,0.544,0.685,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:20,BA,PUT,0.064,1.0,True,lime,yellow,0.071,0.5,0.82,0.384,0.487,False,0.258,0.444,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:20,APH,PUT,-0.168,1.0,True,lime,red,0.213,0.5,1.36,0.574,1.029,True,0.525,0.429,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:21,XOM,CALL,0.274,1.0,False,lime,aqua,-0.26,0.5,0.79,0.671,0.849,False,0.532,0.752,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:25,HOOD,CALL,-0.547,1.0,True,red,red,-0.349,0.5,0.36,0.267,0.623,False,0.248,0.651,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:25,PFE,PUT,0.276,1.0,True,red,red,0.303,0.5,0.66,0.343,0.852,False,0.626,1.314,True,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:25,BA,PUT,0.169,1.0,True,lime,red,0.143,0.5,0.93,0.497,1.465,False,0.435,0.9,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:25,APH,PUT,0.045,1.0,True,lime,red,0.283,0.5,1.57,1.113,1.343,True,0.499,0.424,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:26,HOOD,PUT,0.547,1.0,False,red,red,0.349,0.5,-0.36,0.267,0.623,False,0.248,0.651,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
+07:26,NVDA,PUT,0.315,1.0,False,red,red,-0.012,0.5,0.79,0.785,1.337,True,0.916,1.257,False,False,stock not between 1.0 and 1.5 % on the right side of VWAP
